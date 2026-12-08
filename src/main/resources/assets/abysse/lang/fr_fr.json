@@ -16,5 +16,21 @@
   "abysse.configuration.fixedX": "X du centre fixe",
   "abysse.configuration.fixedZ": "Z du centre fixe",
   "abysse.configuration.holeRadius": "Rayon du trou",
-  "commands.abysse.bench": "%s : %s chunks neufs, %s ms par chunk (temps réel, éclairage compris)"
+  "commands.abysse.bench": "%s : %s chunks neufs, %s ms par chunk (temps réel, éclairage compris)",
+  "abysse.force_field.too_dense": "Le champ de force est trop dense ici.",
+  "abysse.layer.1": "Le Bord de l'Abysse",
+  "abysse.layer.2": "La Forêt de la Tentation",
+  "abysse.layer.3": "La Grande Faille",
+  "abysse.layer.4": "La Coupe des Géants",
+  "abysse.layer.5": "La Mer des Cadavres",
+  "abysse.layer.6": "La Capitale des Non-Revenus",
+  "abysse.layer.7": "Le Maelström final",
+  "commands.abysse.tp.success": "Téléporté à %s m de profondeur (%s)",
+  "commands.abysse.info": "Profondeur : %s m, couche %s (%s), dimension : %s, champ de force : %s",
+  "commands.abysse.info.outside": "Cette dimension ne fait pas partie de l'Abysse.",
+  "commands.abysse.info.field.dense": "trop dense (impossible de modifier les blocs)",
+  "commands.abysse.info.field.normal": "normal",
+  "commands.abysse.seams.result": "%s / %s : %s différences (blocs ou biomes) sur %s blocs comparés",
+  "commands.abysse.seams.ok": "Toutes les zones de chevauchement sont identiques des deux côtés (%s différence).",
+  "commands.abysse.seams.failed": "%s différences trouvées : la première de chaque raccord est dans le journal du serveur."
 }

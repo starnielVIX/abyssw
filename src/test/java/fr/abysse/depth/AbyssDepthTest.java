@@ -123,4 +123,67 @@ class AbyssDepthTest {
         }
         assertNull(AbyssSegment.byPath("the_nether"));
     }
+
+    @Test
+    void transitionsHappenAtTheThresholdsOnly() {
+        for (AbyssSegment segment : AbyssSegment.values()) {
+            if (segment.below() != null) {
+                assertEquals(segment.below(), AbyssDepth.transitionTarget(segment, segment.descendThreshold()));
+                assertNull(AbyssDepth.transitionTarget(segment, segment.descendThreshold() - 0.01));
+                // Arriving below, the entity is not sent back up.
+                assertNull(AbyssDepth.transitionTarget(segment.below(), segment.descendThreshold()));
+                // Thresholds lie inside the overlap, at least 95 blocks from the dimension edges.
+                assertTrue(segment.maxDepth() - segment.descendThreshold() >= 95);
+                assertTrue(segment.descendThreshold() - segment.below().minDepth() >= 95);
+            }
+            if (segment.above() != null) {
+                assertEquals(segment.above(), AbyssDepth.transitionTarget(segment, segment.ascendThreshold()));
+                assertNull(AbyssDepth.transitionTarget(segment, segment.ascendThreshold() + 0.01));
+                assertNull(AbyssDepth.transitionTarget(segment.above(), segment.ascendThreshold()));
+                assertTrue(segment.ascendThreshold() - segment.minDepth() >= 95);
+                assertTrue(segment.above().maxDepth() - segment.ascendThreshold() >= 95);
+            }
+        }
+        assertNull(AbyssDepth.transitionTarget(AbyssSegment.OVERWORLD, -300));
+        assertNull(AbyssDepth.transitionTarget(AbyssSegment.SEGMENT_5, AbyssDepth.MAX_DEPTH));
+    }
+
+    @Test
+    void distanceToOverlapIsZeroInsideAndGrowsOutside() {
+        assertEquals(0, AbyssDepth.distanceToOverlap(1841));
+        assertEquals(0, AbyssDepth.distanceToOverlap(2000));
+        assertEquals(0, AbyssDepth.distanceToOverlap(2096));
+        assertEquals(41, AbyssDepth.distanceToOverlap(1800), 1e-9);
+        assertEquals(104, AbyssDepth.distanceToOverlap(2200), 1e-9);
+        assertEquals(0, AbyssDepth.distanceToOverlap(17300));
+        assertEquals(2672, AbyssDepth.distanceToOverlap(20000), 1e-9);
+        // Every threshold is inside an overlap zone.
+        for (AbyssSegment segment : AbyssSegment.values()) {
+            if (segment.below() != null) {
+                assertEquals(0, AbyssDepth.distanceToOverlap(segment.descendThreshold()));
+            }
+            if (segment.above() != null) {
+                assertEquals(0, AbyssDepth.distanceToOverlap(segment.ascendThreshold()));
+            }
+        }
+    }
+
+    @Test
+    void layersFollowTheLore() {
+        assertEquals(AbyssLayer.EDGE, AbyssLayer.at(-50));
+        assertEquals(AbyssLayer.EDGE, AbyssLayer.at(1349.9));
+        assertEquals(AbyssLayer.FOREST_OF_TEMPTATION, AbyssLayer.at(1350));
+        assertEquals(AbyssLayer.GREAT_FAULT, AbyssLayer.at(2600));
+        assertEquals(AbyssLayer.GOBLET_OF_GIANTS, AbyssLayer.at(7000));
+        assertEquals(AbyssLayer.SEA_OF_CORPSES, AbyssLayer.at(12000));
+        assertEquals(AbyssLayer.CAPITAL_OF_THE_UNRETURNED, AbyssLayer.at(13000));
+        assertEquals(AbyssLayer.FINAL_MAELSTROM, AbyssLayer.at(15500));
+        assertEquals(AbyssLayer.FINAL_MAELSTROM, AbyssLayer.at(20000));
+        for (AbyssLayer layer : AbyssLayer.values()) {
+            assertEquals(layer.ordinal() + 1, layer.number());
+            if (layer.ordinal() > 0) {
+                assertEquals(AbyssLayer.values()[layer.ordinal() - 1].bottomDepth(), layer.topDepth());
+            }
+        }
+    }
 }

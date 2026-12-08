@@ -1,9 +1,16 @@
 package fr.abysse.command;
 
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.DoubleArgumentType;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.context.CommandContext;
 import fr.abysse.Abysse;
+import fr.abysse.depth.AbyssDepth;
+import fr.abysse.depth.AbyssDimensions;
+import fr.abysse.depth.AbyssLayer;
 import fr.abysse.depth.AbyssSegment;
+import fr.abysse.transition.AbyssForceField;
 import fr.abysse.worldgen.AbyssChunkGenerator;
 import fr.abysse.worldgen.AbyssGenStats;
 import fr.abysse.worldgen.AbyssWorld;
@@ -33,7 +40,11 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.level.storage.LevelResource;
+import net.minecraft.world.phys.Vec3;
 
 /** {@code /abysse}: operator commands to find and inspect the Abyss. */
 public final class AbysseCommands {
@@ -45,6 +56,14 @@ public final class AbysseCommands {
                 .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(Commands.literal("locate").executes(AbysseCommands::locate))
                 .then(Commands.literal("survey").executes(AbysseCommands::survey))
+                .then(Commands.literal("tp")
+                        .then(Commands.argument("depth", DoubleArgumentType.doubleArg(-200, AbyssDepth.MAX_DEPTH))
+                                .executes(c -> teleportToDepth(c, DoubleArgumentType.getDouble(c, "depth")))))
+                .then(Commands.literal("info").executes(AbysseCommands::info))
+                .then(Commands.literal("seams")
+                        .executes(c -> seams(c, 2))
+                        .then(Commands.argument("step", IntegerArgumentType.integer(1, 8))
+                                .executes(c -> seams(c, IntegerArgumentType.getInteger(c, "step")))))
                 .then(Commands.literal("map").executes(AbysseCommands::map))
                 .then(Commands.literal("bench").executes(AbysseCommands::bench))
                 .then(Commands.literal("genstats")
@@ -298,5 +317,133 @@ public final class AbysseCommands {
         }
         source.sendSuccess(() -> Component.translatable("commands.abysse.map.written", file.toString()), false);
         return 1;
+    }
+
+    // -------------------------------------------------------------------- segments (phase 2)
+
+    /**
+     * Teleports the executing entity to global depth {@code depth} at the same X and Z, in the
+     * canonical segment (the one an entity going down would be in).
+     */
+    private static int teleportToDepth(CommandContext<CommandSourceStack> context, double depth) throws CommandSyntaxException {
+        CommandSourceStack source = context.getSource();
+        Entity entity = source.getEntityOrException();
+        AbyssSegment segment = AbyssDepth.canonicalSegment(depth);
+        ServerLevel level = source.getServer().getLevel(AbyssDimensions.key(segment));
+        if (level == null) {
+            source.sendFailure(Component.translatable("commands.abysse.no_abyss"));
+            return 0;
+        }
+        Vec3 position = new Vec3(entity.getX(), segment.toY(depth), entity.getZ());
+        entity.teleport(new TeleportTransition(level, position, Vec3.ZERO, entity.getYRot(), entity.getXRot(), TeleportTransition.DO_NOTHING));
+        String shown = String.format(Locale.ROOT, "%.0f", depth);
+        source.sendSuccess(() -> Component.translatable("commands.abysse.tp.success", shown, segment.path()), true);
+        return 1;
+    }
+
+    /** Depth, layer and segment of the command source. */
+    private static int info(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        AbyssSegment segment = AbyssDimensions.segmentOf(source.getLevel().dimension());
+        if (segment == null) {
+            source.sendFailure(Component.translatable("commands.abysse.info.outside"));
+            return 0;
+        }
+        double depth = segment.toDepth(source.getPosition().y);
+        AbyssLayer layer = AbyssLayer.at(depth);
+        String shown = String.format(Locale.ROOT, "%.1f", depth);
+        Component field = Component.translatable(AbyssForceField.isProtected(source.getLevel(), BlockPos.containing(source.getPosition()))
+                ? "commands.abysse.info.field.dense" : "commands.abysse.info.field.normal");
+        source.sendSuccess(() -> Component.translatable("commands.abysse.info",
+                shown, layer.number(), Component.translatable(layer.translationKey()), segment.path(), field), false);
+        return (int) Math.round(depth);
+    }
+
+    /**
+     * Compares, block by block, the two copies of every overlap zone (and their biomes), on chunk
+     * columns lined up from the void to beyond the shell. {@code step} is the spacing of the
+     * columns in chunks.
+     */
+    private static int seams(CommandContext<CommandSourceStack> context, int step) {
+        CommandSourceStack source = context.getSource();
+        AbyssWorld world = abyss(source);
+        if (world == null) {
+            return 0;
+        }
+        AbyssShape shape = world.shape();
+        AbyssLocation location = world.location();
+        int totalDifferences = 0;
+        for (AbyssSegment upper = AbyssSegment.OVERWORLD; upper.below() != null; upper = upper.below()) {
+            AbyssSegment lower = upper.below();
+            ServerLevel upperLevel = source.getServer().getLevel(AbyssDimensions.key(upper));
+            ServerLevel lowerLevel = source.getServer().getLevel(AbyssDimensions.key(lower));
+            if (upperLevel == null || lowerLevel == null) {
+                source.sendFailure(Component.translatable("commands.abysse.no_abyss"));
+                return 0;
+            }
+            int dTop = lower.minDepth();
+            int dBottom = upper.maxDepth();
+            int voidRadius = (int) shape.voidRadius(dTop);
+            double outer = shape.outerRadius(dTop, dBottom);
+            double angle = 0.9 + upper.ordinal();
+            int compared = 0;
+            int differences = 0;
+            String firstDifference = null;
+            for (double r = Math.max(0, voidRadius - 64); r <= outer + 32; r += 16.0 * step) {
+                int x = (int) Math.floor(location.centerX() + Math.cos(angle) * r);
+                int z = (int) Math.floor(location.centerZ() + Math.sin(angle) * r);
+                ChunkAccess upperChunk = upperLevel.getChunk(x >> 4, z >> 4);
+                ChunkAccess lowerChunk = lowerLevel.getChunk(x >> 4, z >> 4);
+                BlockPos.MutableBlockPos upperPos = new BlockPos.MutableBlockPos();
+                BlockPos.MutableBlockPos lowerPos = new BlockPos.MutableBlockPos();
+                for (int d = dTop; d <= dBottom; d++) {
+                    for (int lz = 0; lz < 16; lz++) {
+                        for (int lx = 0; lx < 16; lx++) {
+                            int bx = (x & ~15) + lx;
+                            int bz = (z & ~15) + lz;
+                            upperPos.set(bx, upper.toY(d), bz);
+                            lowerPos.set(bx, lower.toY(d), bz);
+                            BlockState a = upperChunk.getBlockState(upperPos);
+                            BlockState b = lowerChunk.getBlockState(lowerPos);
+                            compared++;
+                            if (a != b) {
+                                differences++;
+                                if (firstDifference == null) {
+                                    firstDifference = bx + " d" + d + " " + bz + ": " + a + " / " + b;
+                                }
+                            }
+                        }
+                    }
+                    if ((d & 3) == 0) {
+                        // Biomes are stored per 4x4x4 cell.
+                        for (int qz = 0; qz < 16; qz += 4) {
+                            for (int qx = 0; qx < 16; qx += 4) {
+                                Holder<Biome> a = upperChunk.getNoiseBiome((x & ~15) + qx >> 2, upper.toY(d) >> 2, (z & ~15) + qz >> 2);
+                                Holder<Biome> b = lowerChunk.getNoiseBiome((x & ~15) + qx >> 2, lower.toY(d) >> 2, (z & ~15) + qz >> 2);
+                                if (!a.equals(b)) {
+                                    differences++;
+                                    if (firstDifference == null) {
+                                        firstDifference = "biome " + ((x & ~15) + qx) + " d" + d + ": " + a.getRegisteredName() + " / " + b.getRegisteredName();
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            int columnsCompared = compared;
+            int found = differences;
+            String upperName = upper.path();
+            String lowerName = lower.path();
+            source.sendSuccess(() -> Component.translatable("commands.abysse.seams.result", upperName, lowerName, found, columnsCompared), false);
+            if (firstDifference != null) {
+                Abysse.LOGGER.warn("Abyss seam {} / {}: first difference at {}", upperName, lowerName, firstDifference);
+            }
+            Abysse.LOGGER.info("Abyss seams: {} / {}: {} differences out of {} blocks", upperName, lowerName, found, columnsCompared);
+            totalDifferences += differences;
+        }
+        int total = totalDifferences;
+        source.sendSuccess(() -> Component.translatable(total == 0 ? "commands.abysse.seams.ok" : "commands.abysse.seams.failed", total), false);
+        return total == 0 ? 1 : 0;
     }
 }

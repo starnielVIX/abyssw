@@ -1,5 +1,7 @@
 package fr.abysse.worldgen.shape;
 
+import fr.abysse.depth.AbyssDepth;
+
 /**
  * The deterministic terrain function {@code f(seed, x, d, z)} of the Abyss.
  *
@@ -43,6 +45,12 @@ public final class AbyssShape {
     public static final int CAVE_CELL = 8;
     /** A cell is a cave where the interpolated cave density is below this value. */
     public static final double CAVE_THRESHOLD = -0.34;
+    /**
+     * Top of the floor that closes the bottom of the Abyss: from this depth down to
+     * {@link AbyssDepth#MAX_DEPTH} (the lowest row of the last segment) everything inside the
+     * shell is unbreakable shell.
+     */
+    public static final int FLOOR_TOP = AbyssDepth.MAX_DEPTH - 2;
     /** Width of the moving average applied to the radius profile. */
     public static final int PROFILE_SMOOTHING = 200;
 
@@ -192,6 +200,9 @@ public final class AbyssShape {
     /** Material at one block. {@code r} must be {@code location().distance(x + 0.5, z + 0.5)}. */
     public Material sample(int x, int d, int z, double r, CaveGrid grid) {
         float voidRadius = voidRadius(d);
+        if (d >= FLOOR_TOP) {
+            return r < voidRadius + WALL_AMPLITUDE + ROCK_THICKNESS + shellThickness(d) ? Material.SHELL : Material.OUTSIDE;
+        }
         if (r < voidRadius - WALL_AMPLITUDE) {
             return Material.VOID;
         }
@@ -231,11 +242,14 @@ public final class AbyssShape {
             voidMax = Math.max(voidMax, v);
             outerMax = Math.max(outerMax, v + WALL_AMPLITUDE + ROCK_THICKNESS + shellThickness(d));
         }
-        if (rMax < voidMin - WALL_AMPLITUDE) {
-            return Region.ALL_VOID;
-        }
         if (rMin >= outerMax) {
             return Region.ALL_OUTSIDE;
+        }
+        if (d1 >= FLOOR_TOP) {
+            return Region.MIXED;
+        }
+        if (rMax < voidMin - WALL_AMPLITUDE) {
+            return Region.ALL_VOID;
         }
         double shellMin = voidMin + WALL_AMPLITUDE + ROCK_THICKNESS;
         if (rMin >= voidMax + WALL_AMPLITUDE && rMax < shellMin && grid.minDensity(x0, z0, x1, z1, d0, d1) >= CAVE_THRESHOLD) {

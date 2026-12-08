@@ -3,6 +3,8 @@ package fr.abysse;
 import com.mojang.logging.LogUtils;
 import fr.abysse.command.AbysseCommands;
 import fr.abysse.config.AbysseConfig;
+import fr.abysse.transition.AbyssForceField;
+import fr.abysse.transition.AbyssTransitions;
 import fr.abysse.worldgen.AbysseWorldgen;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -21,6 +23,8 @@ public final class Abysse {
     public Abysse(IEventBus modEventBus, ModContainer modContainer) {
         modContainer.registerConfig(ModConfig.Type.STARTUP, AbysseConfig.SPEC);
         AbysseWorldgen.register(modEventBus);
+        AbyssTransitions.register(modEventBus);
+        AbyssForceField.register();
         NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, event -> AbysseCommands.register(event.getDispatcher()));
     }
 }

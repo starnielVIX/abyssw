@@ -18,6 +18,8 @@ public final class AbysseWorldgen {
 
     public static final DeferredHolder<MapCodec<? extends ChunkGenerator>, MapCodec<AbyssChunkGenerator>> ABYSS_NOISE =
             CHUNK_GENERATORS.register("abyss_noise", () -> AbyssChunkGenerator.CODEC);
+    public static final DeferredHolder<MapCodec<? extends ChunkGenerator>, MapCodec<AbyssSegmentGenerator>> ABYSS_SEGMENT =
+            CHUNK_GENERATORS.register("abyss_segment", () -> AbyssSegmentGenerator.CODEC);
     public static final DeferredHolder<MapCodec<? extends DensityFunction>, MapCodec<AbyssContinentsFunction>> ABYSS_CONTINENTS =
             DENSITY_FUNCTIONS.register("abyss_continents", () -> AbyssContinentsFunction.CODEC);
 

@@ -61,4 +61,37 @@ public final class AbyssDepth {
         }
         return false;
     }
+
+    /**
+     * Vertical distance from depth {@code d} to the nearest overlap zone (0 inside one). Players
+     * always change segment inside an overlap zone, at least 95 blocks from the edge of the
+     * dimension, so a function of this distance alone looks the same on both sides of a seam.
+     */
+    public static double distanceToOverlap(double d) {
+        double best = Double.MAX_VALUE;
+        for (AbyssSegment segment = AbyssSegment.OVERWORLD; segment.below() != null; segment = segment.below()) {
+            double top = segment.below().minDepth();
+            double bottom = segment.maxDepth();
+            if (d >= top && d <= bottom) {
+                return 0;
+            }
+            best = Math.min(best, d < top ? top - d : d - bottom);
+        }
+        return best;
+    }
+
+    /**
+     * Segment an entity at depth {@code d} in {@code segment} must be moved to, or {@code null}
+     * if it stays. Moving down: from the descend threshold on; moving up: up to the ascend
+     * threshold. The 64-block gap between the two avoids any back and forth.
+     */
+    public static AbyssSegment transitionTarget(AbyssSegment segment, double d) {
+        if (segment.below() != null && d >= segment.descendThreshold()) {
+            return segment.below();
+        }
+        if (segment.above() != null && d <= segment.ascendThreshold()) {
+            return segment.above();
+        }
+        return null;
+    }
 }
