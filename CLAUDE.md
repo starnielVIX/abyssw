@@ -96,3 +96,16 @@ Golden rule: **all gameplay reasons in global depth `d` (0 → 20,000)**, never 
 | 7 Creatures and bosses | — |
 | 8 Relics, whistles, gear, Orth | — |
 | 9 Balancing, release | — |
+
+## Phase 1 plan (proposed, awaiting approval)
+APIs checked in 26.3 sources:
+- `DensityFunction` (package `levelgen.densityfunction`) is now *compiled*: `compileSampler(CompileContext)`, `rewriteChildren`, `range()`, `domainAxes()`, `codec()`. Seeded randomness via `CompileContext#createRandom(Identifier)`. Types registered in `Registries.DENSITY_FUNCTION_TYPE`.
+- `NoiseBasedChunkGenerator#buildTerrain` clamps noise to `noiseSettings().clampToHeightAccessor(...)`: with dimension_type `min_y=-2032` but noise settings kept at `-64`, everything below Y -64 stays empty (single-value air sections).
+- `RandomState#seed()` gives the world seed inside the generator.
+
+Steps:
+1. `AbyssLocation`: centre = 4000 blocks from (0,0), angle from the seed (`RandomState#seed()` hashed) or the config. The same pure function is used by the density function and the generator.
+2. Density function type `abysse:abyss_continents` wrapping the vanilla noise; override `data/minecraft/worldgen/density_function/overworld/continents.json`. Ocean -0.75 up to 2200 blocks (600-block smoothstep), ring island (r 1000 → 1250..1350 with noise) pushed to inland values. Terrain and biomes follow, since the climate sampler reads the same router.
+3. Override `dimension_type/overworld.json`: `min_y -2032`, `height 2352` (noise settings unchanged).
+4. Chunk generator `abysse:abyss_noise` (extends `NoiseBasedChunkGenerator`), set on the overworld through the `normal` world preset. Outside the zone: pure vanilla. In the zone: no bedrock, rock from -2032 to -64 around the void, void radius R(d) from `AbyssShape` (shared `f`), section classification (empty/full/mixed), direct `LevelChunkSection#setBlockState`, fluids replaced by rock next to the void, no structures (`createStructures` skipped).
+5. `/abysse locate`, then a benchmark (ms/chunk) and checks on 3 seeds.
