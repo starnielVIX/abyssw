@@ -199,7 +199,7 @@ Golden rule: **all gameplay reasons in global depth `d` (0 → 20,000)**, never 
 | 0 Project, versions, CLAUDE.md | ✅ build OK, 9 unit tests, client and dedicated server start with the mod + GeckoLib |
 | 1 Hole, forced ocean, ring island | ✅ 3 seeds 6/6 checks (see Phase 1 measurements); memory: keep -2032, ≥ 8 GB heap; awaiting user check in game |
 | 2 Segments and transitions | ✅ seams identical (0 differences on 5 × 1.1 M blocks), entities and players pass both ways; awaiting user check in game |
-| 3 Routes, camps, deadly shaft, flight blocked, pressure | 🚧 done: flight blocked, deadly shaft, pressure, routes + camps (walk test OK on 2 seeds). Missing: climbing walls, roots, ruins, dangerous shortcuts; in-game check and generation timing with routes |
+| 3 Routes, camps, deadly shaft, flight blocked, pressure | 🚧 done: flight blocked, deadly shaft, pressure, routes + camps (walk test OK on 2 seeds). Missing: climbing walls, roots, ruins, dangerous shortcuts; in-game check. Server (seed 42): seams 0 differences with routes; bench wall 128 ms/chunk, genstats +18 ms avg. Test jar: branch `builds` (releases are not allowed from cloud sessions) |
 | 4 Curse and Narehate | — |
 | 5 Layers 1–4 | — |
 | 6 Layers 5–7, Ido Front, village | — |
