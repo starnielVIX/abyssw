@@ -248,23 +248,19 @@ public final class AbyssRoutes {
     }
 
     /**
-     * Conservative test: whether any route part may lie in the box. {@code angleMin} and
-     * {@code angleMax} bound the angles of the box's columns (from {@code atan2}).
+     * Conservative test: whether any route part may lie in the box. {@code vMin}/{@code vMax}
+     * bound the void radius over the box's depths, {@code angles} = {min, max} the angles of its
+     * columns (from {@code atan2}).
      */
-    public boolean mayTouch(double rMin, double rMax, double angleMin, double angleMax, int d0, int d1) {
+    public boolean mayTouch(double rMin, double rMax, double vMin, double vMax, double[] angles, int d0, int d1) {
         if (d1 < START_DEPTH - HEADROOM - 1 || d0 > END_DEPTH + 4) {
             return false;
-        }
-        double vMin = Double.MAX_VALUE;
-        double vMax = -Double.MAX_VALUE;
-        for (int d = d0; d <= d1; d++) {
-            double v = voidRadius.applyAsDouble(d);
-            vMin = Math.min(vMin, v);
-            vMax = Math.max(vMax, v);
         }
         if (rMax < vMin + bandMin || rMin > vMax + bandMax) {
             return false;
         }
+        double angleMin = angles[0];
+        double angleMax = angles[1];
         // Angles swept by the routes (and their features, up to 45 m along the wall) at these depths.
         double margin = 45.0 / Math.max(40.0, rMin);
         double sweepLo = theta(d0 - 45.0) - margin;
@@ -426,20 +422,33 @@ public final class AbyssRoutes {
         return Part.NONE;
     }
 
-    /** Depth of the camp of {@code route} nearest to {@code feet}. */
-    private int campDepth(int route, int feet) {
-        double first = campDepths[route];
-        long k = Math.round((feet - first) / CAMP_SPACING);
-        int depth = (int) Math.round(first + k * CAMP_SPACING);
+    /** Depth of the {@code k}-th camp of {@code route}, moved out of the overlap zones. */
+    private int campDepthAt(int route, long k) {
+        int depth = (int) Math.round(campDepths[route] + k * CAMP_SPACING);
         while (AbyssDepth.isInOverlap(depth) || AbyssDepth.isInOverlap(depth - HEADROOM) || AbyssDepth.isInOverlap(depth + 1)) {
             depth += 1;
         }
         return depth;
     }
 
+    /** Depth of a camp of {@code route} within 6 m of {@code feet}, or {@link Integer#MIN_VALUE}. */
+    private int campDepth(int route, int feet) {
+        long k = (long) Math.floor((feet - campDepths[route]) / CAMP_SPACING);
+        for (long candidate = k - 1; candidate <= k + 1; candidate++) {
+            if (candidate < 0) {
+                continue;
+            }
+            int depth = campDepthAt(route, candidate);
+            if (Math.abs(feet - depth) <= 6) {
+                return depth;
+            }
+        }
+        return Integer.MIN_VALUE;
+    }
+
     private Part campPart(int route, int d, double r, double angle, int feet) {
         int campFeet = campDepth(route, feet);
-        if (campFeet < campDepths[route] - 1 || campFeet > END_DEPTH - 10 || Math.abs(feet - campFeet) > 6) {
+        if (campFeet == Integer.MIN_VALUE || campFeet > END_DEPTH - 10) {
             return Part.NONE;
         }
         int k = index(campFeet);
@@ -486,7 +495,7 @@ public final class AbyssRoutes {
         int count = 0;
         int[] result = new int[AbyssDepth.MAX_DEPTH / CAMP_SPACING + 2];
         for (int k = 0; ; k++) {
-            int depth = campDepth(route, (int) Math.round(campDepths[route] + k * CAMP_SPACING));
+            int depth = campDepthAt(route, k);
             if (depth > END_DEPTH - 10) {
                 break;
             }

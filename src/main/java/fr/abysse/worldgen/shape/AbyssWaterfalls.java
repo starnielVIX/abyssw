@@ -30,6 +30,8 @@ public final class AbyssWaterfalls {
     private static final int POOL_DEPTH = 6;
     private static final int LINER_DEPTH = 45;
     private static final int ALCOVE_DEPTH = 5;
+    /** Smallest distance (blocks along the wall) between a waterfall and a route. */
+    private static final double ROUTE_CLEARANCE = 30.0;
 
     /**
      * @param px     X of the axis cell (the column of falling water)
@@ -131,6 +133,11 @@ public final class AbyssWaterfalls {
             state = AbyssNoise.mix(state);
             int length = 45 + (int) (AbyssNoise.unit(state) * 51);
             double angle = (i + jitter) / COUNT * Math.PI * 2.0;
+            // Keep clear of the routes: a waterfall must never pour onto a path.
+            double margin = ROUTE_CLEARANCE / shape.voidRadius(dTop);
+            for (int tries = 0; tries < 200 && shape.routes().clearance(angle, dTop - 6, dTop + length + 6) < margin; tries++) {
+                angle += margin / 2.0;
+            }
             double cos = Math.cos(angle);
             double sin = Math.sin(angle);
             double rim = shape.voidRadius(dTop) - 4;

@@ -45,6 +45,8 @@ public final class AbyssTerrain {
     private static final BlockState STONE = Blocks.STONE.defaultBlockState();
     private static final BlockState DEEP_ROCK = Blocks.DEEPSLATE.defaultBlockState();
     private static final BlockState SHELL = Blocks.BEDROCK.defaultBlockState();
+    private static final BlockState LANTERN = Blocks.LANTERN.defaultBlockState();
+    private static final BlockState WORKBENCH = Blocks.CRAFTING_TABLE.defaultBlockState();
     private static final BlockState WATER_SOURCE = Blocks.WATER.defaultBlockState();
     private static final BlockState WATER_LIP = Fluids.WATER.getFlowing(7, false).createLegacyBlock();
     private static final BlockState WATER_FALLING = Fluids.WATER.getFlowing(8, true).createLegacyBlock();
@@ -55,9 +57,11 @@ public final class AbyssTerrain {
     /** Block of a material below the vanilla floor (where chunks start empty). */
     public static BlockState deepBlock(Material material) {
         return switch (material) {
-            case ROCK -> DEEP_ROCK;
+            case ROCK, PATH_FLOOR -> DEEP_ROCK;
             case SHELL -> SHELL;
-            case VOID, CAVE, OUTSIDE -> AIR;
+            case LANTERN -> LANTERN;
+            case WORKBENCH -> WORKBENCH;
+            case VOID, CAVE, OUTSIDE, PATH -> AIR;
         };
     }
 
@@ -252,16 +256,22 @@ public final class AbyssTerrain {
         Material material = shape.sample(x, d, z, r, grid);
         if (vanilla) {
             BlockState current = section.getBlockState(lx, ly, lz);
-            if (material == Material.VOID) {
+            if (material == Material.VOID || material == Material.PATH) {
                 if (!current.isAir()) {
                     section.setBlockState(lx, ly, lz, AIR, false);
+                    return true;
+                }
+            } else if (material == Material.PATH_FLOOR || material == Material.LANTERN || material == Material.WORKBENCH) {
+                BlockState wanted = material == Material.PATH_FLOOR ? rock : deepBlock(material);
+                if (current != wanted) {
+                    section.setBlockState(lx, ly, lz, wanted, false);
                     return true;
                 }
             } else if (y < floor + BEDROCK_ROWS && current.is(Blocks.BEDROCK)
                     && (material == Material.ROCK || material == Material.CAVE)) {
                 section.setBlockState(lx, ly, lz, DEEP_ROCK, false);
             } else if (!current.getFluidState().isEmpty()
-                    && (nearWaterfall || nearVoid(shape, x, d, z, r, shape.voidRadius(d)))) {
+                    && (nearWaterfall || nearVoid(shape, x, d, z, r, shape.voidRadius(d)) || shape.routes().inBand(d, r))) {
                 section.setBlockState(lx, ly, lz, rock, false);
             }
             return false;
