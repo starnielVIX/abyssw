@@ -21,8 +21,9 @@ import net.neoforged.neoforge.common.NeoForge;
  * <ul>
  *   <li>Mist: inside an overlap zone visibility drops to {@link #SEAM_FOG_END} blocks, so the
  *       top or bottom edge of the dimension (always at least 95 blocks away there) is never
- *       seen. It thins out over {@link #SEAM_FOG_RAMP} blocks. The mist depends on the depth
- *       alone, so it is the same on both sides of a passage.</li>
+ *       seen, and the sky itself disappears in it. It thins out over {@link #SEAM_FOG_RAMP}
+ *       blocks. The mist depends on the depth alone, so it is the same on both sides of a
+ *       passage.</li>
  *   <li>Sky: the overworld darkens the lower half of the sky below sea level. Every segment is
  *       below sea level, so the segments always do the same (vanilla decides from the raw Y).</li>
  * </ul>
@@ -30,6 +31,12 @@ import net.neoforged.neoforge.common.NeoForge;
 public final class AbyssClientEffects {
     /** Visibility (blocks) inside an overlap zone. */
     public static final float SEAM_FOG_END = 64.0F;
+    /**
+     * Sky fog distance inside an overlap zone. The sky dome is drawn 16 blocks above the camera,
+     * so anything larger leaves the zenith visible above the mist, and with it the place where
+     * the terrain of the dimension stops.
+     */
+    public static final float SEAM_SKY_END = 8.0F;
     /** Distance (blocks) over which the mist fades out away from an overlap zone. */
     public static final double SEAM_FOG_RAMP = 256.0;
 
@@ -74,13 +81,12 @@ public final class AbyssClientEffects {
         }
         FogData fog = event.getFogData();
         float end = (float) (SEAM_FOG_END + clearness * (fog.environmentalEnd - SEAM_FOG_END));
-        if (end >= fog.environmentalEnd) {
-            return;
-        }
-        fog.environmentalStart = Math.min(fog.environmentalStart, end * 0.1F);
-        fog.environmentalEnd = end;
-        fog.skyEnd = Math.min(fog.skyEnd, end * 0.8F);
-        fog.cloudEnd = Math.min(fog.cloudEnd, end * 0.8F);
+        float start = (float) (end * 0.1F + clearness * (fog.environmentalStart - end * 0.1F));
+        fog.environmentalStart = Math.min(fog.environmentalStart, start);
+        fog.environmentalEnd = Math.min(fog.environmentalEnd, end);
+        float skyEnd = (float) (SEAM_SKY_END + clearness * (fog.skyEnd - SEAM_SKY_END));
+        fog.skyEnd = Math.min(fog.skyEnd, skyEnd);
+        fog.cloudEnd = Math.min(fog.cloudEnd, skyEnd);
     }
 
     private static void onFogColor(ViewportEvent.ComputeFogColor event) {

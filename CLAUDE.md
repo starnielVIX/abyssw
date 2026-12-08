@@ -43,6 +43,9 @@ XDG_RUNTIME_DIR=$(mktemp -d) LIBGL_ALWAYS_SOFTWARE=1 SDL_VIDEO_FORCE_EGL=1 \
   xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX +render -noreset" ./gradlew runClient
 ```
 (llvmpipe GL 4.5; the "OpenAL device" and "minecraftservices" errors only come from the container.)
+`-PjoinServer=localhost` makes the client join a running test server directly (`run/server.properties`:
+online-mode=false, white-list=false). Screenshots: `DISPLAY=:99 import -window root shot.png` with a
+manual `Xvfb :99`; clicks with `xdotool`.
 
 ## Reading Minecraft sources
 After the first build (≈4 min: download + decompile, then ≈20 s):
@@ -58,30 +61,46 @@ Grep there before using any class.
 ```
 fr.abysse
 ├── Abysse              entry point (@Mod), registers everything
-├── AbysseClient        client entry point (@Mod dist = CLIENT), config screen
-├── command/AbysseCommands   /abysse locate|survey|map|bench|genstats (op level 2)
+├── AbysseClient        client entry point (@Mod dist = CLIENT), config screen, client effects
+├── client
+│   ├── AbyssClientEffects  mist near seams (fog = f(d) only), sky dark disc kept in segments, fog colour
+│   └── AbyssMistScreen     plain mist-coloured loading screen between consecutive segments
+├── command/AbysseCommands   /abysse locate|survey|map|bench|genstats|tp|info|seams (op level 2)
 ├── config/AbysseConfig      STARTUP config: centre mode/distance/fixed X,Z, hole radius
-├── depth
+├── depth                PURE JAVA (no MC classes except AbyssDimensions)
 │   ├── AbyssSegment    the 6 vertical slices (overworld + segment_1..5): min_y, height, d formula, thresholds
-│   ├── AbyssDepth      THE conversion (segment, Y) ↔ d; canonical segment; overlap zones
+│   ├── AbyssDepth      THE conversion (segment, Y) ↔ d; canonical segment; overlap zones;
+│   │                   transitionTarget(segment, d); distanceToOverlap(d)
+│   ├── AbyssLayer      the 7 layers by d (names in lang: abysse.layer.N)
 │   └── AbyssDimensions AbyssSegment ↔ ResourceKey<Level>
+├── transition
+│   ├── AbyssTransitions  EntityTickEvent.Post: root entity past a threshold → teleport (speed, rotation,
+│   │                     passengers kept); PlayerTickEvent: preload ticket abysse:abyss_preload (r 4)
+│   │                     on the other side within 300 blocks of a threshold
+│   └── AbyssForceField   overlap zones: no break (speed 0), no place/use on block, no bucket, explosions spare them
 └── worldgen
     ├── shape/          PURE JAVA terrain function f(seed, x, d, z): unit-tested, no MC classes
     │   ├── AbyssNoise        seeded improved Perlin (SplitMix64 permutation)
     │   ├── AbyssLocation     centre (seeded direction, 4000 blocks) + distance helpers
     │   ├── AbyssShape        radius profile (200-block moving average), wall noise ±22,
-    │   │                     400 rock + bedrock shell, caves, island/ocean continentalness,
+    │   │                     400 rock + bedrock shell, caves, bedrock floor d ≥ 19998,
+    │   │                     island/ocean continentalness,
     │   │                     classify(box) → ALL_VOID / ALL_ROCK / ALL_OUTSIDE / MIXED (exact)
-    │   ├── CaveGrid          cave density on an 8-block grid (trilinear ⇒ exact min per box)
+    │   ├── CaveGrid          cave density on an 8-block grid aligned on global d (trilinear ⇒ exact min per box)
     │   └── AbyssWaterfalls   10 closed waterfalls (alcove spring → falling column → basin)
     ├── AbyssWorld            per-world bundle (shape + waterfalls), seed = fromHashOf("abysse:abyss")
+    ├── AbyssTerrain          THE section writer shared by both generators (classify → 4×4×4 sub-boxes →
+    │                         blocks), everything from d ⇒ overlap zones identical in both dimensions
     ├── AbyssContinentsFunction  density function type abysse:abyss_continents
-    ├── AbyssChunkGenerator   chunk generator type abysse:abyss_noise (extends NoiseBasedChunkGenerator)
+    ├── AbyssChunkGenerator   abysse:abyss_noise (extends NoiseBasedChunkGenerator), field abyss_biome
+    ├── AbyssSegmentGenerator abysse:abyss_segment (extends ChunkGenerator), field segment
     ├── AbyssGenStats         timing for /abysse genstats
     └── AbysseWorldgen        DeferredRegisters
 data/minecraft/…  overrides: dimension_type/overworld (min_y -2032, height 2352),
-                  worldgen/world_preset/{normal,large_biomes,amplified} → abysse:abyss_noise,
+                  worldgen/world_preset/{normal,large_biomes,amplified} → abysse:abyss_noise + 5 segments,
                   worldgen/density_function/{overworld,overworld_large_biomes}/continents → wrapped
+data/abysse/…     dimension_type/segment_1..5 (overworld attributes, own min_y/height, clouds at the
+                  overworld's d), worldgen/biome/the_abyss (no spawns, no features, no precipitation)
 ```
 Golden rule: **all gameplay reasons in global depth `d` (0 → 20,000)**, never in raw Y.
 
@@ -119,13 +138,35 @@ Golden rule: **all gameplay reasons in global depth `d` (0 → 20,000)**, never 
 - Mixed sections are split into 4×4×4 sub-boxes classified exactly before any per-block sampling
   (wall chunks: about -20 % generation time).
 - Phase 6 will add the closed floor of layer 5 (d ≈ 13,000); the profile already follows the table.
+- Segments are declared in the world presets (not in data/abysse/dimension) so they only exist in
+  worlds that have the Abyss overworld. Their generator rebuilds the Abyss seed with Xoroshiro, the
+  random source of the overworld noise settings of every preset.
+- Below the vanilla floor (Y -64) the overworld uses the biome abysse:the_abyss, the only biome of
+  the segments: no vanilla mob spawns, same fog/sky on both sides of the first seam. Weather and time
+  of day are shared (segment dimension types have skylight and the overworld clock).
+- Bottom of the Abyss: bedrock floor from d 19,998 to 20,000 (last rows of segment 5); phase 6/7
+  decorate it.
+- Transitions: same X, Z and d; `getKnownMovement()` as the new speed (client movement for players);
+  non-player entities get a vanilla portal ticket at arrival so they keep moving. The 64-block gap
+  between descend and ascend thresholds prevents back and forth.
+- Mist near seams: visibility 64 blocks and sky fog 8 blocks inside an overlap zone, back to normal
+  256 blocks away from it. Function of d only ⇒ identical on both sides. Thresholds are ≥ 95 blocks
+  from the dimension edges, so the edge is never visible.
+- Vanilla darkens the lower half of the sky when the eye is below Y 63; segments force it on (they are
+  all below sea level), otherwise it would switch at Y 63 in the middle of each segment.
+- Passage screen: NeoForge `RegisterDimensionTransitionScreenEvent`, a plain screen of the last fog colour.
+- Force field covers player actions (break, mining progress, place, use item on block, buckets) and
+  explosions. Known limit: fluids flowing in from above and pistons can still change an overlap zone
+  in one dimension only.
+- Known limit (for phases 3/4): a nether portal built deep in the Abyss leads to the nether, and back
+  to the overworld surface; phase 3 (flight and tricks blocked) / 4 (curse) must handle it.
 
 ## Progress
 | Phase | Status |
 |---|---|
 | 0 Project, versions, CLAUDE.md | ✅ build OK, 9 unit tests, client and dedicated server start with the mod + GeckoLib |
 | 1 Hole, forced ocean, ring island | ✅ 3 seeds 6/6 checks (see Phase 1 measurements); memory: keep -2032, ≥ 8 GB heap; awaiting user check in game |
-| 2 Segments and transitions | — |
+| 2 Segments and transitions | ✅ seams identical (0 differences on 5 × 1.1 M blocks), entities and players pass both ways; awaiting user check in game |
 | 3 Routes, camps, deadly shaft, flight blocked, pressure | — |
 | 4 Curse and Narehate | — |
 | 5 Layers 1–4 | — |
