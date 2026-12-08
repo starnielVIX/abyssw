@@ -1,10 +1,15 @@
 package fr.abysse;
 
 import com.mojang.logging.LogUtils;
+import fr.abysse.command.AbysseCommands;
+import fr.abysse.config.AbysseConfig;
+import fr.abysse.worldgen.AbysseWorldgen;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
-import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import org.slf4j.Logger;
 
 /** Common entry point of the Abyss mod. Every registry is wired from here. */
@@ -14,10 +19,8 @@ public final class Abysse {
     public static final Logger LOGGER = LogUtils.getLogger();
 
     public Abysse(IEventBus modEventBus, ModContainer modContainer) {
-        modEventBus.addListener(this::commonSetup);
-    }
-
-    private void commonSetup(FMLCommonSetupEvent event) {
-        LOGGER.info("Abysse loaded: the Abyss awaits.");
+        modContainer.registerConfig(ModConfig.Type.STARTUP, AbysseConfig.SPEC);
+        AbysseWorldgen.register(modEventBus);
+        NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, event -> AbysseCommands.register(event.getDispatcher()));
     }
 }

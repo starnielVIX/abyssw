@@ -1,3 +1,19 @@
 {
-  "neoforge.screen.mods.info.description.abysse": "A chasm 2,000 blocks wide and 20,000 blocks deep in the middle of the ocean. Going down is free; coming back up is paid for."
+  "neoforge.screen.mods.info.description.abysse": "A chasm 2,000 blocks wide and 20,000 blocks deep in the middle of the ocean. Going down is free; coming back up is paid for.",
+  "commands.abysse.no_abyss": "This world has no Abyss (it was not created with an Abyss world type).",
+  "commands.abysse.locate.success": "The centre of the Abyss is at %s (%s blocks away). Island edge: %s",
+  "commands.abysse.genstats": "Abyss chunks generated: %s, extra time per chunk: %s ms on average, %s ms at most",
+  "commands.abysse.genstats.reset": "Abyss generation statistics reset",
+  "commands.abysse.survey.result": "Abyss survey: %s/%s checks passed",
+  "commands.abysse.map.written": "Biome map written to %s",
+  "abysse.configuration.title": "Abysse configuration",
+  "abysse.configuration.section.abysse.startup.toml": "Startup settings",
+  "abysse.configuration.section.abysse.startup.toml.title": "Startup settings",
+  "abysse.configuration.worldgen": "World generation",
+  "abysse.configuration.worldgen.tooltip": "Set these before creating a world.",
+  "abysse.configuration.centerMode": "Centre position",
+  "abysse.configuration.distance": "Distance from the origin",
+  "abysse.configuration.fixedX": "Fixed centre X",
+  "abysse.configuration.fixedZ": "Fixed centre Z",
+  "abysse.configuration.holeRadius": "Hole radius"
 }

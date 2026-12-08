@@ -1,0 +1,202 @@
+package fr.abysse.worldgen.shape;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import fr.abysse.worldgen.shape.AbyssShape.Material;
+import fr.abysse.worldgen.shape.AbyssShape.Region;
+import java.util.EnumMap;
+import java.util.Map;
+import java.util.Random;
+import org.junit.jupiter.api.Test;
+
+class AbyssShapeTest {
+    private static final long[] SEEDS = {42L, -7_316_045_811L, 0x5EED_ABCDL};
+
+    private static AbyssShape shape(long seed) {
+        return new AbyssShape(seed, AbyssLocation.fromSeed(seed, AbyssLocation.DEFAULT_DISTANCE), 1.0);
+    }
+
+    @Test
+    void locationIsFourKilometresAwayInASeededDirection() {
+        AbyssLocation a = AbyssLocation.fromSeed(1L, 4000);
+        AbyssLocation b = AbyssLocation.fromSeed(2L, 4000);
+        assertNotEquals(a, b);
+        for (long seed : SEEDS) {
+            AbyssLocation l = AbyssLocation.fromSeed(seed, 4000);
+            assertEquals(4000, Math.hypot(l.centerX(), l.centerZ()), 1.0);
+            assertEquals(l, AbyssLocation.fromSeed(seed, 4000));
+        }
+    }
+
+    @Test
+    void radiusProfileFollowsDesignTable() {
+        AbyssShape s = shape(1L);
+        assertEquals(1000, s.voidRadius(-200), 0.01);
+        assertEquals(1000, s.voidRadius(0), 0.01);
+        assertEquals(1000, s.voidRadius(1200), 0.01);
+        assertEquals(700, s.voidRadius(5000), 0.01);
+        assertEquals(850, s.voidRadius(9500), 0.5);
+        assertEquals(2000, s.voidRadius(12500), 0.01);
+        assertEquals(1200, s.voidRadius(14000), 0.01);
+        assertEquals(675, s.voidRadius(17750), 0.5);
+        // Fully closed below the bottom.
+        assertEquals(0, s.voidRadius(20200), 0.01);
+    }
+
+    @Test
+    void radiusProfileHasNoStepsAndShellFollowsSlope() {
+        AbyssShape s = shape(1L);
+        for (int d = -500; d < 20500; d++) {
+            float step = Math.abs(s.voidRadius(d + 1) - s.voidRadius(d));
+            assertTrue(step <= 5.01f, "step at d=" + d + ": " + step);
+            assertTrue(s.shellThickness(d) >= AbyssShape.MIN_SHELL + Math.ceil(step) - 1e-6);
+        }
+    }
+
+    @Test
+    void scaleShrinksTheHole() {
+        AbyssShape half = new AbyssShape(3L, new AbyssLocation(0, 0), 0.5);
+        assertEquals(500, half.voidRadius(100), 0.01);
+        assertEquals(Material.VOID, half.sample(0, 100, 400));
+        Material wall = half.sample(0, 100, 560);
+        assertTrue(wall == Material.ROCK || wall == Material.CAVE, wall.toString());
+        assertEquals(Material.OUTSIDE, half.sample(0, 100, 960));
+    }
+
+    @Test
+    void sameSeedGivesSameTerrain() {
+        AbyssShape a = shape(77L);
+        AbyssShape b = shape(77L);
+        AbyssLocation l = a.location();
+        Random random = new Random(9);
+        for (int i = 0; i < 20_000; i++) {
+            int x = l.centerX() + random.nextInt(3200) - 1600;
+            int z = l.centerZ() + random.nextInt(3200) - 1600;
+            int d = random.nextInt(20_400) - 200;
+            assertEquals(a.sample(x, d, z), b.sample(x, d, z));
+        }
+    }
+
+    @Test
+    void holeIsOpenAndSurroundedByRockAndShell() {
+        for (long seed : SEEDS) {
+            AbyssShape s = shape(seed);
+            AbyssLocation l = s.location();
+            for (int d = 0; d <= 2096; d += 16) {
+                for (int angle = 0; angle < 360; angle += 15) {
+                    double c = Math.cos(Math.toRadians(angle));
+                    double n = Math.sin(Math.toRadians(angle));
+                    int vx = l.centerX() + (int) (c * 900);
+                    int vz = l.centerZ() + (int) (n * 900);
+                    assertEquals(Material.VOID, s.sample(vx, d, vz), "void at d=" + d);
+                    double rock = s.voidRadius(d) + 200;
+                    int rx = l.centerX() + (int) (c * rock);
+                    int rz = l.centerZ() + (int) (n * rock);
+                    Material deep = s.sample(rx, d, rz);
+                    assertTrue(deep == Material.ROCK || deep == Material.SHELL || deep == Material.CAVE, "rock at d=" + d + " got " + deep);
+                    int ox = l.centerX() + (int) (c * 1500);
+                    int oz = l.centerZ() + (int) (n * 1500);
+                    assertEquals(Material.OUTSIDE, s.sample(ox, d, oz));
+                }
+            }
+        }
+    }
+
+    @Test
+    void classificationIsExact() {
+        Random random = new Random(1234);
+        Map<Region, Integer> counts = new EnumMap<>(Region.class);
+        for (long seed : SEEDS) {
+            AbyssShape s = shape(seed);
+            AbyssLocation l = s.location();
+            for (int i = 0; i < 250; i++) {
+                // Focus on interesting radii: around the wall, in the rock, around the shell.
+                double r = switch (i % 4) {
+                    case 0 -> 950 + random.nextDouble() * 120;
+                    case 1 -> 1050 + random.nextDouble() * 360;
+                    case 2 -> 1380 + random.nextDouble() * 80;
+                    default -> random.nextDouble() * 1600;
+                };
+                double a = random.nextDouble() * Math.PI * 2;
+                int x0 = Math.floorDiv(l.centerX() + (int) (Math.cos(a) * r), 16) * 16;
+                int z0 = Math.floorDiv(l.centerZ() + (int) (Math.sin(a) * r), 16) * 16;
+                int d0 = random.nextInt(2400) - 100;
+                int d1 = d0 + 15;
+                CaveGrid grid = s.caveGrid(x0, z0, d0, d1);
+                Region region = s.classify(x0, z0, x0 + 15, z0 + 15, d0, d1, grid);
+                counts.merge(region, 1, Integer::sum);
+                if (region == Region.MIXED) {
+                    continue;
+                }
+                Material expected = switch (region) {
+                    case ALL_VOID -> Material.VOID;
+                    case ALL_ROCK -> Material.ROCK;
+                    case ALL_OUTSIDE -> Material.OUTSIDE;
+                    case MIXED -> throw new AssertionError();
+                };
+                for (int x = x0; x < x0 + 16; x++) {
+                    for (int z = z0; z < z0 + 16; z++) {
+                        double rr = l.distance(x + 0.5, z + 0.5);
+                        for (int d = d0; d <= d1; d++) {
+                            assertEquals(expected, s.sample(x, d, z, rr, grid), "seed " + seed + " at " + x + "," + d + "," + z);
+                        }
+                    }
+                }
+            }
+        }
+        // The fast paths must actually be used.
+        assertTrue(counts.getOrDefault(Region.ALL_VOID, 0) > 50, counts.toString());
+        assertTrue(counts.getOrDefault(Region.ALL_ROCK, 0) > 20, counts.toString());
+        assertTrue(counts.getOrDefault(Region.ALL_OUTSIDE, 0) > 20, counts.toString());
+    }
+
+    @Test
+    void cavesHollowAReasonableShareOfTheRock() {
+        AbyssShape s = shape(5L);
+        AbyssLocation l = s.location();
+        Random random = new Random(5);
+        int rock = 0;
+        int cave = 0;
+        for (int i = 0; i < 60_000; i++) {
+            double a = random.nextDouble() * Math.PI * 2;
+            double r = 1060 + random.nextDouble() * 330;
+            int x = l.centerX() + (int) (Math.cos(a) * r);
+            int z = l.centerZ() + (int) (Math.sin(a) * r);
+            Material m = s.sample(x, random.nextInt(2000), z);
+            if (m == Material.CAVE) {
+                cave++;
+            } else if (m == Material.ROCK) {
+                rock++;
+            }
+        }
+        double share = cave / (double) (cave + rock);
+        assertTrue(share > 0.03 && share < 0.25, "cave share " + share);
+    }
+
+    @Test
+    void continentsForceOceanAndIslandThenReturnToVanilla() {
+        for (long seed : SEEDS) {
+            AbyssShape s = shape(seed);
+            AbyssLocation l = s.location();
+            for (int angle = 0; angle < 360; angle += 5) {
+                double c = Math.cos(Math.toRadians(angle));
+                double n = Math.sin(Math.toRadians(angle));
+                for (double vanilla : new double[] {-1.0, -0.2, 0.0, 0.4, 1.0}) {
+                    assertTrue(s.continents(l.centerX() + c * 1150, l.centerZ() + n * 1150, vanilla) >= 0.18, "island");
+                    assertEquals(AbyssShape.DEEP_OCEAN, s.continents(l.centerX() + c * 1700, l.centerZ() + n * 1700, vanilla), 1e-9);
+                    assertEquals(AbyssShape.DEEP_OCEAN, s.continents(l.centerX() + c * 2200, l.centerZ() + n * 2200, vanilla), 1e-9);
+                    assertEquals(vanilla, s.continents(l.centerX() + c * 2800.5, l.centerZ() + n * 2800.5, vanilla), 1e-9);
+                }
+                // Continuous along the ray: no visible edge.
+                double previous = s.continents(l.centerX(), l.centerZ(), 0.6);
+                for (double r = 1; r < 3000; r += 1) {
+                    double v = s.continents(l.centerX() + c * r, l.centerZ() + n * r, 0.6);
+                    assertTrue(Math.abs(v - previous) < 0.02, "jump at r=" + r);
+                    previous = v;
+                }
+            }
+        }
+    }
+}

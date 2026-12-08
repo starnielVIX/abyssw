@@ -1,0 +1,298 @@
+package fr.abysse.worldgen.shape;
+
+/**
+ * The deterministic terrain function {@code f(seed, x, d, z)} of the Abyss.
+ *
+ * <p>Everything here works in global depth {@code d} (see {@code AbyssDepth}), never in Y, so
+ * that the same block is computed identically in every dimension segment that contains it.
+ * Pure Java: no Minecraft class is used, so it is unit-testable and thread-safe after
+ * construction.
+ */
+public final class AbyssShape {
+    /** What the Abyss is made of at one block. */
+    public enum Material {
+        /** Inside the central void. */
+        VOID,
+        /** Rock around the void. */
+        ROCK,
+        /** Air pocket inside the rock. */
+        CAVE,
+        /** Unbreakable wall closing the rock ring. */
+        SHELL,
+        /** Beyond the shell: not part of the Abyss. */
+        OUTSIDE
+    }
+
+    /** Result of classifying a whole box (typically a 16×16×16 section). */
+    public enum Region {
+        ALL_VOID,
+        ALL_ROCK,
+        ALL_OUTSIDE,
+        MIXED
+    }
+
+    /** Maximum distance (blocks) the wall noise moves the wall from the profile radius. */
+    public static final int WALL_AMPLITUDE = 22;
+    /** Minimum thickness of rock around the void. */
+    public static final int ROCK_THICKNESS = 400;
+    /** Thinnest shell; thicker where the profile slopes so that it never has holes. */
+    public static final int MIN_SHELL = 3;
+    /** No caves this close to the shell, so the outer rock stays closed. */
+    public static final int CAVE_FREE_NEAR_SHELL = 8;
+    /** Size of a cave grid cell: cave density is trilinear inside each cell. */
+    public static final int CAVE_CELL = 8;
+    /** A cell is a cave where the interpolated cave density is below this value. */
+    public static final double CAVE_THRESHOLD = -0.34;
+    /** Width of the moving average applied to the radius profile. */
+    public static final int PROFILE_SMOOTHING = 200;
+
+    /** Radius of the hole at the surface, before scaling. */
+    public static final double TOP_RADIUS = 1000.0;
+    /** Island ring: outer radius (before noise and scaling). */
+    public static final double ISLAND_OUTER = 1300.0;
+    public static final double ISLAND_OUTER_NOISE = 50.0;
+    /** The coast runs from this far inside the island edge... */
+    public static final double COAST_INNER = 60.0;
+    /** ...to this far outside it. */
+    public static final double COAST_OUTER = 90.0;
+    /** Deep ocean forced up to this radius... */
+    public static final double OCEAN_RADIUS = 2200.0;
+    /** ...then blended back to vanilla over this width. */
+    public static final double OCEAN_BLEND = 600.0;
+    /** Continentalness of the forced deep ocean. */
+    public static final double DEEP_OCEAN = -0.75;
+
+    private static final int PROFILE_MIN = -1000;
+    private static final int PROFILE_MAX = 21000;
+
+    private final AbyssLocation location;
+    private final double scale;
+    private final float[] radius;
+    private final byte[] shell;
+    private final AbyssNoise wallLarge;
+    private final AbyssNoise wallSmall;
+    private final AbyssNoise caveLarge;
+    private final AbyssNoise caveSmall;
+    private final AbyssNoise rimNoise;
+
+    /**
+     * @param abyssSeed seed derived from the world seed
+     * @param location  centre of the hole
+     * @param scale     multiplier applied to every horizontal radius (1 = 2,000-block hole)
+     */
+    public AbyssShape(long abyssSeed, AbyssLocation location, double scale) {
+        this.location = location;
+        this.scale = scale;
+        this.wallLarge = new AbyssNoise(AbyssNoise.mix(abyssSeed + 1));
+        this.wallSmall = new AbyssNoise(AbyssNoise.mix(abyssSeed + 2));
+        this.caveLarge = new AbyssNoise(AbyssNoise.mix(abyssSeed + 3));
+        this.caveSmall = new AbyssNoise(AbyssNoise.mix(abyssSeed + 4));
+        this.rimNoise = new AbyssNoise(AbyssNoise.mix(abyssSeed + 5));
+
+        int size = PROFILE_MAX - PROFILE_MIN + 1;
+        double[] prefix = new double[size + 1];
+        for (int i = 0; i < size; i++) {
+            prefix[i + 1] = prefix[i] + rawRadius(PROFILE_MIN + i);
+        }
+        int half = PROFILE_SMOOTHING / 2;
+        this.radius = new float[size];
+        for (int i = 0; i < size; i++) {
+            int lo = Math.max(0, i - half);
+            int hi = Math.min(size - 1, i + half);
+            radius[i] = (float) ((prefix[hi + 1] - prefix[lo]) / (hi - lo + 1) * scale);
+        }
+        this.shell = new byte[size];
+        for (int i = 0; i < size; i++) {
+            float here = radius[i];
+            float slope = Math.max(
+                    i > 0 ? Math.abs(here - radius[i - 1]) : 0f,
+                    i < size - 1 ? Math.abs(radius[i + 1] - here) : 0f);
+            shell[i] = (byte) Math.min(120, MIN_SHELL + (int) Math.ceil(slope));
+        }
+    }
+
+    public AbyssLocation location() {
+        return location;
+    }
+
+    public double scale() {
+        return scale;
+    }
+
+    /**
+     * Radius of the void before smoothing and scaling, from the design table. Below the bottom
+     * (d &gt; 20,000) the void is closed.
+     */
+    static double rawRadius(int d) {
+        if (d < 1350) {
+            return 1000;
+        } else if (d < 2600) {
+            return lerp((d - 1350) / 1250.0, 1000, 900);
+        } else if (d < 7000) {
+            return 700;
+        } else if (d < 12000) {
+            return lerp((d - 7000) / 5000.0, 700, 1000);
+        } else if (d < 12150) {
+            return lerp((d - 12000) / 150.0, 1000, 2000);
+        } else if (d < 12850) {
+            return 2000;
+        } else if (d < 13000) {
+            return lerp((d - 12850) / 150.0, 2000, 1200);
+        } else if (d < 15500) {
+            return 1200;
+        } else if (d <= 20000) {
+            return lerp((d - 15500) / 4500.0, 1200, 150);
+        }
+        return 0;
+    }
+
+    private static int profileIndex(int d) {
+        return Math.max(0, Math.min(PROFILE_MAX - PROFILE_MIN, d - PROFILE_MIN));
+    }
+
+    /** Smoothed, scaled radius of the void at depth {@code d}. */
+    public float voidRadius(int d) {
+        return radius[profileIndex(d)];
+    }
+
+    /** Inner radius of the shell at depth {@code d}: at least {@link #ROCK_THICKNESS} of rock behind the furthest wall. */
+    public float shellRadius(int d) {
+        return voidRadius(d) + WALL_AMPLITUDE + ROCK_THICKNESS;
+    }
+
+    public int shellThickness(int d) {
+        return shell[profileIndex(d)];
+    }
+
+    /** Distance beyond which nothing belongs to the Abyss, for any depth in [d0, d1]. */
+    public double outerRadius(int d0, int d1) {
+        double max = 0;
+        for (int d = d0; d <= d1; d++) {
+            max = Math.max(max, shellRadius(d) + shellThickness(d));
+        }
+        return max;
+    }
+
+    /** Wall displacement in [-1, 1] (multiply by {@link #WALL_AMPLITUDE}). */
+    public double wallNoise(int x, int d, int z) {
+        double v = 0.7 * wallLarge.sample(x / 90.0, d / 70.0, z / 90.0) + 0.3 * wallSmall.sample(x / 22.0, d / 18.0, z / 22.0);
+        return Math.max(-1.0, Math.min(1.0, v));
+    }
+
+    /** Raw cave density at a grid node. Caves where the interpolated value is below {@link #CAVE_THRESHOLD}. */
+    public double caveDensity(int x, int d, int z) {
+        return 0.65 * caveLarge.sample(x / 56.0, d / 36.0, z / 56.0) + 0.35 * caveSmall.sample(x / 20.0, d / 14.0, z / 20.0);
+    }
+
+    /** Cave density nodes covering a 16-wide chunk column between depths d0 and d1. */
+    public CaveGrid caveGrid(int chunkMinX, int chunkMinZ, int d0, int d1) {
+        return new CaveGrid(this, chunkMinX, chunkMinZ, d0, d1);
+    }
+
+    /** Material at one block. {@code r} must be {@code location().distance(x + 0.5, z + 0.5)}. */
+    public Material sample(int x, int d, int z, double r, CaveGrid grid) {
+        float voidRadius = voidRadius(d);
+        if (r < voidRadius - WALL_AMPLITUDE) {
+            return Material.VOID;
+        }
+        if (r < voidRadius + WALL_AMPLITUDE && r < voidRadius + WALL_AMPLITUDE * wallNoise(x, d, z)) {
+            return Material.VOID;
+        }
+        float shellRadius = voidRadius + WALL_AMPLITUDE + ROCK_THICKNESS;
+        if (r >= shellRadius) {
+            return r >= shellRadius + shellThickness(d) ? Material.OUTSIDE : Material.SHELL;
+        }
+        if (r < shellRadius - CAVE_FREE_NEAR_SHELL && grid.density(x, d, z) < CAVE_THRESHOLD) {
+            return Material.CAVE;
+        }
+        return Material.ROCK;
+    }
+
+    /** Convenience for tests and commands: material at one block, building a one-off grid. */
+    public Material sample(int x, int d, int z) {
+        CaveGrid grid = caveGrid(Math.floorDiv(x, 16) * 16, Math.floorDiv(z, 16) * 16, d, d);
+        return sample(x, d, z, location.distance(x + 0.5, z + 0.5), grid);
+    }
+
+    /**
+     * Classifies the box [x0, x1] × [d0, d1] × [z0, z1] (block coordinates, inclusive). A result
+     * other than {@link Region#MIXED} is exact: every block of the box has that material.
+     */
+    public Region classify(int x0, int z0, int x1, int z1, int d0, int d1, CaveGrid grid) {
+        // Block centres are at +0.5: use them so that the bounds match sample().
+        double rMin = location.minDistance(x0 + 0.5, z0 + 0.5, x1 + 0.5, z1 + 0.5);
+        double rMax = location.maxDistance(x0 + 0.5, z0 + 0.5, x1 + 0.5, z1 + 0.5);
+        float voidMin = Float.MAX_VALUE;
+        float voidMax = -Float.MAX_VALUE;
+        double outerMax = 0;
+        for (int d = d0; d <= d1; d++) {
+            float v = voidRadius(d);
+            voidMin = Math.min(voidMin, v);
+            voidMax = Math.max(voidMax, v);
+            outerMax = Math.max(outerMax, v + WALL_AMPLITUDE + ROCK_THICKNESS + shellThickness(d));
+        }
+        if (rMax < voidMin - WALL_AMPLITUDE) {
+            return Region.ALL_VOID;
+        }
+        if (rMin >= outerMax) {
+            return Region.ALL_OUTSIDE;
+        }
+        double shellMin = voidMin + WALL_AMPLITUDE + ROCK_THICKNESS;
+        if (rMin >= voidMax + WALL_AMPLITUDE && rMax < shellMin && grid.minDensity(x0, z0, x1, z1, d0, d1) >= CAVE_THRESHOLD) {
+            return Region.ALL_ROCK;
+        }
+        return Region.MIXED;
+    }
+
+    // ---------------------------------------------------------------- ocean and island ring
+
+    /** Outer radius of the island ring at the angle of (x, z). */
+    public double islandOuterRadius(double x, double z) {
+        double angle = Math.atan2(z - location.centerZ(), x - location.centerX());
+        double cx = Math.cos(angle);
+        double cz = Math.sin(angle);
+        double n = 0.7 * rimNoise.sample(cx * 3.0, cz * 3.0, 0.5) + 0.3 * rimNoise.sample(cx * 9.0 + 40.0, cz * 9.0, 7.5);
+        return (ISLAND_OUTER + ISLAND_OUTER_NOISE * Math.max(-1.0, Math.min(1.0, n))) * scale;
+    }
+
+    /**
+     * Continentalness around the Abyss: island ring, then deep ocean up to {@link #OCEAN_RADIUS},
+     * then a smooth return to the vanilla value. Exactly {@code vanilla} further away.
+     */
+    public double continents(double x, double z, double vanilla) {
+        double r = location.distance(x, z);
+        double oceanEnd = (OCEAN_RADIUS + OCEAN_BLEND) * scale;
+        if (r >= oceanEnd) {
+            return vanilla;
+        }
+        double ocean = DEEP_OCEAN;
+        if (r > OCEAN_RADIUS * scale) {
+            ocean = lerp(smoothstep((r - OCEAN_RADIUS * scale) / (OCEAN_BLEND * scale)), DEEP_OCEAN, vanilla);
+        }
+        double outer = islandOuterRadius(x, z);
+        double coastStart = outer - COAST_INNER * scale;
+        double coastEnd = outer + COAST_OUTER * scale;
+        if (r >= coastEnd) {
+            return ocean;
+        }
+        double island = Math.max(0.18, Math.min(0.5, 0.3 + 0.15 * vanilla));
+        if (r <= coastStart) {
+            return island;
+        }
+        return lerp(smoothstep((r - coastStart) / (coastEnd - coastStart)), island, ocean);
+    }
+
+    /** Radius beyond which {@link #continents} returns the vanilla value. */
+    public double continentsInfluenceRadius() {
+        return (OCEAN_RADIUS + OCEAN_BLEND) * scale;
+    }
+
+    static double lerp(double t, double a, double b) {
+        return a + t * (b - a);
+    }
+
+    static double smoothstep(double t) {
+        t = Math.max(0.0, Math.min(1.0, t));
+        return t * t * (3.0 - 2.0 * t);
+    }
+}
