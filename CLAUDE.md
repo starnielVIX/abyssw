@@ -86,7 +86,7 @@ Golden rule: **all gameplay reasons in global depth `d` (0 → 20,000)**, never 
 ## Progress
 | Phase | Status |
 |---|---|
-| 0 Project, versions, CLAUDE.md | ✅ build OK, 9 unit tests, client starts with the mod + GeckoLib |
+| 0 Project, versions, CLAUDE.md | ✅ build OK, 9 unit tests, client and dedicated server start with the mod + GeckoLib |
 | 1 Hole, forced ocean, ring island | — |
 | 2 Segments and transitions | — |
 | 3 Routes, camps, deadly shaft, flight blocked, pressure | — |
