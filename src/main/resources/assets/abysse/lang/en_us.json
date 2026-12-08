@@ -15,5 +15,6 @@
   "abysse.configuration.distance": "Distance from the origin",
   "abysse.configuration.fixedX": "Fixed centre X",
   "abysse.configuration.fixedZ": "Fixed centre Z",
-  "abysse.configuration.holeRadius": "Hole radius"
+  "abysse.configuration.holeRadius": "Hole radius",
+  "commands.abysse.bench": "%s: %s fresh chunks, %s ms per chunk (wall-clock, light included)"
 }

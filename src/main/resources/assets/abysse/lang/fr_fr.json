@@ -15,5 +15,6 @@
   "abysse.configuration.distance": "Distance depuis l'origine",
   "abysse.configuration.fixedX": "X du centre fixe",
   "abysse.configuration.fixedZ": "Z du centre fixe",
-  "abysse.configuration.holeRadius": "Rayon du trou"
+  "abysse.configuration.holeRadius": "Rayon du trou",
+  "commands.abysse.bench": "%s : %s chunks neufs, %s ms par chunk (temps réel, éclairage compris)"
 }

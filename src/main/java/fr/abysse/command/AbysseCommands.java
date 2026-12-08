@@ -46,6 +46,7 @@ public final class AbysseCommands {
                 .then(Commands.literal("locate").executes(AbysseCommands::locate))
                 .then(Commands.literal("survey").executes(AbysseCommands::survey))
                 .then(Commands.literal("map").executes(AbysseCommands::map))
+                .then(Commands.literal("bench").executes(AbysseCommands::bench))
                 .then(Commands.literal("genstats")
                         .executes(AbysseCommands::genstats)
                         .then(Commands.literal("reset").executes(c -> {
@@ -86,7 +87,8 @@ public final class AbysseCommands {
         double rimRadius = world.shape().voidRadius(0) + 120 * world.shape().scale();
         int rimX = (int) Math.floor(location.centerX() + Math.cos(toOrigin) * rimRadius);
         int rimZ = (int) Math.floor(location.centerZ() + Math.sin(toOrigin) * rimRadius);
-        int rimY = overworld.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, rimX, rimZ) + 1;
+        // getHeight reads loaded chunks only: generate the chunk first.
+        int rimY = overworld.getChunk(rimX >> 4, rimZ >> 4).getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, rimX & 15, rimZ & 15) + 2;
         int distance = (int) Math.round(Math.hypot(source.getPosition().x - location.centerX(), source.getPosition().z - location.centerZ()));
         source.sendSuccess(() -> Component.translatable(
                 "commands.abysse.locate.success",
@@ -200,6 +202,51 @@ public final class AbysseCommands {
         int ok = passed;
         source.sendSuccess(() -> Component.translatable("commands.abysse.survey.result", ok, total), false);
         return passed == total ? 1 : 0;
+    }
+
+    /**
+     * Generates fresh 8×8-chunk areas (full status, light included) in the hole, on the wall, in
+     * the rock ring and far away in vanilla terrain, and reports the wall-clock time per chunk.
+     */
+    private static int bench(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        AbyssWorld world = abyss(source);
+        if (world == null) {
+            return 0;
+        }
+        ServerLevel level = source.getServer().overworld();
+        AbyssShape shape = world.shape();
+        AbyssLocation location = world.location();
+        double angle = (System.nanoTime() % 3600) / 3600.0 * Math.PI * 2;
+        double cos = Math.cos(angle);
+        double sin = Math.sin(angle);
+        String[] names = {"hole", "wall", "rock", "vanilla"};
+        double[] radii = {shape.voidRadius(0) * 0.5, shape.voidRadius(0), shape.voidRadius(0) + 200 * shape.scale(), 0};
+        int size = 8;
+        for (int i = 0; i < names.length; i++) {
+            int cx;
+            int cz;
+            if (i == 3) {
+                // Opposite side of the world origin, far from the Abyss.
+                cx = (int) Math.floor(-location.centerX() + cos * 8000) >> 4;
+                cz = (int) Math.floor(-location.centerZ() + sin * 8000) >> 4;
+            } else {
+                cx = (int) Math.floor(location.centerX() + cos * radii[i]) >> 4;
+                cz = (int) Math.floor(location.centerZ() + sin * radii[i]) >> 4;
+            }
+            long start = System.nanoTime();
+            for (int dx = 0; dx < size; dx++) {
+                for (int dz = 0; dz < size; dz++) {
+                    level.getChunk(cx - size / 2 + dx, cz - size / 2 + dz);
+                }
+            }
+            double perChunk = (System.nanoTime() - start) / 1e6 / (size * size);
+            String name = names[i];
+            String value = String.format(Locale.ROOT, "%.1f", perChunk);
+            source.sendSuccess(() -> Component.translatable("commands.abysse.bench", name, size * size, value), false);
+            Abysse.LOGGER.info("Abyss bench (seed {}): {} {} ms/chunk", level.getSeed(), name, value);
+        }
+        return 1;
     }
 
     /** Writes a biome map of the surroundings of the Abyss (1 pixel = 16 blocks) to the world folder. */
