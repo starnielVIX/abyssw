@@ -54,6 +54,11 @@ neoForge {
     runs {
         client {
             client()
+            jvmArgument '-Xmx4G'
+            // Optional: join a server straight away, e.g. ./gradlew runClient -PjoinServer=localhost
+            if (project.hasProperty('joinServer')) {
+                programArguments.addAll '--quickPlayMultiplayer', project.property('joinServer').toString()
+            }
             // Comma-separated list of namespaces to load gametests from. Empty = all namespaces.
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
