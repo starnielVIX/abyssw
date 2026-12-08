@@ -67,6 +67,12 @@ fr.abysse
 │   └── AbyssMistScreen     plain mist-coloured loading screen between consecutive segments
 ├── command/AbysseCommands   /abysse locate|survey|map|bench|genstats|tp|info|seams (op level 2)
 ├── config/AbysseConfig      STARTUP config: centre mode/distance/fixed X,Z, hole radius
+├── descent              rules of the descent (phase 3)
+│   ├── AbyssZone       where the rules apply: segments + overworld below sea level inside the shell
+│   ├── AbyssFlight     no elytra/slow falling/levitation/pearl/chorus/knockback/riptide/flying mount;
+│   │                   NeoForge GLIDING_FLIGHT + CREATIVE_FLIGHT forced off (synced ⇒ client agrees)
+│   ├── FreeFall        PURE JAVA free-fall state machine (40 safe, gusts to 120, predator ≤ 180)
+│   └── AbyssShaft      applies FreeFall: gust push + wall damage, darkness + sounds, kill, impact
 ├── depth                PURE JAVA (no MC classes except AbyssDimensions)
 │   ├── AbyssSegment    the 6 vertical slices (overworld + segment_1..5): min_y, height, d formula, thresholds
 │   ├── AbyssDepth      THE conversion (segment, Y) ↔ d; canonical segment; overlap zones;
@@ -161,13 +167,22 @@ Golden rule: **all gameplay reasons in global depth `d` (0 → 20,000)**, never 
 - Known limit (for phases 3/4): a nether portal built deep in the Abyss leads to the nether, and back
   to the overworld surface; phase 3 (flight and tricks blocked) / 4 (curse) must handle it.
 
+- Deadly shaft: beyond 40 blocks of free fall the impact always deals fall − 3 (custom damage types
+  that bypass armor and enchantments; water, slime, hay, cobwebs do not help: stillness for 3 ticks
+  counts as a landing). Gusts every 12–27 ticks push 0.9–1.6 b/t, towards the wall within 48 blocks
+  of it (3 damage if rock is within 2.5 blocks). Beyond 120 blocks: predator heard + darkness, then
+  death between 130 and 180 blocks (bypasses totems). The predator's model comes in phase 7.
+- Flight blocked = NeoForge flight attributes forced to 0, flying abilities cleared, slow falling and
+  levitation refused, pearl/chorus teleports cancelled (pearl also when it lands in the Abyss),
+  explosion knockback zeroed, riptide release cancelled, happy ghasts and gravity-less mounts dismounted.
+
 ## Progress
 | Phase | Status |
 |---|---|
 | 0 Project, versions, CLAUDE.md | ✅ build OK, 9 unit tests, client and dedicated server start with the mod + GeckoLib |
 | 1 Hole, forced ocean, ring island | ✅ 3 seeds 6/6 checks (see Phase 1 measurements); memory: keep -2032, ≥ 8 GB heap; awaiting user check in game |
 | 2 Segments and transitions | ✅ seams identical (0 differences on 5 × 1.1 M blocks), entities and players pass both ways; awaiting user check in game |
-| 3 Routes, camps, deadly shaft, flight blocked, pressure | — |
+| 3 Routes, camps, deadly shaft, flight blocked, pressure | 🚧 done: flight blocked, deadly shaft. Next: pressure, routes, camps |
 | 4 Curse and Narehate | — |
 | 5 Layers 1–4 | — |
 | 6 Layers 5–7, Ido Front, village | — |

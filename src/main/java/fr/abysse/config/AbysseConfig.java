@@ -1,6 +1,7 @@
 package fr.abysse.config;
 
 import fr.abysse.worldgen.shape.AbyssLocation;
+import java.util.List;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 /**
@@ -43,6 +44,28 @@ public final class AbysseConfig {
 
     static {
         BUILDER.pop();
+        BUILDER.comment("Rules of the descent. Creative and spectator players are never affected.").push("descent");
+    }
+
+    public static final ModConfigSpec.BooleanValue FLIGHT_ALLOWED = BUILDER
+            .comment("Allow elytra, slow falling, levitation, ender pearls, chorus fruit, wind charge knockback, riptide and flying mounts inside the Abyss.")
+            .define("flightAllowed", false);
+
+    public static final ModConfigSpec.BooleanValue PRESSURE_ENABLED = BUILDER
+            .comment("Abyssal pressure: each player may only descend so fast (see pressureReserve and pressureRecharge).")
+            .define("pressureEnabled", true);
+
+    public static final ModConfigSpec.DoubleValue PRESSURE_RESERVE = BUILDER
+            .comment("Metres of descent a player can make at once before the pressure catches up.")
+            .defineInRange("pressureReserve", 150.0, 10.0, 20000.0);
+
+    public static final ModConfigSpec.ConfigValue<List<? extends Double>> PRESSURE_RECHARGE = BUILDER
+            .comment("Recharge of the reserve in metres per minute, for layers 1 to 7.")
+            .defineList("pressureRecharge", List.of(15.0, 15.0, 30.0, 30.0, 10.0, 20.0, 24.0), () -> 15.0,
+                    value -> value instanceof Number number && number.doubleValue() > 0);
+
+    static {
+        BUILDER.pop();
     }
 
     public static final ModConfigSpec SPEC = BUILDER.build();
@@ -60,5 +83,15 @@ public final class AbysseConfig {
 
     public static double scale() {
         return HOLE_RADIUS.getAsInt() / 1000.0;
+    }
+
+    /** Pressure recharge (metres per minute) in layer {@code layerNumber} (1 to 7). */
+    public static double pressureRecharge(int layerNumber) {
+        List<? extends Double> values = PRESSURE_RECHARGE.get();
+        if (values.isEmpty()) {
+            return 15.0;
+        }
+        Object value = values.get(Math.min(values.size(), Math.max(1, layerNumber)) - 1);
+        return value instanceof Number number ? number.doubleValue() : 15.0;
     }
 }

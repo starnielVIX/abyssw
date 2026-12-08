@@ -32,5 +32,14 @@
   "commands.abysse.info.field.normal": "normal",
   "commands.abysse.seams.result": "%s / %s : %s différences (blocs ou biomes) sur %s blocs comparés",
   "commands.abysse.seams.ok": "Toutes les zones de chevauchement sont identiques des deux côtés (%s différence).",
-  "commands.abysse.seams.failed": "%s différences trouvées : la première de chaque raccord est dans le journal du serveur."
+  "commands.abysse.seams.failed": "%s différences trouvées : la première de chaque raccord est dans le journal du serveur.",
+  "abysse.flight.blocked": "L'Abysse t'attire vers le bas : rien ne vole ici.",
+  "death.attack.abysse.shaft_impact": "%1$s est tombé dans le puits de l'Abysse",
+  "death.attack.abysse.shaft_impact.player": "%1$s est tombé dans le puits de l'Abysse en fuyant %2$s",
+  "death.attack.abysse.gust": "%1$s a été projeté contre la paroi de l'Abysse par une rafale",
+  "death.attack.abysse.gust.player": "%1$s a été projeté contre la paroi de l'Abysse par une rafale en fuyant %2$s",
+  "death.attack.abysse.snatched": "%1$s a été emporté par un prédateur de l'Abysse",
+  "death.attack.abysse.snatched.player": "%1$s a été emporté par un prédateur de l'Abysse en fuyant %2$s",
+  "death.attack.abysse.pressure": "%1$s a été écrasé par la pression de l'Abysse",
+  "death.attack.abysse.pressure.player": "%1$s a été écrasé par la pression de l'Abysse en fuyant %2$s"
 }

@@ -32,5 +32,14 @@
   "commands.abysse.info.field.normal": "normal",
   "commands.abysse.seams.result": "%s / %s: %s differences (blocks or biomes) out of %s blocks compared",
   "commands.abysse.seams.ok": "All overlap zones are identical on both sides (%s differences).",
-  "commands.abysse.seams.failed": "%s differences found: see the server log for the first one of each seam."
+  "commands.abysse.seams.failed": "%s differences found: see the server log for the first one of each seam.",
+  "abysse.flight.blocked": "The Abyss pulls you down: nothing flies here.",
+  "death.attack.abysse.shaft_impact": "%1$s fell down the shaft of the Abyss",
+  "death.attack.abysse.shaft_impact.player": "%1$s fell down the shaft of the Abyss while fleeing %2$s",
+  "death.attack.abysse.gust": "%1$s was dashed against the wall of the Abyss by a gust",
+  "death.attack.abysse.gust.player": "%1$s was dashed against the wall of the Abyss by a gust while fleeing %2$s",
+  "death.attack.abysse.snatched": "%1$s was carried away by a predator of the Abyss",
+  "death.attack.abysse.snatched.player": "%1$s was carried away by a predator of the Abyss while fleeing %2$s",
+  "death.attack.abysse.pressure": "%1$s was crushed by the pressure of the Abyss",
+  "death.attack.abysse.pressure.player": "%1$s was crushed by the pressure of the Abyss while fleeing %2$s"
 }
