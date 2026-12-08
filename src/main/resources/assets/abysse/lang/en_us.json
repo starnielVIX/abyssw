@@ -45,5 +45,7 @@
   "abysse.pressure.empty": "The pressure of the Abyss catches up with you: slow down.",
   "commands.abysse.info.pressure": "Pressure: %s / %s m of descent left, refilling %s m/min; rules of the Abyss: %s",
   "commands.abysse.info.rules.on": "in force",
-  "commands.abysse.info.rules.off": "not here (or creative/spectator)"
+  "commands.abysse.info.rules.off": "not here (or creative/spectator)",
+  "abysse.camp.only": "The Abyss will not let you settle here: only a camp holds a resting place.",
+  "commands.abysse.trail.success": "On route %s at %s m: follow it down."
 }

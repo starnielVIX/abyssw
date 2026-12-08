@@ -5,6 +5,7 @@ import fr.abysse.depth.AbyssSegment;
 import fr.abysse.worldgen.AbyssChunkGenerator;
 import fr.abysse.worldgen.AbyssWorld;
 import fr.abysse.worldgen.shape.AbyssShape;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
@@ -56,6 +57,19 @@ public final class AbyssZone {
         int depth = (int) Math.floor(d);
         double r = shape.location().distance(x, z);
         return r < shape.shellRadius(depth) + shape.shellThickness(depth);
+    }
+
+    /** Whether the block lies in the room of a camp of the routes. */
+    public static boolean inCamp(ServerLevel level, BlockPos pos) {
+        AbyssSegment segment = AbyssDimensions.segmentOf(level.dimension());
+        AbyssWorld world = world(level.getServer());
+        if (segment == null || world == null) {
+            return false;
+        }
+        AbyssShape shape = world.shape();
+        int d = segment.toDepth(pos.getY());
+        double r = shape.location().distance(pos.getX() + 0.5, pos.getZ() + 0.5);
+        return shape.routes().inBand(d, r) && shape.routes().inCamp(pos.getX(), d, pos.getZ(), r, shape.angle(pos.getX(), pos.getZ()));
     }
 
     /** Players the rules apply to: not in creative or spectator mode, inside the zone. */

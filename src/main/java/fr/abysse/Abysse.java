@@ -3,6 +3,7 @@ package fr.abysse;
 import com.mojang.logging.LogUtils;
 import fr.abysse.command.AbysseCommands;
 import fr.abysse.config.AbysseConfig;
+import fr.abysse.descent.AbyssCamps;
 import fr.abysse.descent.AbyssFlight;
 import fr.abysse.descent.AbyssPressure;
 import fr.abysse.descent.AbyssShaft;
@@ -30,6 +31,7 @@ public final class Abysse {
         AbyssForceField.register();
         AbyssFlight.register();
         AbyssShaft.register();
+        AbyssCamps.register();
         AbyssPressure.register(modEventBus);
         NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, event -> AbysseCommands.register(event.getDispatcher()));
     }

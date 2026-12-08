@@ -16,6 +16,7 @@ import fr.abysse.worldgen.AbyssGenStats;
 import fr.abysse.worldgen.AbyssWorld;
 import fr.abysse.descent.AbyssPressure;
 import fr.abysse.descent.AbyssZone;
+import fr.abysse.worldgen.shape.AbyssRoutes;
 import fr.abysse.config.AbysseConfig;
 import net.minecraft.server.level.ServerPlayer;
 import fr.abysse.worldgen.shape.AbyssLocation;
@@ -64,6 +65,9 @@ public final class AbysseCommands {
                         .then(Commands.argument("depth", DoubleArgumentType.doubleArg(-200, AbyssDepth.MAX_DEPTH))
                                 .executes(c -> teleportToDepth(c, DoubleArgumentType.getDouble(c, "depth")))))
                 .then(Commands.literal("info").executes(AbysseCommands::info))
+                .then(Commands.literal("trail")
+                        .then(Commands.argument("route", IntegerArgumentType.integer(1, AbyssRoutes.COUNT))
+                                .executes(c -> trail(c, IntegerArgumentType.getInteger(c, "route") - 1))))
                 .then(Commands.literal("seams")
                         .executes(c -> seams(c, 2))
                         .then(Commands.argument("step", IntegerArgumentType.integer(1, 8))
@@ -342,6 +346,41 @@ public final class AbysseCommands {
         entity.teleport(new TeleportTransition(level, position, Vec3.ZERO, entity.getYRot(), entity.getXRot(), TeleportTransition.DO_NOTHING));
         String shown = String.format(Locale.ROOT, "%.0f", depth);
         source.sendSuccess(() -> Component.translatable("commands.abysse.tp.success", shown, segment.path()), true);
+        return 1;
+    }
+
+    /**
+     * Puts the executing entity on route {@code route} at its current depth (clamped to the
+     * routes), facing down the path.
+     */
+    private static int trail(CommandContext<CommandSourceStack> context, int route) throws CommandSyntaxException {
+        CommandSourceStack source = context.getSource();
+        Entity entity = source.getEntityOrException();
+        AbyssWorld world = abyss(source);
+        AbyssSegment current = AbyssDimensions.segmentOf(entity.level().dimension());
+        if (world == null || current == null) {
+            source.sendFailure(Component.translatable("commands.abysse.info.outside"));
+            return 0;
+        }
+        AbyssRoutes routes = world.shape().routes();
+        int depth = (int) Math.floor(current.toDepth(entity.getY()));
+        depth = Math.max(AbyssRoutes.START_DEPTH, Math.min(AbyssRoutes.END_DEPTH, depth));
+        AbyssSegment segment = current.containsDepth(depth) ? current : AbyssDepth.canonicalSegment(depth);
+        ServerLevel level = source.getServer().getLevel(AbyssDimensions.key(segment));
+        if (level == null) {
+            source.sendFailure(Component.translatable("commands.abysse.no_abyss"));
+            return 0;
+        }
+        double angle = routes.pathAngle(route, depth);
+        double radius = routes.pathRadius(route, depth);
+        double x = world.location().centerX() + Math.cos(angle) * radius;
+        double z = world.location().centerZ() + Math.sin(angle) * radius;
+        // Walking down the route means increasing the angle: face along (-sin, cos).
+        float yaw = (float) Math.toDegrees(Math.atan2(Math.sin(angle), Math.cos(angle)));
+        Vec3 position = new Vec3(Math.floor(x) + 0.5, segment.toY(depth), Math.floor(z) + 0.5);
+        entity.teleport(new TeleportTransition(level, position, Vec3.ZERO, yaw, 20.0F, TeleportTransition.DO_NOTHING));
+        int shown = depth;
+        source.sendSuccess(() -> Component.translatable("commands.abysse.trail.success", route + 1, shown), true);
         return 1;
     }
 

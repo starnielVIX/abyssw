@@ -65,7 +65,7 @@ fr.abysse
 ├── client
 │   ├── AbyssClientEffects  mist near seams (fog = f(d) only), sky dark disc kept in segments, fog colour
 │   └── AbyssMistScreen     plain mist-coloured loading screen between consecutive segments
-├── command/AbysseCommands   /abysse locate|survey|map|bench|genstats|tp|info|seams (op level 2)
+├── command/AbysseCommands   /abysse locate|survey|map|bench|genstats|tp|info|seams|trail <1-3> (op level 2)
 ├── config/AbysseConfig      STARTUP config: centre mode/distance/fixed X,Z, hole radius
 ├── descent              rules of the descent (phase 3)
 │   ├── AbyssZone       where the rules apply: segments + overworld below sea level inside the shell
@@ -74,7 +74,8 @@ fr.abysse
 │   ├── FreeFall        PURE JAVA free-fall state machine (40 safe, gusts to 120, predator ≤ 180)
 │   ├── AbyssShaft      applies FreeFall: gust push + wall damage, darkness + sounds, kill, impact
 │   ├── PressureReserve PURE JAVA reserve of metres of descent, refill per layer, overdraft damage
-│   └── AbyssPressure   attachment abysse:pressure (saved, full after respawn), slowness + darkness, damage
+│   ├── AbyssPressure   attachment abysse:pressure (saved, full after respawn), slowness + darkness, damage
+│   └── AbyssCamps      PlayerSetSpawnEvent: in the Abyss a spawn point only holds inside a camp
 ├── depth                PURE JAVA (no MC classes except AbyssDimensions)
 │   ├── AbyssSegment    the 6 vertical slices (overworld + segment_1..5): min_y, height, d formula, thresholds
 │   ├── AbyssDepth      THE conversion (segment, Y) ↔ d; canonical segment; overlap zones;
@@ -94,6 +95,8 @@ fr.abysse
     │   │                     400 rock + bedrock shell, caves, bedrock floor d ≥ 19998,
     │   │                     island/ocean continentalness,
     │   │                     classify(box) → ALL_VOID / ALL_ROCK / ALL_OUTSIDE / MIXED (exact)
+    │   ├── AbyssRoutes       3 spiral routes (shared Θ(d), 120° apart ⇒ never cross, never climb),
+    │   │                     per-layer style table, dead ends, gaps, camps every 400 m; Part at a block
     │   ├── CaveGrid          cave density on an 8-block grid aligned on global d (trilinear ⇒ exact min per box)
     │   └── AbyssWaterfalls   10 closed waterfalls (alcove spring → falling column → basin)
     ├── AbyssWorld            per-world bundle (shape + waterfalls), seed = fromHashOf("abysse:abyss")
@@ -181,6 +184,14 @@ Golden rule: **all gameplay reasons in global depth `d` (0 → 20,000)**, never 
   Darkness pulses (the "blurred vision"). Descending while empty: a hit every second, 2 HP + 2 HP per
   8 m of overdraft (overdraft capped at the reserve size). Unit test: route-pace walkers never reach
   empty, a ladder (180 m/min) dies within a few hundred metres.
+- Routes: all share Θ(d) = ∫ m(d)/(g(d)·R(d)), m = 1 ± 0.35 spline (knots every 64 m), so they are a
+  3-start thread that never crosses and never climbs. Style per layer (grade from the route-length
+  table, width 5/3/2/3/3/3/2, low wall in layer 1, gaps of 0/1/2/2/1/1/2 blocks, dead ends ≤ 9 m in
+  layers 1–2, 12–40 m below), blended over 60 m at layer boundaries. Radial offset spline: negative =
+  corbelled ledge over the void, positive = tunnel in the rock. Trailhead at d = -24 (in the island);
+  end at d = 19,997. Camps every 400 m per route (staggered 133 m between routes, moved out of
+  overlap zones): 11 × 7 × 4 alcove, 2 lanterns, a workbench. Waterfalls keep 30 blocks from routes.
+  In vanilla rows the whole route band seals fluids (no aquifer leaks onto a path).
 
 ## Progress
 | Phase | Status |
@@ -188,7 +199,7 @@ Golden rule: **all gameplay reasons in global depth `d` (0 → 20,000)**, never 
 | 0 Project, versions, CLAUDE.md | ✅ build OK, 9 unit tests, client and dedicated server start with the mod + GeckoLib |
 | 1 Hole, forced ocean, ring island | ✅ 3 seeds 6/6 checks (see Phase 1 measurements); memory: keep -2032, ≥ 8 GB heap; awaiting user check in game |
 | 2 Segments and transitions | ✅ seams identical (0 differences on 5 × 1.1 M blocks), entities and players pass both ways; awaiting user check in game |
-| 3 Routes, camps, deadly shaft, flight blocked, pressure | 🚧 done: flight blocked, deadly shaft, pressure. Next: routes, camps, walk-down test |
+| 3 Routes, camps, deadly shaft, flight blocked, pressure | 🚧 done: flight blocked, deadly shaft, pressure, routes + camps (walk test OK on 2 seeds). Missing: climbing walls, roots, ruins, dangerous shortcuts; in-game check and generation timing with routes |
 | 4 Curse and Narehate | — |
 | 5 Layers 1–4 | — |
 | 6 Layers 5–7, Ido Front, village | — |
