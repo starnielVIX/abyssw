@@ -116,13 +116,15 @@ Golden rule: **all gameplay reasons in global depth `d` (0 → 20,000)**, never 
 - No vanilla structure starts within outerRadius + 256 blocks of the centre. Known limit: a stronghold
   of the first ring that would start there is skipped (eyes of ender then lead to the next one).
 - Biomes are only sampled between Y -64 and 319; sections below copy the lowest row (6× less work).
+- Mixed sections are split into 4×4×4 sub-boxes classified exactly before any per-block sampling
+  (wall chunks: about -20 % generation time).
 - Phase 6 will add the closed floor of layer 5 (d ≈ 13,000); the profile already follows the table.
 
 ## Progress
 | Phase | Status |
 |---|---|
 | 0 Project, versions, CLAUDE.md | ✅ build OK, 9 unit tests, client and dedicated server start with the mod + GeckoLib |
-| 1 Hole, forced ocean, ring island | — |
+| 1 Hole, forced ocean, ring island | ✅ 3 seeds 6/6 checks (see Phase 1 measurements); awaiting user check in game + decision on overworld depth memory |
 | 2 Segments and transitions | — |
 | 3 Routes, camps, deadly shaft, flight blocked, pressure | — |
 | 4 Curse and Narehate | — |
@@ -132,15 +134,21 @@ Golden rule: **all gameplay reasons in global depth `d` (0 → 20,000)**, never 
 | 8 Relics, whistles, gear, Orth | — |
 | 9 Balancing, release | — |
 
-## Phase 1 plan (proposed, awaiting approval)
-APIs checked in 26.3 sources:
-- `DensityFunction` (package `levelgen.densityfunction`) is now *compiled*: `compileSampler(CompileContext)`, `rewriteChildren`, `range()`, `domainAxes()`, `codec()`. Seeded randomness via `CompileContext#createRandom(Identifier)`. Types registered in `Registries.DENSITY_FUNCTION_TYPE`.
-- `NoiseBasedChunkGenerator#buildTerrain` clamps noise to `noiseSettings().clampToHeightAccessor(...)`: with dimension_type `min_y=-2032` but noise settings kept at `-64`, everything below Y -64 stays empty (single-value air sections).
-- `RandomState#seed()` gives the world seed inside the generator.
-
-Steps:
-1. `AbyssLocation`: centre = 4000 blocks from (0,0), angle from the seed (`RandomState#seed()` hashed) or the config. The same pure function is used by the density function and the generator.
-2. Density function type `abysse:abyss_continents` wrapping the vanilla noise; override `data/minecraft/worldgen/density_function/overworld/continents.json`. Ocean -0.75 up to 2200 blocks (600-block smoothstep), ring island (r 1000 → 1250..1350 with noise) pushed to inland values. Terrain and biomes follow, since the climate sampler reads the same router.
-3. Override `dimension_type/overworld.json`: `min_y -2032`, `height 2352` (noise settings unchanged).
-4. Chunk generator `abysse:abyss_noise` (extends `NoiseBasedChunkGenerator`), set on the overworld through the `normal` world preset. Outside the zone: pure vanilla. In the zone: no bedrock, rock from -2032 to -64 around the void, void radius R(d) from `AbyssShape` (shared `f`), section classification (empty/full/mixed), direct `LevelChunkSection#setBlockState`, fluids replaced by rock next to the void, no structures (`createStructures` skipped).
-5. `/abysse locate`, then a benchmark (ms/chunk) and checks on 3 seeds.
+## Phase 1 measurements (2026-12-08, cloud container, dedicated server, 8 GB heap)
+Campaign: fresh world per seed, `/abysse locate`, `map`, `bench`, `survey`, `genstats`, then `jmap`.
+| Seed | Centre | survey | extra time per Abyss chunk (genstats, avg / max) | bench wall-clock ms/chunk hole / wall / rock / vanilla |
+|---|---|---|---|---|
+| 42 | (2768, 2888) | 6/6 | 9.5 / 306 ms | 100 / 123 / 79 / 64 |
+| 123456789 | (1169, 3825) | 6/6 | 5.7 / 123 ms | 65 / 102 / 68 / 42 |
+| -987654321 | (-3159, -2454) | 6/6 | 8.1 / 128 ms | 52 / 105 / 72 / 70 |
+- The Abyss code itself adds 6–10 ms on average to a vanilla chunk. The bench is wall-clock on a
+  shared container (vanilla varies 42–70 ms between runs): treat it as an order of magnitude.
+- Survey details: void open 319 → -2032 24/24; rock 163–166/168 (the rest are caves); bedrock shell
+  168/168; island above sea level 7/8 (one probe lands in a river); ocean water 16/16; ocean biomes 16/16.
+- **Memory (open issue)**: the overworld is 147 sections tall. An empty `LevelChunkSection` costs
+  ≈ 450 bytes (two `PalettedContainer`s, each with a lock and a `ThreadingDetector`), so a chunk costs
+  ≈ 66 KB instead of ≈ 11 KB in vanilla, **everywhere in the world**, not only near the Abyss.
+  After the survey ≈ 3.7 M sections were alive (24,000 proto-chunks kept by the chunk system),
+  heap 2.5–6.4 GB. With the default 4 GB heap the server ran out of memory once. Options to discuss
+  with the user: keep it and require ≥ 8 GB; make the overworld shallower (moves segment 1 up);
+  or a mixin that shares one immutable empty section (risky).
