@@ -124,7 +124,7 @@ Golden rule: **all gameplay reasons in global depth `d` (0 → 20,000)**, never 
 | Phase | Status |
 |---|---|
 | 0 Project, versions, CLAUDE.md | ✅ build OK, 9 unit tests, client and dedicated server start with the mod + GeckoLib |
-| 1 Hole, forced ocean, ring island | ✅ 3 seeds 6/6 checks (see Phase 1 measurements); awaiting user check in game + decision on overworld depth memory |
+| 1 Hole, forced ocean, ring island | ✅ 3 seeds 6/6 checks (see Phase 1 measurements); memory: keep -2032, ≥ 8 GB heap; awaiting user check in game |
 | 2 Segments and transitions | — |
 | 3 Routes, camps, deadly shaft, flight blocked, pressure | — |
 | 4 Curse and Narehate | — |
@@ -149,6 +149,6 @@ Campaign: fresh world per seed, `/abysse locate`, `map`, `bench`, `survey`, `gen
   ≈ 450 bytes (two `PalettedContainer`s, each with a lock and a `ThreadingDetector`), so a chunk costs
   ≈ 66 KB instead of ≈ 11 KB in vanilla, **everywhere in the world**, not only near the Abyss.
   After the survey ≈ 3.7 M sections were alive (24,000 proto-chunks kept by the chunk system),
-  heap 2.5–6.4 GB. With the default 4 GB heap the server ran out of memory once. Options to discuss
-  with the user: keep it and require ≥ 8 GB; make the overworld shallower (moves segment 1 up);
-  or a mixin that shares one immutable empty section (risky).
+  heap 2.5–6.4 GB. With the default 4 GB heap the server ran out of memory once.
+  **Decision (user, 2026-12-08)**: keep min_y -2032 and require more memory: ≥ 8 GB for a dedicated
+  server, 10–12 GB in solo (client + integrated server share the heap). To state in the README at release.
