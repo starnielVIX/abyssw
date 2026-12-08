@@ -41,5 +41,9 @@
   "death.attack.abysse.snatched": "%1$s a été emporté par un prédateur de l'Abysse",
   "death.attack.abysse.snatched.player": "%1$s a été emporté par un prédateur de l'Abysse en fuyant %2$s",
   "death.attack.abysse.pressure": "%1$s a été écrasé par la pression de l'Abysse",
-  "death.attack.abysse.pressure.player": "%1$s a été écrasé par la pression de l'Abysse en fuyant %2$s"
+  "death.attack.abysse.pressure.player": "%1$s a été écrasé par la pression de l'Abysse en fuyant %2$s",
+  "abysse.pressure.empty": "La pression de l'Abysse te rattrape : ralentis.",
+  "commands.abysse.info.pressure": "Pression : %s / %s m de descente en réserve, recharge de %s m/min ; règles de l'Abysse : %s",
+  "commands.abysse.info.rules.on": "actives",
+  "commands.abysse.info.rules.off": "pas ici (ou créatif/spectateur)"
 }

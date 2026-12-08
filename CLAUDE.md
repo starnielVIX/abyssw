@@ -72,7 +72,9 @@ fr.abysse
 │   ├── AbyssFlight     no elytra/slow falling/levitation/pearl/chorus/knockback/riptide/flying mount;
 │   │                   NeoForge GLIDING_FLIGHT + CREATIVE_FLIGHT forced off (synced ⇒ client agrees)
 │   ├── FreeFall        PURE JAVA free-fall state machine (40 safe, gusts to 120, predator ≤ 180)
-│   └── AbyssShaft      applies FreeFall: gust push + wall damage, darkness + sounds, kill, impact
+│   ├── AbyssShaft      applies FreeFall: gust push + wall damage, darkness + sounds, kill, impact
+│   ├── PressureReserve PURE JAVA reserve of metres of descent, refill per layer, overdraft damage
+│   └── AbyssPressure   attachment abysse:pressure (saved, full after respawn), slowness + darkness, damage
 ├── depth                PURE JAVA (no MC classes except AbyssDimensions)
 │   ├── AbyssSegment    the 6 vertical slices (overworld + segment_1..5): min_y, height, d formula, thresholds
 │   ├── AbyssDepth      THE conversion (segment, Y) ↔ d; canonical segment; overlap zones;
@@ -175,6 +177,10 @@ Golden rule: **all gameplay reasons in global depth `d` (0 → 20,000)**, never 
 - Flight blocked = NeoForge flight attributes forced to 0, flying abilities cleared, slow falling and
   levitation refused, pearl/chorus teleports cancelled (pearl also when it lands in the Abyss),
   explosion knockback zeroed, riptide release cancelled, happy ghasts and gravity-less mounts dismounted.
+- Pressure: reserve 150 m, refill 15/15/30/30/10/20/24 m/min (config `descent`). Empty: Slowness II +
+  Darkness pulses (the "blurred vision"). Descending while empty: a hit every second, 2 HP + 2 HP per
+  8 m of overdraft (overdraft capped at the reserve size). Unit test: route-pace walkers never reach
+  empty, a ladder (180 m/min) dies within a few hundred metres.
 
 ## Progress
 | Phase | Status |
@@ -182,7 +188,7 @@ Golden rule: **all gameplay reasons in global depth `d` (0 → 20,000)**, never 
 | 0 Project, versions, CLAUDE.md | ✅ build OK, 9 unit tests, client and dedicated server start with the mod + GeckoLib |
 | 1 Hole, forced ocean, ring island | ✅ 3 seeds 6/6 checks (see Phase 1 measurements); memory: keep -2032, ≥ 8 GB heap; awaiting user check in game |
 | 2 Segments and transitions | ✅ seams identical (0 differences on 5 × 1.1 M blocks), entities and players pass both ways; awaiting user check in game |
-| 3 Routes, camps, deadly shaft, flight blocked, pressure | 🚧 done: flight blocked, deadly shaft. Next: pressure, routes, camps |
+| 3 Routes, camps, deadly shaft, flight blocked, pressure | 🚧 done: flight blocked, deadly shaft, pressure. Next: routes, camps, walk-down test |
 | 4 Curse and Narehate | — |
 | 5 Layers 1–4 | — |
 | 6 Layers 5–7, Ido Front, village | — |

@@ -41,5 +41,9 @@
   "death.attack.abysse.snatched": "%1$s was carried away by a predator of the Abyss",
   "death.attack.abysse.snatched.player": "%1$s was carried away by a predator of the Abyss while fleeing %2$s",
   "death.attack.abysse.pressure": "%1$s was crushed by the pressure of the Abyss",
-  "death.attack.abysse.pressure.player": "%1$s was crushed by the pressure of the Abyss while fleeing %2$s"
+  "death.attack.abysse.pressure.player": "%1$s was crushed by the pressure of the Abyss while fleeing %2$s",
+  "abysse.pressure.empty": "The pressure of the Abyss catches up with you: slow down.",
+  "commands.abysse.info.pressure": "Pressure: %s / %s m of descent left, refilling %s m/min; rules of the Abyss: %s",
+  "commands.abysse.info.rules.on": "in force",
+  "commands.abysse.info.rules.off": "not here (or creative/spectator)"
 }

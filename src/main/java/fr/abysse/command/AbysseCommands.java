@@ -14,6 +14,10 @@ import fr.abysse.transition.AbyssForceField;
 import fr.abysse.worldgen.AbyssChunkGenerator;
 import fr.abysse.worldgen.AbyssGenStats;
 import fr.abysse.worldgen.AbyssWorld;
+import fr.abysse.descent.AbyssPressure;
+import fr.abysse.descent.AbyssZone;
+import fr.abysse.config.AbysseConfig;
+import net.minecraft.server.level.ServerPlayer;
 import fr.abysse.worldgen.shape.AbyssLocation;
 import fr.abysse.worldgen.shape.AbyssShape;
 import java.awt.image.BufferedImage;
@@ -356,6 +360,13 @@ public final class AbysseCommands {
                 ? "commands.abysse.info.field.dense" : "commands.abysse.info.field.normal");
         source.sendSuccess(() -> Component.translatable("commands.abysse.info",
                 shown, layer.number(), Component.translatable(layer.translationKey()), segment.path(), field), false);
+        if (source.getEntity() instanceof ServerPlayer player) {
+            String reserve = String.format(Locale.ROOT, "%.0f", AbyssPressure.of(player).reserve());
+            String capacity = String.format(Locale.ROOT, "%.0f", AbyssPressure.capacity());
+            String recharge = String.format(Locale.ROOT, "%.0f", AbysseConfig.pressureRecharge(layer.number()));
+            Component rules = Component.translatable(AbyssZone.appliesTo(player) ? "commands.abysse.info.rules.on" : "commands.abysse.info.rules.off");
+            source.sendSuccess(() -> Component.translatable("commands.abysse.info.pressure", reserve, capacity, recharge, rules), false);
+        }
         return (int) Math.round(depth);
     }
 
