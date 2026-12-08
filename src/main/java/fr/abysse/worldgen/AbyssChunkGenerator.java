@@ -254,7 +254,14 @@ public class AbyssChunkGenerator extends NoiseBasedChunkGenerator {
         }
     }
 
-    /** Block-by-block shaping of a mixed section. Returns whether vanilla blocks were removed. */
+    /** Side of the sub-boxes a mixed section is split into before shaping block by block. */
+    private static final int SUB_BOX = 4;
+
+    /**
+     * Shaping of a mixed section. Each 4×4×4 sub-box is classified first (exactly, see
+     * {@link AbyssShape#classify}); only mixed sub-boxes, waterfalls and vanilla terrain are shaped
+     * block by block. Returns whether vanilla blocks were removed.
+     */
     private static boolean shapeSection(
             LevelChunkSection section,
             AbyssShape shape,
@@ -267,72 +274,121 @@ public class AbyssChunkGenerator extends NoiseBasedChunkGenerator {
             boolean vanilla,
             int floor) {
         boolean removed = false;
-        for (int ly = 0; ly < 16; ly++) {
-            int y = sectionMinY + ly;
-            int d = SEGMENT.toDepth(y);
-            float voidRadius = shape.voidRadius(d);
-            BlockState rock = y >= 0 ? STONE : DEEP_ROCK;
-            for (int lz = 0; lz < 16; lz++) {
-                int z = z0 + lz;
-                for (int lx = 0; lx < 16; lx++) {
-                    int x = x0 + lx;
-                    double r = distance[lz * 16 + lx];
-
-                    Part part = Part.NONE;
-                    boolean nearWaterfall = false;
-                    for (Waterfall waterfall : waterfalls) {
-                        Part p = waterfall.at(x, d, z);
-                        if (p != Part.NONE) {
-                            part = p;
-                            break;
-                        }
-                        nearWaterfall |= waterfall.intersects(x - 2, z - 2, x + 2, z + 2, d - 2, d + 2);
-                    }
-                    if (part != Part.NONE) {
-                        BlockState forced = switch (part) {
-                            case AIR -> AIR;
-                            case ROCK -> rock;
-                            case WATER_SOURCE -> WATER_SOURCE;
-                            case WATER_LIP -> WATER_LIP;
-                            case WATER_FALLING -> WATER_FALLING;
-                            case NONE -> throw new IllegalStateException();
-                        };
-                        if (section.getBlockState(lx, ly, lz) != forced) {
-                            section.setBlockState(lx, ly, lz, forced, false);
-                            removed = true;
+        for (int by = 0; by < 16; by += SUB_BOX) {
+            int dTop = SEGMENT.toDepth(sectionMinY + by + SUB_BOX - 1);
+            int dBottom = SEGMENT.toDepth(sectionMinY + by);
+            for (int bz = 0; bz < 16; bz += SUB_BOX) {
+                for (int bx = 0; bx < 16; bx += SUB_BOX) {
+                    Region region = waterfalls.isEmpty()
+                            ? shape.classify(x0 + bx, z0 + bz, x0 + bx + SUB_BOX - 1, z0 + bz + SUB_BOX - 1, dTop, dBottom, grid)
+                            : Region.MIXED;
+                    if (!vanilla && region != Region.MIXED) {
+                        // Below the floor the section starts empty: only rock has to be written.
+                        if (region == Region.ALL_ROCK) {
+                            fillBox(section, bx, by, bz, DEEP_ROCK);
                         }
                         continue;
                     }
-
-                    Material material = shape.sample(x, d, z, r, grid);
-                    if (vanilla) {
-                        BlockState current = section.getBlockState(lx, ly, lz);
-                        if (material == Material.VOID) {
-                            if (!current.isAir()) {
-                                section.setBlockState(lx, ly, lz, AIR, false);
-                                removed = true;
+                    if (vanilla && region == Region.ALL_OUTSIDE) {
+                        continue;
+                    }
+                    for (int ly = by; ly < by + SUB_BOX; ly++) {
+                        for (int lz = bz; lz < bz + SUB_BOX; lz++) {
+                            for (int lx = bx; lx < bx + SUB_BOX; lx++) {
+                                removed |= shapeBlock(section, shape, grid, waterfalls, distance[lz * 16 + lx],
+                                        x0, z0, sectionMinY, lx, ly, lz, vanilla, floor);
                             }
-                        } else if (y < floor + BEDROCK_ROWS && current.is(Blocks.BEDROCK)
-                                && (material == Material.ROCK || material == Material.CAVE)) {
-                            section.setBlockState(lx, ly, lz, DEEP_ROCK, false);
-                        } else if (!current.getFluidState().isEmpty()
-                                && (nearWaterfall || nearVoid(shape, x, d, z, r, voidRadius))) {
-                            section.setBlockState(lx, ly, lz, rock, false);
-                        }
-                    } else {
-                        BlockState placed = switch (material) {
-                            case ROCK -> DEEP_ROCK;
-                            case SHELL -> SHELL;
-                            case VOID, CAVE, OUTSIDE -> null;
-                        };
-                        if (placed != null) {
-                            section.setBlockState(lx, ly, lz, placed, false);
                         }
                     }
                 }
             }
         }
         return removed;
+    }
+
+    private static void fillBox(LevelChunkSection section, int bx, int by, int bz, BlockState state) {
+        for (int ly = by; ly < by + SUB_BOX; ly++) {
+            for (int lz = bz; lz < bz + SUB_BOX; lz++) {
+                for (int lx = bx; lx < bx + SUB_BOX; lx++) {
+                    section.setBlockState(lx, ly, lz, state, false);
+                }
+            }
+        }
+    }
+
+    /** Shapes one block of a mixed section. Returns whether a vanilla block was removed. */
+    private static boolean shapeBlock(
+            LevelChunkSection section,
+            AbyssShape shape,
+            CaveGrid grid,
+            List<Waterfall> waterfalls,
+            double r,
+            int x0,
+            int z0,
+            int sectionMinY,
+            int lx,
+            int ly,
+            int lz,
+            boolean vanilla,
+            int floor) {
+        int x = x0 + lx;
+        int y = sectionMinY + ly;
+        int z = z0 + lz;
+        int d = SEGMENT.toDepth(y);
+        BlockState rock = y >= 0 ? STONE : DEEP_ROCK;
+
+        Part part = Part.NONE;
+        boolean nearWaterfall = false;
+        for (Waterfall waterfall : waterfalls) {
+            Part p = waterfall.at(x, d, z);
+            if (p != Part.NONE) {
+                part = p;
+                break;
+            }
+            nearWaterfall |= waterfall.intersects(x - 2, z - 2, x + 2, z + 2, d - 2, d + 2);
+        }
+        if (part != Part.NONE) {
+            BlockState forced = switch (part) {
+                case AIR -> AIR;
+                case ROCK -> rock;
+                case WATER_SOURCE -> WATER_SOURCE;
+                case WATER_LIP -> WATER_LIP;
+                case WATER_FALLING -> WATER_FALLING;
+                case NONE -> throw new IllegalStateException();
+            };
+            if (section.getBlockState(lx, ly, lz) != forced) {
+                section.setBlockState(lx, ly, lz, forced, false);
+                return true;
+            }
+            return false;
+        }
+
+        Material material = shape.sample(x, d, z, r, grid);
+        if (vanilla) {
+            BlockState current = section.getBlockState(lx, ly, lz);
+            if (material == Material.VOID) {
+                if (!current.isAir()) {
+                    section.setBlockState(lx, ly, lz, AIR, false);
+                    return true;
+                }
+            } else if (y < floor + BEDROCK_ROWS && current.is(Blocks.BEDROCK)
+                    && (material == Material.ROCK || material == Material.CAVE)) {
+                section.setBlockState(lx, ly, lz, DEEP_ROCK, false);
+            } else if (!current.getFluidState().isEmpty()
+                    && (nearWaterfall || nearVoid(shape, x, d, z, r, shape.voidRadius(d)))) {
+                section.setBlockState(lx, ly, lz, rock, false);
+            }
+            return false;
+        }
+        BlockState placed = switch (material) {
+            case ROCK -> DEEP_ROCK;
+            case SHELL -> SHELL;
+            case VOID, CAVE, OUTSIDE -> null;
+        };
+        if (placed != null) {
+            section.setBlockState(lx, ly, lz, placed, false);
+        }
+        return false;
     }
 
     /** Whether a non-void block is within {@link #FLUID_SEAL_DISTANCE} of the void. */
