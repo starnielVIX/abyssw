@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.Holder;
+import net.minecraft.core.QuartPos;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.WorldGenRegion;
@@ -25,6 +26,8 @@ import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeManager;
+import net.minecraft.world.level.biome.BiomeResolver;
+import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -40,8 +43,11 @@ import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.blending.Blender;
+import net.minecraft.world.level.levelgen.densityfunction.DensityBufferPool;
+import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraft.util.Util;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -112,6 +118,46 @@ public class AbyssChunkGenerator extends NoiseBasedChunkGenerator {
     /** Lowest Y of vanilla terrain (the noise settings' floor, Y -64 in the overworld). */
     private int vanillaFloor() {
         return generatorSettings().value().noiseSettings().minY();
+    }
+
+    // ------------------------------------------------------------------------------- biomes
+
+    /**
+     * Vanilla samples the climate over the whole height of the chunk: with the overworld
+     * extended down to Y -2032 that is six times the vanilla work for every chunk of the world.
+     * Climate is only sampled over the vanilla range; sections below it take the biomes of the
+     * lowest vanilla row (identical results above the floor).
+     */
+    @Override
+    public CompletableFuture<ChunkAccess> createBiomes(RandomState randomState, Blender blender, StructureManager structureManager, ChunkAccess chunk) {
+        return CompletableFuture.supplyAsync(() -> {
+            fillBiomes(randomState, blender, chunk);
+            return chunk;
+        }, Util.backgroundExecutor().forName("createBiomes"));
+    }
+
+    private void fillBiomes(RandomState randomState, Blender blender, ChunkAccess chunk) {
+        DensityBufferPool bufferPool = randomState.acquireDensityBufferPool();
+        try {
+            Climate.Sampler sampler = randomState.createClimateSampler(SamplerContext.builder().enableCaches().useBufferArena(bufferPool).build());
+            ChunkPos pos = chunk.getPos();
+            int quartMinX = QuartPos.fromBlock(pos.getMinBlockX());
+            int quartMinZ = QuartPos.fromBlock(pos.getMinBlockZ());
+            int floor = Math.max(vanillaFloor(), chunk.getMinY());
+            int quartFloor = QuartPos.fromBlock(floor);
+            int quartHeight = QuartPos.fromBlock(chunk.getMaxY() + 1 - floor);
+            int quartTop = quartFloor + quartHeight - 1;
+            BiomeResolver resolver = decorateBiomeResolver(blender, chunk,
+                    getBiomeSource().createResolverForChunk(sampler, quartMinX, quartFloor, quartMinZ, QuartPos.fromBlock(16), quartHeight, QuartPos.fromBlock(16)));
+            BiomeResolver clamped = (quartX, quartY, quartZ) -> resolver.getNoiseBiome(quartX, Math.clamp(quartY, quartFloor, quartTop), quartZ);
+            LevelChunkSection[] sections = chunk.getSections();
+            for (int index = 0; index < sections.length; index++) {
+                int sectionY = chunk.getMinSectionY() + index;
+                sections[index].fillBiomesFromNoise(clamped, quartMinX, QuartPos.fromSection(sectionY), quartMinZ);
+            }
+        } finally {
+            randomState.releaseDensityBufferPool(bufferPool);
+        }
     }
 
     // ------------------------------------------------------------------------------ terrain

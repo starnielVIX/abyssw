@@ -58,11 +58,30 @@ Grep there before using any class.
 ```
 fr.abysse
 ├── Abysse              entry point (@Mod), registers everything
-├── AbysseClient        client entry point (@Mod dist = CLIENT)
-└── depth
-    ├── AbyssSegment    the 6 vertical slices (overworld + segment_1..5): min_y, height, d formula, thresholds
-    ├── AbyssDepth      THE conversion (segment, Y) ↔ d; canonical segment; overlap zones
-    └── AbyssDimensions AbyssSegment ↔ ResourceKey<Level>
+├── AbysseClient        client entry point (@Mod dist = CLIENT), config screen
+├── command/AbysseCommands   /abysse locate|survey|map|bench|genstats (op level 2)
+├── config/AbysseConfig      STARTUP config: centre mode/distance/fixed X,Z, hole radius
+├── depth
+│   ├── AbyssSegment    the 6 vertical slices (overworld + segment_1..5): min_y, height, d formula, thresholds
+│   ├── AbyssDepth      THE conversion (segment, Y) ↔ d; canonical segment; overlap zones
+│   └── AbyssDimensions AbyssSegment ↔ ResourceKey<Level>
+└── worldgen
+    ├── shape/          PURE JAVA terrain function f(seed, x, d, z): unit-tested, no MC classes
+    │   ├── AbyssNoise        seeded improved Perlin (SplitMix64 permutation)
+    │   ├── AbyssLocation     centre (seeded direction, 4000 blocks) + distance helpers
+    │   ├── AbyssShape        radius profile (200-block moving average), wall noise ±22,
+    │   │                     400 rock + bedrock shell, caves, island/ocean continentalness,
+    │   │                     classify(box) → ALL_VOID / ALL_ROCK / ALL_OUTSIDE / MIXED (exact)
+    │   ├── CaveGrid          cave density on an 8-block grid (trilinear ⇒ exact min per box)
+    │   └── AbyssWaterfalls   10 closed waterfalls (alcove spring → falling column → basin)
+    ├── AbyssWorld            per-world bundle (shape + waterfalls), seed = fromHashOf("abysse:abyss")
+    ├── AbyssContinentsFunction  density function type abysse:abyss_continents
+    ├── AbyssChunkGenerator   chunk generator type abysse:abyss_noise (extends NoiseBasedChunkGenerator)
+    ├── AbyssGenStats         timing for /abysse genstats
+    └── AbysseWorldgen        DeferredRegisters
+data/minecraft/…  overrides: dimension_type/overworld (min_y -2032, height 2352),
+                  worldgen/world_preset/{normal,large_biomes,amplified} → abysse:abyss_noise,
+                  worldgen/density_function/{overworld,overworld_large_biomes}/continents → wrapped
 ```
 Golden rule: **all gameplay reasons in global depth `d` (0 → 20,000)**, never in raw Y.
 
@@ -82,6 +101,22 @@ Golden rule: **all gameplay reasons in global depth `d` (0 → 20,000)**, never 
 - Canonical segment of a depth = the one an entity going *down* would be in (thresholds 2000, 5808, 9616, 13424, 17232). Used by `/abysse tp`.
 - Overlap zones (where block edits are forbidden) are exactly the 256 shared blocks: d 1841–2096, 5649–5904, 9457–9712, 13265–13520, 17073–17328.
 - Mod description translated through NeoForge's `neoforge.screen.mods.info.description.abysse` key.
+- Abyss seed: `RandomState` compile context `createRandom("abysse:abyss").nextLong()`; the generator
+  rebuilds the same value with `WorldgenRandom.Algorithm.*.newInstance(seed).forkPositional().fromHashOf(id)`.
+- Island ring: outer radius 1300 ± 50 (angular noise), continentalness 0.18–0.5 (always land),
+  coast smoothstep 150 blocks wide, deep ocean (-0.75) to 2200, back to vanilla at 2800.
+  Rivers may cross the island: where they reach the hole the fluid seal turns their end into rock.
+- Wall noise ±22 blocks; rock ring = 400 blocks behind the furthest wall position; shell = bedrock,
+  3 blocks + profile slope. Rock below vanilla terrain = deepslate (layer blocks come in phase 5).
+- Caves: cheese caves, threshold -0.34 on an 8-block trilinear grid, none within 8 blocks of the shell.
+- Fluids within 4 blocks of the void (aquifers, springs from decoration) become rock: the ocean and
+  rivers can never pour into the hole.
+- Waterfalls: 10, springing from alcoves 8–20 m below sea level in the inner cliff, falling 45–95 m into
+  stone basins hanging on the wall. Placed as static fluid states at generation (no fluid ticks).
+- No vanilla structure starts within outerRadius + 256 blocks of the centre. Known limit: a stronghold
+  of the first ring that would start there is skipped (eyes of ender then lead to the next one).
+- Biomes are only sampled between Y -64 and 319; sections below copy the lowest row (6× less work).
+- Phase 6 will add the closed floor of layer 5 (d ≈ 13,000); the profile already follows the table.
 
 ## Progress
 | Phase | Status |

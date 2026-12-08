@@ -60,6 +60,8 @@ neoForge {
 
         server {
             server()
+            // Test servers generate thousands of chunks 2352 blocks tall.
+            jvmArgument '-Xmx8G'
             programArgument '--nogui'
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
