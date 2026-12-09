@@ -125,5 +125,15 @@
   "abysse.elevator.book_read": "You read the book to its last page.",
   "abysse.elevator.no_return": "The Abyss does not let those who took the last dive come back.",
   "commands.abysse.whistle.success": "White whistle given to %s",
-  "commands.abysse.front.success": "Ido Front: centre %s, %s m, %s (lectern %s, lever %s)"
+  "commands.abysse.front.success": "Ido Front: centre %s, %s m, %s (lectern %s, lever %s)",
+  "commands.abysse.city.info": "Ruined city: %s terraces from %s m to %s m. /abysse city <0-%s> takes you to a terrace. Layer 7 route starts at %s",
+  "commands.abysse.city.range": "The city has terraces 0 to %s.",
+  "commands.abysse.city.success": "Terrace %s (around %s m): at its first way down.",
+  "commands.abysse.city.way": "  %s: from %s to %s",
+  "commands.abysse.city.camp": "  Explorers' camp: %s",
+  "abysse.city.way.stairs": "Monumental stairs",
+  "abysse.city.way.spiral": "Spiral tower",
+  "abysse.city.way.sewer": "Sewer",
+  "abysse.city.way.fallen": "Fallen tower",
+  "abysse.city.way.collapse": "Collapsed street"
 }

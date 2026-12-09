@@ -31,6 +31,7 @@ public final class AbyssRoutes {
 
     private final Frame frame;
     private final IdoFront front;
+    private final AbyssCity city;
     private final RoutePlanner planner;
     private final RoutePiece[] pieces;
     /** 16×16×16 cell → ids of the pieces whose padded box meets it. */
@@ -42,6 +43,7 @@ public final class AbyssRoutes {
         double theta0 = AbyssNoise.unit(AbyssNoise.mix(seed + 1)) * Math.PI * 2.0 - Math.PI;
         this.frame = new Frame(location.centerX(), location.centerZ(), theta0);
         this.front = new IdoFront(frame, voidRadius);
+        this.city = new AbyssCity(seed, frame, voidRadius, front);
         this.planner = new RoutePlanner(seed, frame, voidRadius);
         planner.plan();
         this.pieces = planner.pieces.toArray(new RoutePiece[0]);
@@ -292,6 +294,11 @@ public final class AbyssRoutes {
     /** The Ido Front, its walkways and the elevator shaft. */
     public IdoFront front() {
         return front;
+    }
+
+    /** The ruined city that fills layer 6 (its terraces carry the way from the elevator foot to layer 7). */
+    public AbyssCity city() {
+        return city;
     }
 
     /** Planner output, for tests. */

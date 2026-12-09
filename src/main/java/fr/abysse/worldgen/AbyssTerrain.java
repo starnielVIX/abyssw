@@ -90,7 +90,7 @@ public final class AbyssTerrain {
             case LADDER_WEST -> LADDER_WEST;
             case LADDER_EAST -> LADDER_EAST;
             case WATER -> WATER_SOURCE;
-            case FRONT -> FRONT;
+            case FRONT, CITY -> FRONT;
             case VOID, CAVE, OUTSIDE, PATH -> AIR;
         };
     }
@@ -175,6 +175,7 @@ public final class AbyssTerrain {
             }
         }
         FrontWriter.blockEntities(chunk, world, segment);
+        CityWriter.blockEntities(chunk, world, segment);
         LayerDressing.dress(chunk, world, segment, mask, distance);
         changedSurface |= LayerDressing.decorate(chunk, world, segment, mask);
         changedSurface |= LayerDressing.routes(chunk, world, segment, mask, distance);
@@ -381,6 +382,7 @@ public final class AbyssTerrain {
         }
         BlockState placed = material == Material.ROCK || material == Material.PATH_FLOOR ? rock
                 : material == Material.FRONT ? FrontWriter.state(shape.routes().front(), x, d, z)
+                : material == Material.CITY ? CityWriter.state(shape.routes().city(), x, d, z)
                 : deepBlock(material);
         if (!placed.isAir()) {
             section.setBlockState(lx, ly, lz, placed, false);

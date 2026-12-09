@@ -47,7 +47,9 @@ public final class AbyssShape {
         LADDER_WEST,
         LADDER_EAST,
         /** Anything of the Ido Front other than open air (see {@link IdoFront#at}). */
-        FRONT;
+        FRONT,
+        /** Anything of the ruined city of layer 6 other than its open air and its rock (see {@link AbyssCity#at}). */
+        CITY;
 
         /** Whether a route forces this material over any terrain. */
         public boolean routeSolid() {
@@ -295,10 +297,14 @@ public final class AbyssShape {
         if (r < shellRadius && d >= SEA_FLOOR && d < SEA_FLOOR_BOTTOM) {
             return Material.ROCK;
         }
-        if (r < voidRadius - WALL_AMPLITUDE) {
-            return open(d, Material.VOID);
-        }
-        if (r < voidRadius + WALL_AMPLITUDE && r < voidRadius + WALL_AMPLITUDE * wallNoise(x, d, z)) {
+        if (r < voidRadius - WALL_AMPLITUDE
+                || r < voidRadius + WALL_AMPLITUDE && r < voidRadius + WALL_AMPLITUDE * wallNoise(x, d, z)) {
+            if (d >= AbyssCity.TOP) {
+                CityPart city = routes.city().at(x, d, z);
+                if (city != null) {
+                    return city == CityPart.AIR ? Material.VOID : city == CityPart.ROCK ? Material.ROCK : Material.CITY;
+                }
+            }
             return open(d, Material.VOID);
         }
         if (r >= shellRadius) {
@@ -358,6 +364,14 @@ public final class AbyssShape {
         }
         if (d1 >= SEA_FLOOR && d0 < SEA_FLOOR_BOTTOM) {
             return Region.MIXED;
+        }
+        AbyssCity city = routes.city();
+        if (d1 >= AbyssCity.TOP && d0 <= city.bottom() && rMin < voidMax + WALL_AMPLITUDE) {
+            // The city fills the void: exact only for boxes wholly inside it.
+            if (d0 < AbyssCity.TOP || d1 > city.bottom() || rMax >= voidMin - WALL_AMPLITUDE) {
+                return Region.MIXED;
+            }
+            return city.classify(x0, z0, x1, z1, d0, d1);
         }
         boolean wet = d0 < SEA_FLOOR && d1 >= SEA_SURFACE;
         if (rMax < voidMin - WALL_AMPLITUDE) {

@@ -207,7 +207,7 @@ public final class AbyssCurse {
         int z = player.getBlockZ();
         int d = (int) Math.floor(depth);
         boolean weak = routes.weakField(x, d, z);
-        boolean camp = routes.inCamp(x, d, z) || routes.inCamp(x, d - 1, z);
+        boolean camp = routes.inCamp(x, d, z) || routes.inCamp(x, d - 1, z) || routes.city().inCamp(x, d, z);
         CurseState.Result result = state.tick(depth, weak, camp, threshold());
         handle(player, level, state, result);
         int layer = CurseRules.curseLayer(depth);

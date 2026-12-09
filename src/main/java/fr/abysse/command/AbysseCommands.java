@@ -16,6 +16,7 @@ import fr.abysse.worldgen.AbyssGenStats;
 import fr.abysse.worldgen.AbyssWorld;
 import fr.abysse.descent.AbyssPressure;
 import fr.abysse.descent.AbyssZone;
+import fr.abysse.worldgen.shape.AbyssCity;
 import fr.abysse.worldgen.shape.AbyssRoutes;
 import fr.abysse.config.AbysseConfig;
 import fr.abysse.curse.AbyssCurse;
@@ -97,6 +98,10 @@ public final class AbysseCommands {
                         .then(Commands.argument("targets", EntityArgument.players())
                                 .executes(c -> whistle(c, EntityArgument.getPlayers(c, "targets")))))
                 .then(Commands.literal("front").executes(AbysseCommands::front))
+                .then(Commands.literal("city")
+                        .executes(AbysseCommands::cityInfo)
+                        .then(Commands.argument("terrace", IntegerArgumentType.integer(0))
+                                .executes(c -> city(c, IntegerArgumentType.getInteger(c, "terrace")))))
                 .then(Commands.literal("map").executes(AbysseCommands::map))
                 .then(Commands.literal("bench").executes(AbysseCommands::bench))
                 .then(Commands.literal("genstats")
@@ -491,6 +496,66 @@ public final class AbysseCommands {
                 centre[0], IdoFront.DECK_FEET, centre[1],
                 lectern[0] + " " + segment.toY(lectern[1]) + " " + lectern[2],
                 lever[0] + " " + segment.toY(lever[1]) + " " + lever[2]), true);
+        return 1;
+    }
+
+    /** Click-to-suggest teleport to a depth of the Abyss, in the dimension that holds it. */
+    private static Component depthLink(int x, int d, int z) {
+        AbyssSegment segment = AbyssDepth.canonicalSegment(d);
+        int y = segment.toY(d);
+        return ComponentUtils.wrapInSquareBrackets(Component.translatable("chat.coordinates", x, d, z))
+                .withStyle(s -> s.withColor(ChatFormatting.GREEN)
+                        .withClickEvent(new ClickEvent.SuggestCommand("/execute in " + AbyssDimensions.key(segment).identifier()
+                                + " run tp @s " + x + " " + y + " " + z))
+                        .withHoverEvent(new HoverEvent.ShowText(Component.translatable("chat.coordinates.tooltip"))));
+    }
+
+    /** Lists the terraces of the ruined city of layer 6. */
+    private static int cityInfo(CommandContext<CommandSourceStack> context) {
+        AbyssWorld world = abyss(context.getSource());
+        if (world == null) {
+            return 0;
+        }
+        AbyssCity city = world.shape().routes().city();
+        int[] start = city.routeStart();
+        context.getSource().sendSuccess(() -> Component.translatable("commands.abysse.city.info",
+                city.levels(), AbyssCity.TOP, city.bottom(), city.levels() - 1,
+                depthLink(start[0], start[1], start[2])), false);
+        return city.levels();
+    }
+
+    /** Teleports to the first way down of a terrace and lists its ways and its camp. */
+    private static int city(CommandContext<CommandSourceStack> context, int terrace) throws CommandSyntaxException {
+        CommandSourceStack source = context.getSource();
+        Entity entity = source.getEntityOrException();
+        AbyssWorld world = abyss(source);
+        if (world == null) {
+            return 0;
+        }
+        AbyssCity city = world.shape().routes().city();
+        if (terrace >= city.levels()) {
+            source.sendFailure(Component.translatable("commands.abysse.city.range", city.levels() - 1));
+            return 0;
+        }
+        List<int[]> ways = city.ways(terrace);
+        int[] camp = city.camp(terrace);
+        int[] target = ways.isEmpty() ? city.routeStart() : new int[] {ways.get(0)[1], ways.get(0)[2], ways.get(0)[3]};
+        AbyssSegment segment = AbyssDepth.canonicalSegment(target[1]);
+        ServerLevel level = source.getServer().getLevel(AbyssDimensions.key(segment));
+        if (level == null) {
+            return 0;
+        }
+        entity.teleport(new TeleportTransition(level, new Vec3(target[0] + 0.5, segment.toY(target[1]), target[2] + 0.5),
+                Vec3.ZERO, entity.getYRot(), 0.0F, TeleportTransition.DO_NOTHING));
+        source.sendSuccess(() -> Component.translatable("commands.abysse.city.success", terrace, city.feetBase(terrace)), true);
+        for (int[] way : ways) {
+            source.sendSuccess(() -> Component.translatable("commands.abysse.city.way",
+                    Component.translatable("abysse.city.way." + AbyssCity.wayName(way[0])),
+                    depthLink(way[1], way[2], way[3]), depthLink(way[4], way[5], way[6])), false);
+        }
+        if (camp != null) {
+            source.sendSuccess(() -> Component.translatable("commands.abysse.city.camp", depthLink(camp[0], camp[1], camp[2])), false);
+        }
         return 1;
     }
 

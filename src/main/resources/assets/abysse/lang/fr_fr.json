@@ -125,5 +125,15 @@
   "abysse.elevator.book_read": "Tu as lu le livre jusqu'à la dernière page.",
   "abysse.elevator.no_return": "L'Abysse ne laisse pas revenir ceux qui ont fait la dernière plongée.",
   "commands.abysse.whistle.success": "Sifflet blanc donné à %s",
-  "commands.abysse.front.success": "Front d'Ido : centre %s, %s m, %s (pupitre %s, levier %s)"
+  "commands.abysse.front.success": "Front d'Ido : centre %s, %s m, %s (pupitre %s, levier %s)",
+  "commands.abysse.city.info": "Cité en ruines : %s terrasses de %s m à %s m. /abysse city <0-%s> t'emmène sur une terrasse. La route de la couche 7 part de %s",
+  "commands.abysse.city.range": "La cité a les terrasses 0 à %s.",
+  "commands.abysse.city.success": "Terrasse %s (vers %s m) : à son premier passage vers le bas.",
+  "commands.abysse.city.way": "  %s : de %s à %s",
+  "commands.abysse.city.camp": "  Camp d'explorateurs : %s",
+  "abysse.city.way.stairs": "Escalier monumental",
+  "abysse.city.way.spiral": "Tour en spirale",
+  "abysse.city.way.sewer": "Égout",
+  "abysse.city.way.fallen": "Tour effondrée",
+  "abysse.city.way.collapse": "Rue effondrée"
 }

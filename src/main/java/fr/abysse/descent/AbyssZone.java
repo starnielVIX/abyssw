@@ -68,7 +68,8 @@ public final class AbyssZone {
         }
         AbyssShape shape = world.shape();
         int d = segment.toDepth(pos.getY());
-        return shape.routes().inCamp(pos.getX(), d, pos.getZ()) || shape.routes().front().inHall(pos.getX(), d, pos.getZ());
+        return shape.routes().inCamp(pos.getX(), d, pos.getZ()) || shape.routes().front().inHall(pos.getX(), d, pos.getZ())
+                || shape.routes().city().inCamp(pos.getX(), d, pos.getZ());
     }
 
     /** Players the rules apply to: not in creative or spectator mode, inside the zone. */
