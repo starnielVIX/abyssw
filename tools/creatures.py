@@ -71,13 +71,16 @@ def spinner(scale, legs, palette, crown):
     # Legs: front to back, z positions along the thorax.
     zs = [-v(2.5), -v(0.8), v(0.8), v(2.5)][:legs // 2] if legs == 8 else [-v(2), 0, v(2)]
     reach = v(6)
+    # Splay: front legs reach forward, back legs backward.
+    splay = [40, 12, -12, -40] if legs == 8 else [35, 0, -35]
     for i, z in enumerate(zs):
         for side in (1, -1):
             name = f'leg_{"l" if side > 0 else "r"}{i + 1}'
             x0 = v(3) * side
             beam = box(x0 if side > 0 else x0 - reach, hy + th - 1, z - 0.5, reach, 1, 1, paint='shade')
             stilt = box(x0 + reach * side - (1 if side > 0 else 0), 0, z - 0.5, 1, hy + th - 1, 1, paint='shade')
-            bones.append(Bone(name, [x0, hy + th - 0.5, z], 'body', cubes=[beam, stilt]))
+            yaw = splay[i] * side
+            bones.append(Bone(name, [x0, hy + th - 0.5, z], 'body', rotation=[0, yaw, 0] if yaw else None, cubes=[beam, stilt]))
     return dict(palette=palette, bones=bones)
 
 
@@ -119,8 +122,10 @@ def flyer_animations(names):
     return idle, move, attack, special, (1.2, 0.5, 0.5, 1.6)
 
 
-def spinner_animations(names, slow):
+def spinner_animations(bones, slow):
     k = slow
+    names = {b.name for b in bones}
+    base = {b.name: (b.rotation or [0, 0, 0])[1] for b in bones}
     legs = sorted(n for n in names if n.startswith('leg_'))
     idle, move, attack, special = {}, {}, {}, {}
     for leg in legs:
@@ -129,8 +134,9 @@ def spinner_animations(names, slow):
         # Alternating gait: l1, r2, l3, r4 together, then the others.
         phase = (n + (0 if side > 0 else 1)) % 2
         a, b = (25, -25) if phase else (-25, 25)
-        move[leg] = {'rotation': nh.keys([(0, a * side, -10 * side * (1 - phase)), (0, b * side, -10 * side * phase)], 0.6 * k)}
-        idle[leg] = {'rotation': nh.keys([(0, 0, 0), (0, 3 * side * (1 if phase else -1), 0)], 3.0 * k)}
+        y = base[leg]
+        move[leg] = {'rotation': nh.keys([(0, y + a * side, -10 * side * (1 - phase)), (0, y + b * side, -10 * side * phase)], 0.6 * k)}
+        idle[leg] = {'rotation': nh.keys([(0, y, 0), (0, y + 3 * side * (1 if phase else -1), 0)], 3.0 * k)}
     idle['abdomen'] = {'rotation': nh.keys([(0, 0, 0), (-4, 0, 0)], 3.0 * k)}
     idle['fang_l'] = {'rotation': nh.keys([(0, 0, 0), (0, 12, 0), (0, 0, 0), (0, 0, 0)], 3.0 * k)}
     idle['fang_r'] = {'rotation': nh.keys([(0, 0, 0), (0, -12, 0), (0, 0, 0), (0, 0, 0)], 3.0 * k)}
@@ -148,8 +154,9 @@ def spinner_animations(names, slow):
     for leg in legs:
         if leg.endswith('1'):
             side = 1 if leg.startswith('leg_l') else -1
-            special[leg] = {'rotation': {'0': [0, 0, 0], f'{0.3 * u:.3g}': [0, 20 * side, 40 * side],
-                                         f'{0.7 * u:.3g}': [0, 20 * side, 40 * side], f'{u:.3g}': [0, 0, 0]}}
+            y = base[leg]
+            special[leg] = {'rotation': {'0': [0, y, 0], f'{0.3 * u:.3g}': [0, y + 20 * side, 40 * side],
+                                         f'{0.7 * u:.3g}': [0, y + 20 * side, 40 * side], f'{u:.3g}': [0, y, 0]}}
     if 'crown' in names:
         special['crown'] = {'rotation': {'0': [0, 0, 0], f'{0.3 * u:.3g}': [-30, 0, 0], f'{u:.3g}': [0, 0, 0]}}
     return idle, move, attack, special, (3.0 * k, 0.6 * k, t, u)
@@ -160,7 +167,7 @@ def animations(name, bones):
     if name == 'hammerbeak':
         idle, move, attack, special, lengths = flyer_animations(names)
     else:
-        idle, move, attack, special, lengths = spinner_animations(names, 1.6 if name == 'silkfang_matriarch' else 1.0)
+        idle, move, attack, special, lengths = spinner_animations(bones, 1.6 if name == 'silkfang_matriarch' else 1.0)
     li, lm, la, ls = lengths
     return {
         'format_version': '1.8.0',

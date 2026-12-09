@@ -88,7 +88,7 @@ public final class CreatureSpawner {
                 break;
             }
         }
-        BlockPos at = find(level, player.blockPosition(), 16, 40, chosen.placement(), chosen.width(), chosen.height(), random);
+        BlockPos at = find(level, player.blockPosition(), 16, 40, chosen.placement(), chosen.width(), chosen.height(), random, 24, 8);
         if (at == null) {
             return;
         }
@@ -107,16 +107,17 @@ public final class CreatureSpawner {
 
     /**
      * A place for a creature of the given size, {@code min}–{@code max} blocks (horizontally) from
-     * {@code origin}, or null after a few tries. GROUND: standing on a solid top; WALL: in the air
+     * {@code origin} and within {@code rise} blocks above or below it, or null after {@code tries} tries. GROUND: standing on a solid top; WALL: in the air
      * against rock; AIR: in open air far from any wall; WATER: in water.
      */
-    static @Nullable BlockPos find(ServerLevel level, BlockPos origin, int min, int max, Placement placement, int width, int height, RandomSource random) {
-        for (int attempt = 0; attempt < 12; attempt++) {
+    static @Nullable BlockPos find(ServerLevel level, BlockPos origin, int min, int max, Placement placement, int width, int height,
+            RandomSource random, int tries, int rise) {
+        for (int attempt = 0; attempt < tries; attempt++) {
             double angle = random.nextDouble() * Math.PI * 2.0;
             double distance = min + random.nextDouble() * (max - min);
             int x = origin.getX() + (int) Math.round(Math.cos(angle) * distance);
             int z = origin.getZ() + (int) Math.round(Math.sin(angle) * distance);
-            int y = origin.getY() + random.nextInt(17) - 8;
+            int y = origin.getY() + random.nextInt(2 * rise + 1) - rise;
             BlockPos start = new BlockPos(x, y, z);
             if (!level.hasChunkAt(start)) {
                 continue;
@@ -157,6 +158,10 @@ public final class CreatureSpawner {
 
     private static @Nullable BlockPos ground(ServerLevel level, BlockPos start, int width, int height) {
         BlockPos.MutableBlockPos pos = start.mutable();
+        // Inside the rock: climb out first, then look for the floor below.
+        for (int i = 0; i < 16 && !free(level, pos); i++) {
+            pos.move(Direction.UP);
+        }
         for (int i = 0; i < 16; i++) {
             BlockPos below = pos.below();
             if (level.getBlockState(below).isFaceSturdy(level, below, Direction.UP) && open(level, pos, width, height)) {

@@ -102,6 +102,7 @@ public abstract class AbyssBoss extends AbyssCreature implements Enemy {
     @Override
     public void startSeenByPlayer(ServerPlayer player) {
         super.startSeenByPlayer(player);
+        bar.setName(this.getDisplayName());
         bar.addPlayer(player);
     }
 

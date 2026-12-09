@@ -39,7 +39,8 @@ public final class AbyssCreatures {
     static {
         // Layer 1: hammerbeaks nest on the cliffs from the rim down, silkfangs lurk lower on the ledges.
         CreatureSpawner.add(new CreatureSpawner.Spawn(HAMMERBEAK, 0, 1350, 10, CreatureSpawner.Placement.WALL, 1, 1, 1, 2));
-        CreatureSpawner.add(new CreatureSpawner.Spawn(SILKFANG, 200, 1400, 8, CreatureSpawner.Placement.GROUND, 2, 1, 1, 1));
+        CreatureSpawner.add(new CreatureSpawner.Spawn(SILKFANG, 200, 1400, 4, CreatureSpawner.Placement.GROUND, 2, 1, 1, 1));
+        CreatureSpawner.add(new CreatureSpawner.Spawn(SILKFANG, 200, 1400, 6, CreatureSpawner.Placement.WALL, 1, 1, 1, 1));
         BossEncounters.lair(new BossEncounters.Lair(1, SILKFANG_MATRIARCH, 800, 1300, CreatureSpawner.Placement.GROUND, 3, 2));
     }
 

@@ -273,6 +273,11 @@
       -5.0
      ],
      "parent": "body",
+     "rotation": [
+      0,
+      40,
+      0
+     ],
      "cubes": [
       {
        "origin": [
@@ -316,6 +321,11 @@
       -5.0
      ],
      "parent": "body",
+     "rotation": [
+      0,
+      -40,
+      0
+     ],
      "cubes": [
       {
        "origin": [
@@ -359,6 +369,11 @@
       -1.5
      ],
      "parent": "body",
+     "rotation": [
+      0,
+      12,
+      0
+     ],
      "cubes": [
       {
        "origin": [
@@ -402,6 +417,11 @@
       -1.5
      ],
      "parent": "body",
+     "rotation": [
+      0,
+      -12,
+      0
+     ],
      "cubes": [
       {
        "origin": [
@@ -445,6 +465,11 @@
       1.5
      ],
      "parent": "body",
+     "rotation": [
+      0,
+      -12,
+      0
+     ],
      "cubes": [
       {
        "origin": [
@@ -488,6 +513,11 @@
       1.5
      ],
      "parent": "body",
+     "rotation": [
+      0,
+      12,
+      0
+     ],
      "cubes": [
       {
        "origin": [
@@ -531,6 +561,11 @@
       5.0
      ],
      "parent": "body",
+     "rotation": [
+      0,
+      -40,
+      0
+     ],
      "cubes": [
       {
        "origin": [
@@ -574,6 +609,11 @@
       5.0
      ],
      "parent": "body",
+     "rotation": [
+      0,
+      40,
+      0
+     ],
      "cubes": [
       {
        "origin": [

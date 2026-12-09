@@ -36,14 +36,14 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Silkfang (layer 1): a pale hunter of the cliffs that weaves. It walks up the walls and lies in
  * wait unseen; when prey comes near it shows itself, spits lines of silk that stick the prey where
- * it stands, and bites twice as hard what is caught in its silk.
+ * it stands, and bites half as hard again what is caught in its silk.
  */
 public class Silkfang extends AbyssCreature implements Enemy {
     private static final EntityDataAccessor<Boolean> CLIMBING = SynchedEntityData.defineId(Silkfang.class, EntityDataSerializers.BOOLEAN);
 
-    /** Prey caught in silk takes a double bite. */
+    /** Prey caught in silk takes a bite 50 % stronger. */
     private static final AttributeModifier CAUGHT_BITE = new AttributeModifier(
-            Identifier.fromNamespaceAndPath(Abysse.MOD_ID, "caught_bite"), 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+            Identifier.fromNamespaceAndPath(Abysse.MOD_ID, "caught_bite"), 0.5, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 
     public Silkfang(EntityType<? extends Silkfang> type, Level level) {
         super(type, level);
@@ -53,7 +53,7 @@ public class Silkfang extends AbyssCreature implements Enemy {
         return Mob.createMobAttributes()
                 .add(Attributes.MAX_HEALTH, 18.0)
                 .add(Attributes.MOVEMENT_SPEED, 0.3)
-                .add(Attributes.ATTACK_DAMAGE, 3.0)
+                .add(Attributes.ATTACK_DAMAGE, 2.0)
                 .add(Attributes.FOLLOW_RANGE, 24.0);
     }
 

@@ -198,6 +198,11 @@
       -2.0
      ],
      "parent": "body",
+     "rotation": [
+      0,
+      35,
+      0
+     ],
      "cubes": [
       {
        "origin": [
@@ -241,6 +246,11 @@
       -2.0
      ],
      "parent": "body",
+     "rotation": [
+      0,
+      -35,
+      0
+     ],
      "cubes": [
       {
        "origin": [
@@ -370,6 +380,11 @@
       2.0
      ],
      "parent": "body",
+     "rotation": [
+      0,
+      -35,
+      0
+     ],
      "cubes": [
       {
        "origin": [
@@ -413,6 +428,11 @@
       2.0
      ],
      "parent": "body",
+     "rotation": [
+      0,
+      35,
+      0
+     ],
      "cubes": [
       {
        "origin": [

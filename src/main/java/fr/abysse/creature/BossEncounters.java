@@ -13,6 +13,10 @@ import java.util.UUID;
 import java.util.function.Supplier;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -111,7 +115,15 @@ public final class BossEncounters {
     /** Brings the boss of a lair to a player now; false if no place was found for it. */
     static boolean begin(ServerPlayer player, Lair lair) {
         ServerLevel level = player.level();
-        BlockPos at = CreatureSpawner.find(level, player.blockPosition(), 10, 18, lair.placement(), lair.width(), lair.height(), player.getRandom());
+        // The boss must come out where it sees its prey, never in a closed cave behind the rock.
+        BlockPos at = null;
+        for (int round = 0; round < 6 && at == null; round++) {
+            BlockPos place = CreatureSpawner.find(level, player.blockPosition(), 10, 18, lair.placement(), lair.width(), lair.height(), player.getRandom(), 32, 24);
+            if (place != null && level.clip(new ClipContext(Vec3.atCenterOf(place.above()), player.getEyePosition(), ClipContext.Block.COLLIDER,
+                    ClipContext.Fluid.NONE, CollisionContext.empty())).getType() == HitResult.Type.MISS) {
+                at = place;
+            }
+        }
         if (at == null) {
             return false;
         }
