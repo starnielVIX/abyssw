@@ -2,6 +2,7 @@ package fr.abysse.descent;
 
 import fr.abysse.Abysse;
 import fr.abysse.config.AbysseConfig;
+import fr.abysse.elevator.ElevatorCabin;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -114,8 +115,11 @@ public final class AbyssFlight {
         }
     }
 
-    /** Mounts that do not fall: happy ghasts and any modded mount without gravity. */
+    /** Mounts that do not fall: happy ghasts and any modded mount without gravity (the elevator cabin excepted). */
     private static boolean isFlyingMount(Entity mount) {
+        if (mount instanceof ElevatorCabin) {
+            return false;
+        }
         return mount instanceof HappyGhast || mount.isNoGravity() || mount.getGravity() <= 0.0;
     }
 
