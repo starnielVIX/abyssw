@@ -31,6 +31,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Mirage Weaver (layer 7): a veiled figure of many thin arms trailing pale threads, drifting a hand
@@ -80,7 +81,13 @@ public class MirageWeaver extends AbyssCreature implements Enemy {
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
-        this.goalSelector.addGoal(6, new RandomStrollGoal(this, 0.6, 100));
+        this.goalSelector.addGoal(6, new RandomStrollGoal(this, 0.6, 100) {
+            @Override
+            public boolean canUse() {
+                // While it hunts, it places itself.
+                return MirageWeaver.this.getTarget() == null && super.canUse();
+            }
+        });
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
         this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
     }
@@ -88,8 +95,8 @@ public class MirageWeaver extends AbyssCreature implements Enemy {
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
         if (illusion()) {
-            // A copy comes undone at the first touch.
-            if (!source.is(DamageTypes.IN_WALL)) {
+            // A copy comes undone at the first touch (not by the shards of its own kind).
+            if (!source.is(DamageTypes.IN_WALL) && !(source.getEntity() instanceof MirageWeaver)) {
                 vanish(level);
             }
             return false;
@@ -144,7 +151,7 @@ public class MirageWeaver extends AbyssCreature implements Enemy {
             double angle = this.random.nextDouble() * Math.PI * 2.0;
             double r = 4.0 + this.random.nextDouble() * 3.0;
             BlockPos pos = BlockPos.containing(prey.getX() + Math.cos(angle) * r, prey.getY(), prey.getZ() + Math.sin(angle) * r);
-            if (!level.getBlockState(pos).isAir() || !level.getBlockState(pos.above()).isAir() || !level.getBlockState(pos.below()).isSolid()) {
+            if (!standable(level, pos)) {
                 continue;
             }
             MirageWeaver copy = AbyssCreatures.MIRAGE_WEAVER.get().create(level, EntitySpawnReason.MOB_SUMMONED);
@@ -159,6 +166,33 @@ public class MirageWeaver extends AbyssCreature implements Enemy {
             level.sendParticles(ParticleTypes.REVERSE_PORTAL, copy.getX(), copy.getY() + 1.0, copy.getZ(), 20, 0.3, 0.6, 0.3, 0.05);
             made++;
         }
+    }
+
+    private static boolean standable(ServerLevel level, BlockPos feet) {
+        return level.getBlockState(feet).isAir() && level.getBlockState(feet.above()).isAir()
+                && level.getBlockState(feet.below()).isSolid();
+    }
+
+    /** A place to stand away from the prey: straight back first, then turning aside, never off an edge. */
+    private @Nullable BlockPos retreat(ServerLevel level, LivingEntity prey) {
+        Vec3 away = this.position().subtract(prey.position()).multiply(1, 0, 1);
+        away = away.lengthSqr() < 0.01 ? new Vec3(1, 0, 0) : away.normalize();
+        for (int turn : new int[] {0, 40, -40, 80, -80, 120, -120}) {
+            Vec3 dir = away.yRot((float) Math.toRadians(turn));
+            for (double step : new double[] {5.0, 3.0}) {
+                Vec3 at = this.position().add(dir.scale(step));
+                if (at.distanceToSqr(prey.position()) <= this.distanceToSqr(prey)) {
+                    continue;
+                }
+                BlockPos feet = BlockPos.containing(at);
+                for (BlockPos pos : new BlockPos[] {feet, feet.above(), feet.below()}) {
+                    if (standable(level, pos)) {
+                        return pos;
+                    }
+                }
+            }
+        }
+        return null;
     }
 
     /** Darkness drawn over everyone near. */
@@ -201,11 +235,13 @@ public class MirageWeaver extends AbyssCreature implements Enemy {
         double distance = this.distanceTo(target);
         if (this.tickCount % 10 == 0) {
             if (distance < 8.0) {
-                // Back away, keeping its distance.
-                Vec3 away = this.position().subtract(target.position()).multiply(1, 0, 1);
-                away = away.lengthSqr() < 0.01 ? new Vec3(1, 0, 0) : away.normalize();
-                Vec3 to = this.position().add(away.scale(5.0));
-                this.getNavigation().moveTo(to.x, to.y, to.z, 1.1);
+                // Back away, keeping its distance; cornered, it stands and shoots.
+                BlockPos to = retreat(level, target);
+                if (to != null) {
+                    this.getNavigation().moveTo(to.getX() + 0.5, to.getY(), to.getZ() + 0.5, 1.1);
+                } else {
+                    this.getNavigation().stop();
+                }
             } else if (distance > 12.0) {
                 this.getNavigation().moveTo(target, 1.0);
             } else {
