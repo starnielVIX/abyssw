@@ -88,6 +88,11 @@ public class AmaranthineDeceptor extends AbyssCreature implements Enemy {
     }
 
     @Override
+    protected void doPush(Entity entity) {
+        // Settled it is a clump of flowers; clinging it rides its host: it never shoves anyone.
+    }
+
+    @Override
     public void travel(Vec3 input) {
         if (!clinging()) {
             super.travel(Vec3.ZERO);
@@ -161,7 +166,7 @@ public class AmaranthineDeceptor extends AbyssCreature implements Enemy {
         }
         if (feeding % 20 == 0) {
             act("attack");
-            player.hurtServer(level, this.damageSources().mobAttack(this), 1.0F);
+            player.hurtServer(level, devoured(), 1.0F);
             player.causeFoodExhaustion(2.0F);
             player.addEffect(new MobEffectInstance(MobEffects.HUNGER, 60, 0), this);
             player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 60, 0), this);

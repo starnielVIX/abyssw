@@ -357,5 +357,6 @@
   "subtitles.abysse.entity.orb_piercer.hurt": "Orb Piercer hurts",
   "subtitles.abysse.entity.orb_piercer.death": "Orb Piercer dies",
   "subtitles.abysse.entity.orb_piercer.attack": "Orb Piercer shoots spines",
-  "subtitles.abysse.entity.orb_piercer.special": "Orb Piercer bristles"
+  "subtitles.abysse.entity.orb_piercer.special": "Orb Piercer bristles",
+  "death.attack.abysse.devoured": "%1$s was devoured by %2$s"
 }

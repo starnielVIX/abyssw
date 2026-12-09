@@ -74,7 +74,7 @@ public class CreatureProjectile extends ThrowableItemProjectile {
             }
         } else if (item.is(Items.PRISMARINE_SHARD)) {
             if (entity.hurtServer(level, this.damageSources().mobProjectile(this, owner), 3.0F) && entity instanceof LivingEntity living) {
-                living.addEffect(new MobEffectInstance(MobEffects.POISON, 100, 1), owner);
+                living.addEffect(new MobEffectInstance(MobEffects.POISON, 60, 0), owner);
             }
         } else {
             entity.hurtServer(level, this.damageSources().mobProjectile(this, owner), 4.0F);

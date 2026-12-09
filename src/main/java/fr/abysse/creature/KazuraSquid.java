@@ -205,8 +205,8 @@ public class KazuraSquid extends AbyssCreature implements Enemy {
             letGo();
             return;
         }
-        // Hauled up on a tentacle towards the beak, under the body.
-        Vec3 beak = this.position().add(0, -held.getBbHeight() * 0.6, 0);
+        // Hauled up on a tentacle until its head is held just under the tips of the arms.
+        Vec3 beak = this.position().add(0, -held.getBbHeight() - 0.1, 0);
         Vec3 pull = beak.subtract(held.position()).scale(0.2);
         held.setDeltaMovement(pull.length() > 0.6 ? pull.normalize().scale(0.6) : pull);
         held.syncVelocity = true;
@@ -222,7 +222,7 @@ public class KazuraSquid extends AbyssCreature implements Enemy {
         }
         if (hauled % 20 == 0) {
             act("attack");
-            held.hurtServer(level, this.damageSources().mobAttack(this), 2.0F);
+            held.hurtServer(level, devoured(), 2.0F);
         }
     }
 }

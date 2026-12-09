@@ -357,5 +357,6 @@
   "subtitles.abysse.entity.orb_piercer.hurt": "Orbe perceur : blessure",
   "subtitles.abysse.entity.orb_piercer.death": "Orbe perceur : mort",
   "subtitles.abysse.entity.orb_piercer.attack": "Orbe perceur : épines tirées",
-  "subtitles.abysse.entity.orb_piercer.special": "Orbe perceur : hérisse ses épines"
+  "subtitles.abysse.entity.orb_piercer.special": "Orbe perceur : hérisse ses épines",
+  "death.attack.abysse.devoured": "%1$s a été dévoré par %2$s"
 }

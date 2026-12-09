@@ -6,9 +6,14 @@ import com.geckolib.animatable.manager.AnimatableManager;
 import com.geckolib.animation.AnimationController;
 import com.geckolib.animation.RawAnimation;
 import com.geckolib.util.GeckoLibUtil;
+import fr.abysse.Abysse;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.PathfinderMob;
@@ -25,6 +30,8 @@ public abstract class AbyssCreature extends PathfinderMob implements GeoEntity {
     static final RawAnimation MOVE = RawAnimation.begin().thenLoop("move");
     static final RawAnimation ATTACK = RawAnimation.begin().thenPlay("attack");
     static final RawAnimation SPECIAL = RawAnimation.begin().thenPlay("special");
+    /** Damage dealt while holding or feeding on a prey: no knockback (it would throw the prey off a ledge). */
+    static final ResourceKey<DamageType> DEVOURED = ResourceKey.create(Registries.DAMAGE_TYPE, Identifier.fromNamespaceAndPath(Abysse.MOD_ID, "devoured"));
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
@@ -53,6 +60,11 @@ public abstract class AbyssCreature extends PathfinderMob implements GeoEntity {
             this.playSound(CreatureSounds.get(creature(), CreatureSounds.Kind.ATTACK), 1.0F, this.getVoicePitch());
         }
         return hit;
+    }
+
+    /** Damage of a creature feeding on its prey, without knockback. */
+    protected DamageSource devoured() {
+        return this.damageSources().source(DEVOURED, this);
     }
 
     /** Plays the special sound of the creature (its mechanic). */

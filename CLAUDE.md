@@ -104,14 +104,15 @@ fr.abysse
 │   │                   records the fighters
 │   ├── BossEncounters  per-player encounters in a depth band, attachment abysse:bosses (kept on death),
 │   │                   /abysse boss <layer>|reset
-│   ├── CreatureSpawner our own spawner (no vanilla spawns): weighted per depth, GROUND/WALL/AIR/WATER places
+│   ├── CreatureSpawner our own spawner (no vanilla spawns): weighted per depth, GROUND/WALL/AIR/WATER/CEILING places
 │   ├── CreatureSounds  sound events per creature
 │   ├── CreatureProjectile silk (sticks), spine (poison), rock
 │   ├── Flight          shared flyer navigation + swoop attack
 │   ├── Voices          what the Corpse-Weepers overhear (last 32 chat lines said in the Abyss, memory only)
 │   ├── Hammerbeak, Silkfang, SilkfangMatriarch (layer 1)
 │   ├── CorpseWeeper, Inbyo, WeeperAlpha (layer 2)
-│   └── Madokajack (also the shaft predator), Neritantan, Amakagame, CrimsonSplitjaw (layer 3)
+│   ├── Madokajack (also the shaft predator), Neritantan, Amakagame, CrimsonSplitjaw (layer 3)
+│   └── Shroombear, AmaranthineDeceptor, KazuraSquid, OrbPiercer (layer 4)
 ├── client/CreatureRenderer  GeckoLib renderer of a creature (model/texture/animation named after its id)
 ├── item/AbysseItems     abysse:curse_warding_box (tools tab; obtainable as a relic in phase 8), abysse:white_whistle
 ├── elevator             (phase 6)
@@ -565,6 +566,31 @@ also shows the current ascent and turns red.
   shaft predator seen beside the falling player, the bush opening on the player and holding them, the
   neritantan alarm and flight, the splitjaw fight on a ledge at d 5700 (bites, wither, rock particles,
   bursting out of the wall), its defeat and loot, natural spawns at d 3500.
+- Layer 4: Shroombear (heavy bear with a grove of red caps on its back, d 7000–12000 on the ground: minds only
+  those within 4 blocks or who hit it, 8 damage; struck, it shakes out a cloud of spores (nausea, weakness, 3 blocks,
+  every 6 s); under a third of its health it curls up under its caps for 5 s, takes a quarter of the damage and
+  mends, once every 30 s). Amaranthine Deceptor (a swarm of parasites passing for a clump of amaranth, no shadow,
+  d 9000–10600, the field of eternal flowers): anyone within 3 blocks is covered at once; the swarm rides the
+  shoulders (its host's network id is synced so both sides keep it there) and feeds 1 damage a second with hunger
+  and weakness; it cannot be struck there; crouching still for 2 s or going into water brushes it off, else it lets
+  go sated after 10 s and settles for 15 s; it never shoves its host (doPush off). Kazura Squid (pale squid hanging
+  under caps and overhangs, new CEILING placement: a solid face above, 3 blocks of air below): seizes a player
+  within 6 blocks below it in sight, hauls them up until their head is under its arms (tentacle drawn in dust),
+  2 damage a second for 3 s; 6 damage dealt or any hit throws ink (blindness 3 s within 5 blocks) and frees the
+  prey; if its ceiling goes it drops and crawls. Holding/feeding damage uses the damage type abysse:devoured (no
+  knockback, so a held prey is not thrown off a ledge).
+  Orb Piercer (boss, d 8000–11500, 200 HP, armour 6: an orb of armour plates on four claws with one wide red eye,
+  bristling with venomous spines): keeps 7–11 blocks away, rams anyone within 2.8; every 5 s it raises its spines
+  (1.2 s) and looses four, aimed where the prey will be (its velocity measured from its positions, times the flight
+  time); a spine deals 3 + Poison I 3 s. It reads attacks: it leaps aside from a projectile flying at it within 6
+  blocks, or from its prey within 4.5 blocks facing it with a charged weapon (every 2 s); struck within 4 blocks
+  it pricks back (1 thorns + Poison I 3 s). After a volley its spines regrow for 2.5 s: no dodging, +30 % damage.
+  Checked in game (seed 42): the four models, the swarm on the shoulders (fed, brushed off by crouching, lets go
+  after 10 s, the host no longer pushed forward), the spores and the curl, the squid hauling and its ink, the orb's
+  volleys, dodge (an arrow missed), thorns, defeat and loot; squids spawned under an overhang at d 8500, deceptors
+  and a shroombear in the flower field. Fixes from the test: swarm pushing its host off the platform (collision),
+  knockback of the feeding damage, spine poison II 5 s refreshed every volley lowered to poison I 3 s, orb model
+  rounded (texture 256).
 
 ## Progress
 | Phase | Status |
@@ -576,7 +602,7 @@ also shows the current ascent and turns red.
 | 4 Curse and Narehate | 🚧 done: curse core (10 unit tests), server and client effects, weak fields, Narehate, warding box, commands. Client check (seed 42, survival player swimming up 68 m in L3): 0/1/2/2.5 cursed hearts at 17/35/53/68 m, black hearts drawn after the usable ones, dark frame + sway, `cure` and `curse off` work, no client error. Not seen yet in game: false monsters, L4–L7 symptoms, Narehate (unit-tested only); user check pending |
 | 5 Layers 1–4 | 🚧 done: 45 biome bands (fog, sky, light, particles, sounds fade with d), layer titles, rock per layer + strata, cover, plants, vines, hanging plants, jungle/inverted trees, giant cups of hot water with steam vents, field of eternal flowers (9200–10400), mill ruins, abandoned huts, Seekers' Camp (2450 m), route dressing (L1 path blocks, broken fences, lanterns, camp signs; L2 tracks, lying trunks, vines instead of ladders, roots, rotten-plank bands on long bridges; L3 burnt torches, skulls, chiselled marks in the labyrinths; L4 springy 20 %, fragile 15 %, hot-water 12 % caps). Tests: 71. Generation (fixed set of 289 segment chunks, seed 42): 26 ms extra per chunk against 19–21 ms before phase 5. Missing: in-game check by the user |
 | 6 Layers 5–7, sea, Ido Front, elevator, city | 🚧 done: Sea of Corpses (still water, rules), Ido Front, white whistle, warning book, elevator (ride checked in game: about 3 min, arrival 13,049.9, no-return death), ruined city of layer 6 (39 terraces, 5 kinds of ways down, camps, relic chests, `/abysse city`; tests: exact classification, a safe way per terrace, walker from the elevator foot to the start of layer 7 on 3 seeds), living city « le Fanal » (10 Narehate dwellers with own models, work/sleep, barter, 30 lines of talk, 6 errands, law; checked in game). Tests: 85. Generation with the city: 110 ms extra per chunk on average (was 80–88 ms before the city). Missing: in-game check by the user |
-| 7 Creatures and bosses | 🚧 7a done: framework (spawner, encounters, renderer, generator) + layer 1 (Hammerbeak, Silkfang, Silkfang Matriarch); 7b: layer 2 (Corpse-Weeper, Inbyo, Weeper Mother); 7c: layer 3 (Madokajack, Neritantan, Amakagame, Crimson Splitjaw); checked in game. Next: layers 4–7 |
+| 7 Creatures and bosses | 🚧 7a done: framework (spawner, encounters, renderer, generator) + layer 1 (Hammerbeak, Silkfang, Silkfang Matriarch); 7b: layer 2 (Corpse-Weeper, Inbyo, Weeper Mother); 7c: layer 3 (Madokajack, Neritantan, Amakagame, Crimson Splitjaw); 7d: layer 4 (Shroombear, Amaranthine Deceptor, Kazura Squid, Orb Piercer); checked in game. Next: layers 5–7 |
 | 8 Relics, whistles, gear, Orth | — |
 | 9 Balancing, release | — |
 

@@ -18,6 +18,7 @@ import narehates as nh
 from narehates import Bone, box, centred
 
 ASSETS = nh.ASSETS
+TEX = nh.TEX
 
 
 # ---------------------------------------------------------------------------------- designs
@@ -349,14 +350,14 @@ def orb_piercer():
     def spine(axis, sign, a, b):
         # A spine standing out of the orb (centre y 16, half size 12) along one axis, with its venom tip.
         if axis == 'y':
-            return [box(a - 0.75, 28, b - 0.75, 1.5, 5, 1.5, paint='light'), box(a - 0.5, 33, b - 0.5, 1, 1.5, 1, paint='accent')]
+            return [box(a - 0.75, 26, b - 0.75, 1.5, 7, 1.5, paint='light'), box(a - 0.5, 33, b - 0.5, 1, 1.5, 1, paint='accent')]
         if axis == 'x':
-            x0 = 12 if sign > 0 else -17
+            x0 = 10 if sign > 0 else -17
             tip = 17 if sign > 0 else -18.5
-            return [box(x0, a - 0.75, b - 0.75, 5, 1.5, 1.5, paint='light'), box(tip, a - 0.5, b - 0.5, 1.5, 1, 1, paint='accent')]
-        z0 = 12 if sign > 0 else -17
+            return [box(x0, a - 0.75, b - 0.75, 7, 1.5, 1.5, paint='light'), box(tip, a - 0.5, b - 0.5, 1.5, 1, 1, paint='accent')]
+        z0 = 10 if sign > 0 else -17
         tip = 17 if sign > 0 else -18.5
-        return [box(a - 0.75, b - 0.75, z0, 1.5, 1.5, 5, paint='light'), box(a - 0.5, b - 0.5, tip, 1, 1, 1.5, paint='accent')]
+        return [box(a - 0.75, b - 0.75, z0, 1.5, 1.5, 7, paint='light'), box(a - 0.5, b - 0.5, tip, 1, 1, 1.5, paint='accent')]
 
     def spines(axis, sign, points):
         return [c for (a, b) in points for c in spine(axis, sign, a, b)]
@@ -364,10 +365,15 @@ def orb_piercer():
     grid = [(-7, -7), (0, -8), (7, -6), (-8, 0), (0, 0), (8, 1), (-6, 7), (1, 8), (7, 7)]
     side = [(10, -7), (17, 0), (23, 6), (9, 5), (22, -6), (16, -8), (15, 8)]
     return dict(
+        texture=256,
         palette=dict(base=(70, 84, 98), shade=(44, 54, 66), light=(214, 224, 200), accent=(120, 210, 80), eye=(240, 64, 52)),
         bones=[
             Bone('root', [0, 0, 0]),
-            Bone('body', [0, 16, 0], 'root', cubes=[centred(0, 4, 0, 24, 24, 24, paint='plates', eyes=[(7, 9, 10, 5)]),
+            # A rounded orb: a core and three slabs, each reaching out to one pair of faces.
+            Bone('body', [0, 16, 0], 'root', cubes=[centred(0, 6, 0, 20, 20, 20, paint='plates'),
+                                                   centred(0, 8, 0, 24, 16, 16, paint='plates'),
+                                                   centred(0, 4, 0, 16, 24, 16, paint='plates'),
+                                                   centred(0, 8, 0, 16, 16, 24, paint='plates', eyes=[(3, 5, 10, 5)]),
                                                    box(-6, 18, -12.5, 12, 2, 0.5, paint='shade')]),
             Bone('spines_top', [0, 16, 0], 'body', cubes=spines('y', 1, grid)),
             Bone('spines_l', [0, 16, 0], 'body', cubes=spines('x', 1, side)),
@@ -902,6 +908,8 @@ def main():
         spec = design()
         bones = spec['bones']
         cubes = [c for b in bones for c in b.cubes]
+        # Big models get a bigger texture sheet.
+        nh.TEX = spec.get('texture', TEX)
         nh.pack(cubes)
         img = Image.new('RGBA', (nh.TEX, nh.TEX), (0, 0, 0, 0))
         rng = random.Random(name)
