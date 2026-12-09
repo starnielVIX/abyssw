@@ -110,7 +110,8 @@ fr.abysse
 │   ├── Flight          shared flyer navigation + swoop attack
 │   ├── Voices          what the Corpse-Weepers overhear (last 32 chat lines said in the Abyss, memory only)
 │   ├── Hammerbeak, Silkfang, SilkfangMatriarch (layer 1)
-│   └── CorpseWeeper, Inbyo, WeeperAlpha (layer 2)
+│   ├── CorpseWeeper, Inbyo, WeeperAlpha (layer 2)
+│   └── Madokajack (also the shaft predator), Neritantan, Amakagame, CrimsonSplitjaw (layer 3)
 ├── client/CreatureRenderer  GeckoLib renderer of a creature (model/texture/animation named after its id)
 ├── item/AbysseItems     abysse:curse_warding_box (tools tab; obtainable as a relic in phase 8), abysse:white_whistle
 ├── elevator             (phase 6)
@@ -350,7 +351,7 @@ also shows the current ascent and turns red.
   that bypass armor and enchantments; water, slime, hay, cobwebs do not help: stillness for 3 ticks
   counts as a landing). Gusts every 12–27 ticks push 0.9–1.6 b/t, towards the wall within 48 blocks
   of it (3 damage if rock is within 2.5 blocks). Beyond 120 blocks: predator heard + darkness, then
-  death between 130 and 180 blocks (bypasses totems). The predator's model comes in phase 7.
+  death between 130 and 180 blocks (bypasses totems). The predator is a madokajack (phase 7c).
 - Flight blocked = NeoForge flight attributes forced to 0, flying abilities cleared, slow falling and
   levitation refused, pearl/chorus teleports cancelled (pearl also when it lands in the Abyss),
   explosion knockback zeroed, riptide release cancelled, happy ghasts and gravity-less mounts dismounted.
@@ -538,6 +539,32 @@ also shows the current ascent and turns red.
   Players' knockback from creatures uses `syncVelocity` (sent to the player itself; `needsSync` only reaches
   the others). Checked in game (seed 42): models, the weeper repeating the player's words, the charge
   (thrown 5 blocks), colony 3 → 5, chorus darkness, rest, defeat.
+- Layer 3: Madokajack (vast four-winged eyeless raptor sailing the void, d 2600–7000: hunts only what stands
+  in the open, nothing solid within 6 blocks above the head, so the tunnels of the labyrinth are safe; it
+  climbs over its prey, dives, snatches it (4 damage), carries it 8 blocks up for 3 s (1.5 damage a second)
+  and drops it; 6 damage dealt to it while it carries makes it let go; then it circles 10 blocks above for
+  10–15 s before the next snatch; it also takes neritantans). It is the shaft predator: at the warning of the
+  deadly shaft a madokajack rises out of the dark beside the falling player and keeps pace until the
+  player is taken (never saved, cannot be hurt). The carry pulls the prey with velocity each tick
+  (`syncVelocity`), not by riding: a gravity-less mount would be dismounted by the flight rules.
+  Neritantan (small eared rodent, not hostile, spawns in peaceful too, d 2600–7000 on the ground, groups of
+  2–3): keeps 7 blocks from players; when a hostile creature is within 20 blocks it stands up and shrieks
+  (alarm, heard by the player as a warning) and the whole group flees; food (rabbit, hide).
+  Amakagame (trap plant passing for a flowering bush, no shadow, silent, immobile, not pushable, d 2600–7000
+  on floors of ledges and tunnels): anyone within about 1 block of it is snapped (5 damage), held in the
+  red maw 3 s (2 damage a second, no jumping out), spat out after 8 damage dealt to it; 5 s before the next
+  bite. Crimson Splitjaw (boss, d 4000–6800, 170 HP: crimson serpent with four jaws, swims through air and
+  rock: circles 9 blocks away (5, or above the prey when the rock leaves no room), strafes through its prey
+  with a bite (7 + Wither II 4 s), lashes with its tail within 3.5 blocks (5 + Slowness II 2 s, no
+  knockback: the fight is on ledges over the void); every third attack, or when walled in for 1.5 s, it
+  dives into the nearest rock (invisible and invulnerable there), then a rock face 4–12 blocks from the
+  prey cracks and rumbles 1.5 s before it bursts out at the prey (bite ×1.3). It only finds players on
+  ledges open to the void (AIR placement). A boss that dies in flight drops its loot at the feet of the
+  player who struck it last (within 48 blocks), never into the void.
+  Checked in game (seed 42): models, the snatch (lifted 6–7 blocks, dropped, next one 10–12 s later), the
+  shaft predator seen beside the falling player, the bush opening on the player and holding them, the
+  neritantan alarm and flight, the splitjaw fight on a ledge at d 5700 (bites, wither, rock particles,
+  bursting out of the wall), its defeat and loot, natural spawns at d 3500.
 
 ## Progress
 | Phase | Status |
@@ -549,7 +576,7 @@ also shows the current ascent and turns red.
 | 4 Curse and Narehate | 🚧 done: curse core (10 unit tests), server and client effects, weak fields, Narehate, warding box, commands. Client check (seed 42, survival player swimming up 68 m in L3): 0/1/2/2.5 cursed hearts at 17/35/53/68 m, black hearts drawn after the usable ones, dark frame + sway, `cure` and `curse off` work, no client error. Not seen yet in game: false monsters, L4–L7 symptoms, Narehate (unit-tested only); user check pending |
 | 5 Layers 1–4 | 🚧 done: 45 biome bands (fog, sky, light, particles, sounds fade with d), layer titles, rock per layer + strata, cover, plants, vines, hanging plants, jungle/inverted trees, giant cups of hot water with steam vents, field of eternal flowers (9200–10400), mill ruins, abandoned huts, Seekers' Camp (2450 m), route dressing (L1 path blocks, broken fences, lanterns, camp signs; L2 tracks, lying trunks, vines instead of ladders, roots, rotten-plank bands on long bridges; L3 burnt torches, skulls, chiselled marks in the labyrinths; L4 springy 20 %, fragile 15 %, hot-water 12 % caps). Tests: 71. Generation (fixed set of 289 segment chunks, seed 42): 26 ms extra per chunk against 19–21 ms before phase 5. Missing: in-game check by the user |
 | 6 Layers 5–7, sea, Ido Front, elevator, city | 🚧 done: Sea of Corpses (still water, rules), Ido Front, white whistle, warning book, elevator (ride checked in game: about 3 min, arrival 13,049.9, no-return death), ruined city of layer 6 (39 terraces, 5 kinds of ways down, camps, relic chests, `/abysse city`; tests: exact classification, a safe way per terrace, walker from the elevator foot to the start of layer 7 on 3 seeds), living city « le Fanal » (10 Narehate dwellers with own models, work/sleep, barter, 30 lines of talk, 6 errands, law; checked in game). Tests: 85. Generation with the city: 110 ms extra per chunk on average (was 80–88 ms before the city). Missing: in-game check by the user |
-| 7 Creatures and bosses | 🚧 7a done: framework (spawner, encounters, renderer, generator) + layer 1 (Hammerbeak, Silkfang, Silkfang Matriarch); 7b: layer 2 (Corpse-Weeper, Inbyo, Weeper Mother); checked in game. Next: layers 3–7 |
+| 7 Creatures and bosses | 🚧 7a done: framework (spawner, encounters, renderer, generator) + layer 1 (Hammerbeak, Silkfang, Silkfang Matriarch); 7b: layer 2 (Corpse-Weeper, Inbyo, Weeper Mother); 7c: layer 3 (Madokajack, Neritantan, Amakagame, Crimson Splitjaw); checked in game. Next: layers 4–7 |
 | 8 Relics, whistles, gear, Orth | — |
 | 9 Balancing, release | — |
 

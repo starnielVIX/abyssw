@@ -61,7 +61,7 @@ public class Madokajack extends AbyssCreature implements Enemy {
                 .add(Attributes.MAX_HEALTH, 50.0)
                 .add(Attributes.FLYING_SPEED, 0.6)
                 .add(Attributes.MOVEMENT_SPEED, 0.3)
-                .add(Attributes.ATTACK_DAMAGE, 6.0)
+                .add(Attributes.ATTACK_DAMAGE, 4.0)
                 .add(Attributes.ARMOR, 2.0)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 0.5)
                 .add(Attributes.FOLLOW_RANGE, 40.0);
@@ -115,8 +115,7 @@ public class Madokajack extends AbyssCreature implements Enemy {
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(1, new SnatchGoal());
-        this.goalSelector.addGoal(2, new Flight.SwoopGoal(this, 1.0));
-        this.goalSelector.addGoal(3, new SoarGoal());
+        this.goalSelector.addGoal(2, new SoarGoal());
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
         this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false,
                 (target, level) -> inOpen(target)));
@@ -304,7 +303,10 @@ public class Madokajack extends AbyssCreature implements Enemy {
         }
     }
 
-    /** Sails in wide circles over the void, rarely near the walls. */
+    /**
+     * Sails in wide circles over the void; while it waits for its next snatch it circles ten
+     * blocks above its prey, its shadow passing over it.
+     */
     private final class SoarGoal extends Goal {
         private double angle;
         private Vec3 centre = Vec3.ZERO;
@@ -315,7 +317,7 @@ public class Madokajack extends AbyssCreature implements Enemy {
 
         @Override
         public boolean canUse() {
-            return getTarget() == null && prey == null;
+            return prey == null && (getTarget() == null || snatchCooldown > 0 || !inOpen(getTarget()));
         }
 
         @Override
@@ -326,6 +328,10 @@ public class Madokajack extends AbyssCreature implements Enemy {
 
         @Override
         public void tick() {
+            LivingEntity target = getTarget();
+            if (target != null) {
+                centre = target.position().add(0, 10.0, 0);
+            }
             angle += 0.02;
             double x = centre.x + Math.cos(angle) * 12.0;
             double z = centre.z + Math.sin(angle) * 12.0;
