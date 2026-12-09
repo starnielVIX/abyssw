@@ -1,10 +1,14 @@
 # Abysse: NeoForge mod
 
-A chasm 2,000 blocks wide and 20,000 blocks deep, in the middle of the ocean, inspired by the world of *Made in Abyss*.
+A chasm 1,000 blocks wide (since 2026-12-09) and 20,000 blocks deep, in the middle of the ocean, inspired by the world of *Made in Abyss*.
 Original designs only: no character, image or sound from the series.
 
 ## Working rules (from the user)
-- Work **phase by phase** (see Progress). At the end of each phase: `./gradlew build`, tests, commit, then **stop** and report in French (what works, what is missing, what to check in game). Wait for approval before the next phase.
+- Work **phase by phase** (see Progress). After each step: `./gradlew build`, all tests, commit, push.
+  **Since 2026-12-09 the user asked to chain the phases without stopping for approval** (stop only if
+  really blocked). Mind the usage limit: commit and push often so nothing is lost.
+- The post-test notes of 2026-12-09 (section "Post-test guideline") override the original prompt.
+  Each new element is done in the phase where it belongs, not all at once.
 - **Never code APIs from memory.** Minecraft changed a lot in 2026. Check names and signatures in the decompiled sources (see "Reading Minecraft sources").
 - **No fake code**: no `TODO`, no empty methods, no feature that is announced but absent. If something is impossible, say so and propose the best alternative.
 - Code, comments and commits in English. In-game text in `fr_fr` **and** `en_us`. Talk to the user in plain French.
@@ -125,6 +129,86 @@ Golden rule: **all gameplay reasons in global depth `d` (0 → 20,000)**, never 
 | abysse:segment_4 | -2032 | 4064 | 15296 − y | 13265–17328 | 17232 | 13360 |
 | abysse:segment_5 | -896 | 2928 | 19104 − y | 17073–20000 | n/a | 17168 |
 
+## Post-test guideline (user, 2026-12-09)
+Everything works; three changes: smaller hole, varied routes, a much harder curse. Answers of the user:
+keep the old Narehate rules, keep weak-field zones / upward teleport = ascent / Curse-Warding Box;
+create the white whistle together with the elevator (obtainable by command until the layer 5 boss);
+creatures and decor are only coded in their own phase, unless needed earlier.
+
+**Phase 3 (now): 1 km hole + varied routes**
+- Void radius table halved: 500 (0–1350), 500→450 (–2600), 350 (–7000), 350→500 (–12000),
+  up to 1000 (12000–13000), 600 (13000–15500), 600→75 (15500–20000). Depth, layers, seams unchanged.
+  Island keeps its width (250–350) around the new edge; forced ocean to 1700 from the centre.
+  Config default hole radius 500. Rock ring (400) unchanged.
+- Helical routes removed. A route = a sequence of different passages from the layer's list, never the
+  same type twice in a row; direction changes every 30–60 blocks; never more than a quarter turn
+  around the shaft in the same direction (then into the rock, over the void or back the other way).
+  Never climbs more than 6 blocks above the lowest point reached; no dead end goes down more than 6.
+  Wherever a player can fall and survive there is a way down: never forced to climb back.
+  Durations unchanged (route lengths of the original table).
+  - L1 explorers' trail on the cliff: ledges, ladders 10–30 along the wall, small caves, carved stairs,
+    wooden walkways, scree detours (dressing in phase 5: path blocks, broken fences, lanterns, signs, mill ruins).
+  - L2: top = tracks, lying trunks, vines to climb down, roots (phase 5 dressing); inverted forest =
+    suspended bridges from tree to tree over the void, platforms around trunks, rope ladders,
+    abandoned huts; some planks missing; collapsing bridges (phase 5 mechanic).
+  - L3 Great Fault: a real 3D labyrinth carved in the rock (narrow tunnels, rooms, ladder shafts,
+    loops, crossings, dead ends), no straight corridor > 20 blocks, sometimes out on a ledge over the
+    void then back in; always solvable; explorer traces (marks, dead torches, skeletons) in phase 5.
+  - L4 Goblet of Giants: jumps between giant mushrooms/cups (6–60 wide), gaps 2–4, sprint-feasible,
+    mostly downwards; hollow stems to climb down inside; big rest cups with camps. Variants
+    (bouncy ≤ 4 blocks, fragile, hot-water cups that cushion) in phase 5.
+  - L5: routes lead over ledges to the edge of the sea / Ido Front (sea and Ido Front in phase 6).
+  - L6: provisional varied route until the city of phase 6 carries the path.
+  - L7: same rock, general rules (no long monotone spiral).
+**Phase 4: curse (replaces the original table)**
+- Ascent = max depth reached − current depth; accumulates (no reset after a trigger). At constant
+  height it decays 10/5/2/1 m/min in L1–4, never in L5–7; back to zero at Orth. Within 100 m above a
+  boundary, the curse of the layer below applies.
+- Cursed hearts (black, unusable; nothing restores them: potions, golden apples, armor, totems), out
+  of 10 (proportional), progressive metre by metre between: L1 0/0/0/0 at 10/25/50/100 m;
+  L2 0/0/1/2; L3 0/1/2/4; L4 1/2/4/7; L5 2/4/6/9; L6 3/5/8/death-or-Narehate 50/50; L7 4/7/death/death.
+  Recovered only by resting in a camp, one at a time: every 2 min (L1–4), 5 min (L5), 10 min (L6–7).
+- Symptoms grow with the ascent and accumulate from the layers above: L1 light vertigo → strong
+  nausea, slowness, weakness; L2 nausea, ringing → numb limbs, dropped items, very slow mining;
+  L3 camera sway, fake sounds → hallucinations everywhere (fake monsters, fake void, fake voices);
+  L4 light bleeding, red screen edge → heavy bleeding, no healing, collapse 5 s; L5 sight and sound
+  cut at times → black screen, total silence, inverted controls; L6 body deforms, armor falls →
+  death or Narehate; L7 everything → death from 50 m. Bleeding only kills from L5.
+  Warning from 5 m: heartbeat, faster and faster, darkening screen. Accessibility option reduces the
+  visual effects, never the cursed hearts. Still: weak-field zones, upward teleport = ascent,
+  Curse-Warding Box, Narehate rules of the original prompt, `/abysse curse on|off`, `/abysse cure`.
+**Phase 5 additions**: the route dressing listed above (L1–L4).
+**Phase 6 (replaces the frozen sea, the altar and the Narehate village)**
+- Sea of Corpses: still water (no fluid ticks) from d 12,400 to the bottom of layer 5, wall to wall;
+  monsters drag anyone in the water to death in < 10 s (even netherite; potions, conduit, enchantments
+  useless); they sink boats and destroy blocks placed on or in the water; bottom and walls unbreakable.
+- Ido Front, the only dry place of the layer, reached from the L4/L5 route over ledges and a
+  suspended walkway above the sea.
+- The elevator at its centre is the only way to layer 6; needs a white whistle (item created then).
+  Glass cabin for several players, about 3 minutes down a transparent tube through the sea to
+  d 13,050 (monsters circle around); no pressure, fall damage or curse on the way; a player who logs
+  out resumes at the arrival; goes down only, the cabin returns empty.
+- Warning book on a lectern in front of it; each player must have read it to the last page, else
+  « Lis d'abord le livre. » Text (fr, translated in en_us): « La dernière plongée » — p1 « Toi qui lis
+  ces lignes, arrête-toi. Cet ascenseur ne fait que descendre. » p2 « En bas commence la sixième
+  couche. Après cela, on ne revient pas. Si tu tentes de remonter, l'Abysse prendra ton corps, ton
+  esprit, puis ta vie. » p3 « Ta maison, tes coffres, ceux qui t'attendent en haut : tu ne les reverras
+  plus. Même la mort ne te ramènera pas à la surface. » p4 « Si tu as encore une raison de rentrer,
+  fais demi-tour maintenant. Sinon, actionne le levier. Bonne dernière plongée. »
+- No return: riders are marked for good; above d 13,000 by any means they die; on death they respawn
+  at their last camp of L6/L7, else at the foot of the elevator. Config `derniere_plongee_definitive`
+  (default on; off: death brings back to the normal spawn and clears the mark); `/abysse cure` clears it.
+- Layer 6 = ruins of a gigantic city filling the whole layer wall to wall over its 2,500 m, in
+  stacked terraces; districts (houses, temples, markets, aqueducts, fallen towers, palaces, catacombs),
+  original architecture eaten by time and crystals; the path goes through the ruins (streets, roofs,
+  monumental stairs, broken bridges, interiors, sewers, fallen towers bridging terraces), no marked
+  route; visitable buildings with relics, creatures, traces.
+- The living city at its heart (replaces the Narehate village): Narehates (≥ 8 original models) that
+  walk, talk, trade, sleep; houses, market, tavern, squares, lights; no monsters, a camp; barter with
+  their own values; stealing or hitting an inhabitant is punished hard; ≥ 5 quests/dialogues.
+**Phase 7**: sea monsters and Narehate models (if not done in phase 6). **Phase 8**: the depth meter
+also shows the current ascent and turns red.
+
 ## Design decisions
 - Minecraft 26.3 rather than 26.4: NeoForge 26.4 is still in beta (breaking changes allowed).
 - `AbyssSegment` holds no Minecraft classes, so it can be tested with plain JUnit.
@@ -202,7 +286,7 @@ Golden rule: **all gameplay reasons in global depth `d` (0 → 20,000)**, never 
 | 3 Routes, camps, deadly shaft, flight blocked, pressure | 🚧 done: flight blocked, deadly shaft, pressure, routes + camps (walk test OK on 2 seeds). Missing: climbing walls, roots, ruins, dangerous shortcuts; in-game check. Server (seed 42): seams 0 differences with routes; bench wall 128 ms/chunk, genstats +18 ms avg. Test jar: branch `builds` (releases are not allowed from cloud sessions) |
 | 4 Curse and Narehate | — |
 | 5 Layers 1–4 | — |
-| 6 Layers 5–7, Ido Front, village | — |
+| 6 Layers 5–7, sea, Ido Front, elevator, city | — |
 | 7 Creatures and bosses | — |
 | 8 Relics, whistles, gear, Orth | — |
 | 9 Balancing, release | — |
