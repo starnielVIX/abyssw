@@ -113,7 +113,8 @@ fr.abysse
 │   ├── CorpseWeeper, Inbyo, WeeperAlpha (layer 2)
 │   ├── Madokajack (also the shaft predator), Neritantan, Amakagame, CrimsonSplitjaw (layer 3)
 │   ├── Shroombear, AmaranthineDeceptor, KazuraSquid, OrbPiercer (layer 4)
-│   └── SeaDweller (marker), Gravefin, Glimmerbell, TideboundSentinel (layer 5)
+│   ├── SeaDweller (marker), Gravefin, Glimmerbell, TideboundSentinel (layer 5)
+│   └── StrayNarehate, Prismscale, TurbinidDragon (layer 6)
 ├── client/CreatureRenderer  GeckoLib renderer of a creature (model/texture/animation named after its id)
 ├── item/AbysseItems     abysse:curse_warding_box (tools tab; obtainable as a relic in phase 8), abysse:white_whistle
 ├── elevator             (phase 6)
@@ -609,6 +610,25 @@ also shows the current ascent and turns red.
   the Front (grab, shell 6.7 against 18.7 from behind, slam and slowness), the Gravefin leap and bite on a deck 4
   blocks above the sea. Fixes from the test: the fish waited under the player's deck (no arc from there) → ambush
   point chosen in open water with a clear simulated arc; Sentinel turning too fast to be flanked (20 → 8°/tick).
+- Layer 6 (the ruined city, d 13050–15500; never in the living city, like every spawn): Stray Narehate (explorers bent
+  by the curse who never found « le Fanal », groups of 2–3, 34 HP, not an Enemy: they spawn in peaceful too and
+  only fight when angered): strike one and every stray within 16 blocks turns on the striker, calm 30 s after the
+  last blow; now and then one mutters to a player within 8 blocks: a Narehate player reads the words (6 lines),
+  anyone else gets « mutters broken words you cannot understand ». Prismscale (low slate lizard with a bed of violet
+  crystals, no shadow, 40 HP, armour 10): curled up among the crystals of the ruins it is still and silent; wakes
+  when a player comes within 4 blocks (2 crouching) or strikes it, first bite from hiding ×1.5; projectiles glance
+  off and fly back at their shooter (Entity#deflection, aimed at the owner's eyes); struck in melee, splinters hit
+  everyone within 2.5 blocks (2, once a second); curls up again after 15 s alone. Turbinid Dragon (boss, d
+  13100–15450, 300 HP, armour 10: four-legged long-necked dragon carrying a spiral shell): blows from behind do
+  35 % (it must be faced); every 15 s the shell spins: 3 s of wind dragging everyone within 14 blocks towards it
+  (0.09 a tick: a sprint gets away), then a burst (9 abysse:crushed + Slowness II 3 s within 5 blocks); every 8 s a
+  charge at a prey 6–20 blocks away (1 s wind-up, 0.8 blocks a tick for up to 25 ticks, 10 damage), a wall stuns
+  it 2 s and it then takes ×1.5; under a third of its health it is frantic (×1.35 speed, both attacks sooner).
+  Within 8 blocks it walks straight at its prey with the move control (paths for a body 2.8 wide fail among rubble).
+  Checked in game (seed 42, terrace 10): strays and prismscales spawned naturally within a minute, the dragon came
+  as a natural encounter; the band of 3 attacking together after one blow, an arrow sent back into its shooter
+  (prismscale unhurt), the pull (player dragged 3 blocks) and burst, the charge (5 blocks in 0.3 s) stopped by
+  rubble and the stun, the muttering. Fix from the test: the dragon stood 3.9 blocks away without biting (path).
 
 ## Progress
 | Phase | Status |
@@ -620,7 +640,7 @@ also shows the current ascent and turns red.
 | 4 Curse and Narehate | 🚧 done: curse core (10 unit tests), server and client effects, weak fields, Narehate, warding box, commands. Client check (seed 42, survival player swimming up 68 m in L3): 0/1/2/2.5 cursed hearts at 17/35/53/68 m, black hearts drawn after the usable ones, dark frame + sway, `cure` and `curse off` work, no client error. Not seen yet in game: false monsters, L4–L7 symptoms, Narehate (unit-tested only); user check pending |
 | 5 Layers 1–4 | 🚧 done: 45 biome bands (fog, sky, light, particles, sounds fade with d), layer titles, rock per layer + strata, cover, plants, vines, hanging plants, jungle/inverted trees, giant cups of hot water with steam vents, field of eternal flowers (9200–10400), mill ruins, abandoned huts, Seekers' Camp (2450 m), route dressing (L1 path blocks, broken fences, lanterns, camp signs; L2 tracks, lying trunks, vines instead of ladders, roots, rotten-plank bands on long bridges; L3 burnt torches, skulls, chiselled marks in the labyrinths; L4 springy 20 %, fragile 15 %, hot-water 12 % caps). Tests: 71. Generation (fixed set of 289 segment chunks, seed 42): 26 ms extra per chunk against 19–21 ms before phase 5. Missing: in-game check by the user |
 | 6 Layers 5–7, sea, Ido Front, elevator, city | 🚧 done: Sea of Corpses (still water, rules), Ido Front, white whistle, warning book, elevator (ride checked in game: about 3 min, arrival 13,049.9, no-return death), ruined city of layer 6 (39 terraces, 5 kinds of ways down, camps, relic chests, `/abysse city`; tests: exact classification, a safe way per terrace, walker from the elevator foot to the start of layer 7 on 3 seeds), living city « le Fanal » (10 Narehate dwellers with own models, work/sleep, barter, 30 lines of talk, 6 errands, law; checked in game). Tests: 85. Generation with the city: 110 ms extra per chunk on average (was 80–88 ms before the city). Missing: in-game check by the user |
-| 7 Creatures and bosses | 🚧 7a done: framework (spawner, encounters, renderer, generator) + layer 1 (Hammerbeak, Silkfang, Silkfang Matriarch); 7b: layer 2 (Corpse-Weeper, Inbyo, Weeper Mother); 7c: layer 3 (Madokajack, Neritantan, Amakagame, Crimson Splitjaw); 7d: layer 4 (Shroombear, Amaranthine Deceptor, Kazura Squid, Orb Piercer); 7e: layer 5 (Gravefin, Glimmerbell, Tidebound Sentinel); checked in game. Next: layers 6–7 |
+| 7 Creatures and bosses | 🚧 7a done: framework (spawner, encounters, renderer, generator) + layer 1 (Hammerbeak, Silkfang, Silkfang Matriarch); 7b: layer 2 (Corpse-Weeper, Inbyo, Weeper Mother); 7c: layer 3 (Madokajack, Neritantan, Amakagame, Crimson Splitjaw); 7d: layer 4 (Shroombear, Amaranthine Deceptor, Kazura Squid, Orb Piercer); 7e: layer 5 (Gravefin, Glimmerbell, Tidebound Sentinel); 7f: layer 6 (Stray Narehate, Prismscale, Turbinid Dragon); checked in game. Next: layer 7 |
 | 8 Relics, whistles, gear, Orth | — |
 | 9 Balancing, release | — |
 

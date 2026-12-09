@@ -256,6 +256,10 @@ public class TurbinidDragon extends AbyssBoss {
                     doHurtTarget(level, target);
                     biteCooldown = frantic() ? 18 : 26;
                 }
+            } else if (distance < 8.0) {
+                // Close by, it walks straight at its prey: a path for so broad a body often fails among the rubble.
+                getNavigation().stop();
+                getMoveControl().setWantedPosition(target.getX(), target.getY(), target.getZ(), frantic() ? 1.35 : 1.0);
             } else {
                 getNavigation().moveTo(target, frantic() ? 1.35 : 1.0);
             }
