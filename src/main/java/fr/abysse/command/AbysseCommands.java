@@ -201,7 +201,7 @@ public final class AbysseCommands {
             int surface = level.getHeight(Heightmap.Types.OCEAN_FLOOR, ix, iz);
             islandLand += surface > level.getSeaLevel() ? 1 : 0;
             // Ocean beyond.
-            for (double ro : new double[] {1700, 2100}) {
+            for (double ro : new double[] {1150, 1550}) {
                 int ox = (int) Math.floor(location.centerX() + cos * ro * shape.scale());
                 int oz = (int) Math.floor(location.centerZ() + sin * ro * shape.scale());
                 BlockState sea = level.getBlockState(new BlockPos(ox, level.getSeaLevel() - 1, oz));
@@ -287,7 +287,7 @@ public final class AbysseCommands {
         AbyssLocation location = world.location();
         double voidRadius = world.shape().voidRadius(0);
         int step = 16;
-        int half = (int) Math.ceil(3200 * world.shape().scale() / step);
+        int half = (int) Math.ceil(2400 * world.shape().scale() / step);
         int size = half * 2 + 1;
         BufferedImage image = new BufferedImage(size, size, BufferedImage.TYPE_INT_RGB);
         int quartY = (level.getSeaLevel() + 1) >> 2;

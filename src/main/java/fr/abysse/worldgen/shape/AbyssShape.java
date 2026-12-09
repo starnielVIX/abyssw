@@ -63,16 +63,16 @@ public final class AbyssShape {
     public static final int PROFILE_SMOOTHING = 200;
 
     /** Radius of the hole at the surface, before scaling. */
-    public static final double TOP_RADIUS = 1000.0;
+    public static final double TOP_RADIUS = 500.0;
     /** Island ring: outer radius (before noise and scaling). */
-    public static final double ISLAND_OUTER = 1300.0;
+    public static final double ISLAND_OUTER = 800.0;
     public static final double ISLAND_OUTER_NOISE = 50.0;
     /** The coast runs from this far inside the island edge... */
     public static final double COAST_INNER = 60.0;
     /** ...to this far outside it. */
     public static final double COAST_OUTER = 90.0;
     /** Deep ocean forced up to this radius... */
-    public static final double OCEAN_RADIUS = 2200.0;
+    public static final double OCEAN_RADIUS = 1700.0;
     /** ...then blended back to vanilla over this width. */
     public static final double OCEAN_BLEND = 600.0;
     /** Continentalness of the forced deep ocean. */
@@ -95,7 +95,7 @@ public final class AbyssShape {
     /**
      * @param abyssSeed seed derived from the world seed
      * @param location  centre of the hole
-     * @param scale     multiplier applied to every horizontal radius (1 = 2,000-block hole)
+     * @param scale     multiplier applied to every horizontal radius (1 = 1,000-block hole)
      */
     public AbyssShape(long abyssSeed, AbyssLocation location, double scale) {
         this.location = location;
@@ -152,23 +152,23 @@ public final class AbyssShape {
      */
     static double rawRadius(int d) {
         if (d < 1350) {
-            return 1000;
+            return 500;
         } else if (d < 2600) {
-            return lerp((d - 1350) / 1250.0, 1000, 900);
+            return lerp((d - 1350) / 1250.0, 500, 450);
         } else if (d < 7000) {
-            return 700;
+            return 350;
         } else if (d < 12000) {
-            return lerp((d - 7000) / 5000.0, 700, 1000);
+            return lerp((d - 7000) / 5000.0, 350, 500);
         } else if (d < 12150) {
-            return lerp((d - 12000) / 150.0, 1000, 2000);
+            return lerp((d - 12000) / 150.0, 500, 1000);
         } else if (d < 12850) {
-            return 2000;
+            return 1000;
         } else if (d < 13000) {
-            return lerp((d - 12850) / 150.0, 2000, 1200);
+            return lerp((d - 12850) / 150.0, 1000, 600);
         } else if (d < 15500) {
-            return 1200;
+            return 600;
         } else if (d <= 20000) {
-            return lerp((d - 15500) / 4500.0, 1200, 150);
+            return lerp((d - 15500) / 4500.0, 600, 75);
         }
         return 0;
     }

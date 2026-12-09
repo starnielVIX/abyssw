@@ -1,6 +1,7 @@
 package fr.abysse.config;
 
 import fr.abysse.worldgen.shape.AbyssLocation;
+import fr.abysse.worldgen.shape.AbyssShape;
 import java.util.List;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
@@ -40,7 +41,7 @@ public final class AbysseConfig {
 
     public static final ModConfigSpec.IntValue HOLE_RADIUS = BUILDER
             .comment("Radius of the hole at the surface. Every horizontal size of the Abyss (island, ocean, deeper layers) scales with it.")
-            .defineInRange("holeRadius", 1000, 250, 2000);
+            .defineInRange("holeRadius", 500, 150, 1000);
 
     static {
         BUILDER.pop();
@@ -82,7 +83,7 @@ public final class AbysseConfig {
     }
 
     public static double scale() {
-        return HOLE_RADIUS.getAsInt() / 1000.0;
+        return HOLE_RADIUS.getAsInt() / AbyssShape.TOP_RADIUS;
     }
 
     /** Pressure recharge (metres per minute) in layer {@code layerNumber} (1 to 7). */

@@ -217,8 +217,9 @@ also shows the current ascent and turns red.
 - Mod description translated through NeoForge's `neoforge.screen.mods.info.description.abysse` key.
 - Abyss seed: `RandomState` compile context `createRandom("abysse:abyss").nextLong()`; the generator
   rebuilds the same value with `WorldgenRandom.Algorithm.*.newInstance(seed).forkPositional().fromHashOf(id)`.
-- Island ring: outer radius 1300 ± 50 (angular noise), continentalness 0.18–0.5 (always land),
-  coast smoothstep 150 blocks wide, deep ocean (-0.75) to 2200, back to vanilla at 2800.
+- Island ring: outer radius 800 ± 50 (angular noise; was 1300 before the 1 km hole), continentalness
+  0.18–0.5 (always land), coast smoothstep 150 blocks wide, deep ocean (-0.75) to 1700, back to vanilla
+  at 2300. Config `holeRadius` (default 500) scales every horizontal size (scale = holeRadius / 500).
   Rivers may cross the island: where they reach the hole the fluid seal turns their end into rock.
 - Wall noise ±22 blocks; rock ring = 400 blocks behind the furthest wall position; shell = bedrock,
   3 blocks + profile slope. Rock below vanilla terrain = deepslate (layer blocks come in phase 5).
