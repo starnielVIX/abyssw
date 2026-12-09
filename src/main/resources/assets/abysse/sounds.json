@@ -1027,5 +1027,297 @@
       }
     ],
     "subtitle": "subtitles.abysse.entity.crimson_splitjaw.special"
+  },
+  "entity.shroombear.ambient": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.polar_bear.ambient",
+        "type": "event",
+        "pitch": 0.55,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:entity.hoglin.ambient",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.6
+      }
+    ],
+    "subtitle": "subtitles.abysse.entity.shroombear.ambient"
+  },
+  "entity.shroombear.hurt": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.polar_bear.hurt",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:block.fungus.break",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 0.6
+      }
+    ],
+    "subtitle": "subtitles.abysse.entity.shroombear.hurt"
+  },
+  "entity.shroombear.death": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.polar_bear.death",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 1.0
+      }
+    ],
+    "subtitle": "subtitles.abysse.entity.shroombear.death"
+  },
+  "entity.shroombear.attack": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.hoglin.attack",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 1.0
+      }
+    ],
+    "subtitle": "subtitles.abysse.entity.shroombear.attack"
+  },
+  "entity.shroombear.special": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.polar_bear.warning",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:block.shroomlight.place",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 1.0
+      }
+    ],
+    "subtitle": "subtitles.abysse.entity.shroombear.special"
+  },
+  "entity.amaranthine_deceptor.ambient": {
+    "sounds": [
+      {
+        "name": "minecraft:block.flowering_azalea.step",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.4
+      },
+      {
+        "name": "minecraft:entity.silverfish.ambient",
+        "type": "event",
+        "pitch": 1.9,
+        "volume": 0.25
+      }
+    ],
+    "subtitle": "subtitles.abysse.entity.amaranthine_deceptor.ambient"
+  },
+  "entity.amaranthine_deceptor.hurt": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.silverfish.hurt",
+        "type": "event",
+        "pitch": 1.6,
+        "volume": 1.0
+      }
+    ],
+    "subtitle": "subtitles.abysse.entity.amaranthine_deceptor.hurt"
+  },
+  "entity.amaranthine_deceptor.death": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.silverfish.death",
+        "type": "event",
+        "pitch": 1.5,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:block.flowering_azalea.break",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 1.0
+      }
+    ],
+    "subtitle": "subtitles.abysse.entity.amaranthine_deceptor.death"
+  },
+  "entity.amaranthine_deceptor.attack": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.silverfish.ambient",
+        "type": "event",
+        "pitch": 2.0,
+        "volume": 0.6
+      }
+    ],
+    "subtitle": "subtitles.abysse.entity.amaranthine_deceptor.attack"
+  },
+  "entity.amaranthine_deceptor.special": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.bee.loop_aggressive",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:block.flowering_azalea.break",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1.0
+      }
+    ],
+    "subtitle": "subtitles.abysse.entity.amaranthine_deceptor.special"
+  },
+  "entity.kazura_squid.ambient": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.squid.ambient",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:entity.glow_squid.ambient",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.6
+      }
+    ],
+    "subtitle": "subtitles.abysse.entity.kazura_squid.ambient"
+  },
+  "entity.kazura_squid.hurt": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.squid.hurt",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 1.0
+      }
+    ],
+    "subtitle": "subtitles.abysse.entity.kazura_squid.hurt"
+  },
+  "entity.kazura_squid.death": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.squid.death",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1.0
+      }
+    ],
+    "subtitle": "subtitles.abysse.entity.kazura_squid.death"
+  },
+  "entity.kazura_squid.attack": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.guardian.attack",
+        "type": "event",
+        "pitch": 1.6,
+        "volume": 0.6
+      }
+    ],
+    "subtitle": "subtitles.abysse.entity.kazura_squid.attack"
+  },
+  "entity.kazura_squid.special": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.squid.squirt",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:entity.glow_squid.squirt",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 1.0
+      }
+    ],
+    "subtitle": "subtitles.abysse.entity.kazura_squid.special"
+  },
+  "entity.orb_piercer.ambient": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.elder_guardian.ambient_land",
+        "type": "event",
+        "pitch": 1.3,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:entity.shulker.ambient",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1.0
+      }
+    ],
+    "subtitle": "subtitles.abysse.entity.orb_piercer.ambient"
+  },
+  "entity.orb_piercer.hurt": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.shulker.hurt_closed",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:entity.elder_guardian.hurt_land",
+        "type": "event",
+        "pitch": 1.2,
+        "volume": 0.6
+      }
+    ],
+    "subtitle": "subtitles.abysse.entity.orb_piercer.hurt"
+  },
+  "entity.orb_piercer.death": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.elder_guardian.death",
+        "type": "event",
+        "pitch": 1.3,
+        "volume": 1.0
+      }
+    ],
+    "subtitle": "subtitles.abysse.entity.orb_piercer.death"
+  },
+  "entity.orb_piercer.attack": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.shulker.shoot",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:entity.puffer_fish.sting",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 1.0
+      }
+    ],
+    "subtitle": "subtitles.abysse.entity.orb_piercer.attack"
+  },
+  "entity.orb_piercer.special": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.puffer_fish.blow_up",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:entity.shulker.open",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1.0
+      }
+    ],
+    "subtitle": "subtitles.abysse.entity.orb_piercer.special"
   }
 }

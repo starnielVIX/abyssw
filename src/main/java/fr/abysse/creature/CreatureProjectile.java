@@ -40,6 +40,18 @@ public class CreatureProjectile extends ThrowableItemProjectile {
         thrower.level().addFreshEntity(projectile);
     }
 
+    /** Throws a projectile of the item from the creature at a point (a shot that leads its target). */
+    static void throwAt(AbyssCreature thrower, Vec3 point, Item item, float speed, float spread) {
+        CreatureProjectile projectile = new CreatureProjectile(AbyssCreatures.PROJECTILE.get(), thrower.level());
+        projectile.setOwner(thrower);
+        projectile.setItem(new ItemStack(item));
+        projectile.setPos(thrower.getX(), thrower.getEyeY() - 0.2, thrower.getZ());
+        Vec3 aim = point.subtract(projectile.position());
+        double horizontal = Math.sqrt(aim.x * aim.x + aim.z * aim.z);
+        projectile.shoot(aim.x, aim.y + horizontal * 0.12, aim.z, speed, spread);
+        thrower.level().addFreshEntity(projectile);
+    }
+
     @Override
     protected Item getDefaultItem() {
         return Items.STRING;

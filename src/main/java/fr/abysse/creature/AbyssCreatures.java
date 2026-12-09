@@ -55,6 +55,17 @@ public final class AbyssCreatures {
     public static final DeferredHolder<EntityType<?>, EntityType<CrimsonSplitjaw>> CRIMSON_SPLITJAW =
             creature("crimson_splitjaw", CrimsonSplitjaw::new, 2.0F, 1.4F, 1.2F, CrimsonSplitjaw::attributes);
 
+    // ---------------------------------------------------------------- layer 4
+    public static final DeferredHolder<EntityType<?>, EntityType<Shroombear>> SHROOMBEAR =
+            creature("shroombear", Shroombear::new, 1.6F, 1.5F, 1.0F, Shroombear::attributes);
+    /** No shadow: it passes for a cluster of flowers. */
+    public static final DeferredHolder<EntityType<?>, EntityType<AmaranthineDeceptor>> AMARANTHINE_DECEPTOR =
+            creature("amaranthine_deceptor", AmaranthineDeceptor::new, 0.8F, 0.5F, 0.0F, AmaranthineDeceptor::attributes);
+    public static final DeferredHolder<EntityType<?>, EntityType<KazuraSquid>> KAZURA_SQUID =
+            creature("kazura_squid", KazuraSquid::new, 1.2F, 1.6F, 0.0F, KazuraSquid::attributes);
+    public static final DeferredHolder<EntityType<?>, EntityType<OrbPiercer>> ORB_PIERCER =
+            creature("orb_piercer", OrbPiercer::new, 2.0F, 2.0F, 1.4F, OrbPiercer::attributes);
+
     static {
         // Layer 1: hammerbeaks nest on the cliffs from the rim down, silkfangs lurk lower on the ledges.
         CreatureSpawner.add(new CreatureSpawner.Spawn(HAMMERBEAK, 0, 1350, 10, CreatureSpawner.Placement.WALL, 1, 1, 1, 2));
@@ -71,6 +82,12 @@ public final class AbyssCreatures {
         CreatureSpawner.add(new CreatureSpawner.Spawn(NERITANTAN, 2600, 7000, 7, CreatureSpawner.Placement.GROUND, 1, 1, 2, 3));
         CreatureSpawner.add(new CreatureSpawner.Spawn(AMAKAGAME, 2600, 7000, 5, CreatureSpawner.Placement.GROUND, 1, 1, 1, 1));
         BossEncounters.lair(new BossEncounters.Lair(3, CRIMSON_SPLITJAW, 4000, 6800, CreatureSpawner.Placement.AIR, 2, 2));
+        // Layer 4: shroombears doze on the caps, the deceptors hide in the field of eternal flowers, the kazura
+        // hangs under the caps and in the hollow stems; the orb piercer rolls on the great caps.
+        CreatureSpawner.add(new CreatureSpawner.Spawn(SHROOMBEAR, 7000, 12000, 6, CreatureSpawner.Placement.GROUND, 2, 2, 1, 1));
+        CreatureSpawner.add(new CreatureSpawner.Spawn(AMARANTHINE_DECEPTOR, 9000, 10600, 8, CreatureSpawner.Placement.GROUND, 1, 1, 1, 2));
+        CreatureSpawner.add(new CreatureSpawner.Spawn(KAZURA_SQUID, 7000, 12000, 6, CreatureSpawner.Placement.CEILING, 1, 2, 1, 1));
+        BossEncounters.lair(new BossEncounters.Lair(4, ORB_PIERCER, 8000, 11500, CreatureSpawner.Placement.GROUND, 3, 3));
     }
 
     private AbyssCreatures() {

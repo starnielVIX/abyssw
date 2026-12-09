@@ -282,9 +282,110 @@ def crimson_splitjaw():
                 bones=bones)
 
 
+def shroombear():
+    """A heavy bear of the caps: shaggy grey-brown fur, a blunt snout, small sunk eyes and a grove of red
+    mushroom caps growing out of its back and shoulders."""
+    caps = []
+    for (x, z, h, w) in ((-4, -6, 4, 7), (4, -3, 6, 8), (-3, 3, 7, 9), (4, 6, 3, 6), (0, -1, 9, 6)):
+        caps.append(box(x - 1, 20, z - 1, 2, h, 2, paint='accent'))
+        caps.append(box(x - w / 2, 20 + h, z - w / 2, w, 2, w, paint='light'))
+        caps.append(box(x - 1, 22 + h, z - 1, 2, 0.5, 2, paint='accent'))
+    return dict(
+        palette=dict(base=(104, 88, 76), shade=(70, 58, 50), light=(168, 52, 44), accent=(232, 220, 196), eye=(240, 160, 60)),
+        bones=[
+            Bone('root', [0, 0, 0]),
+            Bone('body', [0, 14, 0], 'root', cubes=[centred(0, 8, 0, 18, 12, 22, paint='cracks')]),
+            Bone('caps', [0, 20, 0], 'body', cubes=caps),
+            Bone('head', [0, 15, -11], 'body', cubes=[
+                box(-5, 10, -19, 10, 9, 8, eyes=[(2, 2, 1, 1), (7, 2, 1, 1)]),
+                box(-3, 10, -22, 6, 5, 3, paint='shade'),
+                box(-1, 13.5, -22.3, 2, 1.5, 0.3, paint='accent'),
+                box(-5.5, 18, -14, 3, 3, 2, paint='shade'), box(2.5, 18, -14, 3, 3, 2, paint='shade')]),
+            Bone('leg_fl', [5, 9, -7], 'body', cubes=[box(3, 0, -10, 5, 9, 5, paint='shade')]),
+            Bone('leg_fr', [-5, 9, -7], 'body', cubes=[box(-8, 0, -10, 5, 9, 5, paint='shade')]),
+            Bone('leg_bl', [5, 9, 7], 'body', cubes=[box(3, 0, 5, 5, 9, 5, paint='shade')]),
+            Bone('leg_br', [-5, 9, 7], 'body', cubes=[box(-8, 0, 5, 5, 9, 5, paint='shade')]),
+        ])
+
+
+def amaranthine_deceptor():
+    """A clump of deep red amaranth on a cushion of leaves; up close the flower heads are swarming tiny
+    parasites with pin-point yellow eyes."""
+    bones = [Bone('root', [0, 0, 0]),
+             Bone('mound', [0, 0, 0], 'root', cubes=[centred(0, 0, 0, 10, 2, 10, paint='spots'),
+                                                    box(-6, 0, -2, 2, 1, 4, paint='shade'), box(4, 0, -1, 2, 1, 3, paint='shade')])]
+    for i, (x, z, h) in enumerate(((-2.5, -2, 5), (2.5, -1.5, 6), (0, 2, 7), (-3, 2.5, 4), (3, 3, 5), (0, -3.5, 4))):
+        bones.append(Bone(f'flower{i + 1}', [x, 2, z], 'mound', cubes=[
+            box(x - 0.5, 2, z - 0.5, 1, h, 1, paint='shade'),
+            box(x - 1.5, 2 + h, z - 1.5, 3, 3, 3, paint='light', eyes=[(0, 1, 1, 1), (2, 0, 1, 1)] if i % 2 == 0 else [(1, 1, 1, 1)]),
+            box(x - 1, 5 + h, z - 1, 2, 1.5, 2, paint='light')]))
+    return dict(palette=dict(base=(62, 104, 54), shade=(40, 70, 38), light=(164, 30, 82), accent=(214, 96, 150), eye=(250, 224, 90)),
+                bones=bones)
+
+
+def kazura_squid():
+    """A pale lilac squid that hangs under the caps: banded mantle pressed against the ceiling, two
+    turquoise eyes, a black beak underneath, six dangling arms and two long club-ended whips."""
+    bones = [Bone('root', [0, 0, 0]),
+             Bone('mantle', [0, 15, 0], 'root', cubes=[
+                 centred(0, 15, 0, 12, 10, 12, paint='bands', eyes=[(2, 3, 2, 2), (8, 3, 2, 2)]),
+                 centred(0, 13.5, 0, 9, 1.5, 9, paint='shade'),
+                 centred(0, 12, 0, 3, 1.5, 3, paint='accent')])]
+    for i in range(6):
+        a = 2 * math.pi * i / 6 + math.pi / 6
+        x, z = round(4 * math.cos(a), 1), round(4 * math.sin(a), 1)
+        bones.append(Bone(f'arm{i + 1}', [x, 14, z], 'mantle', cubes=[box(x - 0.75, 7, z - 0.75, 1.5, 7, 1.5, paint='light')]))
+        bones.append(Bone(f'arm{i + 1}b', [x, 7, z], f'arm{i + 1}', cubes=[box(x - 0.5, 1, z - 0.5, 1, 6, 1, paint='light')]))
+    for side, x in (('whip_l', 1.5), ('whip_r', -1.5)):
+        bones.append(Bone(side, [x, 13, -1.5], 'mantle', cubes=[box(x - 0.5, 1, -2, 1, 12, 1, paint='shade'),
+                                                             box(x - 1, -1, -2.5, 2, 2.5, 2, paint='light')]))
+    return dict(palette=dict(base=(196, 176, 204), shade=(140, 112, 152), light=(226, 212, 232), accent=(34, 26, 32), eye=(40, 200, 186)),
+                bones=bones)
+
+
+def orb_piercer():
+    """A great orb of slate-blue armour plates on four short claws, one wide red eye in front, bristling
+    on every side with pale spines tipped in green venom."""
+    def spine(axis, sign, a, b):
+        # A spine standing out of the orb (centre y 16, half size 12) along one axis, with its venom tip.
+        if axis == 'y':
+            return [box(a - 0.75, 28, b - 0.75, 1.5, 5, 1.5, paint='light'), box(a - 0.5, 33, b - 0.5, 1, 1.5, 1, paint='accent')]
+        if axis == 'x':
+            x0 = 12 if sign > 0 else -17
+            tip = 17 if sign > 0 else -18.5
+            return [box(x0, a - 0.75, b - 0.75, 5, 1.5, 1.5, paint='light'), box(tip, a - 0.5, b - 0.5, 1.5, 1, 1, paint='accent')]
+        z0 = 12 if sign > 0 else -17
+        tip = 17 if sign > 0 else -18.5
+        return [box(a - 0.75, b - 0.75, z0, 1.5, 1.5, 5, paint='light'), box(a - 0.5, b - 0.5, tip, 1, 1, 1.5, paint='accent')]
+
+    def spines(axis, sign, points):
+        return [c for (a, b) in points for c in spine(axis, sign, a, b)]
+
+    grid = [(-7, -7), (0, -8), (7, -6), (-8, 0), (0, 0), (8, 1), (-6, 7), (1, 8), (7, 7)]
+    side = [(10, -7), (17, 0), (23, 6), (9, 5), (22, -6), (16, -8), (15, 8)]
+    return dict(
+        palette=dict(base=(70, 84, 98), shade=(44, 54, 66), light=(214, 224, 200), accent=(120, 210, 80), eye=(240, 64, 52)),
+        bones=[
+            Bone('root', [0, 0, 0]),
+            Bone('body', [0, 16, 0], 'root', cubes=[centred(0, 4, 0, 24, 24, 24, paint='plates', eyes=[(7, 9, 10, 5)]),
+                                                   box(-6, 18, -12.5, 12, 2, 0.5, paint='shade')]),
+            Bone('spines_top', [0, 16, 0], 'body', cubes=spines('y', 1, grid)),
+            Bone('spines_l', [0, 16, 0], 'body', cubes=spines('x', 1, side)),
+            Bone('spines_r', [0, 16, 0], 'body', cubes=spines('x', -1, side)),
+            Bone('spines_back', [0, 16, 0], 'body', cubes=spines('z', 1, [(-7, 10), (0, 17), (7, 23), (-6, 22), (6, 9), (0, 8)])),
+            Bone('spines_front', [0, 16, 0], 'body', cubes=spines('z', -1, [(-9, 24), (0, 25), (9, 24), (-9, 9), (9, 9), (0, 8)])),
+            Bone('leg_fl', [8, 5, -8], 'root', cubes=[box(6, 0, -11, 4, 5, 4, paint='shade'), box(6.5, 0, -12.5, 3, 1, 1.5, paint='light')]),
+            Bone('leg_fr', [-8, 5, -8], 'root', cubes=[box(-10, 0, -11, 4, 5, 4, paint='shade'), box(-9.5, 0, -12.5, 3, 1, 1.5, paint='light')]),
+            Bone('leg_bl', [8, 5, 8], 'root', cubes=[box(6, 0, 7, 4, 5, 4, paint='shade')]),
+            Bone('leg_br', [-8, 5, 8], 'root', cubes=[box(-10, 0, 7, 4, 5, 4, paint='shade')]),
+        ])
+
+
 DESIGNS = {'hammerbeak': hammerbeak, 'silkfang': silkfang, 'silkfang_matriarch': silkfang_matriarch,
            'corpse_weeper': corpse_weeper, 'weeper_alpha': weeper_alpha, 'inbyo': inbyo,
-           'madokajack': madokajack, 'neritantan': neritantan, 'amakagame': amakagame, 'crimson_splitjaw': crimson_splitjaw}
+           'madokajack': madokajack, 'neritantan': neritantan, 'amakagame': amakagame, 'crimson_splitjaw': crimson_splitjaw,
+           'shroombear': shroombear, 'amaranthine_deceptor': amaranthine_deceptor, 'kazura_squid': kazura_squid,
+           'orb_piercer': orb_piercer}
 
 
 # ---------------------------------------------------------------------------------- animations
@@ -548,6 +649,101 @@ def serpent_animations(names):
     return idle, move, attack, special, (3.2, 1.6, 0.4, 1.2), {'sweep': {'animation_length': 0.6, 'bones': sweep}}
 
 
+def bear_animations(names):
+    """It lumbers; it swipes with a forepaw; special: it curls up under its caps for 5 s."""
+    idle = {
+        'body': {'position': nh.keys([(0, 0, 0), (0, 0.4, 0)], 2.4)},
+        'head': {'rotation': nh.keys([(4, 0, 0), (0, 12, 0), (4, 0, 0), (0, -12, 0)], 4.8)},
+        'caps': {'rotation': nh.keys([(0, 0, 2), (0, 0, -2)], 2.4)},
+    }
+    move = {
+        'leg_fl': {'rotation': nh.keys([(30, 0, 0), (-30, 0, 0)], 1.0)},
+        'leg_fr': {'rotation': nh.keys([(-30, 0, 0), (30, 0, 0)], 1.0)},
+        'leg_bl': {'rotation': nh.keys([(-30, 0, 0), (30, 0, 0)], 1.0)},
+        'leg_br': {'rotation': nh.keys([(30, 0, 0), (-30, 0, 0)], 1.0)},
+        'body': {'rotation': nh.keys([(0, 0, 3), (0, 0, -3)], 1.0)},
+        'head': {'rotation': nh.keys([(6, 0, 0), (2, 0, 0)], 0.5)},
+    }
+    attack = {
+        'leg_fl': {'rotation': {'0': [0, 0, 0], '0.15': [-80, 0, -20], '0.35': [20, 0, 0], '0.5': [0, 0, 0]}},
+        'head': {'rotation': {'0': [0, 0, 0], '0.15': [-15, 0, 0], '0.35': [15, 0, 0], '0.5': [0, 0, 0]}},
+        'body': {'rotation': {'0': [0, 0, 0], '0.15': [-8, 0, 0], '0.35': [6, 0, 0], '0.5': [0, 0, 0]}},
+    }
+    hold = lambda v: {'0': [0, 0, 0], '0.4': v, '4.6': v, '5.0': [0, 0, 0]}
+    special = {
+        'body': {'position': {'0': [0, 0, 0], '0.4': [0, -6, 0], '4.6': [0, -6, 0], '5.0': [0, 0, 0]}},
+        'head': {'rotation': hold([60, 0, 0])},
+        'leg_fl': {'rotation': hold([80, 0, 0])}, 'leg_fr': {'rotation': hold([80, 0, 0])},
+        'leg_bl': {'rotation': hold([-80, 0, 0])}, 'leg_br': {'rotation': hold([-80, 0, 0])},
+    }
+    return idle, move, attack, special, (4.8, 1.0, 0.5, 5.0)
+
+
+def swarm_animations(names):
+    """Settled, the flowers sway; clinging (move), the swarm boils; attack: the heads dip to feed; special:
+    the clump bursts open onto its prey."""
+    flowers = sorted(n for n in names if n.startswith('flower'))
+    idle, move, attack, special = {}, {}, {}, {}
+    for i, f in enumerate(flowers):
+        s = 1 if i % 2 == 0 else -1
+        idle[f] = {'rotation': nh.keys([(4 * s, 0, 5), (-3 * s, 0, -4), (2, 0, 3 * s)], 3.0)}
+        move[f] = {'rotation': nh.keys([(20 * s, 15, -15), (-15, -20 * s, 20), (10, 10, -20 * s), (-20 * s, 0, 15)], 0.4)}
+        attack[f] = {'rotation': {'0': [0, 0, 0], '0.1': [35 * s, 0, 15], '0.3': [0, 0, 0]}}
+        special[f] = {'rotation': {'0': [0, 0, 0], '0.1': [-40 * s, 0, 50 * s], '0.5': [0, 0, 0]}}
+    move['mound'] = {'position': nh.keys([(0, 0, 0), (0.5, 0.5, -0.5), (-0.5, 0.3, 0.5)], 0.3)}
+    special['mound'] = {'position': {'0': [0, 0, 0], '0.1': [0, 3, 0], '0.5': [0, 0, 0]}}
+    return idle, move, attack, special, (3.0, 0.4, 0.3, 0.5)
+
+
+def squid_animations(names):
+    """Hanging, its arms drift (idle) or crawl (move, after it fell); attack: the whips lash; special: the
+    whips shoot out to seize, or the mantle swells to throw its ink."""
+    idle, move = {}, {}
+    for i in range(1, 7):
+        phase = i * 0.5
+        idle[f'arm{i}'] = {'rotation': nh.keys([(6, 0, 4), (-4, 0, -6), (2, 0, 6)][int(phase) % 3:] + [(6, 0, 4), (-4, 0, -6), (2, 0, 6)][:int(phase) % 3], 3.0)}
+        idle[f'arm{i}b'] = {'rotation': nh.keys([(10, 0, 0), (-8, 0, 0)], 1.5 + 0.1 * i)}
+        move[f'arm{i}'] = {'rotation': nh.keys([(35, 0, 0), (-25, 0, 0)] if i % 2 else [(-25, 0, 0), (35, 0, 0)], 0.6)}
+        move[f'arm{i}b'] = {'rotation': nh.keys([(20, 0, 0), (-10, 0, 0)], 0.6)}
+    for w, s in (('whip_l', 1), ('whip_r', -1)):
+        idle[w] = {'rotation': nh.keys([(-8, 0, 4 * s), (6, 0, -2 * s)], 2.2)}
+        move[w] = {'rotation': nh.keys([(-30, 0, 0), (10, 0, 0)], 0.6)}
+    idle['mantle'] = {'position': nh.keys([(0, 0, 0), (0, -0.4, 0)], 1.5)}
+    attack = {w: {'rotation': {'0': [0, 0, 0], '0.12': [-95, 0, 0], '0.3': [-20, 0, 0], '0.45': [0, 0, 0]}} for w in ('whip_l', 'whip_r')}
+    hold = {'0': [0, 0, 0], '0.15': [-80, 0, 0], '1.3': [-75, 0, 0], '1.5': [0, 0, 0]}
+    special = {w: {'rotation': hold} for w in ('whip_l', 'whip_r')}
+    for i in range(1, 7):
+        special[f'arm{i}'] = {'rotation': {'0': [0, 0, 0], '0.15': [-30, 0, 0] if i <= 3 else [30, 0, 0], '1.5': [0, 0, 0]}}
+    special['mantle'] = {'rotation': {'0': [0, 0, 0], '0.15': [-10, 0, 0], '1.5': [0, 0, 0]}}
+    return idle, move, attack, special, (3.0, 0.6, 0.45, 1.5)
+
+
+def orb_animations(names):
+    """It scuttles on its claws; rams (attack); special: the spines rise and quiver for the 1.2 s wind-up of
+    a volley; dodge: a sideways leap."""
+    idle = {'body': {'position': nh.keys([(0, 0, 0), (0, 0.6, 0)], 2.0), 'rotation': nh.keys([(0, 6, 0), (0, -6, 0)], 4.0)}}
+    for g in ('spines_top', 'spines_l', 'spines_r', 'spines_back', 'spines_front'):
+        idle[g] = {'position': nh.keys([(0, 0, 0), (0, 0, 0), (0, 0.3, 0)], 1.0)}
+    move = {
+        'leg_fl': {'rotation': nh.keys([(35, 0, 0), (-35, 0, 0)], 0.5)},
+        'leg_fr': {'rotation': nh.keys([(-35, 0, 0), (35, 0, 0)], 0.5)},
+        'leg_bl': {'rotation': nh.keys([(-35, 0, 0), (35, 0, 0)], 0.5)},
+        'leg_br': {'rotation': nh.keys([(35, 0, 0), (-35, 0, 0)], 0.5)},
+        'body': {'rotation': nh.keys([(0, 0, 4), (0, 0, -4)], 0.5), 'position': nh.keys([(0, 0, 0), (0, 0.8, 0)], 0.25)},
+    }
+    attack = {'body': {'rotation': {'0': [0, 0, 0], '0.15': [-10, 0, 0], '0.3': [25, 0, 0], '0.5': [0, 0, 0]},
+                       'position': {'0': [0, 0, 0], '0.15': [0, 0, 2], '0.3': [0, 0, -5], '0.5': [0, 0, 0]}}}
+    out = {'spines_top': [0, 2.5, 0], 'spines_l': [2.5, 0, 0], 'spines_r': [-2.5, 0, 0], 'spines_back': [0, 0, 2.5], 'spines_front': [0, 0, -2]}
+    special = {}
+    for g, v in out.items():
+        jitter = [v[0] * 1.2, v[1] * 1.2, v[2] * 1.2]
+        special[g] = {'position': {'0': [0, 0, 0], '0.3': v, '0.45': jitter, '0.6': v, '0.75': jitter, '0.9': v, '1.2': [0, 0, 0]}}
+    special['body'] = {'rotation': {'0': [0, 0, 0], '0.3': [0, 0, 3], '0.45': [0, 0, -3], '0.6': [0, 0, 3], '0.75': [0, 0, -3], '0.9': [0, 0, 0]}}
+    dodge = {'body': {'rotation': {'0': [0, 0, 0], '0.15': [0, 0, 45], '0.35': [0, 0, -10], '0.5': [0, 0, 0]},
+                      'position': {'0': [0, 0, 0], '0.15': [0, 3, 0], '0.5': [0, 0, 0]}}}
+    return idle, move, attack, special, (4.0, 0.5, 0.5, 1.2), {'dodge': {'animation_length': 0.5, 'bones': dodge}}
+
+
 def animations(name, bones):
     names = {b.name for b in bones}
     extra = {}
@@ -565,6 +761,14 @@ def animations(name, bones):
         idle, move, attack, special, lengths = trap_animations(names)
     elif name == 'crimson_splitjaw':
         idle, move, attack, special, lengths, extra = serpent_animations(names)
+    elif name == 'shroombear':
+        idle, move, attack, special, lengths = bear_animations(names)
+    elif name == 'amaranthine_deceptor':
+        idle, move, attack, special, lengths = swarm_animations(names)
+    elif name == 'kazura_squid':
+        idle, move, attack, special, lengths = squid_animations(names)
+    elif name == 'orb_piercer':
+        idle, move, attack, special, lengths, extra = orb_animations(names)
     else:
         idle, move, attack, special, lengths = spinner_animations(bones, 1.6 if name == 'silkfang_matriarch' else 1.0)
     li, lm, la, ls = lengths
@@ -649,6 +853,32 @@ SOUNDS = {
         death=[ev('minecraft:entity.ender_dragon.death', 1.7, 0.5)],
         attack=[ev('minecraft:entity.evoker_fangs.attack', 0.7), ev('minecraft:entity.phantom.bite', 0.6)],
         special=[ev('minecraft:entity.ravager.roar', 1.5), ev('minecraft:entity.warden.dig', 1.0)]),
+    'shroombear': dict(
+        ambient=[ev('minecraft:entity.polar_bear.ambient', 0.55), ev('minecraft:entity.hoglin.ambient', 0.6, 0.6)],
+        hurt=[ev('minecraft:entity.polar_bear.hurt', 0.6), ev('minecraft:block.fungus.break', 0.7, 0.6)],
+        death=[ev('minecraft:entity.polar_bear.death', 0.5)],
+        attack=[ev('minecraft:entity.hoglin.attack', 0.7)],
+        # Curling up under its caps.
+        special=[ev('minecraft:entity.polar_bear.warning', 0.6), ev('minecraft:block.shroomlight.place', 0.5)]),
+    'amaranthine_deceptor': dict(
+        ambient=[ev('minecraft:block.flowering_azalea.step', 0.6, 0.4), ev('minecraft:entity.silverfish.ambient', 1.9, 0.25)],
+        hurt=[ev('minecraft:entity.silverfish.hurt', 1.6)],
+        death=[ev('minecraft:entity.silverfish.death', 1.5), ev('minecraft:block.flowering_azalea.break', 0.8)],
+        attack=[ev('minecraft:entity.silverfish.ambient', 2.0, 0.6)],
+        special=[ev('minecraft:entity.bee.loop_aggressive', 0.6), ev('minecraft:block.flowering_azalea.break', 0.6)]),
+    'kazura_squid': dict(
+        ambient=[ev('minecraft:entity.squid.ambient', 0.7), ev('minecraft:entity.glow_squid.ambient', 0.6, 0.6)],
+        hurt=[ev('minecraft:entity.squid.hurt', 0.7)],
+        death=[ev('minecraft:entity.squid.death', 0.6)],
+        attack=[ev('minecraft:entity.guardian.attack', 1.6, 0.6)],
+        special=[ev('minecraft:entity.squid.squirt', 0.6), ev('minecraft:entity.glow_squid.squirt', 0.7)]),
+    'orb_piercer': dict(
+        ambient=[ev('minecraft:entity.elder_guardian.ambient_land', 1.3, 0.7), ev('minecraft:entity.shulker.ambient', 0.6)],
+        hurt=[ev('minecraft:entity.shulker.hurt_closed', 0.7), ev('minecraft:entity.elder_guardian.hurt_land', 1.2, 0.6)],
+        death=[ev('minecraft:entity.elder_guardian.death', 1.3)],
+        attack=[ev('minecraft:entity.shulker.shoot', 0.8), ev('minecraft:entity.puffer_fish.sting', 0.8)],
+        # The spines rise for a volley.
+        special=[ev('minecraft:entity.puffer_fish.blow_up', 0.5), ev('minecraft:entity.shulker.open', 0.6)]),
 }
 
 

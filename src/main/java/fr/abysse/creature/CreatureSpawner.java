@@ -31,7 +31,7 @@ import org.jspecify.annotations.Nullable;
  */
 public final class CreatureSpawner {
     /** Where a creature can appear. */
-    public enum Placement { GROUND, WALL, AIR, WATER }
+    public enum Placement { GROUND, WALL, AIR, WATER, CEILING }
 
     /** One kind of creature of the tables: depths, weight, place, size of the group. */
     public record Spawn(Supplier<? extends EntityType<? extends AbyssCreature>> type, int dMin, int dMax, int weight,
@@ -108,7 +108,8 @@ public final class CreatureSpawner {
     /**
      * A place for a creature of the given size, {@code min}–{@code max} blocks (horizontally) from
      * {@code origin} and within {@code rise} blocks above or below it, or null after {@code tries} tries. GROUND: standing on a solid top; WALL: in the air
-     * against rock; AIR: in open air far from any wall; WATER: in water.
+     * against rock; AIR: in open air far from any wall; WATER: in water; CEILING: hanging under a solid
+     * ceiling with room below.
      */
     static @Nullable BlockPos find(ServerLevel level, BlockPos origin, int min, int max, Placement placement, int width, int height,
             RandomSource random, int tries, int rise) {
@@ -127,6 +128,7 @@ public final class CreatureSpawner {
                 case WALL -> wall(level, start, width, height);
                 case AIR -> open(level, start, width + 4, height + 4) ? start : null;
                 case WATER -> level.getFluidState(start).is(FluidTags.WATER) && level.getFluidState(start.above()).is(FluidTags.WATER) ? start : null;
+                case CEILING -> ceiling(level, start, width, height);
             };
             if (found != null && allowed(level, found) && level.getNearestPlayer(found.getX(), found.getY(), found.getZ(), min - 2, false) == null) {
                 return found;
@@ -181,6 +183,24 @@ public final class CreatureSpawner {
             if (level.getBlockState(side).isFaceSturdy(level, side, direction.getOpposite())) {
                 return start;
             }
+        }
+        return null;
+    }
+
+    /** Under a solid ceiling: the body fits just below it, with 3 more blocks of air under its feet. */
+    private static @Nullable BlockPos ceiling(ServerLevel level, BlockPos start, int width, int height) {
+        BlockPos.MutableBlockPos pos = start.mutable();
+        // Inside the rock: go down out of it first, then look for the ceiling above.
+        for (int i = 0; i < 16 && !free(level, pos); i++) {
+            pos.move(Direction.DOWN);
+        }
+        for (int i = 0; i < 16; i++) {
+            BlockPos above = pos.above(height);
+            if (level.getBlockState(above).isFaceSturdy(level, above, Direction.DOWN) && open(level, pos, width, height)
+                    && open(level, pos.below(3), 1, 3)) {
+                return pos.immutable();
+            }
+            pos.move(Direction.UP);
         }
         return null;
     }
