@@ -118,7 +118,13 @@ public class Shroombear extends AbyssCreature implements Enemy {
         if (curlCooldown > 0) {
             curlCooldown--;
         }
-        if (curled > 0) {
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        // Counted here: while curled up it is immobile, and an immobile mob runs no AI step.
+        if (!this.level().isClientSide() && curled > 0) {
             // Curled up under its caps: it does not move and it mends.
             curled--;
             this.getNavigation().stop();

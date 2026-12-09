@@ -84,11 +84,6 @@ public class StillWatcher extends AbyssCreature implements Enemy {
     }
 
     @Override
-    protected boolean isImmobile() {
-        return super.isImmobile() || watched();
-    }
-
-    @Override
     public void travel(Vec3 input) {
         if (watched()) {
             // Frozen in place, whatever pushes it.
