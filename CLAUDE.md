@@ -83,6 +83,19 @@ fr.abysse
 │   │                   (overworld), max-health modifiers, symptoms, fatal steps, Narehate body and chat
 │   └── CurseWardingBox consumes one box instead of a trigger
 ├── item/AbysseItems     abysse:curse_warding_box (tools tab; obtainable as a relic in phase 8)
+├── block                (phase 5)
+│   ├── AbysseBlocks    eternal_flower, steam_vent, rotten_planks, fragile_cap, bouncy_cap, burnt_torch (+ items)
+│   ├── SteamVentBlock  bubbles in the water above, cloud at the surface
+│   ├── CrumblingBlock  creaks when stepped on, falls (neighbours cascade), invisible + no shape, grows back
+│   ├── BouncyCapBlock  NeoForge getBounceRestitution capped to an exit speed of 0.8 (≈ 4 blocks), no fall damage
+│   └── BurntTorchBlock unlit torch shape, no light
+├── layer                (phase 5)
+│   ├── LayerAmbiance   PURE JAVA zones (cliffs, jungle, inverted forest, fault, goblet, deep) and the
+│   │                   fog/sky/light keyframes cut into ≤ 80 biome bands (biome JSON generated + tested)
+│   ├── LayerPalette    PURE JAVA rock per layer (dithered edges), strata, cover, plants, hanging and climbing plants
+│   ├── LayerSounds     ambient loops/additions per zone (pitched vanilla sounds), layer.enter
+│   └── LayerTitles     title + subtitle + bell at the first entry of each layer (attachment abysse:layers_seen),
+│                       action bar afterwards
 ├── descent              rules of the descent (phase 3)
 │   ├── AbyssZone       where the rules apply: segments + overworld below sea level inside the shell
 │   ├── AbyssFlight     no elytra/slow falling/levitation/pearl/chorus/knockback/riptide/flying mount;
@@ -121,7 +134,14 @@ fr.abysse
     │   ├── RoutePart         what a piece puts at a block (priority: ladders > openings > stems > air > floors)
     │   ├── Frame             polar frame (centre, θ0) ↔ block coordinates
     │   ├── CaveGrid          cave density on an 8-block grid aligned on global d (trilinear ⇒ exact min per box)
-    │   └── AbyssWaterfalls   10 closed waterfalls (alcove spring → falling column → basin)
+    │   ├── AbyssWaterfalls   10 closed waterfalls (alcove spring → falling column → basin)
+    │   ├── LayerDecor        large wall decorations planned once: jungle trees, inverted trees, giant cups,
+    │   │                     mill ruins (L1), abandoned huts (L2), kept 3 blocks from every route
+    │   └── RouteDress        what the route dressing puts at a block and which route block it may replace
+    ├── AbyssDepthBiomeSource abysse:abyss_depth, band biome of LayerAmbiance by d (all segments + overworld below -64)
+    ├── Mask                  per-chunk code of every block before dressing (ring around the chunk sampled, cached)
+    ├── LayerDressing         wall dressing (faces, cover, plants, hanging/climbing), decorations, route dressing
+    ├── LayerBlocks           block states of all the dressing
     ├── AbyssWorld            per-world bundle (shape + waterfalls), seed = fromHashOf("abysse:abyss")
     ├── AbyssTerrain          THE section writer shared by both generators (classify → 4×4×4 sub-boxes →
     │                         blocks), everything from d ⇒ overlap zones identical in both dimensions
@@ -350,6 +370,29 @@ also shows the current ascent and turns red.
   or fatal step) and moves the reference up to the player.
   `/abysse curse on|off` = server-wide switch saved on the overworld (default: config curseEnabled).
 
+- Phase 5 ambiance: no lightmap hook exists, so fog, sky, sky light factor, particles and sounds are
+  biome environment attributes, and the depth is cut into bands of 50 m merged while nothing changes
+  more than a tolerance (colour 7, light 0.03, fog 24 blocks): 45 biomes `abysse:<zone>_NN`. Vanilla
+  interpolates biome attributes around the camera, so the steps are not visible. Daylight is full in L1,
+  0.92 → 0.72 in L2, 0.55 → 0.38 in L3, 0.45 → 0.32 in L4 (sky light factor).
+- Layer titles: shown once per player and layer (attachment abysse:layers_seen, kept on death),
+  afterwards the layer name in the action bar; 5 m hysteresis.
+- Wall dressing reads only the Mask (shape before dressing, neighbours outside the chunk sampled) ⇒
+  identical in both dimensions of an overlap zone. Only mixed sections within 25 blocks of the mean
+  wall and above d 12,024 are dressed (layers 5–7 in phase 6).
+- Route dressing is a function of the route pieces (planned once) and of the block; each kind names the
+  route block it may replace (rock floor, planks, cap, ladder, path air, open air under a floor) and the
+  writer checks it, so a dressing never cuts another piece. Obstacles (fences, lying trunks) stay on an
+  edge lane of ledges 3 wide, never within 4 blocks of the ends of a stretch.
+- Collapsing bridges: long sagging bridges (one in two) have a 2-block band of rotten planks across the
+  middle: they fall 1 s after being stepped on (neighbours cascade every 2 ticks) and grow back after
+  60 s. Walking on, the player is across before they fall. Fragile caps only on caps 2 rows thick (the
+  row under them holds). Hot water is sunk one block into the cap, on a basin floor with a steam vent.
+- Seekers' Camp: every route of the inverted forest (4) has its camp scheduled at about 2450 m, with a
+  plank deck on a trunk in front of the alcove and a sign "Camp des Chercheurs" (lore: one camp; here one
+  per route, since the routes never cross).
+- Camp signs are wall signs with block-entity NBT written at generation (translatable text, waxed).
+
 ## Progress
 | Phase | Status |
 |---|---|
@@ -358,7 +401,7 @@ also shows the current ascent and turns red.
 | 2 Segments and transitions | ✅ seams identical (0 differences on 5 × 1.1 M blocks), entities and players pass both ways; awaiting user check in game |
 | 3 Routes, camps, deadly shaft, flight blocked, pressure | 🚧 done: 1 km hole, flight blocked, deadly shaft, pressure, route network 8→4→2→1 with varied passages + camps (8 route tests OK on 3 seeds: 0 faults, every node and stretch standable, rules, lengths 0.8–1.3, camps). Missing: in-game check by the user. Server (seed 42, new network): `/abysse trail` points standable at d -24, 1204, 2449, 5997, 10001, 12299, 15001, 19959; genstats +15.9 ms avg. Test jar: branch `builds` (releases are not allowed from cloud sessions) |
 | 4 Curse and Narehate | 🚧 done: curse core (10 unit tests), server and client effects, weak fields, Narehate, warding box, commands. Client check (seed 42, survival player swimming up 68 m in L3): 0/1/2/2.5 cursed hearts at 17/35/53/68 m, black hearts drawn after the usable ones, dark frame + sway, `cure` and `curse off` work, no client error. Not seen yet in game: false monsters, L4–L7 symptoms, Narehate (unit-tested only); user check pending |
-| 5 Layers 1–4 | — |
+| 5 Layers 1–4 | 🚧 done: 45 biome bands (fog, sky, light, particles, sounds fade with d), layer titles, rock per layer + strata, cover, plants, vines, hanging plants, jungle/inverted trees, giant cups of hot water with steam vents, field of eternal flowers (9200–10400), mill ruins, abandoned huts, Seekers' Camp (2450 m), route dressing (L1 path blocks, broken fences, lanterns, camp signs; L2 tracks, lying trunks, vines instead of ladders, roots, rotten-plank bands on long bridges; L3 burnt torches, skulls, chiselled marks in the labyrinths; L4 springy 20 %, fragile 15 %, hot-water 12 % caps). Tests: 70. Generation (fixed set of 289 segment chunks, seed 42): 26 ms extra per chunk against 19–21 ms before phase 5. Missing: in-game check by the user |
 | 6 Layers 5–7, sea, Ido Front, elevator, city | — |
 | 7 Creatures and bosses | — |
 | 8 Relics, whistles, gear, Orth | — |

@@ -55,21 +55,36 @@ final class LayerDressing {
                 continue;
             }
             LevelChunkSection section = sections[index];
+            double[] reach = new double[16];
             for (int ly = 0; ly < 16; ly++) {
-                int y = sectionMinY + ly;
-                int d = segment.toDepth(y);
-                double reach = shape.voidRadius(d) + WALL_REACH;
-                for (int lz = 0; lz < 16; lz++) {
-                    for (int lx = 0; lx < 16; lx++) {
-                        if (distance[lz * 16 + lx] >= reach) {
+                reach[ly] = shape.voidRadius(segment.toDepth(sectionMinY + ly)) + WALL_REACH;
+            }
+            // Column by column from the top, carrying how far up the rock is (for hanging plants).
+            for (int lz = 0; lz < 16; lz++) {
+                for (int lx = 0; lx < 16; lx++) {
+                    double r = distance[lz * 16 + lx];
+                    if (r >= reach[0] && r >= reach[15]) {
+                        continue;
+                    }
+                    int top = sectionMinY + 15;
+                    byte aboveCode = mask.at(lx, top + 1, lz);
+                    int aboveK = rockAbove(mask, lx, top + 1, lz);
+                    for (int ly = 15; ly >= 0; ly--) {
+                        int y = sectionMinY + ly;
+                        int k = aboveCode == Mask.SOLID ? 1
+                                : aboveCode == Mask.AIR && aboveK > 0 && aboveK < LayerPalette.MAX_HANG ? aboveK + 1 : 0;
+                        byte code = mask.at(lx, y, lz);
+                        aboveCode = code;
+                        aboveK = k;
+                        if (r >= reach[ly]) {
                             continue;
                         }
-                        byte code = mask.at(lx, y, lz);
+                        int d = segment.toDepth(y);
                         BlockState state = null;
                         if (code == Mask.SOLID) {
                             state = face(mask, palette, blocks, x0 + lx, y, d, z0 + lz, lx, lz);
                         } else if (code == Mask.AIR) {
-                            state = air(mask, palette, blocks, x0 + lx, y, d, z0 + lz, lx, lz);
+                            state = air(mask, palette, blocks, x0 + lx, y, d, z0 + lz, lx, lz, k);
                         }
                         if (state != null) {
                             section.setBlockState(lx, ly, lz, state, false);
@@ -78,6 +93,21 @@ final class LayerDressing {
                 }
             }
         }
+    }
+
+    /**
+     * Steps up from block y to the first rock above it through open air only (1 = rock right
+     * above), or 0 if something else or more than {@link LayerPalette#MAX_HANG} blocks of air come first.
+     */
+    private static int rockAbove(Mask mask, int lx, int y, int lz) {
+        for (int step = 1; step <= LayerPalette.MAX_HANG; step++) {
+            byte above = mask.at(lx, y + step, lz);
+            if (above == Mask.AIR) {
+                continue;
+            }
+            return above == Mask.SOLID ? step : 0;
+        }
+        return 0;
     }
 
     /** New state of a rock block, or null to keep the base rock. */
@@ -104,7 +134,7 @@ final class LayerDressing {
     }
 
     /** What grows in an open block, or null. */
-    private static BlockState air(Mask mask, LayerPalette palette, LayerBlocks blocks, int x, int y, int d, int z, int lx, int lz) {
+    private static BlockState air(Mask mask, LayerPalette palette, LayerBlocks blocks, int x, int y, int d, int z, int lx, int lz, int k) {
         if (mask.at(lx, y - 1, lz) == Mask.SOLID) {
             LayerPalette.Cover below = palette.cover(x, d + 1, z);
             if (below == LayerPalette.Cover.GRAVEL && mask.at(lx, y - 2, lz) != Mask.SOLID) {
@@ -113,7 +143,7 @@ final class LayerDressing {
             LayerPalette.Plant plant = palette.plant(x, d, z);
             return plant == LayerPalette.Plant.NONE ? null : blocks.plant.get(plant);
         }
-        BlockState hanging = hanging(mask, palette, blocks, x, y, d, z, lx, lz);
+        BlockState hanging = k == 0 ? null : hanging(mask, palette, blocks, x, y, d, z, lx, lz, k);
         if (hanging != null) {
             return hanging;
         }
@@ -134,22 +164,8 @@ final class LayerDressing {
         return null;
     }
 
-    /** Segment of a hanging plant in this open block, or null. */
-    private static BlockState hanging(Mask mask, LayerPalette palette, LayerBlocks blocks, int x, int y, int d, int z, int lx, int lz) {
-        int k = 0;
-        for (int step = 1; step <= LayerPalette.MAX_HANG; step++) {
-            byte above = mask.at(lx, y + step, lz);
-            if (above == Mask.AIR) {
-                continue;
-            }
-            if (above == Mask.SOLID) {
-                k = step;
-            }
-            break;
-        }
-        if (k == 0) {
-            return null;
-        }
+    /** Segment of a hanging plant in this open block, {@code k} blocks under the rock, or null. */
+    private static BlockState hanging(Mask mask, LayerPalette palette, LayerBlocks blocks, int x, int y, int d, int z, int lx, int lz, int k) {
         int d0 = d - k;
         LayerPalette.Hanger hanger = palette.hanger(x, d0, z);
         if (hanger.kind() == LayerPalette.Hang.NONE || k > hanger.length()) {
