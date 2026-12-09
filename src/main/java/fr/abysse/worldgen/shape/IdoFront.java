@@ -232,9 +232,14 @@ public final class IdoFront {
         return local(4, 3, DECK_FEET);
     }
 
-    /** Lever {x, d, z} on the frame of the shaft, facing the gate. */
+    /** Lever {x, d, z}: inside the cabin space, beside its door, on the glass wall. */
     public int[] lever() {
-        return local(SHAFT + 1, -SHAFT, DECK - 2);
+        return local(SHAFT - 1, -(SHAFT - 1), DECK - 2);
+    }
+
+    /** Direction {dx, dz} the lever points to (away from the glass wall that holds it). */
+    public int[] leverFacing() {
+        return new int[] {-gz, gx};
     }
 
     private int[] local(int u, int v, int d) {
@@ -355,9 +360,9 @@ public final class IdoFront {
             return corner ? Part.FRAME : Part.GLASS;
         }
         if (d < DECK) {
-            // Cabin space: glass walls, open on the gate side.
+            // Cabin space: glass walls, open on the gate side, the lever inside beside the door.
             if (!ring) {
-                return Part.AIR;
+                return d == DECK - 2 && u == SHAFT - 1 && v == -(SHAFT - 1) ? Part.LEVER : Part.AIR;
             }
             if (corner) {
                 return Part.FRAME;
@@ -461,9 +466,6 @@ public final class IdoFront {
     private Part hall(int u, int v, int h) {
         if (h == 1 && u == 4 && v == 3) {
             return Part.LECTERN;
-        }
-        if (h == 2 && u == SHAFT + 1 && v == -SHAFT) {
-            return Part.LEVER;
         }
         if (h == 1 && u == -4 && v == 2) {
             return Part.WORKBENCH;

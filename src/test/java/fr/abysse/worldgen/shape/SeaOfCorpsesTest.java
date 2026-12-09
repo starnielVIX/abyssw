@@ -107,13 +107,16 @@ class SeaOfCorpsesTest {
             assertEquals(Material.FRONT, shape.sample(c[0], IdoFront.FOOT, c[1]));
             // The foot hangs in the open void of layer 6.
             assertTrue(Math.hypot(c[0] + 0.5, c[1] + 0.5) < shape.voidRadius(IdoFront.FOOT) - AbyssShape.WALL_AMPLITUDE - 8);
-            // The hall at the top of the tower is a camp, the lectern and the lever face the gate side.
+            // The hall at the top of the tower is a camp, the lectern faces the gate side, the lever
+            // hangs on the glass inside the cabin space, within reach of the riders.
             int[] lectern = front.lectern();
             assertEquals(Part.LECTERN, front.at(lectern[0], lectern[1], lectern[2]));
             int[] lever = front.lever();
             assertEquals(Part.LEVER, front.at(lever[0], lever[1], lever[2]));
+            int[] f = front.leverFacing();
+            assertEquals(Part.GLASS, front.at(lever[0] - f[0], lever[1], lever[2] - f[1]), "lever support");
+            assertTrue(front.inCabin(lever[0], lever[1], lever[2]));
             int[] g = front.gateAxis();
-            assertEquals(Part.FRAME, front.at(lever[0] - g[0], lever[1], lever[2] - g[1]), "lever support");
             assertTrue(front.inHall(c[0] + 4 * g[0], IdoFront.DECK_FEET, c[1] + 4 * g[1]));
         }
     }

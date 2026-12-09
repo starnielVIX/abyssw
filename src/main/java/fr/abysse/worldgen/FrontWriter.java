@@ -84,7 +84,10 @@ public final class FrontWriter {
         BlockState state = STATES.get(part);
         return switch (part) {
             case LECTERN -> state.setValue(LecternBlock.FACING, gate(front));
-            case LEVER -> state.setValue(LeverBlock.FACING, gate(front));
+            case LEVER -> {
+                int[] facing = front.leverFacing();
+                yield state.setValue(LeverBlock.FACING, Direction.getApproximateNearest(facing[0], 0, facing[1]));
+            }
             case RAIL -> {
                 for (Direction side : LayerBlocks.SIDES) {
                     if (front.at(x + side.getStepX(), d, z + side.getStepZ()) == Part.RAIL) {
