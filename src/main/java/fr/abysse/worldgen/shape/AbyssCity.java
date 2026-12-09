@@ -65,6 +65,7 @@ public final class AbyssCity {
     private final Set<Long> camps = new HashSet<>();
     private final Map<Integer, int[]> campLots = new HashMap<>();
     private final int[] start;
+    private final CityVillage village;
 
     AbyssCity(long abyssSeed, Frame frame, IntToDoubleFunction voidRadius, IdoFront front) {
         this.seed = AbyssNoise.mix(abyssSeed ^ 0x6369747921L);
@@ -111,6 +112,17 @@ public final class AbyssCity {
         this.start = new int[] {frame.blockX(0.0, rs) - cx, LAST_FEET, frame.blockZ(0.0, rs) - cz};
         claimAround(count - 1, start[0], start[2], 40);
         claimFront(frame, front);
+        // The living city of the Narehates: on the middle terrace, a third of the way to the wall.
+        int vk = count / 2;
+        double va = random.nextDouble() * Math.PI * 2;
+        double vr = Math.min(voidRadius.applyAsDouble(base[vk]), voidRadius.applyAsDouble(under[vk])) * 0.3;
+        this.village = new CityVillage(vk, Math.floorDiv((int) Math.floor(vr * Math.cos(va)), CELL),
+                Math.floorDiv((int) Math.floor(vr * Math.sin(va)), CELL), random.nextLong());
+        for (int i = -CityVillage.HALF - 1; i <= CityVillage.HALF + 1; i++) {
+            for (int j = -CityVillage.HALF - 1; j <= CityVillage.HALF + 1; j++) {
+                claimed.add(key(vk, village.ci + i, village.cj + j));
+            }
+        }
         plan(random, frame);
         this.zoneLinks = new CityLink[count][];
         for (int k = 0; k < count; k++) {
@@ -326,6 +338,9 @@ public final class AbyssCity {
     }
 
     CityLots.Lot lot(int k, int ci, int cj) {
+        if (village.contains(k, ci, cj)) {
+            return village.lot(ci, cj, cellHash(k, ci, cj));
+        }
         int lotFeet = bandFeet(k, ci * CELL + STREET, cj * CELL + STREET);
         boolean camp = camps.contains(key(k, ci, cj));
         return CityLots.lot(seed, k, ci, cj, lotFeet - ceiling(k), isClaimed(k, ci, cj) && !camp, camp);
@@ -387,6 +402,11 @@ public final class AbyssCity {
             CityPart part = CityLots.part(lot, px - STREET, pz - STREET, f - d, x, d, z, noise, seed);
             if (part != CityPart.AIR) {
                 return part;
+            }
+        } else if (village.contains(k, ci, cj)) {
+            // Lanterns on posts at the crossings of the living city.
+            if (px == 1 && pz == 1 && f - d <= 2) {
+                return f - d == 2 ? CityPart.LANTERN : CityPart.POST;
             }
         } else if (!claim) {
             if (px == 2 && pz == 2 && k > 0) {
@@ -460,6 +480,9 @@ public final class AbyssCity {
         int lz = z - cz;
         int ci = Math.floorDiv(lx, CELL);
         int cj = Math.floorDiv(lz, CELL);
+        if (village.contains(k, ci, cj)) {
+            return d <= feet(k, lx, lz);
+        }
         if (!camps.contains(key(k, ci, cj))) {
             return false;
         }
@@ -468,7 +491,10 @@ public final class AbyssCity {
         return CityLots.inCampRoom(lot(k, ci, cj), px, pz, feet(k, lx, lz) - d);
     }
 
-    /** Chests of relics in the box (world coordinates): {x, d, z} with a seed for their loot. */
+    /**
+     * Chests in the box (world coordinates): {x, d, z, seed of the loot, 0 for relics of the ruins
+     * or 1 for the chests of the dwellers of the living city}.
+     */
     public List<long[]> chests(int x0, int z0, int x1, int z1, int d0, int d1) {
         List<long[]> found = new ArrayList<>();
         int k0 = Math.max(0, level(Math.max(d0, TOP)));
@@ -480,17 +506,22 @@ public final class AbyssCity {
             for (int ci = Math.floorDiv(x0 - cx, CELL); ci <= Math.floorDiv(x1 - cx, CELL); ci++) {
                 for (int cj = Math.floorDiv(z0 - cz, CELL); cj <= Math.floorDiv(z1 - cz, CELL); cj++) {
                     CityLots.Lot lot = lot(k, ci, cj);
-                    int[] chest = CityLots.chest(lot);
-                    if (chest == null) {
-                        continue;
+                    boolean dwellers = lot.kind() == CityLots.Kind.VILLAGE;
+                    List<int[]> spots = dwellers ? new ArrayList<>(CityVillage.chests(lot)) : new ArrayList<>();
+                    int[] relic = CityLots.chest(lot);
+                    if (relic != null) {
+                        spots.add(relic);
                     }
-                    int lx = ci * CELL + STREET + chest[0];
-                    int lz = cj * CELL + STREET + chest[2];
-                    int x = lx + cx;
-                    int z = lz + cz;
-                    int d = feet(k, lx, lz) - chest[1];
-                    if (x >= x0 && x <= x1 && z >= z0 && z <= z1 && d >= d0 && d <= d1 && at(x, d, z) == CityPart.CHEST) {
-                        found.add(new long[] {x, d, z, lot.hash()});
+                    for (int[] chest : spots) {
+                        int lx = ci * CELL + STREET + chest[0];
+                        int lz = cj * CELL + STREET + chest[2];
+                        int x = lx + cx;
+                        int z = lz + cz;
+                        int d = feet(k, lx, lz) - chest[1];
+                        CityPart expected = dwellers ? CityPart.VILLAGE_CHEST : CityPart.CHEST;
+                        if (x >= x0 && x <= x1 && z >= z0 && z <= z1 && d >= d0 && d <= d1 && at(x, d, z) == expected) {
+                            found.add(new long[] {x, d, z, lot.hash() ^ chest[0] * 31L ^ chest[2], dwellers ? 1 : 0});
+                        }
                     }
                 }
             }
@@ -524,6 +555,40 @@ public final class AbyssCity {
         CityLots.Lot lot = lot(k, cell[0], cell[1]);
         int lx = cell[0] * CELL + STREET + lot.x0() + lot.w() / 2;
         int lz = cell[1] * CELL + STREET + lot.z0() - 1;
+        return new int[] {lx + cx, feet(k, lx, lz), lz + cz};
+    }
+
+    // ---------------------------------------------------------------- living city
+
+    /** Terrace of the living city of the Narehates. */
+    public int villageLevel() {
+        return village.level;
+    }
+
+    /** Centre of the square of the living city {x, feet d, z}. */
+    public int[] villageSquare() {
+        return locate(village.level, village.ci, village.cj, 7, 10);
+    }
+
+    /** Whether the block lies in the living city (its lots and streets, from the ground up). */
+    public boolean inVillage(int x, int d, int z) {
+        int k = level(d);
+        if (k != village.level) {
+            return false;
+        }
+        int lx = x - cx;
+        int lz = z - cz;
+        return village.contains(Math.floorDiv(lx, CELL), Math.floorDiv(lz, CELL)) && d <= feet(k, lx, lz) + 1;
+    }
+
+    /** The dwellers of the living city: role, head of the bed, place of work (world coordinates, feet). */
+    public List<CityVillage.Dweller> dwellers() {
+        return village.dwellers((ci, cj, u, v) -> locate(village.level, ci, cj, u, v));
+    }
+
+    private int[] locate(int k, int ci, int cj, int u, int v) {
+        int lx = ci * CELL + STREET + u;
+        int lz = cj * CELL + STREET + v;
         return new int[] {lx + cx, feet(k, lx, lz), lz + cz};
     }
 

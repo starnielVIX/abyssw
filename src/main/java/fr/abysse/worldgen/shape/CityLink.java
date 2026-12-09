@@ -164,8 +164,13 @@ abstract class CityLink {
                     grow(colX(i, t), top - 3, colZ(i, t));
                     grow(colX(i, t), city.feet(level + 1, colX(i, t), colZ(i, t)), colZ(i, t));
                     claim(level + 1, colX(i, Math.max(0, Math.min(WIDTH - 1, t))), colZ(i, Math.max(0, Math.min(WIDTH - 1, t))));
+                    if (step(i) - 3 <= under) {
+                        // The trench through the terrace it starts from.
+                        claim(level, colX(i, Math.max(0, Math.min(WIDTH - 1, t))), colZ(i, Math.max(0, Math.min(WIDTH - 1, t))));
+                    }
                 }
             }
+            claim(level, colX(-1, 1), colZ(-1, 1));
             this.entry = new int[] {colX(-1, 1), city.feet(level, colX(-1, 1), colZ(-1, 1)), colZ(-1, 1)};
             this.exit = new int[] {colX(length, 1), city.feet(level + 1, colX(length, 1), colZ(length, 1)), colZ(length, 1)};
         }

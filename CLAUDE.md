@@ -71,7 +71,8 @@ fr.abysse
 │   ├── AbyssMistScreen     plain mist-coloured loading screen between consecutive segments
 │   └── AbyssCurseClient    black cursed hearts (HUD layer above player_health), heartbeat, veil, red edges,
 │                           sway, false sounds/monsters/void, blackouts + silence, inverted input, FOV warp
-├── command/AbysseCommands   /abysse locate|survey|map|bench|genstats|tp|info|seams|trail <1-8> [depth]|curse on/off|cure [players] (op level 2)
+├── command/AbysseCommands   /abysse locate|survey|map|bench|genstats|tp|info|seams|trail <1-8> [depth]|curse on/off|cure [players]
+│                            |whistle [players]|front|city [terrace] (op level 2)
 ├── config/AbysseConfig      STARTUP config: centre mode/distance/fixed X,Z, hole radius, descent, curse
 │   AbysseClientConfig       CLIENT config: reducedCurseVisuals (accessibility)
 ├── curse                (phase 4)
@@ -82,7 +83,12 @@ fr.abysse
 │   ├── AbyssCurse      server: attachments abysse:curse (saved, kept on death) / curse_view / curse_switch
 │   │                   (overworld), max-health modifiers, symptoms, fatal steps, Narehate body and chat
 │   └── CurseWardingBox consumes one box instead of a trigger
-├── item/AbysseItems     abysse:curse_warding_box (tools tab; obtainable as a relic in phase 8)
+├── item/AbysseItems     abysse:curse_warding_box (tools tab; obtainable as a relic in phase 8), abysse:white_whistle
+├── elevator             (phase 6)
+│   ├── AbyssElevator   lever of the Ido Front: whistle + warning book read to the last page, ride, last-dive mark,
+│   │                   death above d 13,000, respawn at the last L6/L7 camp or the foot, resume at the foot on login
+│   ├── ElevatorCabin   invisible vehicle (never saved: shouldBeSaved false) carrying riders + block displays
+│   └── LastDive        PURE JAVA per-player record (book read, marked, ride under way), attachment kept on death
 ├── block                (phase 5)
 │   ├── AbysseBlocks    eternal_flower, steam_vent, rotten_planks, fragile_cap, bouncy_cap, burnt_torch (+ items)
 │   ├── SteamVentBlock  bubbles in the water above, cloud at the surface
@@ -104,7 +110,9 @@ fr.abysse
 │   ├── AbyssShaft      applies FreeFall: gust push + wall damage, darkness + sounds, kill, impact
 │   ├── PressureReserve PURE JAVA reserve of metres of descent, refill per layer, overdraft damage
 │   ├── AbyssPressure   attachment abysse:pressure (saved, full after respawn), slowness + darkness, damage
-│   └── AbyssCamps      PlayerSetSpawnEvent: in the Abyss a spawn point only holds inside a camp
+│   ├── AbyssCamps      PlayerSetSpawnEvent: in the Abyss a spawn point only holds inside a camp
+│   └── SeaRules        Sea of Corpses: swimmers dragged to death < 10 s, boats sunk, placed blocks torn away,
+│                       sea floor/walls/Front unbreakable
 ├── depth                PURE JAVA (no MC classes except AbyssDimensions)
 │   ├── AbyssSegment    the 6 vertical slices (overworld + segment_1..5): min_y, height, d formula, thresholds
 │   ├── AbyssDepth      THE conversion (segment, Y) ↔ d; canonical segment; overlap zones;
@@ -137,11 +145,21 @@ fr.abysse
     │   ├── AbyssWaterfalls   10 closed waterfalls (alcove spring → falling column → basin)
     │   ├── LayerDecor        large wall decorations planned once: jungle trees, inverted trees, giant cups,
     │   │                     mill ruins (L1), abandoned huts (L2), kept 3 blocks from every route
-    │   └── RouteDress        what the route dressing puts at a block and which route block it may replace
+    │   ├── RouteDress        what the route dressing puts at a block and which route block it may replace
+    │   ├── IdoFront          the Ido Front: walkway from J5, platform, hall, tower, lectern, glass shaft, foot
+    │   ├── AbyssCity         layer 6 city: 39 terraces (d 13,030–15,500+), stepped bands, street grid, plan of
+    │   │                     the ways down and camps, at(x,d,z) → CityPart, exact classify, chests, ways(k)
+    │   ├── CityLots          one building per lot (houses, temples, palaces, markets, gardens, towers, rubble
+    │   │                     fields, camps), districts, decay and crystals
+    │   ├── CityLink          ways between terraces: Stairs, Spiral, Sewer, Fallen tower, Collapse
+    │   └── CityPart          what the city puts at a block
     ├── AbyssDepthBiomeSource abysse:abyss_depth, band biome of LayerAmbiance by d (all segments + overworld below -64)
     ├── Mask                  per-chunk code of every block before dressing (ring around the chunk sampled, cached)
     ├── LayerDressing         wall dressing (faces, cover, plants, hanging/climbing), decorations, route dressing
     ├── LayerBlocks           block states of all the dressing
+    ├── FrontWriter           block states + block entities (lectern book) of the Ido Front
+    ├── CityWriter            block states of the city (4 stone styles by depth) + relic chest NBT (loot table
+    │                         abysse:chests/capital_ruins)
     ├── AbyssWorld            per-world bundle (shape + waterfalls), seed = fromHashOf("abysse:abyss")
     ├── AbyssTerrain          THE section writer shared by both generators (classify → 4×4×4 sub-boxes →
     │                         blocks), everything from d ⇒ overlap zones identical in both dimensions
@@ -397,6 +415,29 @@ also shows the current ascent and turns red.
 - The dev run config (run/config/abysse-startup.toml, not in git) still had holeRadius 1000 from before the
   1 km hole: set back to 500. Measurements and screenshots of phase 5 before this were taken with 1000.
 
+- Phase 6 city (layer 6): 39 terraces from feet 13,050 (the elevator foot) to 15,500 (start of layer 7),
+  38 gaps of 56–72 m scaled to fit. A terrace = a slab of rock (8 m under its lowest band, 12 m for the
+  flat first and last terraces) carrying a grid of 20-block cells, streets 4 wide on their north and west
+  sides, one 16×16 lot per cell. Middle terraces step 4 m every 8 cells (±2 bands) along a direction
+  drawn per terrace (never the same twice in a row); streets crossing a step get stairs on the low side.
+  Districts of 6×6 cells weight the buildings: houses, temples, palaces, markets, gardens, round towers,
+  rubble fields; decay noise breaks roofs and walls, crystals (amethyst, froglight light) grow through
+  them; glow lichen and hanging soul lanterns light the underside of the terrace above. Four stone
+  styles, one per group of 3 terraces (tuff, deepslate, blackstone, stone bricks).
+  Ways down (2–3 per terrace, the first always safe: stairs, spiral tower or sewer; 400 tries): monumental
+  stairs 4 wide down a street through the slab on arches; spiral tower R 6.5 standing on the terrace
+  below; sewer = ladder shaft + 12-block tunnel + ladder; fallen tower = a tilted hollow cylinder through a
+  collapse; plus 0–2 collapsed streets (ragged hole + rubble cone, not a way). Ways keep 28 blocks from the
+  mean wall and their cells (±1) from each other; their lots become plazas. Not marked anywhere.
+  Explorers' camp every 4 terraces from terrace 2 (a house lot turned camp: lanterns, workbench, rest).
+  Relic chests in some buildings: block-entity NBT with the loot table abysse:chests/capital_ruins
+  (bones, amethyst, gold, emeralds, echo shards…, rarely diamonds, enchanted books, a totem).
+  The route of layer 7 starts on the last terrace against the wall under the Front (the city keeps
+  40 blocks around it free) through a short gate tunnel cut from 24 blocks inside the mean wall, since
+  the wall noise can stand between the terrace and the start.
+  `/abysse city` lists the terraces; `/abysse city <n>` goes to the first way down of terrace n and lists its
+  ways, camp and nearest relic chest. City creatures come with phase 7, traces/relics of lore with phase 8.
+
 ## Progress
 | Phase | Status |
 |---|---|
@@ -406,7 +447,7 @@ also shows the current ascent and turns red.
 | 3 Routes, camps, deadly shaft, flight blocked, pressure | 🚧 done: 1 km hole, flight blocked, deadly shaft, pressure, route network 8→4→2→1 with varied passages + camps (8 route tests OK on 3 seeds: 0 faults, every node and stretch standable, rules, lengths 0.8–1.3, camps). Missing: in-game check by the user. Server (seed 42, new network): `/abysse trail` points standable at d -24, 1204, 2449, 5997, 10001, 12299, 15001, 19959; genstats +15.9 ms avg. Test jar: branch `builds` (releases are not allowed from cloud sessions) |
 | 4 Curse and Narehate | 🚧 done: curse core (10 unit tests), server and client effects, weak fields, Narehate, warding box, commands. Client check (seed 42, survival player swimming up 68 m in L3): 0/1/2/2.5 cursed hearts at 17/35/53/68 m, black hearts drawn after the usable ones, dark frame + sway, `cure` and `curse off` work, no client error. Not seen yet in game: false monsters, L4–L7 symptoms, Narehate (unit-tested only); user check pending |
 | 5 Layers 1–4 | 🚧 done: 45 biome bands (fog, sky, light, particles, sounds fade with d), layer titles, rock per layer + strata, cover, plants, vines, hanging plants, jungle/inverted trees, giant cups of hot water with steam vents, field of eternal flowers (9200–10400), mill ruins, abandoned huts, Seekers' Camp (2450 m), route dressing (L1 path blocks, broken fences, lanterns, camp signs; L2 tracks, lying trunks, vines instead of ladders, roots, rotten-plank bands on long bridges; L3 burnt torches, skulls, chiselled marks in the labyrinths; L4 springy 20 %, fragile 15 %, hot-water 12 % caps). Tests: 71. Generation (fixed set of 289 segment chunks, seed 42): 26 ms extra per chunk against 19–21 ms before phase 5. Missing: in-game check by the user |
-| 6 Layers 5–7, sea, Ido Front, elevator, city | — |
+| 6 Layers 5–7, sea, Ido Front, elevator, city | 🚧 done: Sea of Corpses (still water, rules), Ido Front, white whistle, warning book, elevator (ride checked in game: about 3 min, arrival 13,049.9, no-return death), ruined city of layer 6 (39 terraces, 5 kinds of ways down, camps, relic chests, `/abysse city`; tests: exact classification, a safe way per terrace, walker from the elevator foot to the start of layer 7 on 3 seeds). Next: the living Narehate city (6e) |
 | 7 Creatures and bosses | — |
 | 8 Relics, whistles, gear, Orth | — |
 | 9 Balancing, release | — |

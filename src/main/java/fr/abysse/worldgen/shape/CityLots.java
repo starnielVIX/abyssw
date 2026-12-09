@@ -24,7 +24,9 @@ final class CityLots {
         /** Collapsed buildings: mounds of stones and crystal spikes. */
         RUBBLE_FIELD,
         /** Explorers' camp: an intact house with lanterns and a workbench. */
-        CAMP
+        CAMP,
+        /** A lot of the living city of the Narehates ({@link CityVillage}). */
+        VILLAGE
     }
 
     /** District of 6 × 6 lots: what most of its lots are. */
@@ -36,10 +38,18 @@ final class CityLots {
      * One lot.
      *
      * @param top highest row (h) that is not air, or -1 when nothing stands on the lot
+     * @param village use and dweller of a lot of the living city (see {@link CityVillage}), else 0
      */
     record Lot(Kind kind, int x0, int z0, int w, int l, int stories, int roof, boolean collapsed, int cut,
                double ruin, boolean chest, int spikeU, int spikeV, int spikeHeight, double spikeRadius,
-               int towerRadius, boolean pillar, int top, long hash) {
+               int towerRadius, boolean pillar, int top, long hash, int village) {
+        Lot(Kind kind, int x0, int z0, int w, int l, int stories, int roof, boolean collapsed, int cut,
+            double ruin, boolean chest, int spikeU, int spikeV, int spikeHeight, double spikeRadius,
+            int towerRadius, boolean pillar, int top, long hash) {
+            this(kind, x0, z0, w, l, stories, roof, collapsed, cut, ruin, chest, spikeU, spikeV, spikeHeight, spikeRadius,
+                    towerRadius, pillar, top, hash, 0);
+        }
+
         boolean spike() {
             return spikeHeight > 0;
         }
@@ -198,6 +208,7 @@ final class CityLots {
             case GARDEN -> garden(u, v, h, x, d, z, seed);
             case TOWER -> tower(lot, u, v, h, x, d, z, noise, seed);
             case RUBBLE_FIELD -> rubbleField(u, v, h, x, d, z, noise, seed);
+            case VILLAGE -> CityVillage.part(lot, u, v, h, seed, x, d, z);
             case EMPTY -> CityPart.AIR;
         };
     }

@@ -556,6 +556,21 @@ public final class AbysseCommands {
         if (camp != null) {
             source.sendSuccess(() -> Component.translatable("commands.abysse.city.camp", depthLink(camp[0], camp[1], camp[2])), false);
         }
+        long[] nearest = null;
+        long bestDistance = Long.MAX_VALUE;
+        for (long[] chest : city.chests(target[0] - 96, target[2] - 96, target[0] + 96, target[2] + 96,
+                city.ceiling(terrace), city.under(terrace))) {
+            long distance = (chest[0] - target[0]) * (chest[0] - target[0]) + (chest[2] - target[2]) * (chest[2] - target[2]);
+            if (distance < bestDistance) {
+                bestDistance = distance;
+                nearest = chest;
+            }
+        }
+        if (nearest != null) {
+            long[] chest = nearest;
+            source.sendSuccess(() -> Component.translatable("commands.abysse.city.chest",
+                    depthLink((int) chest[0], (int) chest[1], (int) chest[2])), false);
+        }
         return 1;
     }
 

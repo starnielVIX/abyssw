@@ -5,16 +5,27 @@ import fr.abysse.worldgen.shape.AbyssCity;
 import fr.abysse.worldgen.shape.CityPart;
 import java.util.EnumMap;
 import java.util.Map;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.level.block.AbstractFurnaceBlock;
+import net.minecraft.world.level.block.AnvilBlock;
+import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.world.level.block.CandleBlock;
 import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.GrindstoneBlock;
+import net.minecraft.world.level.block.LayeredCauldronBlock;
+import net.minecraft.world.level.block.LecternBlock;
 import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.MultifaceBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.AttachFace;
+import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.chunk.ChunkAccess;
 
 /**
@@ -24,6 +35,8 @@ import net.minecraft.world.level.chunk.ChunkAccess;
  */
 public final class CityWriter {
     public static final String LOOT_TABLE = "abysse:chests/capital_ruins";
+    /** Chests of the dwellers of the living city: taking from them is theft. */
+    public static final String DWELLER_LOOT_TABLE = "abysse:chests/narehate_home";
 
     private record Style(Block wall, Block cracked, Block trim, Block roof, Block paving, Block floor, Block stairs) {
     }
@@ -66,7 +79,35 @@ public final class CityWriter {
         SHARED.put(CityPart.LADDER_SOUTH, ladder(Direction.SOUTH));
         SHARED.put(CityPart.LADDER_WEST, ladder(Direction.WEST));
         SHARED.put(CityPart.LADDER_EAST, ladder(Direction.EAST));
+        // The living city.
+        BlockState bed = Blocks.BED.pick(DyeColor.BROWN).defaultBlockState().setValue(BedBlock.FACING, Direction.SOUTH);
+        SHARED.put(CityPart.BED_FOOT, bed.setValue(BedBlock.PART, BedPart.FOOT));
+        SHARED.put(CityPart.BED_HEAD, bed.setValue(BedBlock.PART, BedPart.HEAD));
+        SHARED.put(CityPart.VILLAGE_CHEST, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.EAST));
+        SHARED.put(CityPart.FURNACE, Blocks.FURNACE.defaultBlockState().setValue(AbstractFurnaceBlock.FACING, Direction.SOUTH));
+        SHARED.put(CityPart.SMOKER, Blocks.SMOKER.defaultBlockState().setValue(AbstractFurnaceBlock.FACING, Direction.SOUTH));
+        SHARED.put(CityPart.CARTOGRAPHY, Blocks.CARTOGRAPHY_TABLE.defaultBlockState());
+        SHARED.put(CityPart.LECTERN, Blocks.LECTERN.defaultBlockState().setValue(LecternBlock.FACING, Direction.SOUTH));
+        SHARED.put(CityPart.ANVIL, Blocks.ANVIL.defaultBlockState().setValue(AnvilBlock.FACING, Direction.EAST));
+        SHARED.put(CityPart.BLAST_FURNACE, Blocks.BLAST_FURNACE.defaultBlockState().setValue(AbstractFurnaceBlock.FACING, Direction.SOUTH));
+        SHARED.put(CityPart.BARREL, Blocks.BARREL.defaultBlockState());
+        SHARED.put(CityPart.COMPOSTER, Blocks.COMPOSTER.defaultBlockState());
+        SHARED.put(CityPart.FLOWER_POT, Blocks.POTTED_ALLIUM.defaultBlockState());
+        SHARED.put(CityPart.CANDLE, Blocks.CANDLE.defaultBlockState().setValue(CandleBlock.CANDLES, 3).setValue(CandleBlock.LIT, true));
+        SHARED.put(CityPart.NOTE_BLOCK, Blocks.NOTE_BLOCK.defaultBlockState());
+        SHARED.put(CityPart.JUKEBOX, Blocks.JUKEBOX.defaultBlockState());
+        SHARED.put(CityPart.GRINDSTONE, Blocks.GRINDSTONE.defaultBlockState().setValue(GrindstoneBlock.FACE, AttachFace.FLOOR));
+        SHARED.put(CityPart.BREWING_STAND, Blocks.BREWING_STAND.defaultBlockState());
+        SHARED.put(CityPart.CAULDRON, Blocks.WATER_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, 3));
+        SHARED.put(CityPart.BELL, Blocks.BELL.defaultBlockState());
+        SHARED.put(CityPart.AWNING, Blocks.WOOL.pick(DyeColor.PURPLE).defaultBlockState());
+        SHARED.put(CityPart.MOSS, Blocks.MOSS_CARPET.defaultBlockState());
     }
+
+    /** Flowers of the gardens of the living city. */
+    private static final BlockState[] FLOWERS = {
+            Blocks.ALLIUM.defaultBlockState(), Blocks.AZURE_BLUET.defaultBlockState(), Blocks.LILY_OF_THE_VALLEY.defaultBlockState(),
+    };
 
     private CityWriter() {
     }
@@ -90,6 +131,9 @@ public final class CityWriter {
         BlockState shared = SHARED.get(part);
         if (shared != null) {
             return shared;
+        }
+        if (part == CityPart.FLOWER) {
+            return FLOWERS[Math.floorMod(x * 7 + z * 13, FLOWERS.length)];
         }
         Style style = style(city.level(d));
         return switch (part) {
@@ -118,12 +162,17 @@ public final class CityWriter {
         int x0 = chunk.getPos().getMinBlockX();
         int z0 = chunk.getPos().getMinBlockZ();
         for (long[] chest : city.chests(x0, z0, x0 + 15, z0 + 15, dTop, dBottom)) {
+            // The city only stands in the void: a lot cut by the wall, a route or a seam has no chest.
+            BlockPos pos = new BlockPos((int) chest[0], segment.toY((int) chest[1]), (int) chest[2]);
+            if (!chunk.getBlockState(pos).is(Blocks.CHEST)) {
+                continue;
+            }
             CompoundTag tag = new CompoundTag();
             tag.putString("id", "minecraft:chest");
             tag.putInt("x", (int) chest[0]);
             tag.putInt("y", segment.toY((int) chest[1]));
             tag.putInt("z", (int) chest[2]);
-            tag.putString("LootTable", LOOT_TABLE);
+            tag.putString("LootTable", chest[4] == 1 ? DWELLER_LOOT_TABLE : LOOT_TABLE);
             tag.putLong("LootTableSeed", chest[3]);
             chunk.setBlockEntityNbt(tag);
         }

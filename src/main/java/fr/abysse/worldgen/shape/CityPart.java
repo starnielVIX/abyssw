@@ -55,11 +55,39 @@ public enum CityPart {
     BONES,
     SKULL,
     /** Still water of fountains and wells. */
-    WATER;
+    WATER,
+    /** Beds of the living city (the head lies south of the foot). */
+    BED_FOOT,
+    BED_HEAD,
+    /** Chest of a dweller of the living city (taking from it is theft). */
+    VILLAGE_CHEST,
+    FURNACE,
+    SMOKER,
+    CARTOGRAPHY,
+    LECTERN,
+    ANVIL,
+    BLAST_FURNACE,
+    BARREL,
+    COMPOSTER,
+    FLOWER_POT,
+    CANDLE,
+    NOTE_BLOCK,
+    JUKEBOX,
+    GRINDSTONE,
+    BREWING_STAND,
+    CAULDRON,
+    /** Bell of the square, standing on its pedestal. */
+    BELL,
+    /** Cloth awning of a stall. */
+    AWNING,
+    /** Moss carpet of the gardens. */
+    MOSS,
+    FLOWER;
 
-    /** Whether a player can stand in this block (air and ladders). */
+    /** Whether a player can stand in this block (air, carpets, flowers and ladders). */
     public boolean passable() {
-        return this == AIR || this == GLOW_LICHEN || ordinal() >= LADDER_NORTH.ordinal() && ordinal() <= LADDER_EAST.ordinal();
+        return this == AIR || this == GLOW_LICHEN || this == MOSS || this == FLOWER
+                || ordinal() >= LADDER_NORTH.ordinal() && ordinal() <= LADDER_EAST.ordinal();
     }
 
     public boolean ladder() {

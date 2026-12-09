@@ -131,6 +131,7 @@
   "commands.abysse.city.success": "Terrasse %s (vers %s m) : à son premier passage vers le bas.",
   "commands.abysse.city.way": "  %s : de %s à %s",
   "commands.abysse.city.camp": "  Camp d'explorateurs : %s",
+  "commands.abysse.city.chest": "  Coffre de reliques le plus proche : %s",
   "abysse.city.way.stairs": "Escalier monumental",
   "abysse.city.way.spiral": "Tour en spirale",
   "abysse.city.way.sewer": "Égout",

@@ -131,6 +131,7 @@
   "commands.abysse.city.success": "Terrace %s (around %s m): at its first way down.",
   "commands.abysse.city.way": "  %s: from %s to %s",
   "commands.abysse.city.camp": "  Explorers' camp: %s",
+  "commands.abysse.city.chest": "  Nearest relic chest: %s",
   "abysse.city.way.stairs": "Monumental stairs",
   "abysse.city.way.spiral": "Spiral tower",
   "abysse.city.way.sewer": "Sewer",

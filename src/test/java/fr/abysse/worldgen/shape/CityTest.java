@@ -119,7 +119,7 @@ class CityTest {
             for (int k = 0; k < city.levels(); k += 5) {
                 List<long[]> chests = city.chests(-160, -160, 160, 160, city.ceiling(k), city.under(k));
                 for (long[] chest : chests) {
-                    assertEquals(CityPart.CHEST, city.at((int) chest[0], (int) chest[1], (int) chest[2]));
+                    assertEquals(chest[4] == 1 ? CityPart.VILLAGE_CHEST : CityPart.CHEST, city.at((int) chest[0], (int) chest[1], (int) chest[2]));
                     assertEquals(Material.CITY, shape.sample((int) chest[0], (int) chest[1], (int) chest[2]));
                 }
                 found += chests.size();
@@ -187,6 +187,51 @@ class CityTest {
                             "seed " + seed + " terrace " + k + " " + AbyssCity.wayName(way[0]));
                 }
             }
+        }
+    }
+
+    @Test
+    void livingCityIsInhabitable() {
+        for (long seed : SEEDS) {
+            AbyssShape shape = shape(seed);
+            AbyssCity city = shape.routes().city();
+            Walker walker = new Walker(shape);
+            int k = city.villageLevel();
+            int[] square = city.villageSquare();
+            assertEquals(k, city.level(square[1]));
+            assertTrue(city.inVillage(square[0], square[1], square[2]));
+            assertTrue(city.inCamp(square[0], square[1], square[2]), "the living city is a camp");
+            List<CityVillage.Dweller> dwellers = city.dwellers();
+            assertEquals(NarehateRole.values().length, dwellers.size());
+            for (CityVillage.Dweller dweller : dwellers) {
+                int[] bed = dweller.bed();
+                String label = "seed " + seed + " " + dweller.role().id();
+                assertEquals(CityPart.BED_HEAD, city.at(bed[0], bed[1], bed[2]), label + " bed head");
+                assertEquals(CityPart.BED_FOOT, city.at(bed[0], bed[1], bed[2] - 1), label + " bed foot");
+                assertEquals(Material.CITY, shape.sample(bed[0], bed[1], bed[2]), label + " bed inside the void");
+                assertTrue(city.inVillage(dweller.work()[0], dweller.work()[1], dweller.work()[2]), label + " works in the city");
+                // From beside the bed to the place of work, and from there to the square.
+                walker.walk(new int[] {bed[0] - 1, bed[1], bed[2]}, dweller.work(), -1, label + " to work");
+                walker.walk(dweller.work(), square, -1, label + " to the square");
+            }
+            // The chests of the dwellers are where the city put them.
+            int chests = 0;
+            for (long[] chest : city.chests(square[0] - 60, square[2] - 60, square[0] + 60, square[2] + 60, city.ceiling(k), city.under(k))) {
+                if (chest[4] == 1) {
+                    chests++;
+                    assertTrue(city.inVillage((int) chest[0], (int) chest[1], (int) chest[2]));
+                }
+            }
+            assertTrue(chests >= NarehateRole.values().length, "seed " + seed + " only " + chests + " dweller chests");
+            // No way down ends in the living city, and its terrace can be left from the square.
+            for (int t : new int[] {k - 1, k}) {
+                for (int[] way : city.ways(t)) {
+                    assertFalse(city.inVillage(way[1], way[2], way[3]), "seed " + seed + " way entry in the city");
+                    assertFalse(city.inVillage(way[4], way[5], way[6]), "seed " + seed + " way exit in the city");
+                }
+            }
+            int[] way = city.ways(k).get(0);
+            walker.walk(square, new int[] {way[1], way[2], way[3]}, -1, "seed " + seed + " square to the way down");
         }
     }
 
