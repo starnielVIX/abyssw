@@ -9,6 +9,7 @@ import fr.abysse.descent.AbyssCamps;
 import fr.abysse.descent.AbyssFlight;
 import fr.abysse.descent.AbyssPressure;
 import fr.abysse.descent.AbyssShaft;
+import fr.abysse.descent.SeaRules;
 import fr.abysse.item.AbysseItems;
 import fr.abysse.layer.LayerSounds;
 import fr.abysse.layer.LayerTitles;
@@ -36,6 +37,7 @@ public final class Abysse {
         AbyssForceField.register();
         AbyssFlight.register();
         AbyssShaft.register();
+        SeaRules.register();
         AbyssCamps.register();
         AbyssPressure.register(modEventBus);
         AbysseBlocks.register(modEventBus);

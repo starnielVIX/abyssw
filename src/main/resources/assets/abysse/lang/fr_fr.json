@@ -105,5 +105,11 @@
   "abysse.book.last_dive.page1": "Toi qui lis ces lignes, arrête-toi. Cet ascenseur ne fait que descendre.",
   "abysse.book.last_dive.page2": "En bas commence la sixième couche. Après cela, on ne revient pas. Si tu tentes de remonter, l'Abysse prendra ton corps, ton esprit, puis ta vie.",
   "abysse.book.last_dive.page3": "Ta maison, tes coffres, ceux qui t'attendent en haut : tu ne les reverras plus. Même la mort ne te ramènera pas à la surface.",
-  "abysse.book.last_dive.page4": "Si tu as encore une raison de rentrer, fais demi-tour maintenant. Sinon, actionne le levier. Bonne dernière plongée."
+  "abysse.book.last_dive.page4": "Si tu as encore une raison de rentrer, fais demi-tour maintenant. Sinon, actionne le levier. Bonne dernière plongée.",
+  "death.attack.abysse.dragged_under": "%1$s a été entraîné au fond de la mer des Corps",
+  "death.attack.abysse.dragged_under.player": "%1$s a été entraîné au fond de la mer des Corps en fuyant %2$s",
+  "abysse.sea.brush": "Quelque chose t'a frôlé dans l'eau...",
+  "abysse.sea.seized": "Quelque chose t'agrippe et t'entraîne vers le fond !",
+  "abysse.sea.boat": "Ta barque est tirée sous l'eau.",
+  "abysse.sea.unbreakable": "La mer garde ce qu'elle tient : cette roche ne se brise pas."
 }

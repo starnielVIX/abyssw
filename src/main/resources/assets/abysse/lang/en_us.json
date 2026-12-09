@@ -105,5 +105,11 @@
   "abysse.book.last_dive.page1": "You who read these lines, stop. This elevator only goes down.",
   "abysse.book.last_dive.page2": "Below begins the sixth layer. After that, there is no coming back. If you try to climb back, the Abyss will take your body, your mind, then your life.",
   "abysse.book.last_dive.page3": "Your home, your chests, those who wait for you above: you will not see them again. Even death will not bring you back to the surface.",
-  "abysse.book.last_dive.page4": "If you still have a reason to go home, turn back now. Otherwise, pull the lever. Have a good last dive."
+  "abysse.book.last_dive.page4": "If you still have a reason to go home, turn back now. Otherwise, pull the lever. Have a good last dive.",
+  "death.attack.abysse.dragged_under": "%1$s was dragged to the bottom of the Sea of Corpses",
+  "death.attack.abysse.dragged_under.player": "%1$s was dragged to the bottom of the Sea of Corpses while fleeing %2$s",
+  "abysse.sea.brush": "Something brushed against you in the water...",
+  "abysse.sea.seized": "Something seizes you and pulls you down!",
+  "abysse.sea.boat": "Your boat is pulled under the water.",
+  "abysse.sea.unbreakable": "The sea keeps what it holds: this rock cannot be broken."
 }
