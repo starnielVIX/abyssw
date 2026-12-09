@@ -132,6 +132,9 @@ dependencies {
 
 tasks.named('test', Test) {
     useJUnitPlatform()
+    // ./gradlew test -PwriteBiomes rewrites the generated layer biomes (see LayerAmbianceTest).
+    systemProperty 'abysse.writeBiomes', project.hasProperty('writeBiomes') ? 'true' : 'false'
+    systemProperty 'abysse.resources', file('src/main/resources').absolutePath
 }
 
 // This block of code expands all declared replace properties in the specified resource targets.

@@ -1,0 +1,287 @@
+{
+  "ambient.cliffs.loop": {
+    "sounds": [
+      {
+        "name": "minecraft:ambient/nether/soulsand_valley/ambience",
+        "pitch": 1.35,
+        "volume": 0.3,
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.abysse.ambient.cliffs.loop"
+  },
+  "ambient.cliffs.additions": {
+    "sounds": [
+      {
+        "name": "minecraft:block/dry_grass/wind1",
+        "pitch": 0.8,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:block/dry_grass/wind2",
+        "pitch": 0.8,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:block/dry_grass/wind3",
+        "pitch": 0.8,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:block/dry_grass/wind4",
+        "pitch": 0.8,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:block/dry_grass/wind5",
+        "pitch": 0.8,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:block/dry_grass/wind6",
+        "pitch": 0.8,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:block/poplar_leaves/wind1",
+        "pitch": 0.9,
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:block/poplar_leaves/wind2",
+        "pitch": 0.9,
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:block/poplar_leaves/wind3",
+        "pitch": 0.9,
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:block/deadbush/sandblock_version/howlingwind1",
+        "pitch": 1.2,
+        "volume": 0.25
+      }
+    ],
+    "subtitle": "subtitles.abysse.ambient.cliffs.additions"
+  },
+  "ambient.jungle.loop": {
+    "sounds": [
+      {
+        "name": "minecraft:ambient/nether/warped_forest/ambience",
+        "pitch": 1.25,
+        "volume": 0.3,
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.abysse.ambient.jungle.loop"
+  },
+  "ambient.jungle.additions": {
+    "sounds": [
+      {
+        "name": "minecraft:block/poplar_leaves/ambient1",
+        "pitch": 0.9,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:block/poplar_leaves/ambient2",
+        "pitch": 0.9,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:block/poplar_leaves/ambient3",
+        "pitch": 0.9,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:block/poplar_leaves/ambient4",
+        "pitch": 0.9,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:block/poplar_leaves/ambient5",
+        "pitch": 0.9,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:block/poplar_leaves/ambient6",
+        "pitch": 0.9,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:block/poplar_leaves/ambient7",
+        "pitch": 0.9,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:block/poplar_leaves/ambient8",
+        "pitch": 0.9,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:block/cherry_leaves/break1",
+        "pitch": 0.5,
+        "volume": 0.4
+      },
+      {
+        "name": "minecraft:block/cherry_leaves/break2",
+        "pitch": 0.5,
+        "volume": 0.4
+      },
+      {
+        "name": "minecraft:block/cherry_leaves/break3",
+        "pitch": 0.5,
+        "volume": 0.4
+      }
+    ],
+    "subtitle": "subtitles.abysse.ambient.jungle.additions"
+  },
+  "ambient.inverted_forest.loop": {
+    "sounds": [
+      {
+        "name": "minecraft:ambient/nether/warped_forest/ambience",
+        "pitch": 0.95,
+        "volume": 0.3,
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.abysse.ambient.inverted_forest.loop"
+  },
+  "ambient.great_fault.loop": {
+    "sounds": [
+      {
+        "name": "minecraft:ambient/nether/nether_wastes/ambience",
+        "pitch": 0.75,
+        "volume": 0.35,
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.abysse.ambient.great_fault.loop"
+  },
+  "ambient.great_fault.additions": {
+    "sounds": [
+      {
+        "name": "minecraft:ambient/nether/basalt_deltas/debris1",
+        "pitch": 0.8,
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:ambient/nether/basalt_deltas/debris2",
+        "pitch": 0.8,
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:ambient/nether/basalt_deltas/debris3",
+        "pitch": 0.8,
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:ambient/nether/basalt_deltas/click1",
+        "pitch": 0.7,
+        "volume": 0.4
+      },
+      {
+        "name": "minecraft:ambient/nether/basalt_deltas/click2",
+        "pitch": 0.7,
+        "volume": 0.4
+      },
+      {
+        "name": "minecraft:ambient/nether/basalt_deltas/click3",
+        "pitch": 0.7,
+        "volume": 0.4
+      },
+      {
+        "name": "minecraft:ambient/nether/basalt_deltas/click4",
+        "pitch": 0.7,
+        "volume": 0.4
+      },
+      {
+        "name": "minecraft:ambient/nether/soulsand_valley/wind1",
+        "pitch": 0.6,
+        "volume": 0.3
+      },
+      {
+        "name": "minecraft:ambient/nether/soulsand_valley/wind2",
+        "pitch": 0.6,
+        "volume": 0.3
+      },
+      {
+        "name": "minecraft:ambient/nether/soulsand_valley/wind3",
+        "pitch": 0.6,
+        "volume": 0.3
+      },
+      {
+        "name": "minecraft:ambient/nether/soulsand_valley/wind4",
+        "pitch": 0.6,
+        "volume": 0.3
+      },
+      {
+        "name": "minecraft:ambient/underwater/additions/earth_crack",
+        "pitch": 1.2,
+        "volume": 0.3
+      }
+    ],
+    "subtitle": "subtitles.abysse.ambient.great_fault.additions"
+  },
+  "ambient.goblet.loop": {
+    "sounds": [
+      {
+        "name": "minecraft:ambient/nether/crimson_forest/ambience",
+        "pitch": 1.1,
+        "volume": 0.3,
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.abysse.ambient.goblet.loop"
+  },
+  "ambient.goblet.additions": {
+    "sounds": [
+      {
+        "name": "minecraft:block/bubble_column/bubble1",
+        "pitch": 0.7,
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:block/bubble_column/bubble2",
+        "pitch": 0.7,
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:block/bubble_column/bubble3",
+        "pitch": 0.7,
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:liquid/lavapop",
+        "pitch": 1.8,
+        "volume": 0.3
+      },
+      {
+        "name": "minecraft:block/bubble_column/upwards_ambient1",
+        "pitch": 0.8,
+        "volume": 0.3
+      },
+      {
+        "name": "minecraft:block/bubble_column/upwards_ambient2",
+        "pitch": 0.8,
+        "volume": 0.3
+      },
+      {
+        "name": "minecraft:block/bubble_column/upwards_ambient3",
+        "pitch": 0.8,
+        "volume": 0.3
+      }
+    ],
+    "subtitle": "subtitles.abysse.ambient.goblet.additions"
+  },
+  "layer.enter": {
+    "sounds": [
+      {
+        "name": "minecraft:block/bell/resonate",
+        "pitch": 0.6,
+        "volume": 0.7
+      }
+    ],
+    "subtitle": "subtitles.abysse.layer.enter"
+  }
+}

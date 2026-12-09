@@ -9,7 +9,10 @@
           "preset": "minecraft:overworld"
         },
         "settings": "minecraft:amplified",
-        "abyss_biome": "abysse:the_abyss"
+        "abyss_biome_source": {
+          "type": "abysse:abyss_depth",
+          "segment": "overworld"
+        }
       }
     },
     "minecraft:the_end": {
@@ -38,8 +41,8 @@
       "generator": {
         "type": "abysse:abyss_segment",
         "biome_source": {
-          "type": "minecraft:fixed",
-          "biome": "abysse:the_abyss"
+          "type": "abysse:abyss_depth",
+          "segment": "segment_1"
         },
         "segment": "segment_1"
       }
@@ -49,8 +52,8 @@
       "generator": {
         "type": "abysse:abyss_segment",
         "biome_source": {
-          "type": "minecraft:fixed",
-          "biome": "abysse:the_abyss"
+          "type": "abysse:abyss_depth",
+          "segment": "segment_2"
         },
         "segment": "segment_2"
       }
@@ -60,8 +63,8 @@
       "generator": {
         "type": "abysse:abyss_segment",
         "biome_source": {
-          "type": "minecraft:fixed",
-          "biome": "abysse:the_abyss"
+          "type": "abysse:abyss_depth",
+          "segment": "segment_3"
         },
         "segment": "segment_3"
       }
@@ -71,8 +74,8 @@
       "generator": {
         "type": "abysse:abyss_segment",
         "biome_source": {
-          "type": "minecraft:fixed",
-          "biome": "abysse:the_abyss"
+          "type": "abysse:abyss_depth",
+          "segment": "segment_4"
         },
         "segment": "segment_4"
       }
@@ -82,8 +85,8 @@
       "generator": {
         "type": "abysse:abyss_segment",
         "biome_source": {
-          "type": "minecraft:fixed",
-          "biome": "abysse:the_abyss"
+          "type": "abysse:abyss_depth",
+          "segment": "segment_5"
         },
         "segment": "segment_5"
       }

@@ -75,5 +75,16 @@
   "abysse.configuration.curse": "Malédiction",
   "abysse.configuration.curseEnabled": "Malédiction activée",
   "abysse.configuration.curseThreshold": "Premier palier de la malédiction (m)",
-  "abysse.configuration.narehatePermanent": "Narehate conservé après la mort"
+  "abysse.configuration.narehatePermanent": "Narehate conservé après la mort",
+  "abysse.layer.subtitle": "Couche %1$s · de %2$s à %3$s m",
+  "subtitles.abysse.ambient.cliffs.loop": "Le vent dans la falaise",
+  "subtitles.abysse.ambient.cliffs.additions": "Rafale",
+  "subtitles.abysse.ambient.jungle.loop": "La forêt bruisse",
+  "subtitles.abysse.ambient.jungle.additions": "Feuillage qui craque",
+  "subtitles.abysse.ambient.inverted_forest.loop": "La forêt renversée grince",
+  "subtitles.abysse.ambient.great_fault.loop": "La faille gronde",
+  "subtitles.abysse.ambient.great_fault.additions": "Pierres qui tombent",
+  "subtitles.abysse.ambient.goblet.loop": "Vapeur",
+  "subtitles.abysse.ambient.goblet.additions": "Eau chaude qui bouillonne",
+  "subtitles.abysse.layer.enter": "L'Abysse résonne"
 }

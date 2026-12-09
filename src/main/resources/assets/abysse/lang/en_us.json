@@ -75,5 +75,16 @@
   "abysse.configuration.curse": "Curse",
   "abysse.configuration.curseEnabled": "Curse enabled",
   "abysse.configuration.curseThreshold": "First step of the curse (m)",
-  "abysse.configuration.narehatePermanent": "Narehate kept after death"
+  "abysse.configuration.narehatePermanent": "Narehate kept after death",
+  "abysse.layer.subtitle": "Layer %1$s · %2$s to %3$s m",
+  "subtitles.abysse.ambient.cliffs.loop": "Wind in the cliff",
+  "subtitles.abysse.ambient.cliffs.additions": "Gust",
+  "subtitles.abysse.ambient.jungle.loop": "Forest rustles",
+  "subtitles.abysse.ambient.jungle.additions": "Leaves crack",
+  "subtitles.abysse.ambient.inverted_forest.loop": "Inverted forest creaks",
+  "subtitles.abysse.ambient.great_fault.loop": "The fault rumbles",
+  "subtitles.abysse.ambient.great_fault.additions": "Falling stones",
+  "subtitles.abysse.ambient.goblet.loop": "Steam",
+  "subtitles.abysse.ambient.goblet.additions": "Hot water bubbles",
+  "subtitles.abysse.layer.enter": "The Abyss resounds"
 }

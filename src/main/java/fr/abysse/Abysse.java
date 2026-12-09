@@ -9,6 +9,8 @@ import fr.abysse.descent.AbyssFlight;
 import fr.abysse.descent.AbyssPressure;
 import fr.abysse.descent.AbyssShaft;
 import fr.abysse.item.AbysseItems;
+import fr.abysse.layer.LayerSounds;
+import fr.abysse.layer.LayerTitles;
 import fr.abysse.transition.AbyssForceField;
 import fr.abysse.transition.AbyssTransitions;
 import fr.abysse.worldgen.AbysseWorldgen;
@@ -37,6 +39,8 @@ public final class Abysse {
         AbyssPressure.register(modEventBus);
         AbysseItems.register(modEventBus);
         AbyssCurse.register(modEventBus);
+        LayerSounds.register(modEventBus);
+        LayerTitles.register(modEventBus);
         NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, event -> AbysseCommands.register(event.getDispatcher()));
     }
 }

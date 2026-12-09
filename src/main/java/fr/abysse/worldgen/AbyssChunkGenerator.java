@@ -64,27 +64,27 @@ public class AbyssChunkGenerator extends NoiseBasedChunkGenerator {
             i -> i.group(
                             BiomeSource.CODEC.fieldOf("biome_source").forGetter(ChunkGenerator::getBiomeSource),
                             NoiseGeneratorSettings.CODEC.fieldOf("settings").forGetter(NoiseBasedChunkGenerator::generatorSettings),
-                            Biome.CODEC.fieldOf("abyss_biome").forGetter(AbyssChunkGenerator::abyssBiome))
+                            BiomeSource.CODEC.fieldOf("abyss_biome_source").forGetter(AbyssChunkGenerator::abyssBiomes))
                     .apply(i, i.stable(AbyssChunkGenerator::new)));
 
     /** Vanilla structures cannot start closer than this to the shell. */
     public static final int STRUCTURE_MARGIN = 256;
     private static final AbyssSegment SEGMENT = AbyssSegment.OVERWORLD;
 
-    /** Biome of everything below the vanilla floor, shared with the segment dimensions. */
-    private final Holder<Biome> abyssBiome;
+    /** Biomes of everything below the vanilla floor (layer biomes by depth, as in the segments). */
+    private final BiomeSource abyssBiomes;
     private volatile @Nullable Cached cached;
 
     private record Cached(long worldSeed, AbyssWorld world, double outerRadius) {
     }
 
-    public AbyssChunkGenerator(BiomeSource biomeSource, Holder<NoiseGeneratorSettings> settings, Holder<Biome> abyssBiome) {
+    public AbyssChunkGenerator(BiomeSource biomeSource, Holder<NoiseGeneratorSettings> settings, BiomeSource abyssBiomes) {
         super(biomeSource, settings);
-        this.abyssBiome = abyssBiome;
+        this.abyssBiomes = abyssBiomes;
     }
 
-    public Holder<Biome> abyssBiome() {
-        return abyssBiome;
+    public BiomeSource abyssBiomes() {
+        return abyssBiomes;
     }
 
     @Override
@@ -119,8 +119,9 @@ public class AbyssChunkGenerator extends NoiseBasedChunkGenerator {
     /**
      * Vanilla samples the climate over the whole height of the chunk: with the overworld
      * extended down to Y -2032 that is six times the vanilla work for every chunk of the world.
-     * Climate is only sampled over the vanilla range; everything below it is the Abyss biome, the
-     * one the segment dimensions use, so the overlap with segment 1 looks the same on both sides.
+     * Climate is only sampled over the vanilla range; everything below it takes the layer biomes
+     * by depth, as the segment dimensions do, so the overlap with segment 1 looks the same on both
+     * sides.
      */
     @Override
     public CompletableFuture<ChunkAccess> createBiomes(RandomState randomState, Blender blender, StructureManager structureManager, ChunkAccess chunk) {
@@ -143,8 +144,9 @@ public class AbyssChunkGenerator extends NoiseBasedChunkGenerator {
             int quartTop = quartFloor + quartHeight - 1;
             BiomeResolver resolver = decorateBiomeResolver(blender, chunk,
                     getBiomeSource().createResolverForChunk(sampler, quartMinX, quartFloor, quartMinZ, QuartPos.fromBlock(16), quartHeight, QuartPos.fromBlock(16)));
+            BiomeResolver abyss = abyssBiomes.createResolver(sampler);
             BiomeResolver clamped = (quartX, quartY, quartZ) -> quartY < quartFloor
-                    ? abyssBiome
+                    ? abyss.getNoiseBiome(quartX, quartY, quartZ)
                     : resolver.getNoiseBiome(quartX, Math.min(quartY, quartTop), quartZ);
             LevelChunkSection[] sections = chunk.getSections();
             for (int index = 0; index < sections.length; index++) {
