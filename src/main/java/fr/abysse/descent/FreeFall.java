@@ -71,9 +71,10 @@ public final class FreeFall {
     public Event tick(double depth, boolean held, boolean settling, int gustEvery) {
         if (!airborne) {
             if (!held) {
-                // The fall starts where the player was last held (the previous tick).
+                // The fall starts where the player was last held (the previous tick), unless the
+                // player was just moved far (teleport, respawn): then it starts here.
                 airborne = true;
-                top = Math.min(last, depth);
+                top = Math.abs(depth - last) > TELEPORT_STEP ? depth : Math.min(last, depth);
                 last = depth;
                 still = 0;
                 nextGust = gustEvery;

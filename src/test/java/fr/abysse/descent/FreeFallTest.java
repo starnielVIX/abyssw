@@ -27,6 +27,19 @@ class FreeFallTest {
     }
 
     @Test
+    void aTeleportDownIsNotAFall() {
+        // Standing at 8000 m, then moved to 10,500 m (command, respawn in a deep camp): the first
+        // tick there is not held yet, but nothing was fallen.
+        FreeFall fall = new FreeFall(0.5);
+        fall.tick(8000, true, false, 20);
+        assertEquals(FreeFall.Event.NONE, fall.tick(10500, false, false, 20));
+        for (int t = 0; t < 5; t++) {
+            assertEquals(FreeFall.Event.NONE, fall.tick(10500, false, false, 20));
+        }
+        assertEquals(FreeFall.Event.NONE, fall.tick(10500, true, false, 20));
+    }
+
+    @Test
     void shortFallsAreVanilla() {
         Set<FreeFall.Event> seen = fall(new FreeFall(0.5), 39.5, 1.0);
         assertEquals(EnumSet.of(FreeFall.Event.NONE), seen);
