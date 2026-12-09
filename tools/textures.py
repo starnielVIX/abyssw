@@ -37,6 +37,33 @@ def curse_warding_box():
     save(img, 'item/curse_warding_box.png')
 
 
+def white_whistle():
+    """A pale bone-white whistle on a dark cord, lying diagonally: mouthpiece bottom left, ring top right."""
+    img = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+    px = img.load()
+    white = [(236, 234, 226), (222, 220, 210), (246, 245, 240)]
+    shade = (176, 172, 160)
+    # Body: a thick diagonal from (3, 12) to (11, 4).
+    for i in range(9):
+        x, y = 3 + i, 12 - i
+        for (ox, oy) in ((0, 0), (1, 0), (0, -1), (1, 1), (-1, 0)):
+            px[x + ox, y + oy] = white[(i + ox) % 3] + (255,)
+        px[x + 1, y + 1] = shade + (255,)
+    # Mouthpiece, darker tip.
+    for (x, y) in ((2, 13), (1, 14), (2, 14), (3, 13)):
+        px[x, y] = (200, 196, 184, 255)
+    # Air hole.
+    px[7, 8] = (60, 56, 52, 255)
+    px[8, 8] = (90, 86, 80, 255)
+    # Ring and cord at the top end.
+    for (x, y) in ((12, 3), (13, 3), (13, 2), (12, 2)):
+        px[x, y] = (150, 150, 158, 255)
+    px[13, 3] = (0, 0, 0, 0)
+    for (x, y) in ((14, 2), (14, 1), (15, 1), (13, 1)):
+        px[x, y] = (70, 52, 40, 255)
+    save(img, 'item/white_whistle.png')
+
+
 HEART = [
     "..XX.XX..",
     ".X##X##X.",
@@ -181,4 +208,5 @@ if __name__ == '__main__':
     bouncy_cap()
     burnt_torch()
     curse_warding_box()
+    white_whistle()
     cursed_heart()

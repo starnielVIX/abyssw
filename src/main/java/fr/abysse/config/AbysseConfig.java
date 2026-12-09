@@ -84,6 +84,17 @@ public final class AbysseConfig {
 
     static {
         BUILDER.pop();
+        BUILDER.comment("The elevator of the Ido Front, the only way down to layer 6.").push("elevator");
+    }
+
+    public static final ModConfigSpec.BooleanValue LAST_DIVE_PERMANENT = BUILDER
+            .comment("Riders of the elevator are marked for good: on death they come back at their last camp of layers 6-7, else",
+                    "at the foot of the elevator. Off: death brings them back to the normal spawn and clears the mark.",
+                    "In every case a marked player dies above 13,000 m; /abysse cure clears the mark.")
+            .define("derniere_plongee_definitive", true);
+
+    static {
+        BUILDER.pop();
     }
 
     public static final ModConfigSpec SPEC = BUILDER.build();

@@ -17,6 +17,13 @@ public final class AbysseItems {
     public static final DeferredItem<Item> CURSE_WARDING_BOX = ITEMS.registerSimpleItem("curse_warding_box",
             properties -> properties.stacksTo(1).rarity(Rarity.RARE));
 
+    /**
+     * White whistle: the mark of a diver allowed to take the elevator of the Ido Front down to
+     * layer 6. Given by {@code /abysse whistle} until the guardian of layer 5 (phase 7) drops it.
+     */
+    public static final DeferredItem<Item> WHITE_WHISTLE = ITEMS.registerSimpleItem("white_whistle",
+            properties -> properties.stacksTo(1).rarity(Rarity.EPIC).fireResistant());
+
     private AbysseItems() {
     }
 
@@ -25,6 +32,7 @@ public final class AbysseItems {
         modEventBus.addListener(BuildCreativeModeTabContentsEvent.class, event -> {
             if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
                 event.accept(CURSE_WARDING_BOX);
+                event.accept(WHITE_WHISTLE);
             }
         });
     }

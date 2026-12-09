@@ -111,5 +111,19 @@
   "abysse.sea.brush": "Something brushed against you in the water...",
   "abysse.sea.seized": "Something seizes you and pulls you down!",
   "abysse.sea.boat": "Your boat is pulled under the water.",
-  "abysse.sea.unbreakable": "The sea keeps what it holds: this rock cannot be broken."
+  "abysse.sea.unbreakable": "The sea keeps what it holds: this rock cannot be broken.",
+  "item.abysse.white_whistle": "White Whistle",
+  "entity.abysse.elevator_cabin": "Elevator Cabin",
+  "death.attack.abysse.last_dive": "%1$s tried to come back from the last dive",
+  "death.attack.abysse.last_dive.player": "%1$s tried to come back from the last dive while fleeing %2$s",
+  "abysse.elevator.away": "The cabin is not here: wait for it to come back up.",
+  "abysse.elevator.empty": "Step into the cabin before pulling the lever.",
+  "abysse.elevator.whistle": "Only a white whistle may take this elevator down.",
+  "abysse.elevator.read_first": "Read the book first.",
+  "abysse.elevator.departure": "The cabin closes and starts down. There is no coming back.",
+  "abysse.elevator.arrival": "The cabin stops. The sixth layer begins here.",
+  "abysse.elevator.book_read": "You read the book to its last page.",
+  "abysse.elevator.no_return": "The Abyss does not let those who took the last dive come back.",
+  "commands.abysse.whistle.success": "White whistle given to %s",
+  "commands.abysse.front.success": "Ido Front: centre %s, %s m, %s (lectern %s, lever %s)"
 }

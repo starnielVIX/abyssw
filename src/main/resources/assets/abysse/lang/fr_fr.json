@@ -111,5 +111,19 @@
   "abysse.sea.brush": "Quelque chose t'a frôlé dans l'eau...",
   "abysse.sea.seized": "Quelque chose t'agrippe et t'entraîne vers le fond !",
   "abysse.sea.boat": "Ta barque est tirée sous l'eau.",
-  "abysse.sea.unbreakable": "La mer garde ce qu'elle tient : cette roche ne se brise pas."
+  "abysse.sea.unbreakable": "La mer garde ce qu'elle tient : cette roche ne se brise pas.",
+  "item.abysse.white_whistle": "Sifflet blanc",
+  "entity.abysse.elevator_cabin": "Cabine de l'ascenseur",
+  "death.attack.abysse.last_dive": "%1$s a voulu revenir de la dernière plongée",
+  "death.attack.abysse.last_dive.player": "%1$s a voulu revenir de la dernière plongée en fuyant %2$s",
+  "abysse.elevator.away": "La cabine n'est pas là : attends qu'elle remonte.",
+  "abysse.elevator.empty": "Monte dans la cabine avant d'actionner le levier.",
+  "abysse.elevator.whistle": "Seul un sifflet blanc peut descendre par cet ascenseur.",
+  "abysse.elevator.read_first": "Lis d'abord le livre.",
+  "abysse.elevator.departure": "La cabine se ferme et commence à descendre. Il n'y a pas de retour.",
+  "abysse.elevator.arrival": "La cabine s'arrête. Ici commence la sixième couche.",
+  "abysse.elevator.book_read": "Tu as lu le livre jusqu'à la dernière page.",
+  "abysse.elevator.no_return": "L'Abysse ne laisse pas revenir ceux qui ont fait la dernière plongée.",
+  "commands.abysse.whistle.success": "Sifflet blanc donné à %s",
+  "commands.abysse.front.success": "Front d'Ido : centre %s, %s m, %s (pupitre %s, levier %s)"
 }

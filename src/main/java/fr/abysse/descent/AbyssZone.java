@@ -59,7 +59,7 @@ public final class AbyssZone {
         return r < shape.shellRadius(depth) + shape.shellThickness(depth);
     }
 
-    /** Whether the block lies in the room of a camp of the routes. */
+    /** Whether the block lies in the room of a camp of the routes, or in the hall of the Ido Front. */
     public static boolean inCamp(ServerLevel level, BlockPos pos) {
         AbyssSegment segment = AbyssDimensions.segmentOf(level.dimension());
         AbyssWorld world = world(level.getServer());
@@ -68,7 +68,7 @@ public final class AbyssZone {
         }
         AbyssShape shape = world.shape();
         int d = segment.toDepth(pos.getY());
-        return shape.routes().inCamp(pos.getX(), d, pos.getZ());
+        return shape.routes().inCamp(pos.getX(), d, pos.getZ()) || shape.routes().front().inHall(pos.getX(), d, pos.getZ());
     }
 
     /** Players the rules apply to: not in creative or spectator mode, inside the zone. */

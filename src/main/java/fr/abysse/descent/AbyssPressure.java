@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import fr.abysse.Abysse;
 import fr.abysse.config.AbysseConfig;
+import fr.abysse.elevator.ElevatorCabin;
 import fr.abysse.depth.AbyssLayer;
 import java.util.function.Supplier;
 import net.minecraft.core.registries.Registries;
@@ -60,7 +61,9 @@ public final class AbyssPressure {
             return;
         }
         PressureReserve reserve = of(player);
-        if (!AbysseConfig.PRESSURE_ENABLED.getAsBoolean() || !AbyssZone.appliesTo(player) || !player.isAlive()) {
+        if (!AbysseConfig.PRESSURE_ENABLED.getAsBoolean() || !AbyssZone.appliesTo(player) || !player.isAlive()
+                || player.getVehicle() instanceof ElevatorCabin) {
+            // The cabin of the elevator is pressurised: the ride costs nothing.
             reserve.forgetPosition();
             return;
         }

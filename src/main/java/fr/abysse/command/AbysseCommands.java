@@ -21,6 +21,11 @@ import fr.abysse.config.AbysseConfig;
 import fr.abysse.curse.AbyssCurse;
 import fr.abysse.curse.CurseState;
 import fr.abysse.curse.CurseView;
+import fr.abysse.elevator.AbyssElevator;
+import fr.abysse.item.AbysseItems;
+import fr.abysse.worldgen.shape.IdoFront;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.util.Prediction;
 import java.util.Collection;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.server.level.ServerPlayer;
@@ -87,6 +92,11 @@ public final class AbysseCommands {
                         .executes(c -> cure(c, List.of(c.getSource().getPlayerOrException())))
                         .then(Commands.argument("targets", EntityArgument.players())
                                 .executes(c -> cure(c, EntityArgument.getPlayers(c, "targets")))))
+                .then(Commands.literal("whistle")
+                        .executes(c -> whistle(c, List.of(c.getSource().getPlayerOrException())))
+                        .then(Commands.argument("targets", EntityArgument.players())
+                                .executes(c -> whistle(c, EntityArgument.getPlayers(c, "targets")))))
+                .then(Commands.literal("front").executes(AbysseCommands::front))
                 .then(Commands.literal("map").executes(AbysseCommands::map))
                 .then(Commands.literal("bench").executes(AbysseCommands::bench))
                 .then(Commands.literal("genstats")
@@ -442,9 +452,46 @@ public final class AbysseCommands {
     private static int cure(CommandContext<CommandSourceStack> context, Collection<ServerPlayer> players) {
         for (ServerPlayer player : players) {
             AbyssCurse.cure(player);
+            AbyssElevator.cure(player);
             context.getSource().sendSuccess(() -> Component.translatable("commands.abysse.cure.success", player.getDisplayName()), true);
         }
         return players.size();
+    }
+
+    /** Gives a white whistle (until the guardian of layer 5 drops it, phase 7). */
+    private static int whistle(CommandContext<CommandSourceStack> context, Collection<ServerPlayer> players) {
+        for (ServerPlayer player : players) {
+            ItemStack whistle = new ItemStack(AbysseItems.WHITE_WHISTLE.get());
+            if (!player.getInventory().add(whistle)) {
+                player.drop(whistle, false, Prediction.SERVER_ONLY);
+            }
+            context.getSource().sendSuccess(() -> Component.translatable("commands.abysse.whistle.success", player.getDisplayName()), true);
+        }
+        return players.size();
+    }
+
+    /** Teleports to the deck of the Ido Front, in front of the tower. */
+    private static int front(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        Entity entity = context.getSource().getEntityOrException();
+        AbyssWorld world = abyss(context.getSource());
+        AbyssSegment segment = AbyssDepth.canonicalSegment(IdoFront.DECK_FEET);
+        ServerLevel level = context.getSource().getServer().getLevel(AbyssDimensions.key(segment));
+        if (world == null || level == null) {
+            return 0;
+        }
+        IdoFront front = world.shape().routes().front();
+        int[] centre = front.centre();
+        int[] gate = front.gateAxis();
+        Vec3 position = new Vec3(centre[0] + 12 * gate[0] + 0.5, segment.toY(IdoFront.DECK_FEET), centre[1] + 12 * gate[1] + 0.5);
+        float yaw = (float) Math.toDegrees(Math.atan2(gate[0], -gate[1]));
+        entity.teleport(new TeleportTransition(level, position, Vec3.ZERO, yaw, 0.0F, TeleportTransition.DO_NOTHING));
+        int[] lectern = front.lectern();
+        int[] lever = front.lever();
+        context.getSource().sendSuccess(() -> Component.translatable("commands.abysse.front.success",
+                centre[0], IdoFront.DECK_FEET, centre[1],
+                lectern[0] + " " + segment.toY(lectern[1]) + " " + lectern[2],
+                lever[0] + " " + segment.toY(lever[1]) + " " + lever[2]), true);
+        return 1;
     }
 
     /**

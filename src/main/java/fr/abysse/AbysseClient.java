@@ -3,6 +3,9 @@ package fr.abysse;
 import fr.abysse.client.AbyssClientEffects;
 import fr.abysse.client.AbyssCurseClient;
 import fr.abysse.config.AbysseClientConfig;
+import fr.abysse.elevator.AbyssElevator;
+import net.minecraft.client.renderer.entity.NoopRenderer;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.fml.config.ModConfig;
 import fr.abysse.client.AbyssMistScreen;
 import net.neoforged.bus.api.IEventBus;
@@ -22,5 +25,8 @@ public final class AbysseClient {
         AbyssClientEffects.register();
         container.registerConfig(ModConfig.Type.CLIENT, AbysseClientConfig.SPEC);
         AbyssCurseClient.register(modEventBus);
+        // The cabin itself is invisible: its floor and glass are block displays riding it.
+        modEventBus.addListener(EntityRenderersEvent.RegisterRenderers.class,
+                event -> event.registerEntityRenderer(AbyssElevator.CABIN.get(), NoopRenderer::new));
     }
 }
