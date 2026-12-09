@@ -28,7 +28,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * Madokajack (layer 3, the Great Fault): a vast eyeless raptor with a hooked bone skull and four
  * wings that sails the void of the fault. It hunts what walks in the open: a player on a ledge with
- * open sky above is snatched in its talons, lifted a dozen blocks and dropped. Striking it hard
+ * open sky above is snatched in its talons, lifted eight blocks and dropped. Striking it hard
  * enough (6 damage) while carried makes it let go at once; in the tunnels of the labyrinth it
  * cannot reach anyone. It also takes the neritantans of the ledges. It is the predator that
  * carries away whoever falls too far down the shaft ({@link #rise}).
@@ -38,6 +38,8 @@ public class Madokajack extends AbyssCreature implements Enemy {
     private static final int CARRY = 60;
     /** Damage taken while carrying that makes it let go. */
     private static final float LET_GO = 6.0F;
+    /** Height the prey is carried up before the drop. */
+    private static final double LIFT = 8.0;
 
     private @Nullable LivingEntity prey;
     private int carried;
@@ -159,18 +161,19 @@ public class Madokajack extends AbyssCreature implements Enemy {
         }
         carried++;
         LivingEntity held = prey;
-        if (!held.isAlive() || held.level() != level || carried > CARRY || struck >= LET_GO || held.distanceToSqr(this) > 36.0
+        if (!held.isAlive() || held.level() != level || carried > CARRY || struck >= LET_GO || held.distanceToSqr(this) > 64.0
                 || (held instanceof Player player && (player.isCreative() || player.isSpectator()))) {
             letGo();
             return;
         }
         // The prey hangs in the talons, under the body.
         Vec3 hold = this.position().add(0, -held.getBbHeight() - 0.1, 0);
-        held.setDeltaMovement(hold.subtract(held.position()).scale(0.5).add(this.getDeltaMovement()));
+        Vec3 pull = hold.subtract(held.position()).scale(0.35).add(this.getDeltaMovement());
+        held.setDeltaMovement(pull.length() > 1.2 ? pull.normalize().scale(1.2) : pull);
         held.syncVelocity = true;
         held.resetFallDistance();
         if (carried % 20 == 10) {
-            held.hurtServer(level, this.damageSources().mobAttack(this), 2.0F);
+            held.hurtServer(level, this.damageSources().mobAttack(this), 1.5F);
         }
     }
 
@@ -180,7 +183,7 @@ public class Madokajack extends AbyssCreature implements Enemy {
         struck = 0.0F;
         Vec3 ahead = this.getLookAngle().multiply(1, 0, 1);
         Vec3 away = ahead.lengthSqr() < 0.01 ? Vec3.ZERO : ahead.normalize().scale(4.0);
-        liftTo = target.position().add(away).add(0, 12.0, 0);
+        liftTo = target.position().add(away).add(0, LIFT, 0);
         act("special");
         specialSound(3.0F);
     }
@@ -245,7 +248,7 @@ public class Madokajack extends AbyssCreature implements Enemy {
         @Override
         public boolean canContinueToUse() {
             LivingEntity target = getTarget();
-            return prey != null || (timer < 160 && target != null && target.isAlive() && inOpen(target));
+            return prey != null || (snatchCooldown <= 0 && timer < 160 && target != null && target.isAlive() && inOpen(target));
         }
 
         @Override
@@ -271,7 +274,7 @@ public class Madokajack extends AbyssCreature implements Enemy {
             timer++;
             if (prey != null) {
                 // Rising with the prey, out over the fault.
-                getMoveControl().setWantedPosition(liftTo.x, liftTo.y, liftTo.z, 0.7);
+                getMoveControl().setWantedPosition(liftTo.x, liftTo.y, liftTo.z, 0.5);
                 return;
             }
             LivingEntity target = getTarget();

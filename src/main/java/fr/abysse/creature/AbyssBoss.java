@@ -11,11 +11,14 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -97,6 +100,19 @@ public abstract class AbyssBoss extends AbyssCreature implements Enemy {
             }
             BossEncounters.defeated(level, this, fighters);
         }
+    }
+
+    /**
+     * A boss that dies in flight would drop its spoils into the void: they fall at the feet of the
+     * player who struck it last (within 48 blocks) instead.
+     */
+    @Override
+    public @Nullable ItemEntity spawnAtLocation(ServerLevel level, ItemStack itemStack, Vec3 offset) {
+        Player killer = this.getLastHurtByPlayer();
+        if (this.isDeadOrDying() && !this.onGround() && killer != null && killer.level() == level && this.distanceTo(killer) < 48.0F) {
+            offset = killer.position().add(0, 0.5, 0).subtract(this.position());
+        }
+        return super.spawnAtLocation(level, itemStack, offset);
     }
 
     @Override

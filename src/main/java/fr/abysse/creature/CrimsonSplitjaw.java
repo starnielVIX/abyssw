@@ -39,9 +39,9 @@ import org.jspecify.annotations.Nullable;
  * Crimson Splitjaw (boss of layer 3, the Great Fault): a long crimson serpent that swims through
  * the air of the fault and through its rock alike. Its snout splits into four jaws. It circles its
  * prey and strafes past it with a bite that leaves it bleeding (Wither II, 4 s); close in, it
- * sweeps with its tail. Every third attack it dives into the nearest wall: the rock hides it (no
- * blow reaches it there), then the wall near the prey trembles and cracks for a second and a half
- * and it bursts out of it, jaws open, at the prey.
+ * lashes it with its tail (slowness). Every third attack, or when the rock leaves it no room to move, it dives
+ * into the nearest wall: the rock hides it (no blow reaches it there), then the wall near the prey
+ * trembles and cracks for a second and a half and it bursts out of it, jaws open, at the prey.
  */
 public class CrimsonSplitjaw extends AbyssBoss {
     private static final RawAnimation SWEEP = RawAnimation.begin().thenPlay("sweep");
@@ -57,6 +57,9 @@ public class CrimsonSplitjaw extends AbyssBoss {
     private Vec3 line = Vec3.ZERO;
     private Vec3 aim = Vec3.ZERO;
     private @Nullable BlockHitResult wall;
+    /** Ticks without moving while circling or strafing: walled in, it goes into the rock. */
+    private int stuck;
+    private Vec3 last = Vec3.ZERO;
 
     public CrimsonSplitjaw(EntityType<? extends CrimsonSplitjaw> type, Level level) {
         super(type, level);
@@ -170,10 +173,8 @@ public class CrimsonSplitjaw extends AbyssBoss {
         this.triggerAnim("tail", "sweep");
         this.playSound(SoundEvents.PLAYER_ATTACK_SWEEP, 2.0F, 0.6F);
         if (target.hurtServer(level, this.damageSources().mobAttack(this), (float) this.getAttributeValue(Attributes.ATTACK_DAMAGE) * 0.7F)) {
-            Vec3 push = target.position().subtract(this.position()).multiply(1, 0, 1);
-            push = push.lengthSqr() < 0.01 ? new Vec3(1, 0, 0) : push.normalize();
-            target.setDeltaMovement(push.x * 1.0, 0.4, push.z * 1.0);
-            target.syncVelocity = true;
+            // The lash knocks the wind out of the prey rather than throwing it: the fight is on ledges.
+            target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 1), this);
         }
         sweepCooldown = 60;
     }
@@ -253,15 +254,33 @@ public class CrimsonSplitjaw extends AbyssBoss {
                     sweep(level, target);
                 }
             }
+            if ((mode == Mode.CIRCLE || mode == Mode.STRAFE) && position().distanceToSqr(last) < 0.01) {
+                stuck++;
+            } else {
+                stuck = 0;
+            }
+            last = position();
             switch (mode) {
                 case CIRCLE -> {
                     angle += 0.05;
-                    double radius = 9.0;
-                    getMoveControl().setWantedPosition(target.getX() + Math.cos(angle) * radius,
-                            target.getY() + 3.0 + Math.sin(angle * 2.0) * 2.0, target.getZ() + Math.sin(angle) * radius, 1.0);
-                    if (timer > 70 + getRandom().nextInt(40)) {
+                    // A circle of 9 blocks round the prey, closer or above it where the rock leaves no room.
+                    Vec3 wanted = null;
+                    for (double radius : new double[] {9.0, 5.0}) {
+                        Vec3 point = new Vec3(target.getX() + Math.cos(angle) * radius, target.getY() + 3.0 + Math.sin(angle * 2.0) * 2.0,
+                                target.getZ() + Math.sin(angle) * radius);
+                        if (level.noCollision(CrimsonSplitjaw.this, getBoundingBox().move(point.subtract(position())))) {
+                            wanted = point;
+                            break;
+                        }
+                    }
+                    if (wanted == null) {
+                        wanted = target.position().add(0, target.getBbHeight() + 2.0, 0);
+                    }
+                    getMoveControl().setWantedPosition(wanted.x, wanted.y, wanted.z, 1.0);
+                    boolean walledIn = stuck > 30;
+                    if (walledIn || timer > 70 + getRandom().nextInt(40)) {
                         attacks++;
-                        if (attacks % 3 == 0 && (wall = face(position().add(0, 0.7, 0), 20.0, 0.0)) != null) {
+                        if ((walledIn || attacks % 3 == 0) && (wall = face(position().add(0, 0.7, 0), 20.0, 0.0)) != null) {
                             next(Mode.DIVE);
                             specialSound(2.5F);
                             act("special");
@@ -292,6 +311,7 @@ public class CrimsonSplitjaw extends AbyssBoss {
                         level.playSound(null, wall.getLocation().x, wall.getLocation().y, wall.getLocation().z, SoundEvents.WARDEN_DIG, SoundSource.HOSTILE, 2.0F, 1.2F);
                         setInvisible(true);
                         setDeltaMovement(Vec3.ZERO);
+                        stuck = 0;
                         next(Mode.UNDER);
                     }
                 }
@@ -336,12 +356,6 @@ public class CrimsonSplitjaw extends AbyssBoss {
                     if (!bitten && getBoundingBox().inflate(0.6).intersects(target.getBoundingBox())) {
                         bite(level, target, 1.3F);
                         bitten = true;
-                        Vec3 push = line.multiply(1, 0, 1);
-                        if (push.lengthSqr() > 0.01) {
-                            push = push.normalize();
-                            target.setDeltaMovement(push.x * 1.2, 0.5, push.z * 1.2);
-                            target.syncVelocity = true;
-                        }
                     }
                     if (timer > 40 || position().distanceToSqr(aim) < 4.0) {
                         next(Mode.CIRCLE);

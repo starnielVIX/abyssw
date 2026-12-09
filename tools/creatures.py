@@ -487,7 +487,8 @@ def rodent_animations(names):
     return idle, move, attack, special, (2.0, 0.4, 0.4, 1.2)
 
 
-OPEN_JAW = 70
+# Negative: the left half (+X) turns outward around its outer edge (checked in game).
+OPEN_JAW = -70
 
 
 def trap_animations(names):
