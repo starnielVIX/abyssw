@@ -200,6 +200,25 @@ def burnt_torch():
     save(img, 'block/burnt_torch.png')
 
 
+def silk():
+    """Silkfang silk: a dense pale mat of crossing threads, thicker knots, see-through gaps."""
+    import random
+    rng = random.Random('silk')
+    img = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+    px = img.load()
+    for _ in range(9):
+        x, y = rng.uniform(0, 16), rng.uniform(0, 16)
+        dx, dy = rng.choice(((1, 0.35), (0.35, 1), (1, -0.4), (-0.4, 1)))
+        for t in range(-20, 20):
+            ix, iy = int(x + dx * t * 0.5) % 16, int(y + dy * t * 0.5) % 16
+            px[ix, iy] = (236, 232, 240, rng.randint(170, 220))
+    for _ in range(5):
+        x, y = rng.randrange(1, 15), rng.randrange(1, 15)
+        for ox, oy in ((0, 0), (1, 0), (0, 1), (1, 1)):
+            px[x + ox, y + oy] = (250, 248, 252, 245)
+    save(img, 'block/silk.png')
+
+
 if __name__ == '__main__':
     eternal_flower()
     steam_vent()
@@ -210,3 +229,4 @@ if __name__ == '__main__':
     curse_warding_box()
     white_whistle()
     cursed_heart()
+    silk()

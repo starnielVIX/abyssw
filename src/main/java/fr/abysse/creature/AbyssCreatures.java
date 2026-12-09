@@ -1,0 +1,75 @@
+package fr.abysse.creature;
+
+import fr.abysse.Abysse;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Supplier;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+/** Registers the creatures and bosses of the Abyss, their sounds, spawns and lairs. */
+public final class AbyssCreatures {
+    private static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, Abysse.MOD_ID);
+    private static final List<Kind<?>> ALL = new ArrayList<>();
+
+    /** One creature: its id, entity type, shadow radius (client) and attributes. */
+    public record Kind<T extends AbyssCreature>(String name, DeferredHolder<EntityType<?>, EntityType<T>> holder, float shadow,
+                                                Supplier<AttributeSupplier.Builder> attributes) {
+    }
+
+    public static final DeferredHolder<EntityType<?>, EntityType<CreatureProjectile>> PROJECTILE = ENTITIES.register("creature_projectile",
+            id -> EntityType.Builder.<CreatureProjectile>of(CreatureProjectile::new, MobCategory.MISC).noLootTable().sized(0.25F, 0.25F)
+                    .clientTrackingRange(4).updateInterval(10).build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+
+    // ---------------------------------------------------------------- layer 1
+    public static final DeferredHolder<EntityType<?>, EntityType<Hammerbeak>> HAMMERBEAK =
+            creature("hammerbeak", Hammerbeak::new, 0.9F, 0.8F, 0.4F, Hammerbeak::attributes);
+    public static final DeferredHolder<EntityType<?>, EntityType<Silkfang>> SILKFANG =
+            creature("silkfang", Silkfang::new, 1.2F, 0.7F, 0.6F, Silkfang::attributes);
+    public static final DeferredHolder<EntityType<?>, EntityType<SilkfangMatriarch>> SILKFANG_MATRIARCH =
+            creature("silkfang_matriarch", SilkfangMatriarch::new, 2.6F, 1.6F, 1.4F, SilkfangMatriarch::attributes);
+
+    static {
+        // Layer 1: hammerbeaks nest on the cliffs from the rim down, silkfangs lurk lower on the ledges.
+        CreatureSpawner.add(new CreatureSpawner.Spawn(HAMMERBEAK, 0, 1350, 10, CreatureSpawner.Placement.WALL, 1, 1, 1, 2));
+        CreatureSpawner.add(new CreatureSpawner.Spawn(SILKFANG, 200, 1400, 8, CreatureSpawner.Placement.GROUND, 2, 1, 1, 1));
+        BossEncounters.lair(new BossEncounters.Lair(1, SILKFANG_MATRIARCH, 800, 1300, CreatureSpawner.Placement.GROUND, 3, 2));
+    }
+
+    private AbyssCreatures() {
+    }
+
+    private static <T extends AbyssCreature> DeferredHolder<EntityType<?>, EntityType<T>> creature(String name, EntityType.EntityFactory<T> factory,
+            float width, float height, float shadow, Supplier<AttributeSupplier.Builder> attributes) {
+        DeferredHolder<EntityType<?>, EntityType<T>> holder = ENTITIES.register(name,
+                id -> EntityType.Builder.of(factory, MobCategory.MONSTER).sized(width, height).clientTrackingRange(10)
+                        .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+        CreatureSounds.declare(name);
+        ALL.add(new Kind<>(name, holder, shadow, attributes));
+        return holder;
+    }
+
+    /** Every creature (for the client renderers). */
+    public static List<Kind<?>> all() {
+        return ALL;
+    }
+
+    public static void register(IEventBus modEventBus) {
+        ENTITIES.register(modEventBus);
+        CreatureSounds.register(modEventBus);
+        BossEncounters.register(modEventBus);
+        CreatureSpawner.register();
+        modEventBus.addListener(EntityAttributeCreationEvent.class, event -> {
+            for (Kind<?> kind : ALL) {
+                event.put(kind.holder().get(), kind.attributes().get().build());
+            }
+        });
+    }
+}

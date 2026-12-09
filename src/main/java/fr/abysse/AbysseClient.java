@@ -3,6 +3,9 @@ package fr.abysse;
 import fr.abysse.client.AbyssClientEffects;
 import fr.abysse.client.AbyssCurseClient;
 import fr.abysse.client.NarehateRenderer;
+import fr.abysse.client.CreatureRenderer;
+import fr.abysse.creature.AbyssCreatures;
+import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import fr.abysse.village.NarehateCity;
 import fr.abysse.config.AbysseClientConfig;
 import fr.abysse.elevator.AbyssElevator;
@@ -32,5 +35,15 @@ public final class AbysseClient {
                 event -> event.registerEntityRenderer(AbyssElevator.CABIN.get(), NoopRenderer::new));
         modEventBus.addListener(EntityRenderersEvent.RegisterRenderers.class,
                 event -> event.registerEntityRenderer(NarehateCity.DWELLER.get(), NarehateRenderer::new));
+        modEventBus.addListener(EntityRenderersEvent.RegisterRenderers.class, event -> {
+            event.registerEntityRenderer(AbyssCreatures.PROJECTILE.get(), ThrownItemRenderer::new);
+            for (AbyssCreatures.Kind<?> kind : AbyssCreatures.all()) {
+                registerCreature(event, kind);
+            }
+        });
+    }
+
+    private static <T extends fr.abysse.creature.AbyssCreature> void registerCreature(EntityRenderersEvent.RegisterRenderers event, AbyssCreatures.Kind<T> kind) {
+        event.registerEntityRenderer(kind.holder().get(), context -> new CreatureRenderer<>(context, kind.name(), kind.shadow()));
     }
 }

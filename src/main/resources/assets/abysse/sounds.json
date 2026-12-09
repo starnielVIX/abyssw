@@ -381,5 +381,194 @@
       }
     ],
     "subtitle": "subtitles.abysse.layer.enter"
+  },
+  "entity.hammerbeak.ambient": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.parrot.ambient",
+        "type": "event",
+        "pitch": 0.55,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:entity.phantom.ambient",
+        "type": "event",
+        "pitch": 1.6,
+        "volume": 0.4
+      }
+    ],
+    "subtitle": "subtitles.abysse.entity.hammerbeak.ambient"
+  },
+  "entity.hammerbeak.hurt": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.parrot.hurt",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1.0
+      }
+    ],
+    "subtitle": "subtitles.abysse.entity.hammerbeak.hurt"
+  },
+  "entity.hammerbeak.death": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.parrot.death",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 1.0
+      }
+    ],
+    "subtitle": "subtitles.abysse.entity.hammerbeak.death"
+  },
+  "entity.hammerbeak.attack": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.phantom.bite",
+        "type": "event",
+        "pitch": 1.3,
+        "volume": 1.0
+      }
+    ],
+    "subtitle": "subtitles.abysse.entity.hammerbeak.attack"
+  },
+  "entity.hammerbeak.special": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.phantom.swoop",
+        "type": "event",
+        "pitch": 1.4,
+        "volume": 1.0
+      }
+    ],
+    "subtitle": "subtitles.abysse.entity.hammerbeak.special"
+  },
+  "entity.silkfang.ambient": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.spider.ambient",
+        "type": "event",
+        "pitch": 1.35,
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.abysse.entity.silkfang.ambient"
+  },
+  "entity.silkfang.hurt": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.spider.hurt",
+        "type": "event",
+        "pitch": 1.3,
+        "volume": 1.0
+      }
+    ],
+    "subtitle": "subtitles.abysse.entity.silkfang.hurt"
+  },
+  "entity.silkfang.death": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.spider.death",
+        "type": "event",
+        "pitch": 1.3,
+        "volume": 1.0
+      }
+    ],
+    "subtitle": "subtitles.abysse.entity.silkfang.death"
+  },
+  "entity.silkfang.attack": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.spider.ambient",
+        "type": "event",
+        "pitch": 1.8,
+        "volume": 1.0
+      }
+    ],
+    "subtitle": "subtitles.abysse.entity.silkfang.attack"
+  },
+  "entity.silkfang.special": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.llama.spit",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 1.0
+      }
+    ],
+    "subtitle": "subtitles.abysse.entity.silkfang.special"
+  },
+  "entity.silkfang_matriarch.ambient": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.spider.ambient",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:entity.warden.ambient",
+        "type": "event",
+        "pitch": 1.6,
+        "volume": 0.5
+      }
+    ],
+    "subtitle": "subtitles.abysse.entity.silkfang_matriarch.ambient"
+  },
+  "entity.silkfang_matriarch.hurt": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.spider.hurt",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 1.0
+      }
+    ],
+    "subtitle": "subtitles.abysse.entity.silkfang_matriarch.hurt"
+  },
+  "entity.silkfang_matriarch.death": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.spider.death",
+        "type": "event",
+        "pitch": 0.45,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:entity.ravager.death",
+        "type": "event",
+        "pitch": 1.4,
+        "volume": 0.6
+      }
+    ],
+    "subtitle": "subtitles.abysse.entity.silkfang_matriarch.death"
+  },
+  "entity.silkfang_matriarch.attack": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.ravager.attack",
+        "type": "event",
+        "pitch": 1.3,
+        "volume": 1.0
+      }
+    ],
+    "subtitle": "subtitles.abysse.entity.silkfang_matriarch.attack"
+  },
+  "entity.silkfang_matriarch.special": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.llama.spit",
+        "type": "event",
+        "pitch": 0.4,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:entity.warden.roar",
+        "type": "event",
+        "pitch": 1.7,
+        "volume": 0.6
+      }
+    ],
+    "subtitle": "subtitles.abysse.entity.silkfang_matriarch.special"
   }
 }

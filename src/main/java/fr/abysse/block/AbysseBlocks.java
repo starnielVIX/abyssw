@@ -54,6 +54,12 @@ public final class AbysseBlocks {
             BurntTorchBlock::new,
             p -> p.noCollision().instabreak().sound(SoundType.WOOD).pushReaction(net.minecraft.world.level.material.PushReaction.POPPED));
 
+    /** Silk woven by the Silkfangs (layer 1): holds like a cobweb, rots after half a minute. */
+    public static final DeferredBlock<SilkBlock> SILK = BLOCKS.registerBlock("silk",
+            SilkBlock::new,
+            p -> p.mapColor(MapColor.WOOL).sound(SoundType.COBWEB).forceSolidOn().noCollision().strength(1.0F).noLootTable()
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.POPPED));
+
     public static final DeferredItem<BlockItem> ETERNAL_FLOWER_ITEM = ITEMS.registerSimpleBlockItem(ETERNAL_FLOWER);
     public static final DeferredItem<BlockItem> STEAM_VENT_ITEM = ITEMS.registerSimpleBlockItem(STEAM_VENT);
     public static final DeferredItem<BlockItem> ROTTEN_PLANKS_ITEM = ITEMS.registerSimpleBlockItem(ROTTEN_PLANKS);

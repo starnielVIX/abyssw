@@ -1,0 +1,182 @@
+package fr.abysse.creature;
+
+import fr.abysse.depth.AbyssLayer;
+import fr.abysse.descent.AbyssZone;
+import fr.abysse.village.NarehateCity;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Supplier;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Brings the creatures of each layer around the players: no vanilla monster spawns in the Abyss,
+ * so this is the only source of its fauna. Every four seconds, for each player in the Abyss, a
+ * creature of the player's depth may come 16–40 blocks away, in a place that suits it (ground,
+ * wall, open void or water), never in a camp or in the living city, while fewer than a few
+ * creatures are already near.
+ */
+public final class CreatureSpawner {
+    /** Where a creature can appear. */
+    public enum Placement { GROUND, WALL, AIR, WATER }
+
+    /** One kind of creature of the tables: depths, weight, place, size of the group. */
+    public record Spawn(Supplier<? extends EntityType<? extends AbyssCreature>> type, int dMin, int dMax, int weight,
+                        Placement placement, int width, int height, int groupMin, int groupMax) {
+    }
+
+    private static final List<Spawn> SPAWNS = new ArrayList<>();
+
+    private CreatureSpawner() {
+    }
+
+    static void add(Spawn spawn) {
+        SPAWNS.add(spawn);
+    }
+
+    static void register() {
+        NeoForge.EVENT_BUS.addListener(PlayerTickEvent.Post.class, CreatureSpawner::onPlayerTick);
+    }
+
+    private static void onPlayerTick(PlayerTickEvent.Post event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || player.tickCount % 80 != 19 || player.isSpectator()
+                || !AbyssZone.contains(player.level(), player.getX(), player.getY(), player.getZ())) {
+            return;
+        }
+        ServerLevel level = player.level();
+        RandomSource random = player.getRandom();
+        if (random.nextBoolean()) {
+            return;
+        }
+        double d = AbyssZone.depth(level, player.getY());
+        int layer = AbyssLayer.at(d).number();
+        int cap = 2 + (layer + 1) / 2;
+        if (level.getEntitiesOfClass(AbyssCreature.class, new AABB(player.blockPosition()).inflate(48.0), c -> !(c instanceof AbyssBoss)).size() >= cap) {
+            return;
+        }
+        boolean peaceful = level.getDifficulty() == Difficulty.PEACEFUL;
+        List<Spawn> here = new ArrayList<>();
+        int total = 0;
+        for (Spawn spawn : SPAWNS) {
+            if (d >= spawn.dMin() && d < spawn.dMax()) {
+                here.add(spawn);
+                total += spawn.weight();
+            }
+        }
+        if (total == 0) {
+            return;
+        }
+        int pick = random.nextInt(total);
+        Spawn chosen = here.getLast();
+        for (Spawn spawn : here) {
+            pick -= spawn.weight();
+            if (pick < 0) {
+                chosen = spawn;
+                break;
+            }
+        }
+        BlockPos at = find(level, player.blockPosition(), 16, 40, chosen.placement(), chosen.width(), chosen.height(), random);
+        if (at == null) {
+            return;
+        }
+        int count = chosen.groupMin() + random.nextInt(chosen.groupMax() - chosen.groupMin() + 1);
+        for (int i = 0; i < count; i++) {
+            AbyssCreature creature = chosen.type().get().create(level, EntitySpawnReason.NATURAL);
+            if (creature == null || (peaceful && creature instanceof Enemy)) {
+                return;
+            }
+            creature.snapTo(at.getX() + 0.5 + (i == 0 ? 0 : random.nextInt(3) - 1), at.getY(), at.getZ() + 0.5 + (i == 0 ? 0 : random.nextInt(3) - 1),
+                    random.nextFloat() * 360.0F, 0.0F);
+            creature.finalizeSpawn(level, level.getCurrentDifficultyAt(at), EntitySpawnReason.NATURAL, null);
+            level.addFreshEntity(creature);
+        }
+    }
+
+    /**
+     * A place for a creature of the given size, {@code min}–{@code max} blocks (horizontally) from
+     * {@code origin}, or null after a few tries. GROUND: standing on a solid top; WALL: in the air
+     * against rock; AIR: in open air far from any wall; WATER: in water.
+     */
+    static @Nullable BlockPos find(ServerLevel level, BlockPos origin, int min, int max, Placement placement, int width, int height, RandomSource random) {
+        for (int attempt = 0; attempt < 12; attempt++) {
+            double angle = random.nextDouble() * Math.PI * 2.0;
+            double distance = min + random.nextDouble() * (max - min);
+            int x = origin.getX() + (int) Math.round(Math.cos(angle) * distance);
+            int z = origin.getZ() + (int) Math.round(Math.sin(angle) * distance);
+            int y = origin.getY() + random.nextInt(17) - 8;
+            BlockPos start = new BlockPos(x, y, z);
+            if (!level.hasChunkAt(start)) {
+                continue;
+            }
+            BlockPos found = switch (placement) {
+                case GROUND -> ground(level, start, width, height);
+                case WALL -> wall(level, start, width, height);
+                case AIR -> open(level, start, width + 4, height + 4) ? start : null;
+                case WATER -> level.getFluidState(start).is(FluidTags.WATER) && level.getFluidState(start.above()).is(FluidTags.WATER) ? start : null;
+            };
+            if (found != null && allowed(level, found) && level.getNearestPlayer(found.getX(), found.getY(), found.getZ(), min - 2, false) == null) {
+                return found;
+            }
+        }
+        return null;
+    }
+
+    private static boolean allowed(ServerLevel level, BlockPos pos) {
+        return AbyssZone.contains(level, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5) && !AbyssZone.inCamp(level, pos)
+                && !NarehateCity.inCity(level, pos);
+    }
+
+    private static boolean free(ServerLevel level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        return state.getCollisionShape(level, pos).isEmpty() && state.getFluidState().isEmpty();
+    }
+
+    /** Whether a box of air of the size is centred on pos (feet level). */
+    private static boolean open(ServerLevel level, BlockPos pos, int width, int height) {
+        int half = width / 2;
+        for (BlockPos p : BlockPos.betweenClosed(pos.offset(-half, 0, -half), pos.offset(half, height - 1, half))) {
+            if (!free(level, p)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static @Nullable BlockPos ground(ServerLevel level, BlockPos start, int width, int height) {
+        BlockPos.MutableBlockPos pos = start.mutable();
+        for (int i = 0; i < 16; i++) {
+            BlockPos below = pos.below();
+            if (level.getBlockState(below).isFaceSturdy(level, below, Direction.UP) && open(level, pos, width, height)) {
+                return pos.immutable();
+            }
+            pos.move(Direction.DOWN);
+        }
+        return null;
+    }
+
+    private static @Nullable BlockPos wall(ServerLevel level, BlockPos start, int width, int height) {
+        if (!open(level, start, width, height)) {
+            return null;
+        }
+        for (Direction direction : Direction.Plane.HORIZONTAL) {
+            BlockPos side = start.relative(direction, width / 2 + 1);
+            if (level.getBlockState(side).isFaceSturdy(level, side, direction.getOpposite())) {
+                return start;
+            }
+        }
+        return null;
+    }
+}

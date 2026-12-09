@@ -1,0 +1,130 @@
+package fr.abysse.creature;
+
+import java.util.HashSet;
+import java.util.Set;
+import java.util.UUID;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerBossEvent;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.BossEvent;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * The boss of a layer, met in an encounter ({@link BossEncounters}): it comes for one player,
+ * shows its bar to everyone near, and goes back into the Abyss if that player flees, dies or
+ * leaves. Everyone who hurt it is credited when it dies.
+ */
+public abstract class AbyssBoss extends AbyssCreature implements Enemy {
+    /** Distance beyond which the hunted player has escaped. */
+    private static final double ESCAPE = 64.0;
+
+    private final ServerBossEvent bar = new ServerBossEvent(UUID.randomUUID(), Component.empty(), BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.NOTCHED_10);
+    private @Nullable UUID quarry;
+    private final Set<UUID> fighters = new HashSet<>();
+    /** Ticks without the quarry in reach. */
+    private int lost;
+
+    protected AbyssBoss(EntityType<? extends AbyssBoss> type, Level level) {
+        super(type, level);
+        this.setPersistenceRequired();
+        this.xpReward = 50;
+    }
+
+    /** Layer whose boss this is (1–7). */
+    public abstract int layer();
+
+    void hunt(ServerPlayer player) {
+        this.quarry = player.getUUID();
+        this.setTarget(player);
+    }
+
+    protected @Nullable ServerPlayer quarry() {
+        if (quarry == null || !(this.level() instanceof ServerLevel level)) {
+            return null;
+        }
+        return level.getServer().getPlayerList().getPlayer(quarry) instanceof ServerPlayer player && player.level() == level ? player : null;
+    }
+
+    @Override
+    public boolean removeWhenFarAway(double distanceSqr) {
+        return false;
+    }
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
+        if (source.getEntity() instanceof Player player) {
+            fighters.add(player.getUUID());
+        }
+        return super.hurtServer(level, source, damage);
+    }
+
+    @Override
+    protected void customServerAiStep(ServerLevel level) {
+        super.customServerAiStep(level);
+        bar.setName(this.getDisplayName());
+        bar.setProgress(this.getHealth() / this.getMaxHealth());
+        ServerPlayer player = quarry();
+        if (player == null || !player.isAlive() || player.isSpectator() || player.isCreative() || this.distanceTo(player) > ESCAPE) {
+            lost++;
+        } else {
+            lost = 0;
+            if (this.getTarget() == null) {
+                this.setTarget(player);
+            }
+        }
+        if (lost > 200) {
+            // The quarry got away: the boss goes back into the depths.
+            BossEncounters.escaped(level, this, quarry);
+            this.discard();
+        }
+    }
+
+    @Override
+    public void die(DamageSource source) {
+        super.die(source);
+        if (this.level() instanceof ServerLevel level) {
+            if (source.getEntity() instanceof Player player) {
+                fighters.add(player.getUUID());
+            }
+            BossEncounters.defeated(level, this, fighters);
+        }
+    }
+
+    @Override
+    public void startSeenByPlayer(ServerPlayer player) {
+        super.startSeenByPlayer(player);
+        bar.addPlayer(player);
+    }
+
+    @Override
+    public void stopSeenByPlayer(ServerPlayer player) {
+        super.stopSeenByPlayer(player);
+        bar.removePlayer(player);
+    }
+
+    @Override
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        if (quarry != null) {
+            output.store("quarry", UUIDUtil.CODEC, quarry);
+        }
+        output.store("fighters", UUIDUtil.CODEC_SET, fighters);
+    }
+
+    @Override
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.quarry = input.read("quarry", UUIDUtil.CODEC).orElse(null);
+        fighters.clear();
+        fighters.addAll(input.read("fighters", UUIDUtil.CODEC_SET).orElse(Set.of()));
+    }
+}

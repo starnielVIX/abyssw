@@ -1,0 +1,159 @@
+package fr.abysse.creature;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import fr.abysse.Abysse;
+import fr.abysse.descent.AbyssZone;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import java.util.function.Supplier;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.AABB;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.attachment.AttachmentType;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Encounters with the bosses of the layers. Each boss lives in a band of depth of its layer; a
+ * player walking there (not in a camp) is sooner or later found by it, once every few minutes
+ * until they defeat it. A defeated boss never comes back for that player. The record is kept with
+ * the player (phase 8 hands out whistles from it).
+ */
+public final class BossEncounters {
+    /** A boss and the band of depth where it hunts. */
+    public record Lair(int layer, Supplier<? extends EntityType<? extends AbyssBoss>> type, int dMin, int dMax,
+                       CreatureSpawner.Placement placement, int width, int height) {
+    }
+
+    /** What a player has done against the bosses: layers defeated, next possible encounter (game time). */
+    public record Record(Set<Integer> defeated, long next) {
+        static final Codec<Record> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.INT.listOf().xmap(l -> (Set<Integer>) new HashSet<>(l), s -> new ArrayList<>(s)).fieldOf("defeated").forGetter(Record::defeated),
+                Codec.LONG.fieldOf("next").forGetter(Record::next)
+        ).apply(instance, Record::new));
+    }
+
+    private static final DeferredRegister<AttachmentType<?>> ATTACHMENTS = DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, Abysse.MOD_ID);
+    private static final Supplier<AttachmentType<Record>> RECORD = ATTACHMENTS.register("bosses",
+            () -> AttachmentType.builder(() -> new Record(Set.of(), 0L)).serialize(Record.CODEC.fieldOf("record")).copyOnDeath().build());
+
+    /** Pause after an encounter the player escaped (5 minutes). */
+    private static final long AFTER_ESCAPE = 6000L;
+    private static final List<Lair> LAIRS = new ArrayList<>();
+
+    private BossEncounters() {
+    }
+
+    static void lair(Lair lair) {
+        LAIRS.add(lair);
+    }
+
+    static void register(IEventBus modEventBus) {
+        ATTACHMENTS.register(modEventBus);
+        NeoForge.EVENT_BUS.addListener(PlayerTickEvent.Post.class, BossEncounters::onPlayerTick);
+    }
+
+    /** Whether a player has defeated the boss of a layer. */
+    public static boolean defeated(Player player, int layer) {
+        return player.getData(RECORD).defeated().contains(layer);
+    }
+
+    /** Forgets every boss defeated by a player (for tests). */
+    public static void reset(Player player) {
+        player.setData(RECORD, new Record(Set.of(), 0L));
+    }
+
+    private static @Nullable Lair lairAt(double d) {
+        for (Lair lair : LAIRS) {
+            if (d >= lair.dMin() && d <= lair.dMax()) {
+                return lair;
+            }
+        }
+        return null;
+    }
+
+    private static void onPlayerTick(PlayerTickEvent.Post event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || player.tickCount % 100 != 37 || !AbyssZone.appliesTo(player)
+                || player.level().getDifficulty() == Difficulty.PEACEFUL || !player.onGround()) {
+            return;
+        }
+        ServerLevel level = player.level();
+        Lair lair = lairAt(AbyssZone.depth(level, player.getY()));
+        if (lair == null || AbyssZone.inCamp(level, player.blockPosition())) {
+            return;
+        }
+        Record record = player.getData(RECORD);
+        if (record.defeated().contains(lair.layer()) || level.getGameTime() < record.next() || player.getRandom().nextInt(6) != 0) {
+            return;
+        }
+        if (!level.getEntitiesOfClass(AbyssBoss.class, new AABB(player.blockPosition()).inflate(96.0), b -> b.layer() == lair.layer()).isEmpty()) {
+            return;
+        }
+        begin(player, lair);
+    }
+
+    /** Brings the boss of a lair to a player now; false if no place was found for it. */
+    static boolean begin(ServerPlayer player, Lair lair) {
+        ServerLevel level = player.level();
+        BlockPos at = CreatureSpawner.find(level, player.blockPosition(), 10, 18, lair.placement(), lair.width(), lair.height(), player.getRandom());
+        if (at == null) {
+            return false;
+        }
+        AbyssBoss boss = lair.type().get().create(level, EntitySpawnReason.EVENT);
+        if (boss == null) {
+            return false;
+        }
+        boss.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, player.getRandom().nextFloat() * 360.0F, 0.0F);
+        boss.hunt(player);
+        level.addFreshEntity(boss);
+        boss.specialSound(3.0F);
+        player.sendOverlayMessage(Component.translatable("abysse.boss.approach", boss.getDisplayName()).withStyle(ChatFormatting.DARK_RED));
+        Record record = player.getData(RECORD);
+        player.setData(RECORD, new Record(record.defeated(), level.getGameTime() + AFTER_ESCAPE));
+        return true;
+    }
+
+    /** Starts the encounter with the boss of a layer near a player (test command); false if none. */
+    public static boolean summon(ServerPlayer player, int layer) {
+        for (Lair lair : LAIRS) {
+            if (lair.layer() == layer) {
+                return begin(player, lair);
+            }
+        }
+        return false;
+    }
+
+    static void escaped(ServerLevel level, AbyssBoss boss, @Nullable UUID quarry) {
+        if (quarry != null && level.getServer().getPlayerList().getPlayer(quarry) instanceof ServerPlayer player) {
+            player.sendOverlayMessage(Component.translatable("abysse.boss.escaped", boss.getDisplayName()).withStyle(ChatFormatting.GRAY));
+        }
+    }
+
+    static void defeated(ServerLevel level, AbyssBoss boss, Collection<UUID> fighters) {
+        for (UUID id : fighters) {
+            if (level.getServer().getPlayerList().getPlayer(id) instanceof ServerPlayer player) {
+                Record record = player.getData(RECORD);
+                Set<Integer> defeated = new HashSet<>(record.defeated());
+                defeated.add(boss.layer());
+                player.setData(RECORD, new Record(defeated, record.next()));
+                player.sendSystemMessage(Component.translatable("abysse.boss.defeated", boss.getDisplayName()).withStyle(ChatFormatting.GOLD));
+            }
+        }
+    }
+}

@@ -20,6 +20,7 @@ import fr.abysse.worldgen.shape.AbyssCity;
 import fr.abysse.worldgen.shape.CityVillage;
 import fr.abysse.worldgen.shape.AbyssRoutes;
 import fr.abysse.config.AbysseConfig;
+import fr.abysse.creature.BossEncounters;
 import fr.abysse.curse.AbyssCurse;
 import fr.abysse.curse.CurseState;
 import fr.abysse.curse.CurseView;
@@ -105,6 +106,21 @@ public final class AbysseCommands {
                         .then(Commands.argument("terrace", IntegerArgumentType.integer(0))
                                 .executes(c -> city(c, IntegerArgumentType.getInteger(c, "terrace")))))
                 .then(Commands.literal("village").executes(AbysseCommands::village))
+                .then(Commands.literal("boss")
+                        .then(Commands.literal("reset").executes(c -> {
+                            ServerPlayer player = c.getSource().getPlayerOrException();
+                            BossEncounters.reset(player);
+                            c.getSource().sendSuccess(() -> Component.translatable("commands.abysse.boss.reset", player.getDisplayName()), true);
+                            return 1;
+                        }))
+                        .then(Commands.argument("layer", IntegerArgumentType.integer(1, 7)).executes(c -> {
+                            int layer = IntegerArgumentType.getInteger(c, "layer");
+                            if (!BossEncounters.summon(c.getSource().getPlayerOrException(), layer)) {
+                                c.getSource().sendFailure(Component.translatable("commands.abysse.boss.failed", layer));
+                                return 0;
+                            }
+                            return 1;
+                        })))
                 .then(Commands.literal("map").executes(AbysseCommands::map))
                 .then(Commands.literal("bench").executes(AbysseCommands::bench))
                 .then(Commands.literal("genstats")

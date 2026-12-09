@@ -4,6 +4,7 @@ import com.mojang.logging.LogUtils;
 import fr.abysse.block.AbysseBlocks;
 import fr.abysse.command.AbysseCommands;
 import fr.abysse.config.AbysseConfig;
+import fr.abysse.creature.AbyssCreatures;
 import fr.abysse.curse.AbyssCurse;
 import fr.abysse.descent.AbyssCamps;
 import fr.abysse.descent.AbyssFlight;
@@ -50,6 +51,7 @@ public final class Abysse {
         LayerSounds.register(modEventBus);
         LayerTitles.register(modEventBus);
         NarehateCity.register(modEventBus);
+        AbyssCreatures.register(modEventBus);
         NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, event -> {
             AbysseCommands.register(event.getDispatcher());
             NarehateTalk.register(event.getDispatcher());
