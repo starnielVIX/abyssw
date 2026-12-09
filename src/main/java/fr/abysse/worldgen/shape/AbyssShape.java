@@ -30,7 +30,43 @@ public final class AbyssShape {
         /** Light of a camp. */
         LANTERN,
         /** Workbench of a camp. */
-        WORKBENCH
+        WORKBENCH,
+        /** Wooden floor of a route (walkways, bridges, platforms). */
+        PLANKS,
+        /** Cap of a giant mushroom. */
+        CAP,
+        /** Stem of a giant mushroom. */
+        STEM,
+        /** Trunk of a tree of the inverted forest. */
+        TRUNK,
+        /** Ladders, named after the direction they face (away from their support). */
+        LADDER_NORTH,
+        LADDER_SOUTH,
+        LADDER_WEST,
+        LADDER_EAST;
+
+        /** Whether a route forces this material over any terrain. */
+        public boolean routeSolid() {
+            return this == PATH_FLOOR || ordinal() >= LANTERN.ordinal();
+        }
+
+        static Material of(RoutePart part) {
+            return switch (part) {
+                case NONE -> null;
+                case AIR, OPENING, CLEAR -> PATH;
+                case FLOOR, SUPPORT -> PATH_FLOOR;
+                case PLANKS -> PLANKS;
+                case CAP -> CAP;
+                case STEM -> STEM;
+                case TRUNK -> TRUNK;
+                case LANTERN -> LANTERN;
+                case WORKBENCH -> WORKBENCH;
+                case LADDER_NORTH -> LADDER_NORTH;
+                case LADDER_SOUTH -> LADDER_SOUTH;
+                case LADDER_WEST -> LADDER_WEST;
+                case LADDER_EAST -> LADDER_EAST;
+            };
+        }
     }
 
     /** Result of classifying a whole box (typically a 16×16×16 section). */
@@ -126,7 +162,7 @@ public final class AbyssShape {
                     i < size - 1 ? Math.abs(radius[i + 1] - here) : 0f);
             shell[i] = (byte) Math.min(120, MIN_SHELL + (int) Math.ceil(slope));
         }
-        this.routes = new AbyssRoutes(abyssSeed, this::voidRadius);
+        this.routes = new AbyssRoutes(abyssSeed, location, this::voidRadius);
     }
 
     public AbyssRoutes routes() {
@@ -222,23 +258,9 @@ public final class AbyssShape {
         if (d >= FLOOR_TOP) {
             return r < voidRadius + WALL_AMPLITUDE + ROCK_THICKNESS + shellThickness(d) ? Material.SHELL : Material.OUTSIDE;
         }
-        if (routes.inBand(d, r)) {
-            switch (routes.at(x, d, z, r, angle(x, z))) {
-                case AIR -> {
-                    return Material.PATH;
-                }
-                case FLOOR -> {
-                    return Material.PATH_FLOOR;
-                }
-                case LANTERN -> {
-                    return Material.LANTERN;
-                }
-                case WORKBENCH -> {
-                    return Material.WORKBENCH;
-                }
-                case NONE -> {
-                }
-            }
+        RoutePart part = routes.at(x, d, z, r);
+        if (part != RoutePart.NONE) {
+            return Material.of(part);
         }
         if (r < voidRadius - WALL_AMPLITUDE) {
             return Material.VOID;
@@ -285,7 +307,7 @@ public final class AbyssShape {
         if (d1 >= FLOOR_TOP) {
             return Region.MIXED;
         }
-        if (routes.mayTouch(rMin, rMax, voidMin, voidMax, boxAngles(x0, z0, x1, z1, rMin), d0, d1)) {
+        if (routes.mayTouch(x0, z0, x1, z1, d0, d1)) {
             return Region.MIXED;
         }
         if (rMax < voidMin - WALL_AMPLITUDE) {
@@ -296,33 +318,6 @@ public final class AbyssShape {
             return Region.ALL_ROCK;
         }
         return Region.MIXED;
-    }
-
-    /**
-     * Angular extent {min, max} of the box's block centres around the centre of the Abyss, or
-     * {-π, π} when the box contains the centre or straddles the -π/π cut.
-     */
-    private double[] boxAngles(int x0, int z0, int x1, int z1, double rMin) {
-        double cx = location.centerX();
-        double cz = location.centerZ();
-        double ax0 = x0 + 0.5 - cx;
-        double ax1 = x1 + 0.5 - cx;
-        double az0 = z0 + 0.5 - cz;
-        double az1 = z1 + 0.5 - cz;
-        if (rMin <= 0.0 || (ax0 < 0 && az0 <= 0 && az1 >= 0)) {
-            return new double[] {-Math.PI, Math.PI};
-        }
-        double min = Double.MAX_VALUE;
-        double max = -Double.MAX_VALUE;
-        for (double ax : new double[] {ax0, ax1}) {
-            for (double az : new double[] {az0, az1}) {
-                double a = Math.atan2(az, ax);
-                min = Math.min(min, a);
-                max = Math.max(max, a);
-            }
-        }
-        // Seen from a point outside it, a convex box spans the angles between two of its corners.
-        return new double[] {min, max};
     }
 
     // ---------------------------------------------------------------- ocean and island ring

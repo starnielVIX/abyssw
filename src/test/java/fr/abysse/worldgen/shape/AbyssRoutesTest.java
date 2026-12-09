@@ -5,110 +5,266 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import fr.abysse.worldgen.shape.AbyssShape.Material;
 import fr.abysse.worldgen.shape.AbyssShape.Region;
+import fr.abysse.worldgen.shape.RoutePlanner.Chain;
+import fr.abysse.worldgen.shape.RoutePlanner.Node;
+import fr.abysse.worldgen.shape.RoutePlanner.Type;
+import java.util.ArrayList;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
 /**
- * Walks every route of the Abyss from the island to the bottom on the real terrain function: at
- * each block along the path there must be a place to stand (rock under the feet, two blocks of
- * air), the walker may only step down (at most one block up for rounding), and gaps without floor
- * must be short enough to jump.
+ * Checks the route network on the real terrain function, on three seeds: every recorded point
+ * can be stood on, every stretch of path can be walked, passages follow the rules of the design
+ * (no repeated type, quarter turns, sectors, lengths per layer, camps), labyrinths are solvable
+ * and mushroom jumps are feasible.
  */
 class AbyssRoutesTest {
-    private static final long[] SEEDS = {42L, -987654321L};
+    private static final long[] SEEDS = {42L, -987654321L, 123456789L};
+    private static final AbyssShape[] SHAPES = new AbyssShape[SEEDS.length];
+
+    private static AbyssShape shape(int i) {
+        if (SHAPES[i] == null) {
+            SHAPES[i] = new AbyssShape(SEEDS[i], new AbyssLocation(0, 0), 1.0);
+        }
+        return SHAPES[i];
+    }
+
+    private static boolean ladder(Material m) {
+        return m.ordinal() >= Material.LADDER_NORTH.ordinal();
+    }
 
     private static boolean passable(Material m) {
-        return m == Material.VOID || m == Material.CAVE || m == Material.PATH;
+        return m == Material.VOID || m == Material.CAVE || m == Material.PATH || ladder(m);
     }
 
-    private static boolean solid(Material m) {
-        return m == Material.ROCK || m == Material.SHELL || m == Material.PATH_FLOOR || m == Material.WORKBENCH;
+    private static boolean standable(Material m) {
+        return m == Material.ROCK || m == Material.SHELL || m == Material.PATH_FLOOR || m == Material.PLANKS
+                || m == Material.CAP || m == Material.STEM || m == Material.TRUNK || ladder(m);
     }
 
-    private static Material at(AbyssShape shape, CaveGrid grid, int x, int d, int z) {
-        return shape.sample(x, d, z, shape.location().distance(x + 0.5, z + 0.5), grid);
+    private static Material at(AbyssShape shape, int x, int d, int z) {
+        return shape.sample(x, d, z);
     }
 
     @Test
-    void everyRouteCanBeWalkedDown() {
-        for (long seed : SEEDS) {
-            AbyssShape shape = new AbyssShape(seed, new AbyssLocation(0, 0), 1.0);
-            AbyssRoutes routes = shape.routes();
-            int[] layerChecks = new int[AbyssRoutes.STYLES.length];
+    void planIsCleanAndMergesDownwards() {
+        for (int i = 0; i < SEEDS.length; i++) {
+            long start = System.nanoTime();
+            AbyssShape shape = shape(i);
+            RoutePlanner planner = shape.routes().planner();
+            long ms = (System.nanoTime() - start) / 1_000_000;
+            int violations = 0;
+            for (Chain chain : planner.chains) {
+                violations += chain.violations;
+                chain.faults.forEach(f -> System.out.println("  chain " + chain.id + ": " + f));
+            }
+            System.out.println("seed " + SEEDS[i] + ": " + planner.pieces.size() + " pieces, " + ms + " ms, violations " + violations);
+            assertEquals(0, violations, "seed " + SEEDS[i]);
+            assertEquals(15, planner.chains.size());
+            // Each chain ends where the next one of its route starts.
             for (int route = 0; route < AbyssRoutes.COUNT; route++) {
-                double start = routes.pathAngle(route, AbyssRoutes.START_DEPTH);
-                double end = routes.pathAngle(route, AbyssRoutes.END_DEPTH);
-                double base = routes.pathAngle(route, 0) - routes.theta(0);
-                int previous = Integer.MIN_VALUE;
-                int gapRun = 0;
-                long steps = 0;
-                double angle = start;
-                while (angle < end) {
-                    double depth = routes.depthAtTheta(angle - base);
-                    int d = (int) Math.floor(depth + 0.5);
-                    double radius = routes.pathRadius(route, d);
-                    int x = (int) Math.floor(Math.cos(angle) * radius);
-                    int z = (int) Math.floor(Math.sin(angle) * radius);
-                    CaveGrid grid = shape.caveGrid(Math.floorDiv(x, 16) * 16, Math.floorDiv(z, 16) * 16, d - 3, d + 3);
-                    int stand = Integer.MIN_VALUE;
-                    for (int f = d - 1; f <= d + 1 && stand == Integer.MIN_VALUE; f++) {
-                        if (passable(at(shape, grid, x, f, z)) && passable(at(shape, grid, x, f - 1, z)) && solid(at(shape, grid, x, f + 1, z))) {
-                            stand = f;
-                        }
-                    }
-                    if (stand == Integer.MIN_VALUE) {
-                        gapRun++;
-                        AbyssRoutes.Style style = AbyssRoutes.style(d);
-                        assertTrue(gapRun <= style.gapLength() + 1,
-                                "seed " + seed + " route " + route + ": nowhere to stand at d=" + d + " (" + x + ", " + z + ")"
-                                        + " materials " + at(shape, grid, x, d - 1, z) + "/" + at(shape, grid, x, d, z) + "/" + at(shape, grid, x, d + 1, z));
-                    } else {
-                        gapRun = 0;
-                        assertTrue(previous == Integer.MIN_VALUE || stand >= previous - 1,
-                                "seed " + seed + " route " + route + ": climbs from d=" + previous + " to d=" + stand);
-                        previous = Math.max(previous, stand);
-                        layerChecks[layerIndex(d)]++;
-                    }
-                    angle += 1.0 / Math.max(40.0, radius);
-                    steps++;
+                int[] ids = planner.routeChains[route];
+                for (int k = 0; k + 2 < ids.length; k++) {
+                    List<Node> a = planner.chains.get(ids[k]).nodes;
+                    Node end = a.get(a.size() - 1);
+                    Node next = planner.chains.get(ids[k + 1]).nodes.get(0);
+                    assertEquals(end, next, "route " + route + " chain " + k);
                 }
-                assertTrue(steps > 30_000, "route too short: " + steps + " blocks");
-            }
-            for (int layer = 0; layer < layerChecks.length; layer++) {
-                assertTrue(layerChecks[layer] > 1000, "layer " + (layer + 1) + " walked " + layerChecks[layer] + " blocks");
+                List<Node> last = planner.chains.get(ids[ids.length - 1]).nodes;
+                assertEquals(AbyssRoutes.END_DEPTH, last.get(last.size() - 1).d());
             }
         }
-    }
-
-    private static int layerIndex(int d) {
-        int layer = 0;
-        while (layer + 1 < AbyssRoutes.LAYER_TOPS.length && d >= AbyssRoutes.LAYER_TOPS[layer + 1]) {
-            layer++;
-        }
-        return layer;
     }
 
     @Test
-    void campsEveryFourHundredMetres() {
-        AbyssShape shape = new AbyssShape(42L, new AbyssLocation(0, 0), 1.0);
-        AbyssRoutes routes = shape.routes();
-        for (int route = 0; route < AbyssRoutes.COUNT; route++) {
-            int[] camps = routes.camps(route);
-            assertTrue(camps.length >= 45, "route " + route + " has " + camps.length + " camps");
-            assertTrue(camps[0] <= 600, "first camp at " + camps[0]);
-            for (int i = 1; i < camps.length; i++) {
-                assertTrue(camps[i] - camps[i - 1] <= AbyssRoutes.CAMP_SPACING + 260, "camps " + camps[i - 1] + " → " + camps[i]);
+    void everyPointCanBeStoodOn() {
+        for (int i = 0; i < SEEDS.length; i++) {
+            AbyssShape shape = shape(i);
+            AbyssRoutes routes = shape.routes();
+            int checked = 0;
+            for (Chain chain : routes.planner().chains) {
+                for (Node node : chain.nodes) {
+                    int x = routes.frame().blockX(node.a(), node.r());
+                    int z = routes.frame().blockZ(node.a(), node.r());
+                    int d = node.d();
+                    Material feet = at(shape, x, d, z);
+                    Material head = at(shape, x, d - 1, z);
+                    Material below = at(shape, x, d + 1, z);
+                    String where = "seed " + SEEDS[i] + " chain " + chain.id + " " + node.type() + " at (" + x + ", " + d + ", " + z + "): "
+                            + head + "/" + feet + "/" + below;
+                    // On a ladder one holds on; elsewhere there must be ground under the feet.
+                    assertTrue(passable(feet) && passable(head) && (ladder(feet) || standable(below)), where);
+                    checked++;
+                }
             }
-            for (int camp : camps) {
-                double angle = routes.pathAngle(route, camp);
-                double r = routes.pathRadius(route, camp) + routes.width(camp) / 2.0 + 3.5;
-                int x = (int) Math.floor(Math.cos(angle) * r);
-                int z = (int) Math.floor(Math.sin(angle) * r);
-                double rr = shape.location().distance(x + 0.5, z + 0.5);
-                assertEquals(Material.PATH, shape.sample(x, camp, z), "camp room at d=" + camp);
-                assertEquals(Material.PATH_FLOOR, shape.sample(x, camp + 1, z), "camp floor at d=" + camp);
-                assertTrue(routes.inCamp(x, camp, z, rr, shape.angle(x, z)), "inCamp at d=" + camp);
+            assertTrue(checked > 3000, "only " + checked + " points");
+        }
+    }
+
+    @Test
+    void everyStretchCanBeWalked() {
+        for (int i = 0; i < SEEDS.length; i++) {
+            AbyssShape shape = shape(i);
+            AbyssRoutes routes = shape.routes();
+            int checked = 0;
+            for (RoutePiece piece : routes.pieces()) {
+                if (!(piece instanceof WalkPiece walk)) {
+                    continue;
+                }
+                double length = walk.length();
+                for (double t = 0.5; t < length - 0.5; t += 1.0) {
+                    double u = t / length;
+                    double a = walk.a0 + u * (walk.a1 - walk.a0);
+                    double r = walk.r0 + u * (walk.r1 - walk.r0);
+                    int x = routes.frame().blockX(a, r);
+                    int z = routes.frame().blockZ(a, r);
+                    // The exact projection of the block centre may round to the next row (look ±1), and
+                    // where two stretches join the next one may start a step lower.
+                    boolean ok = false;
+                    int f = walk.feetAt(u);
+                    for (int d = f - 1; d <= f + 2 && !ok; d++) {
+                        ok = passable(at(shape, x, d, z)) && passable(at(shape, x, d - 1, z)) && standable(at(shape, x, d + 1, z));
+                    }
+                    if (!ok && walk.holes) {
+                        ok = true; // the other lane holds where a plank is missing
+                    }
+                    assertTrue(ok, "seed " + SEEDS[i] + ": cannot stand at (" + x + ", " + f + ", " + z + ") "
+                            + at(shape, x, f - 1, z) + "/" + at(shape, x, f, z) + "/" + at(shape, x, f + 1, z));
+                    checked++;
+                }
+            }
+            assertTrue(checked > 100_000, "only " + checked + " blocks");
+        }
+    }
+
+    @Test
+    void passagesFollowTheRules() {
+        for (int i = 0; i < SEEDS.length; i++) {
+            RoutePlanner planner = shape(i).routes().planner();
+            for (Chain chain : planner.chains) {
+                Type previous = null;
+                for (Type type : chain.passages) {
+                    if (type == Type.CAMP) {
+                        continue;
+                    }
+                    assertTrue(type != previous, "seed " + SEEDS[i] + " chain " + chain.id + ": " + type + " twice");
+                    previous = type;
+                }
+                // Never above the deepest point reached by more than 6 m.
+                int deepest = Integer.MIN_VALUE;
+                for (Node node : chain.nodes) {
+                    deepest = Math.max(deepest, node.d());
+                    assertTrue(node.d() >= deepest - 6, "chain " + chain.id + " climbs to " + node.d() + " from " + deepest);
+                }
+                // Quarter turns: along consecutive passages that stay on the wall, in one direction.
+                double turn = 0;
+                int direction = 0;
+                Node from = chain.nodes.get(0);
+                for (int k = 1; k < chain.nodes.size(); k++) {
+                    Node node = chain.nodes.get(k);
+                    double delta = node.a() - from.a();
+                    int sign = delta > 1e-9 ? 1 : delta < -1e-9 ? -1 : direction;
+                    if (node.type().radial() || sign != direction) {
+                        turn = 0;
+                    } else {
+                        turn += Math.abs(delta);
+                    }
+                    direction = sign;
+                    assertTrue(turn <= Math.PI / 2 + 0.15, "chain " + chain.id + " turns " + turn + " at d " + node.d());
+                    from = node;
+                }
+            }
+            for (RoutePiece piece : planner.pieces) {
+                // Where layer 5 widens (the wall moves out 3 m per metre of depth) stretches follow it outwards.
+                if (piece instanceof WalkPiece walk && (walk.d0 < 11_900 || walk.d0 > 12_300)) {
+                    assertTrue(walk.length() <= 80, "walk piece of " + walk.length());
+                }
             }
         }
+    }
+
+    @Test
+    void layersTakeAboutTheirLength() {
+        for (int i = 0; i < SEEDS.length; i++) {
+            RoutePlanner planner = shape(i).routes().planner();
+            for (Chain chain : planner.chains) {
+                for (int layer = 0; layer < 7; layer++) {
+                    if (chain.walked[layer] == 0) {
+                        continue;
+                    }
+                    double ratio = chain.walked[layer] / RoutePlanner.LENGTH[layer];
+                    System.out.printf("seed %d chain %d layer %d: %.0f m (%.2f)%n", SEEDS[i], chain.id, layer + 1, chain.walked[layer], ratio);
+                    assertTrue(ratio > 0.6 && ratio < 1.6, "chain " + chain.id + " layer " + (layer + 1) + " ratio " + ratio);
+                }
+            }
+        }
+    }
+
+    @Test
+    void labyrinthsAndCapsAreFeasible() {
+        int mazes = 0;
+        int caps = 0;
+        for (int i = 0; i < SEEDS.length; i++) {
+            RoutePiece[] pieces = shape(i).routes().pieces();
+            for (int k = 0; k < pieces.length; k++) {
+                if (pieces[k] instanceof MazePiece maze) {
+                    assertTrue(maze.solvable());
+                    for (int level = 0; level < maze.nl; level++) {
+                        assertTrue(maze.maxRun(level) <= MazePiece.MAX_RUN);
+                    }
+                    mazes++;
+                }
+                // Consecutive caps of one chain: a jump.
+                if (k > 0 && pieces[k] instanceof DiscPiece cap && cap.surface == RoutePart.CAP
+                        && pieces[k - 1] instanceof DiscPiece previous && previous.surface == RoutePart.CAP) {
+                    double s = (cap.a - previous.a) * (cap.r + previous.r) / 2.0;
+                    double q = cap.r - previous.r;
+                    double gap = Math.hypot(s, q) - cap.radius - previous.radius;
+                    assertTrue(gap <= 3.0 + 1e-6 && gap >= 1.0, "gap " + gap);
+                    assertTrue(previous.feet - cap.feet <= 1, "climb " + (previous.feet - cap.feet));
+                    caps++;
+                }
+            }
+        }
+        assertTrue(mazes > 50, mazes + " labyrinths");
+        assertTrue(caps > 100, caps + " jumps");
+    }
+
+    @Test
+    void campsAlongEveryRoute() {
+        AbyssShape shape = shape(0);
+        AbyssRoutes routes = shape.routes();
+        RoutePlanner planner = routes.planner();
+        for (int route = 0; route < AbyssRoutes.COUNT; route++) {
+            List<Integer> camps = new ArrayList<>();
+            for (int id : planner.routeChains[route]) {
+                camps.addAll(planner.chains.get(id).camps);
+            }
+            assertTrue(camps.size() >= 30, "route " + route + " has " + camps.size() + " camps");
+            assertTrue(camps.get(0) <= 600, "first camp at " + camps.get(0));
+            for (int k = 1; k < camps.size(); k++) {
+                int gap = camps.get(k) - camps.get(k - 1);
+                // The elevator gap (12,390 → 13,050) is not walked; no camp inside an overlap zone (256 m).
+                boolean zone = false;
+                for (int d = camps.get(k - 1); d < camps.get(k); d++) {
+                    zone |= fr.abysse.depth.AbyssDepth.isInOverlap(d);
+                }
+                assertTrue(gap <= (zone ? 600 + 256 : 600) || camps.get(k - 1) < RoutePlanner.L6_START && camps.get(k) > RoutePlanner.L6_START,
+                        "camps " + camps.get(k - 1) + " → " + camps.get(k));
+            }
+        }
+        int inside = 0;
+        for (RoutePiece piece : routes.pieces()) {
+            if (piece instanceof RoomPiece room && room.camp) {
+                int x = routes.frame().blockX(room.a, room.r);
+                int z = routes.frame().blockZ(room.a, room.r);
+                assertEquals(Material.PATH, shape.sample(x, room.feet, z), "camp room at d=" + room.feet);
+                assertEquals(Material.PATH_FLOOR, shape.sample(x, room.feet + 1, z), "camp floor at d=" + room.feet);
+                assertTrue(routes.inCamp(x, room.feet, z));
+                inside++;
+            }
+        }
+        assertTrue(inside > 60);
     }
 
     @Test
@@ -116,33 +272,29 @@ class AbyssRoutesTest {
         AbyssShape shape = new AbyssShape(7L, new AbyssLocation(100, -50), 1.0);
         AbyssRoutes routes = shape.routes();
         int checked = 0;
-        for (int route = 0; route < AbyssRoutes.COUNT; route++) {
-            for (int d = 500; d < 19_000; d += 1_537) {
-                double angle = routes.pathAngle(route, d);
-                double r = routes.pathRadius(route, d);
-                int cx = 100 + (int) Math.floor(Math.cos(angle) * r);
-                int cz = -50 + (int) Math.floor(Math.sin(angle) * r);
-                for (int bx = cx - 24; bx < cx + 24; bx += 4) {
-                    for (int bz = cz - 24; bz < cz + 24; bz += 4) {
-                        int x0 = Math.floorDiv(bx, 4) * 4;
-                        int z0 = Math.floorDiv(bz, 4) * 4;
-                        int d0 = d - 4;
-                        CaveGrid grid = shape.caveGrid(Math.floorDiv(x0, 16) * 16, Math.floorDiv(z0, 16) * 16, d0, d0 + 3);
-                        Region region = shape.classify(x0, z0, x0 + 3, z0 + 3, d0, d0 + 3, grid);
-                        if (region == Region.MIXED) {
-                            continue;
-                        }
-                        Material expected = switch (region) {
-                            case ALL_VOID -> Material.VOID;
-                            case ALL_ROCK -> Material.ROCK;
-                            default -> Material.OUTSIDE;
-                        };
-                        for (int x = x0; x < x0 + 4; x++) {
-                            for (int z = z0; z < z0 + 4; z++) {
-                                for (int dd = d0; dd < d0 + 4; dd++) {
-                                    assertEquals(expected, shape.sample(x, dd, z, shape.location().distance(x + 0.5, z + 0.5), grid));
-                                    checked++;
-                                }
+        List<int[]> points = routes.points(0);
+        for (int k = 0; k < points.size(); k += Math.max(1, points.size() / 40)) {
+            int[] p = points.get(k);
+            for (int bx = p[0] - 24; bx < p[0] + 24; bx += 4) {
+                for (int bz = p[2] - 24; bz < p[2] + 24; bz += 4) {
+                    int x0 = Math.floorDiv(bx, 4) * 4;
+                    int z0 = Math.floorDiv(bz, 4) * 4;
+                    int d0 = Math.floorDiv(p[1] - 2, 4) * 4;
+                    CaveGrid grid = shape.caveGrid(Math.floorDiv(x0, 16) * 16, Math.floorDiv(z0, 16) * 16, d0, d0 + 3);
+                    Region region = shape.classify(x0, z0, x0 + 3, z0 + 3, d0, d0 + 3, grid);
+                    if (region == Region.MIXED) {
+                        continue;
+                    }
+                    Material expected = switch (region) {
+                        case ALL_VOID -> Material.VOID;
+                        case ALL_ROCK -> Material.ROCK;
+                        default -> Material.OUTSIDE;
+                    };
+                    for (int x = x0; x < x0 + 4; x++) {
+                        for (int z = z0; z < z0 + 4; z++) {
+                            for (int dd = d0; dd < d0 + 4; dd++) {
+                                assertEquals(expected, shape.sample(x, dd, z, shape.location().distance(x + 0.5, z + 0.5), grid));
+                                checked++;
                             }
                         }
                     }

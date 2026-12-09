@@ -1,0 +1,70 @@
+package fr.abysse.worldgen.shape;
+
+/**
+ * A room carved in the rock with a flat floor: a small cave on the way, or a camp (alcove with
+ * lanterns and a workbench against the back wall, the only place where a bed holds the respawn
+ * point). Centred on (a, r); {@code halfS} along the wall, {@code halfQ} across it; the back wall
+ * is on the far side from the void.
+ */
+final class RoomPiece extends RoutePiece {
+    final double a;
+    final double r;
+    final int feet;
+    final double halfS;
+    final double halfQ;
+    final int height;
+    final boolean ellipse;
+    final boolean camp;
+
+    RoomPiece(double a, double r, int feet, double halfS, double halfQ, int height, boolean ellipse, boolean camp) {
+        this.a = a;
+        this.r = r;
+        this.feet = feet;
+        this.halfS = halfS;
+        this.halfQ = halfQ;
+        this.height = height;
+        this.ellipse = ellipse;
+        this.camp = camp;
+        this.aLo = a - (halfS + 1) / (r - halfQ);
+        this.aHi = a + (halfS + 1) / (r - halfQ);
+        // A camp opens onto the path in front of it: its near side is left out of the hull, so
+        // that the path it opens onto is not taken for a collision (and nothing else may come closer).
+        this.rLo = camp ? r - halfQ + 3 : r - halfQ - 1;
+        this.rHi = r + halfQ + 1;
+        this.dLo = feet - height + 1;
+        this.dHi = feet + 2;
+    }
+
+    @Override
+    boolean camp() {
+        return camp;
+    }
+
+    @Override
+    RoutePart part(int x, int d, int z, double br, double ba) {
+        double s = (ba - a) * r;
+        double q = br - r;
+        boolean inside = ellipse
+                ? (s / halfS) * (s / halfS) + (q / halfQ) * (q / halfQ) <= 1.0
+                : Math.abs(s) <= halfS && Math.abs(q) <= halfQ;
+        if (!inside) {
+            return RoutePart.NONE;
+        }
+        int rel = d - feet;
+        if (rel >= 1 && rel <= 2) {
+            return RoutePart.FLOOR;
+        }
+        if (rel > 0 || rel <= -height) {
+            return RoutePart.NONE;
+        }
+        if (camp && rel == 0 && q > halfQ - 1.0) {
+            if (Math.abs(s) <= 0.5) {
+                return RoutePart.WORKBENCH;
+            }
+            if (Math.abs(Math.abs(s) - 4.0) <= 0.5) {
+                return RoutePart.LANTERN;
+            }
+        }
+        return RoutePart.AIR;
+    }
+}

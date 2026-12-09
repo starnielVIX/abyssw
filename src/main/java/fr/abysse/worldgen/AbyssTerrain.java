@@ -10,9 +10,11 @@ import fr.abysse.worldgen.shape.AbyssWaterfalls.Waterfall;
 import fr.abysse.worldgen.shape.CaveGrid;
 import java.util.EnumSet;
 import java.util.List;
+import net.minecraft.core.Direction;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.LevelChunkSection;
@@ -47,6 +49,14 @@ public final class AbyssTerrain {
     private static final BlockState SHELL = Blocks.BEDROCK.defaultBlockState();
     private static final BlockState LANTERN = Blocks.LANTERN.defaultBlockState();
     private static final BlockState WORKBENCH = Blocks.CRAFTING_TABLE.defaultBlockState();
+    private static final BlockState PLANKS = Blocks.SPRUCE_PLANKS.defaultBlockState();
+    private static final BlockState CAP = Blocks.BROWN_MUSHROOM_BLOCK.defaultBlockState();
+    private static final BlockState STEM = Blocks.MUSHROOM_STEM.defaultBlockState();
+    private static final BlockState TRUNK = Blocks.DARK_OAK_LOG.defaultBlockState();
+    private static final BlockState LADDER_NORTH = Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.NORTH);
+    private static final BlockState LADDER_SOUTH = Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.SOUTH);
+    private static final BlockState LADDER_WEST = Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.WEST);
+    private static final BlockState LADDER_EAST = Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.EAST);
     private static final BlockState WATER_SOURCE = Blocks.WATER.defaultBlockState();
     private static final BlockState WATER_LIP = Fluids.WATER.getFlowing(7, false).createLegacyBlock();
     private static final BlockState WATER_FALLING = Fluids.WATER.getFlowing(8, true).createLegacyBlock();
@@ -61,6 +71,14 @@ public final class AbyssTerrain {
             case SHELL -> SHELL;
             case LANTERN -> LANTERN;
             case WORKBENCH -> WORKBENCH;
+            case PLANKS -> PLANKS;
+            case CAP -> CAP;
+            case STEM -> STEM;
+            case TRUNK -> TRUNK;
+            case LADDER_NORTH -> LADDER_NORTH;
+            case LADDER_SOUTH -> LADDER_SOUTH;
+            case LADDER_WEST -> LADDER_WEST;
+            case LADDER_EAST -> LADDER_EAST;
             case VOID, CAVE, OUTSIDE, PATH -> AIR;
         };
     }
@@ -261,7 +279,7 @@ public final class AbyssTerrain {
                     section.setBlockState(lx, ly, lz, AIR, false);
                     return true;
                 }
-            } else if (material == Material.PATH_FLOOR || material == Material.LANTERN || material == Material.WORKBENCH) {
+            } else if (material.routeSolid()) {
                 BlockState wanted = material == Material.PATH_FLOOR ? rock : deepBlock(material);
                 if (current != wanted) {
                     section.setBlockState(lx, ly, lz, wanted, false);
@@ -271,7 +289,7 @@ public final class AbyssTerrain {
                     && (material == Material.ROCK || material == Material.CAVE)) {
                 section.setBlockState(lx, ly, lz, DEEP_ROCK, false);
             } else if (!current.getFluidState().isEmpty()
-                    && (nearWaterfall || nearVoid(shape, x, d, z, r, shape.voidRadius(d)) || shape.routes().inBand(d, r))) {
+                    && (nearWaterfall || nearVoid(shape, x, d, z, r, shape.voidRadius(d)) || shape.routes().near(x, d, z))) {
                 section.setBlockState(lx, ly, lz, rock, false);
             }
             return false;
