@@ -93,5 +93,6 @@
   "block.abysse.fragile_cap": "Fragile Cap",
   "block.abysse.bouncy_cap": "Springy Cap",
   "block.abysse.burnt_torch": "Burnt-Out Torch",
-  "abysse.sign.camp": "Camp"
+  "abysse.sign.camp": "Camp",
+  "abysse.sign.seekers_camp": "Seekers' Camp"
 }

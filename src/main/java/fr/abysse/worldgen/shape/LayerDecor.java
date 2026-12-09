@@ -9,7 +9,9 @@ import java.util.Map;
  * PURE JAVA large decorations of the walls, planned once per world like the routes: jungle trees
  * growing out of the wall of layer 2 and turning up to the light, trees of the inverted forest
  * turning down into the void, and the giant cups of layer 4 (a long stem out of the wall, then
- * a bowl of hot water, some with a steam vent at the bottom).
+ * a bowl of hot water, some with a steam vent at the bottom), ruins of mills on shelves of the
+ * cliffs of layer 1 (a broken tower and the remains of its wheel), abandoned huts on decks
+ * hanging from the wall of the inverted forest.
  *
  * <p>Each decoration is a function of the global position, so it is written the same way in
  * every dimension that shows it. None comes closer than {@link #ROUTE_CLEARANCE} blocks to a
@@ -21,14 +23,16 @@ public final class LayerDecor {
         NONE,
         JUNGLE_LOG_X, JUNGLE_LOG_Y, JUNGLE_LOG_Z, JUNGLE_LEAVES,
         DARK_LOG_X, DARK_LOG_Y, DARK_LOG_Z, AZALEA_LEAVES, FLOWERING_AZALEA_LEAVES,
-        CUP_STEM, CUP_BOWL, HOT_WATER, STEAM_VENT;
+        CUP_STEM, CUP_BOWL, HOT_WATER, STEAM_VENT,
+        RUIN_FLOOR, RUIN_WALL, RUIN_MOSSY, WHEEL,
+        HUT_FLOOR, HUT_WALL, HUT_ROOF;
 
         public boolean solid() {
             return this != NONE && this != HOT_WATER && this != JUNGLE_LEAVES && this != AZALEA_LEAVES && this != FLOWERING_AZALEA_LEAVES;
         }
     }
 
-    public enum Kind { JUNGLE_TREE, INVERTED_TREE, GIANT_CUP }
+    public enum Kind { JUNGLE_TREE, INVERTED_TREE, GIANT_CUP, MILL_RUIN, HUT }
 
     static final int ROUTE_CLEARANCE = 3;
     /** Height of a decoration cell along the wall (metres). */
@@ -114,6 +118,8 @@ public final class LayerDecor {
             new Band(Kind.JUNGLE_TREE, 1380, 2080, 0.35),
             new Band(Kind.INVERTED_TREE, 2110, 2580, 0.55),
             new Band(Kind.GIANT_CUP, 7040, 11960, 0.22),
+            new Band(Kind.MILL_RUIN, 260, 1300, 0.035),
+            new Band(Kind.HUT, 2120, 2580, 0.05),
     };
 
     private List<Feature> plan(AbyssShape shape) {
@@ -192,12 +198,28 @@ public final class LayerDecor {
                 armRadius = unit(h, 5) < 0.5 ? 0.8 : 1.25;
                 vent = unit(h, 8) < 0.5;
             }
+            case MILL_RUIN -> {
+                // Shelf 7 wide and 10 long; crownA = height of the broken tower.
+                reach = 6;
+                dEnd = dArm;
+                armRadius = 3.5;
+                crownA = 3 + Math.floor(unit(h, 6) * 4);
+                crownB = 0;
+            }
+            case HUT -> {
+                // Deck 7 wide; crownA = length of the post hanging under it.
+                reach = 7;
+                dEnd = dArm;
+                armRadius = 3.5;
+                crownA = 4 + Math.floor(unit(h, 6) * 5);
+                crownB = 0;
+            }
             default -> throw new IllegalStateException();
         }
         double r1 = wall - reach;
         double cx = location.centerX();
         double cz = location.centerZ();
-        double spread = Math.max(crownA, armRadius) + 1;
+        double spread = kind == Kind.MILL_RUIN || kind == Kind.HUT ? 5 : Math.max(crownA, armRadius) + 1;
         double ax0 = cx + ux * r0;
         double az0 = cz + uz * r0;
         double ax1 = cx + ux * r1;
@@ -216,6 +238,14 @@ public final class LayerDecor {
             case INVERTED_TREE -> {
                 d0 = dArm - 1;
                 d1 = (int) Math.ceil(dEnd + 1 + crownB + 1);
+            }
+            case MILL_RUIN -> {
+                d0 = dArm - (int) crownA - 1;
+                d1 = dArm + 4;
+            }
+            case HUT -> {
+                d0 = dArm - 5;
+                d1 = dArm + (int) crownA + 1;
             }
             default -> {
                 d0 = dEnd - 4;
@@ -283,7 +313,70 @@ public final class LayerDecor {
         return switch (f.kind) {
             case JUNGLE_TREE, INVERTED_TREE -> tree(f, x, d, z, along, across, fromEnd, xMajor);
             case GIANT_CUP -> cup(f, d, along, across, fromEnd, xMajor);
+            case MILL_RUIN -> ruin(f, x, d, z, along, across);
+            case HUT -> hut(f, x, d, z, along, across);
         };
+    }
+
+    /** Hash of a block of a decoration, in [0, 1). */
+    private static double noise(Feature f, int x, int d, int z) {
+        return unit(f.salt + x * 31L + z * 17L, d);
+    }
+
+    /**
+     * Ruin of a mill on a stone shelf: a square tower open on the wall side, its walls broken to
+     * different heights, and at the void end what is left of the wheel.
+     */
+    private Part ruin(Feature f, int x, int d, int z, double along, double across) {
+        int floor = f.dArm;
+        if (d == floor && along <= f.r0 && along >= f.r1 - 0.5 && across <= f.armRadius) {
+            return noise(f, x, d, z) < 0.08 ? Part.NONE : Part.RUIN_FLOOR;
+        }
+        // Tower: 5 × 5 walls from the floor up, a door on the wall side.
+        double centre = f.r1 + 3.0;
+        double a = Math.abs(along - centre);
+        if (d < floor && d >= floor - f.crownA && Math.max(a, across) > 1.5 && Math.max(a, across) <= 2.5) {
+            boolean door = along > centre && across <= 0.5 && d >= floor - 2;
+            // Each column of the wall broke at its own height.
+            int height = 1 + (int) (unit(f.salt + x * 13L + z * 7L, 0) * f.crownA);
+            if (door || floor - d > height) {
+                return Part.NONE;
+            }
+            return noise(f, x, d, z) < 0.45 ? Part.RUIN_MOSSY : Part.RUIN_WALL;
+        }
+        // Wheel: a broken ring of planks facing the void, half below the shelf.
+        double w = Math.hypot(across, d + 0.5 - floor);
+        if (along >= f.r1 - 1.5 && along < f.r1 - 0.5 && w <= 3.4 && (w >= 2.5 || across < 0.5)) {
+            return noise(f, x, d, z) < 0.3 ? Part.NONE : Part.WHEEL;
+        }
+        return Part.NONE;
+    }
+
+    /**
+     * Abandoned hut on a plank deck hanging from the wall of the inverted forest: planks missing
+     * in the deck, the walls and the roof, a door on the wall side, a post hanging under the void end.
+     */
+    private Part hut(Feature f, int x, int d, int z, double along, double across) {
+        int floor = f.dArm;
+        double n = noise(f, x, d, z);
+        if (d == floor && along <= f.r0 && along >= f.r1 - 0.5 && across <= f.armRadius) {
+            return n < 0.12 ? Part.NONE : Part.HUT_FLOOR;
+        }
+        double centre = f.r1 + 3.5;
+        double a = Math.abs(along - centre);
+        double ring = Math.max(a, across);
+        if (d < floor && d >= floor - 3 && ring > 1.5 && ring <= 2.5) {
+            boolean door = along > centre && across <= 0.5 && d >= floor - 2;
+            boolean window = across > 1.5 && a <= 0.5 && d == floor - 2;
+            return door || window || n < 0.15 ? Part.NONE : Part.HUT_WALL;
+        }
+        if (d == floor - 4 && ring <= 2.5) {
+            return n < 0.25 ? Part.NONE : Part.HUT_ROOF;
+        }
+        if (d > floor && d <= floor + f.crownA && Math.abs(along - (f.r1 + 0.5)) <= 0.5 && across <= 0.5) {
+            return Part.DARK_LOG_Y;
+        }
+        return Part.NONE;
     }
 
     private Part tree(Feature f, int x, int d, int z, double along, double across, double fromEnd, boolean xMajor) {

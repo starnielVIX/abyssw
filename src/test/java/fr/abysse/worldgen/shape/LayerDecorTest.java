@@ -20,6 +20,8 @@ class LayerDecorTest {
         assertTrue(counts.getOrDefault(LayerDecor.Kind.JUNGLE_TREE, 0) > 200, counts.toString());
         assertTrue(counts.getOrDefault(LayerDecor.Kind.INVERTED_TREE, 0) > 200, counts.toString());
         assertTrue(counts.getOrDefault(LayerDecor.Kind.GIANT_CUP, 0) > 500, counts.toString());
+        assertTrue(counts.getOrDefault(LayerDecor.Kind.MILL_RUIN, 0) > 20, counts.toString());
+        assertTrue(counts.getOrDefault(LayerDecor.Kind.HUT, 0) > 20, counts.toString());
     }
 
     @Test

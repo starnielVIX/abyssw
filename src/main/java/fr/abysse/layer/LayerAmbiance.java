@@ -56,8 +56,10 @@ public final class LayerAmbiance {
             this.additionsChance = additionsChance;
         }
 
+        private static final Zone[] ALL = values();
+
         public static Zone at(double d) {
-            for (Zone zone : values()) {
+            for (Zone zone : ALL) {
                 if (d < zone.maxDepth) {
                     return zone;
                 }

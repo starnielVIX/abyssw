@@ -93,5 +93,6 @@
   "block.abysse.fragile_cap": "Chapeau fragile",
   "block.abysse.bouncy_cap": "Chapeau élastique",
   "block.abysse.burnt_torch": "Torche consumée",
-  "abysse.sign.camp": "Campement"
+  "abysse.sign.camp": "Campement",
+  "abysse.sign.seekers_camp": "Camp des Chercheurs"
 }

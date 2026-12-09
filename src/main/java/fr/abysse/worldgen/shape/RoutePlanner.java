@@ -34,6 +34,8 @@ final class RoutePlanner {
     static final int L6_START = 13050;
     static final int FOREST_TOP = 1950;
     static final int CAMP_SPACING = 390;
+    /** Depth of the Seekers' Camp: every route of the inverted forest has its camp there, with a deck. */
+    static final int SEEKERS_CAMP = 2450;
     /** Layers 1–7: top, bottom (of the walking), route length of the design table, number of routes. */
     static final int[] TOP = {AbyssRoutes.START_DEPTH, 1350, 2600, 7000, 12000, L6_START, 15500};
     static final int[] BOTTOM = {1350, 2600, 7000, 12000, L5_END, 15500, AbyssRoutes.END_DEPTH};
@@ -708,8 +710,16 @@ final class RoutePlanner {
         double r = node.r() + 1.5 + halfQ;
         RoomPiece room = new RoomPiece(node.a(), r, node.d(), 5.0, halfQ, 4, false, true);
         room.isolated = true;
+        boolean seekers = node.d() >= SEEKERS_CAMP - 20 && node.d() < SEEKERS_CAMP + 120
+                && w.chain.camps.stream().noneMatch(c -> c >= SEEKERS_CAMP - 20);
+        room.seekers = seekers;
         passage.pieces.add(room);
-        if (layer(node.d()) == 3) {
+        if (seekers) {
+            // A plank deck in front of the alcove, on a trunk: the Seekers' Camp.
+            double radius = 6.0;
+            passage.pieces.add(new DiscPiece(frame, node.a(), node.r() - radius + 1.0, node.d(), radius, 1, RoutePart.PLANKS,
+                    RoutePart.TRUNK, node.d() + 2, node.d() + 2 + w.between(12, 24)));
+        } else if (layer(node.d()) == 3) {
             // A big rest cup in front of the alcove.
             double radius = w.uniform(8, 12);
             passage.pieces.add(new DiscPiece(frame, node.a(), node.r() - radius + 1.0, node.d(), radius, 2, RoutePart.CAP,
@@ -734,7 +744,11 @@ final class RoutePlanner {
         w.exempt = before;
         w.last = last;
         w.chain.camps.add(node.d());
-        w.nextCamp = nextCamp(node.d() + CAMP_SPACING - 20 + w.random.nextInt(40));
+        int next = node.d() + CAMP_SPACING - 20 + w.random.nextInt(40);
+        if (node.d() < SEEKERS_CAMP - 100 && next > SEEKERS_CAMP) {
+            next = SEEKERS_CAMP;
+        }
+        w.nextCamp = nextCamp(next);
         return true;
     }
 

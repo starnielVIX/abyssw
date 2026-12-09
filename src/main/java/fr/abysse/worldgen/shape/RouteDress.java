@@ -40,6 +40,8 @@ public enum RouteDress {
     SKULL(Target.AIR),
     /** Wall sign at a camp, facing the void. */
     SIGN(Target.AIR),
+    /** Sign of the Seekers' Camp. */
+    SEEKERS_SIGN(Target.AIR),
     /** Roots hanging under the floor of a route. */
     HANGING_ROOTS(Target.OPEN);
 

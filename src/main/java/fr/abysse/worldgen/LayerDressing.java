@@ -249,8 +249,8 @@ final class LayerDressing {
                         }
                         BlockState state = routeState(routes, blocks, world, dress, part, x, d, z, r);
                         section.setBlockState(lx, ly, lz, state, false);
-                        if (dress == RouteDress.SIGN) {
-                            chunk.setBlockEntityNbt(sign(new BlockPos(x, y, z), d));
+                        if (dress == RouteDress.SIGN || dress == RouteDress.SEEKERS_SIGN) {
+                            chunk.setBlockEntityNbt(sign(new BlockPos(x, y, z), d, dress == RouteDress.SEEKERS_SIGN));
                         }
                         vanillaChanged |= y >= mask.floor;
                     }
@@ -288,7 +288,7 @@ final class LayerDressing {
 
     /** Whether a dressing in the air of the route has what it stands on (a wall sign hangs on the wall). */
     private static boolean standing(AbyssRoutes routes, RouteDress dress, int x, int d, int z, double r) {
-        if (dress == RouteDress.SIGN) {
+        if (dress == RouteDress.SIGN || dress == RouteDress.SEEKERS_SIGN) {
             return true;
         }
         if (dress == RouteDress.LANTERN) {
@@ -320,7 +320,7 @@ final class LayerDressing {
                 yield fence;
             }
             case SKULL -> blocks.route.get(RouteDress.SKULL).setValue(SkullBlock.ROTATION, Math.floorMod(x * 7 + z * 13 + d, 16));
-            case SIGN -> {
+            case SIGN, SEEKERS_SIGN -> {
                 double dx = world.location().centerX() - (x + 0.5);
                 double dz = world.location().centerZ() - (z + 0.5);
                 Direction facing = Direction.getApproximateNearest(dx, 0.0, dz);
@@ -342,9 +342,9 @@ final class LayerDressing {
     }
 
     /** Block entity data of a camp sign: "Camp", the depth, the layer. Waxed, so nobody edits it. */
-    private static CompoundTag sign(BlockPos pos, int d) {
+    private static CompoundTag sign(BlockPos pos, int d, boolean seekers) {
         List<Component> lines = List.of(
-                Component.translatable("abysse.sign.camp"),
+                Component.translatable(seekers ? "abysse.sign.seekers_camp" : "abysse.sign.camp"),
                 Component.literal(d + " m"),
                 Component.translatable("abysse.layer." + AbyssLayer.at(d).number()),
                 Component.empty());

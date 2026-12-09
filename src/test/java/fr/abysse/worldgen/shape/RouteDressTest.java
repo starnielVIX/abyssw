@@ -102,6 +102,20 @@ class RouteDressTest {
     }
 
     @Test
+    void everyInvertedForestRouteHasItsSeekersCamp() {
+        int camps = 0;
+        for (RoutePiece piece : SHAPE.routes().pieces()) {
+            if (piece instanceof RoomPiece room && room.seekers) {
+                camps++;
+                assertTrue(room.feet >= RoutePlanner.SEEKERS_CAMP - 20 && room.feet < RoutePlanner.SEEKERS_CAMP + 120,
+                        "Seekers' Camp at " + room.feet);
+            }
+        }
+        // Four routes cross layer 2.
+        assertEquals(4, camps);
+    }
+
+    @Test
     void dressingIsAPureFunctionOfTheBlock() {
         AbyssShape again = new AbyssShape(42L, new AbyssLocation(0, 0), 1.0);
         int checked = 0;

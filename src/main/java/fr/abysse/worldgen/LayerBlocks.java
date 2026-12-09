@@ -94,6 +94,13 @@ final class LayerBlocks {
         decor.put(LayerDecor.Part.CUP_BOWL, Blocks.BROWN_MUSHROOM_BLOCK.defaultBlockState());
         decor.put(LayerDecor.Part.HOT_WATER, Blocks.WATER.defaultBlockState());
         decor.put(LayerDecor.Part.STEAM_VENT, AbysseBlocks.STEAM_VENT.get().defaultBlockState());
+        decor.put(LayerDecor.Part.RUIN_FLOOR, Blocks.STONE_BRICKS.defaultBlockState());
+        decor.put(LayerDecor.Part.RUIN_WALL, Blocks.COBBLESTONE.defaultBlockState());
+        decor.put(LayerDecor.Part.RUIN_MOSSY, Blocks.MOSSY_COBBLESTONE.defaultBlockState());
+        decor.put(LayerDecor.Part.WHEEL, Blocks.SPRUCE_PLANKS.defaultBlockState());
+        decor.put(LayerDecor.Part.HUT_FLOOR, Blocks.SPRUCE_PLANKS.defaultBlockState());
+        decor.put(LayerDecor.Part.HUT_WALL, Blocks.DARK_OAK_PLANKS.defaultBlockState());
+        decor.put(LayerDecor.Part.HUT_ROOF, Blocks.MOSS_BLOCK.defaultBlockState());
 
         route.put(RouteDress.DIRT_PATH, Blocks.DIRT_PATH.defaultBlockState());
         route.put(RouteDress.COARSE_DIRT, Blocks.COARSE_DIRT.defaultBlockState());
@@ -112,7 +119,18 @@ final class LayerBlocks {
         route.put(RouteDress.BURNT_TORCH, AbysseBlocks.BURNT_TORCH.get().defaultBlockState());
         route.put(RouteDress.SKULL, Blocks.SKELETON_SKULL.defaultBlockState());
         route.put(RouteDress.SIGN, Blocks.SPRUCE_WALL_SIGN.defaultBlockState());
+        route.put(RouteDress.SEEKERS_SIGN, Blocks.SPRUCE_WALL_SIGN.defaultBlockState());
         route.put(RouteDress.HANGING_ROOTS, Blocks.HANGING_ROOTS.defaultBlockState());
+        for (LayerDecor.Part part : LayerDecor.Part.values()) {
+            if (part != LayerDecor.Part.NONE && !decor.containsKey(part)) {
+                throw new IllegalStateException("No block for decoration " + part);
+            }
+        }
+        for (RouteDress dress : RouteDress.values()) {
+            if (dress != RouteDress.NONE && dress != RouteDress.VINE && !route.containsKey(dress)) {
+                throw new IllegalStateException("No block for route dressing " + dress);
+            }
+        }
     }
 
     static LayerBlocks get() {
