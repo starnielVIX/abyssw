@@ -76,6 +76,15 @@ public final class AbyssCreatures {
     public static final DeferredHolder<EntityType<?>, EntityType<TideboundSentinel>> TIDEBOUND_SENTINEL =
             creature("tidebound_sentinel", TideboundSentinel::new, 2.6F, 2.2F, 1.6F, TideboundSentinel::attributes);
 
+    // ---------------------------------------------------------------- layer 6
+    public static final DeferredHolder<EntityType<?>, EntityType<StrayNarehate>> STRAY_NAREHATE =
+            creature("stray_narehate", StrayNarehate::new, 0.7F, 2.0F, 0.5F, StrayNarehate::attributes);
+    /** No shadow: it passes for a cluster of crystal. */
+    public static final DeferredHolder<EntityType<?>, EntityType<Prismscale>> PRISMSCALE =
+            creature("prismscale", Prismscale::new, 1.1F, 0.7F, 0.0F, Prismscale::attributes);
+    public static final DeferredHolder<EntityType<?>, EntityType<TurbinidDragon>> TURBINID_DRAGON =
+            creature("turbinid_dragon", TurbinidDragon::new, 2.8F, 2.6F, 1.8F, TurbinidDragon::attributes);
+
     static {
         // Layer 1: hammerbeaks nest on the cliffs from the rim down, silkfangs lurk lower on the ledges.
         CreatureSpawner.add(new CreatureSpawner.Spawn(HAMMERBEAK, 0, 1350, 10, CreatureSpawner.Placement.WALL, 1, 1, 1, 2));
@@ -103,6 +112,11 @@ public final class AbyssCreatures {
         CreatureSpawner.add(new CreatureSpawner.Spawn(GRAVEFIN, 12200, 12990, 8, CreatureSpawner.Placement.WATER, 1, 1, 1, 2));
         CreatureSpawner.add(new CreatureSpawner.Spawn(GLIMMERBELL, 12100, 12400, 5, CreatureSpawner.Placement.AIR, 1, 2, 1, 1));
         BossEncounters.lair(new BossEncounters.Lair(5, TIDEBOUND_SENTINEL, 12150, 12395, CreatureSpawner.Placement.GROUND, 3, 3));
+        // Layer 6: bands of stray narehates wander the ruined city, prismscales sleep among its crystals; the turbinid
+        // dragon prowls the streets and squares of the terraces.
+        CreatureSpawner.add(new CreatureSpawner.Spawn(STRAY_NAREHATE, 13050, 15500, 8, CreatureSpawner.Placement.GROUND, 1, 2, 2, 3));
+        CreatureSpawner.add(new CreatureSpawner.Spawn(PRISMSCALE, 13050, 15500, 5, CreatureSpawner.Placement.GROUND, 2, 1, 1, 1));
+        BossEncounters.lair(new BossEncounters.Lair(6, TURBINID_DRAGON, 13100, 15450, CreatureSpawner.Placement.GROUND, 3, 3));
     }
 
     private AbyssCreatures() {

@@ -453,12 +453,100 @@ def tidebound_sentinel():
         ] + legs)
 
 
+def stray_narehate():
+    """An explorer bent by the curse of the sixth layer: a hunched pale body, the pack grown into its back,
+    a drooping hood of skin, two mismatched glowing eyes, one arm long enough to drag its knuckles, the other
+    short and still holding a dead lantern."""
+    return dict(
+        palette=dict(base=(150, 140, 160), shade=(92, 72, 58), light=(222, 210, 190), accent=(220, 160, 70), eye=(170, 245, 220)),
+        bones=[
+            Bone('root', [0, 0, 0]),
+            Bone('leg_l', [2, 12, 0], 'root', cubes=[centred(2, 0, 0, 3, 12, 3)]),
+            Bone('leg_r', [-2, 12, 0], 'root', cubes=[centred(-2, 0, 0, 3, 12, 3)]),
+            Bone('body', [0, 12, 0], 'root', rotation=[18, 0, 0], cubes=[
+                centred(0, 12, 0, 8, 12, 5),
+                centred(0, 14, 4, 7, 8, 3, paint='shade'),
+                centred(1, 22, 4, 3, 2, 2, paint='light')]),
+            Bone('head', [0, 24, -1], 'body', cubes=[
+                centred(0, 24, -1, 6, 6, 6, eyes=[(1, 2, 2, 2), (4, 3, 1, 1)]),
+                centred(0, 28, 2, 7, 3, 7, paint='shade'),
+                box(-3.5, 21, 3, 7, 4, 2, paint='shade'),
+                box(2, 29, -2, 1, 4, 1, paint='light')]),
+            Bone('arm_l', [5, 23, 0], 'body', cubes=[
+                box(4, 5, -1, 2, 18, 2),
+                box(3.5, 2, -1.5, 1, 3, 1, paint='light'), box(5, 2, -1.5, 1, 3, 1, paint='light'), box(4.2, 2, 0.5, 1, 3, 1, paint='light')]),
+            Bone('arm_r', [-5, 23, 0], 'body', cubes=[
+                box(-6.5, 15, -1.5, 3, 8, 3),
+                box(-5.5, 11, -1, 1, 4, 1, paint='shade'),
+                box(-6.5, 7, -2, 3, 4, 3, paint='accent')]),
+        ])
+
+
+def prismscale():
+    """A low slate lizard whose back is a bed of violet crystal points: curled up, it is one more cluster among
+    the crystals of the ruins."""
+    crystals = []
+    for k, (x, z, h, rx, rz) in enumerate(((-2.5, -4, 7, -12, 18), (2, -2, 9, 8, -14), (-1, 1, 11, 0, 6), (3, 3, 6, 14, -24),
+                                            (-3, 4, 8, -10, 22), (0.5, 6, 5, 18, 0), (1, -6, 5, -20, -8))):
+        crystals.append(Bone(f'crystal{k + 1}', [x, 7, z], 'body', rotation=[rx, 0, rz],
+                             cubes=[centred(x, 7, z, 2, h, 2, paint='light' if k % 2 else 'accent'),
+                                    centred(x, 7, z, 3, 2, 3, paint='accent')]))
+    legs = []
+    for name, x, z in (('leg_fl', 4.5, -5), ('leg_fr', -4.5, -5), ('leg_bl', 4.5, 5), ('leg_br', -4.5, 5)):
+        legs.append(Bone(name, [x, 3, z], 'root', cubes=[centred(x + (1 if x > 0 else -1), 0, z, 3, 3, 3, paint='shade')]))
+    return dict(
+        palette=dict(base=(64, 58, 78), shade=(42, 38, 52), light=(214, 186, 246), accent=(150, 92, 214), eye=(250, 226, 255)),
+        bones=[
+            Bone('root', [0, 0, 0]),
+            Bone('body', [0, 4, 0], 'root', cubes=[box(-5, 2, -7, 10, 5, 14, paint='plates')]),
+            Bone('head', [0, 5, -7], 'body', cubes=[box(-3, 2.5, -12, 6, 4, 5, eyes=[(0, 1, 1, 1), (5, 1, 1, 1)]),
+                                                   box(-2, 6.5, -11, 4, 1, 3, paint='accent')]),
+            Bone('tail', [0, 4.5, 7], 'body', cubes=[box(-1.5, 3, 7, 3, 3, 7), box(-1, 3.5, 14, 2, 2, 5, paint='shade'),
+                                                    centred(0, 6, 10, 2, 3, 2, paint='light')]),
+        ] + legs + crystals)
+
+
+def turbinid_dragon():
+    """A long-necked four-legged dragon of slate scales carrying a great cream and rust spiral shell, like a
+    turban snail's, on its back; a crest of bone horns, pale wind-blue eyes, a heavy jaw, a thick tail."""
+    shell = []
+    for k in range(6):
+        w = 24 - 3.6 * k
+        a = k * 1.1
+        shell.append(centred(round(math.cos(a) * 1.5 * min(k, 3), 2), 26 + 4.5 * k, round(math.sin(a) * 1.5 * min(k, 3), 2) + 2,
+                             w, 5, w, paint='bands' if k % 2 == 0 else 'light'))
+    shell.append(box(-9, 25, -9, 18, 4, 3, paint='light'))
+    legs = []
+    for name, x, z in (('leg_fl', 8, -9), ('leg_fr', -8, -9), ('leg_bl', 8, 10), ('leg_br', -8, 10)):
+        legs.append(Bone(name, [x, 15, z], 'root', cubes=[centred(x, 0, z, 5, 15, 5), centred(x, 0, z - 1, 6, 2, 7, paint='light')]))
+    return dict(
+        texture=256,
+        palette=dict(base=(70, 90, 104), shade=(44, 58, 70), light=(226, 214, 186), accent=(176, 112, 76), eye=(140, 236, 255)),
+        bones=[
+            Bone('root', [0, 0, 0]),
+            Bone('body', [0, 20, 0], 'root', cubes=[centred(0, 14, 0, 18, 12, 30, paint='plates'),
+                                                   centred(0, 12, -2, 14, 3, 22, paint='light')]),
+            Bone('shell', [0, 26, 2], 'body', cubes=shell),
+            Bone('neck', [0, 22, -14], 'body', rotation=[-28, 0, 0], cubes=[box(-3.5, 19, -28, 7, 7, 15),
+                                                                          box(-0.5, 26, -26, 1, 2, 12, paint='light')]),
+            Bone('head', [0, 23, -28], 'neck', cubes=[
+                box(-4.5, 20, -38, 9, 7, 10, eyes=[(1, 2, 2, 1), (6, 2, 2, 1)]),
+                box(-4, 27, -32, 2, 5, 2, paint='light'), box(2, 27, -32, 2, 5, 2, paint='light'),
+                box(-1, 27, -30, 2, 3, 2, paint='light')]),
+            Bone('jaw', [0, 20, -29], 'head', cubes=[box(-4, 17, -38, 8, 3, 9, paint='shade'),
+                                                    box(-3, 20, -37.5, 1, 1, 1, paint='light'), box(2, 20, -37.5, 1, 1, 1, paint='light')]),
+            Bone('tail', [0, 19, 15], 'body', cubes=[box(-3, 16, 15, 6, 6, 14)]),
+            Bone('tail2', [0, 19, 29], 'tail', cubes=[box(-2, 17, 29, 4, 4, 12, paint='shade'), box(-0.5, 21, 32, 1, 3, 6, paint='light')]),
+        ] + legs)
+
+
 DESIGNS = {'hammerbeak': hammerbeak, 'silkfang': silkfang, 'silkfang_matriarch': silkfang_matriarch,
            'corpse_weeper': corpse_weeper, 'weeper_alpha': weeper_alpha, 'inbyo': inbyo,
            'madokajack': madokajack, 'neritantan': neritantan, 'amakagame': amakagame, 'crimson_splitjaw': crimson_splitjaw,
            'shroombear': shroombear, 'amaranthine_deceptor': amaranthine_deceptor, 'kazura_squid': kazura_squid,
            'orb_piercer': orb_piercer, 'gravefin': gravefin, 'glimmerbell': glimmerbell,
-           'tidebound_sentinel': tidebound_sentinel}
+           'tidebound_sentinel': tidebound_sentinel, 'stray_narehate': stray_narehate, 'prismscale': prismscale,
+           'turbinid_dragon': turbinid_dragon}
 
 
 # ---------------------------------------------------------------------------------- animations
@@ -880,6 +968,72 @@ def crab_animations(names):
     return idle, move, attack, special, (2.4, 0.6, 0.55, 2.0), {'slam': {'animation_length': 1.4, 'bones': slam}}
 
 
+def narehate_animations(names):
+    """The stray shambles, its long arm dragging; attack: a sweep of the long arm; special: it throws its head
+    back and shrieks, both arms up (the band turns on the striker)."""
+    idle = {'body': {'rotation': nh.keys([(18, 0, 0), (20, 0, 2), (18, 0, 0), (20, 0, -2)], 3.0)},
+            'head': {'rotation': nh.keys([(0, 0, 0), (0, 0, 14), (0, 0, 0), (0, 10, -4)], 3.0)},
+            'arm_l': {'rotation': nh.keys([(-6, 0, 0), (6, 0, 0)], 3.0)}}
+    move = {'leg_l': {'rotation': nh.keys([(28, 0, 0), (-28, 0, 0)], 1.1)},
+            'leg_r': {'rotation': nh.keys([(-28, 0, 0), (28, 0, 0)], 1.1)},
+            'arm_l': {'rotation': nh.keys([(-18, 0, 0), (12, 0, 0)], 1.1)},
+            'arm_r': {'rotation': nh.keys([(14, 0, 0), (-14, 0, 0)], 1.1)},
+            'body': {'rotation': nh.keys([(20, 0, 4), (20, 0, -4)], 1.1)}}
+    attack = {'arm_l': {'rotation': {'0': [0, 0, 0], '0.2': [-150, 0, -20], '0.4': [10, 0, 0], '0.6': [0, 0, 0]}},
+              'body': {'rotation': {'0': [18, 0, 0], '0.2': [0, -15, 0], '0.4': [30, 15, 0], '0.6': [18, 0, 0]}}}
+    special = {'head': {'rotation': {'0': [0, 0, 0], '0.2': [-40, 0, 0], '0.9': [-40, 0, 0], '1.1': [0, 0, 0]}},
+               'body': {'rotation': {'0': [18, 0, 0], '0.2': [-5, 0, 0], '0.9': [-5, 0, 0], '1.1': [18, 0, 0]}},
+               'arm_l': {'rotation': {'0': [0, 0, 0], '0.2': [-160, 0, -25], '0.9': [-160, 0, -25], '1.1': [0, 0, 0]}},
+               'arm_r': {'rotation': {'0': [0, 0, 0], '0.2': [-150, 0, 25], '0.9': [-150, 0, 25], '1.1': [0, 0, 0]}}}
+    return idle, move, attack, special, (3.0, 1.1, 0.6, 1.1)
+
+
+def lizard_animations(names):
+    """Idle: perfectly still, a cluster among the others; move: a low scuttle, the tail swinging; attack: a
+    lunge of the head; special (waking): the crystals bristle and it rises on its legs."""
+    idle = {'body': {'position': nh.keys([(0, 0, 0), (0, 0, 0)], 4.0)}}
+    move = {'tail': {'rotation': nh.keys([(0, 20, 0), (0, -20, 0)], 0.6)},
+            'body': {'rotation': nh.keys([(0, 6, 0), (0, -6, 0)], 0.6)},
+            'leg_fl': {'rotation': nh.keys([(35, 0, 0), (-35, 0, 0)], 0.6)},
+            'leg_br': {'rotation': nh.keys([(35, 0, 0), (-35, 0, 0)], 0.6)},
+            'leg_fr': {'rotation': nh.keys([(-35, 0, 0), (35, 0, 0)], 0.6)},
+            'leg_bl': {'rotation': nh.keys([(-35, 0, 0), (35, 0, 0)], 0.6)}}
+    attack = {'head': {'rotation': {'0': [0, 0, 0], '0.1': [-20, 0, 0], '0.25': [15, 0, 0], '0.4': [0, 0, 0]},
+                       'position': {'0': [0, 0, 0], '0.15': [0, 0, -3], '0.4': [0, 0, 0]}}}
+    special = {'body': {'position': {'0': [0, 0, 0], '0.3': [0, 2, 0], '1.0': [0, 0, 0]}}}
+    for name in sorted(names):
+        if name.startswith('crystal'):
+            k = int(name[7:])
+            flare = 22 if k % 2 else -22
+            special[name] = {'rotation': {'0': [0, 0, 0], '0.3': [0, 0, flare], '0.7': [0, 0, flare], '1.0': [0, 0, 0]}}
+    return idle, move, attack, special, (4.0, 0.6, 0.4, 1.0)
+
+
+def dragon_animations(names):
+    """The turbinid walks on four legs, neck swaying; attack: neck down and the jaw snaps; special: it rears and
+    the shell spins three turns (the gale, 3 s); charge: head lowered for 1 s, then thrust forward."""
+    idle = {'neck': {'rotation': nh.keys([(0, 8, 0), (-4, 0, 0), (0, -8, 0), (-4, 0, 0)], 4.0)},
+            'tail': {'rotation': nh.keys([(0, 10, 0), (0, -10, 0)], 4.0)},
+            'jaw': {'rotation': nh.keys([(0, 0, 0), (6, 0, 0)], 2.0)}}
+    move = {'leg_fl': {'rotation': nh.keys([(25, 0, 0), (-25, 0, 0)], 1.2)},
+            'leg_br': {'rotation': nh.keys([(25, 0, 0), (-25, 0, 0)], 1.2)},
+            'leg_fr': {'rotation': nh.keys([(-25, 0, 0), (25, 0, 0)], 1.2)},
+            'leg_bl': {'rotation': nh.keys([(-25, 0, 0), (25, 0, 0)], 1.2)},
+            'neck': {'rotation': nh.keys([(4, 0, 0), (-4, 0, 0)], 0.6)},
+            'tail': {'rotation': nh.keys([(0, 14, 0), (0, -14, 0)], 1.2)}}
+    attack = {'neck': {'rotation': {'0': [0, 0, 0], '0.15': [-12, 0, 0], '0.35': [30, 0, 0], '0.6': [0, 0, 0]}},
+              'jaw': {'rotation': {'0': [0, 0, 0], '0.15': [40, 0, 0], '0.35': [0, 0, 0]}}}
+    special = {'body': {'rotation': {'0': [0, 0, 0], '0.3': [-18, 0, 0], '3.0': [-18, 0, 0], '3.2': [0, 0, 0]}},
+               'neck': {'rotation': {'0': [0, 0, 0], '0.3': [-30, 0, 0], '3.0': [-30, 0, 0], '3.2': [0, 0, 0]}},
+               'jaw': {'rotation': {'0': [0, 0, 0], '0.3': [45, 0, 0], '3.0': [45, 0, 0], '3.2': [0, 0, 0]}},
+               'shell': {'rotation': {'0': [0, 0, 0], '1.0': [0, -360, 0], '2.0': [0, -720, 0], '3.0': [0, -1080, 0]}}}
+    charge = {'neck': {'rotation': {'0': [0, 0, 0], '0.3': [35, 0, 0], '1.0': [35, 0, 0], '1.2': [20, 0, 0], '2.2': [20, 0, 0], '2.4': [0, 0, 0]}},
+              'body': {'rotation': {'0': [0, 0, 0], '0.3': [6, 0, 0], '1.0': [6, 0, 0], '2.4': [0, 0, 0]}},
+              'leg_fl': {'rotation': {'0': [0, 0, 0], '0.5': [-20, 0, 0], '0.8': [0, 0, 0], '1.0': [-20, 0, 0], '1.2': [0, 0, 0]}},
+              'leg_fr': {'rotation': {'0': [0, 0, 0], '0.6': [-20, 0, 0], '0.9': [0, 0, 0], '1.2': [0, 0, 0]}}}
+    return idle, move, attack, special, (4.0, 1.2, 0.6, 3.2), {'charge': {'animation_length': 2.4, 'bones': charge}}
+
+
 def animations(name, bones):
     names = {b.name for b in bones}
     extra = {}
@@ -911,6 +1065,12 @@ def animations(name, bones):
         idle, move, attack, special, lengths = bell_animations(names)
     elif name == 'tidebound_sentinel':
         idle, move, attack, special, lengths, extra = crab_animations(names)
+    elif name == 'stray_narehate':
+        idle, move, attack, special, lengths = narehate_animations(names)
+    elif name == 'prismscale':
+        idle, move, attack, special, lengths = lizard_animations(names)
+    elif name == 'turbinid_dragon':
+        idle, move, attack, special, lengths, extra = dragon_animations(names)
     else:
         idle, move, attack, special, lengths = spinner_animations(bones, 1.6 if name == 'silkfang_matriarch' else 1.0)
     li, lm, la, ls = lengths
@@ -1041,6 +1201,27 @@ SOUNDS = {
         death=[ev('minecraft:entity.elder_guardian.death', 0.6)],
         attack=[ev('minecraft:entity.iron_golem.attack', 0.6), ev('minecraft:entity.generic.explode', 1.6, 0.5)],
         special=[ev('minecraft:entity.ravager.roar', 0.8), ev('minecraft:entity.elder_guardian.curse', 0.6, 0.6)]),
+    'stray_narehate': dict(
+        ambient=[ev('minecraft:entity.allay.ambient_without_item', 0.45, 0.6), ev('minecraft:entity.zombie_villager.ambient', 1.3, 0.5)],
+        hurt=[ev('minecraft:entity.zombie_villager.hurt', 1.2)],
+        death=[ev('minecraft:entity.zombie_villager.death', 1.1), ev('minecraft:entity.allay.death', 0.5, 0.6)],
+        attack=[ev('minecraft:entity.zombie.attack_wooden_door', 1.5, 0.5)],
+        # The shriek that turns the band on the striker.
+        special=[ev('minecraft:entity.ghast.scream', 1.9, 0.6), ev('minecraft:entity.allay.hurt', 0.5)]),
+    'prismscale': dict(
+        ambient=[ev('minecraft:block.amethyst_cluster.step', 0.8), ev('minecraft:entity.silverfish.ambient', 0.6, 0.4)],
+        hurt=[ev('minecraft:block.amethyst_block.hit', 0.6), ev('minecraft:entity.silverfish.hurt', 0.7, 0.6)],
+        death=[ev('minecraft:block.amethyst_cluster.break', 0.5), ev('minecraft:block.glass.break', 0.7, 0.6)],
+        attack=[ev('minecraft:entity.evoker_fangs.attack', 1.4, 0.7)],
+        # Waking: the crystals ring.
+        special=[ev('minecraft:block.amethyst_block.resonate', 0.6), ev('minecraft:block.amethyst_cluster.place', 0.7)]),
+    'turbinid_dragon': dict(
+        ambient=[ev('minecraft:entity.ender_dragon.growl', 0.9, 0.6), ev('minecraft:entity.breeze.idle_ground', 0.6, 0.6)],
+        hurt=[ev('minecraft:entity.ender_dragon.hurt', 0.8)],
+        death=[ev('minecraft:entity.ender_dragon.death', 1.2, 0.6)],
+        attack=[ev('minecraft:entity.breeze.wind_burst', 0.7), ev('minecraft:entity.ravager.attack', 0.9, 0.7)],
+        # The shell spins up the gale.
+        special=[ev('minecraft:entity.breeze.inhale', 0.5), ev('minecraft:entity.ravager.roar', 1.1, 0.7)]),
 }
 
 
