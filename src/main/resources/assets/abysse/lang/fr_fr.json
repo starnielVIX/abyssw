@@ -47,5 +47,5 @@
   "commands.abysse.info.rules.on": "actives",
   "commands.abysse.info.rules.off": "pas ici (ou créatif/spectateur)",
   "abysse.camp.only": "L'Abysse ne te laisse pas t'installer ici : seul un camp peut servir de point de repos.",
-  "commands.abysse.trail.success": "Sur la route %s à %s m : suis-la vers le bas."
+  "commands.abysse.trail.success": "Sur la route %s à %s m (%s dans %s) : suis-la vers le bas."
 }

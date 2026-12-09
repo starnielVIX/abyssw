@@ -69,7 +69,7 @@ fr.abysse
 ├── client
 │   ├── AbyssClientEffects  mist near seams (fog = f(d) only), sky dark disc kept in segments, fog colour
 │   └── AbyssMistScreen     plain mist-coloured loading screen between consecutive segments
-├── command/AbysseCommands   /abysse locate|survey|map|bench|genstats|tp|info|seams|trail <1-3> (op level 2)
+├── command/AbysseCommands   /abysse locate|survey|map|bench|genstats|tp|info|seams|trail <1-8> [depth] (op level 2)
 ├── config/AbysseConfig      STARTUP config: centre mode/distance/fixed X,Z, hole radius
 ├── descent              rules of the descent (phase 3)
 │   ├── AbyssZone       where the rules apply: segments + overworld below sea level inside the shell
@@ -99,8 +99,15 @@ fr.abysse
     │   │                     400 rock + bedrock shell, caves, bedrock floor d ≥ 19998,
     │   │                     island/ocean continentalness,
     │   │                     classify(box) → ALL_VOID / ALL_ROCK / ALL_OUTSIDE / MIXED (exact)
-    │   ├── AbyssRoutes       3 spiral routes (shared Θ(d), 120° apart ⇒ never cross, never climb),
-    │   │                     per-layer style table, dead ends, gaps, camps every 400 m; Part at a block
+    │   ├── AbyssRoutes       route network facade: plan once per world, 16³ spatial index,
+    │   │                     at/near/mayTouch/inCamp, points/pointNear for /abysse trail
+    │   ├── RoutePlanner      walks the 15 chains (8 → 4 → 2 → 1) passage by passage: sectors,
+    │   │                     polar hull collisions, quarter-turn rule, fall-back ladders, camps, merges
+    │   ├── RoutePiece        abstract piece (polar bbox, world box, hull, part at a block); pieces:
+    │   │                     WalkPiece (ledge/stairs/walkway/tunnel/bridge), LadderPiece, RoomPiece
+    │   │                     (caves, camps), DiscPiece (caps, platforms), HollowStemPiece, MazePiece
+    │   ├── RoutePart         what a piece puts at a block (priority: ladders > openings > stems > air > floors)
+    │   ├── Frame             polar frame (centre, θ0) ↔ block coordinates
     │   ├── CaveGrid          cave density on an 8-block grid aligned on global d (trilinear ⇒ exact min per box)
     │   └── AbyssWaterfalls   10 closed waterfalls (alcove spring → falling column → basin)
     ├── AbyssWorld            per-world bundle (shape + waterfalls), seed = fromHashOf("abysse:abyss")
@@ -269,14 +276,34 @@ also shows the current ascent and turns red.
   Darkness pulses (the "blurred vision"). Descending while empty: a hit every second, 2 HP + 2 HP per
   8 m of overdraft (overdraft capped at the reserve size). Unit test: route-pace walkers never reach
   empty, a ladder (180 m/min) dies within a few hundred metres.
-- Routes: all share Θ(d) = ∫ m(d)/(g(d)·R(d)), m = 1 ± 0.35 spline (knots every 64 m), so they are a
-  3-start thread that never crosses and never climbs. Style per layer (grade from the route-length
-  table, width 5/3/2/3/3/3/2, low wall in layer 1, gaps of 0/1/2/2/1/1/2 blocks, dead ends ≤ 9 m in
-  layers 1–2, 12–40 m below), blended over 60 m at layer boundaries. Radial offset spline: negative =
-  corbelled ledge over the void, positive = tunnel in the rock. Trailhead at d = -24 (in the island);
-  end at d = 19,997. Camps every 400 m per route (staggered 133 m between routes, moved out of
-  overlap zones): 11 × 7 × 4 alcove, 2 lanterns, a workbench. Waterfalls keep 30 blocks from routes.
-  In vanilla rows the whole route band seals fluids (no aquifer leaks onto a path).
+- Routes (redesign of 2026-12-09, replaces the 3 spirals): a network of 15 chains planned once per
+  world in polar coordinates around the shaft (angle relative to a seeded θ0). 8 trailheads (d -24, in
+  the island) → 4 routes from the merge points J2 (d 1350) → 2 routes from J4 (d 7000) → J5 (d 12,390,
+  angle θ0: the future Ido Front) → 1 route from S6 (d 13,050, the future elevator foot) to d 19,997.
+  `/abysse trail <n>` = route n (1–8) from its trailhead, following its merges down.
+  Each chain owns an angular sector (2π/N) and never leaves it (6-block margin), so routes never cross;
+  the two feeders of a merge point meet in the middle of their parent's sector, both arrive 6 m above
+  it and share one ladder down. A chain = a sequence of passages from its layer's list, never the same
+  type twice in a row: L1 ledge/walkway/stairs/cave/ladder; L2 ledge/tunnel/stairs/ladder, below 1950
+  (inverted forest) tree bridges/ledge/ladder/stairs; L3 labyrinth/ledge/tunnel/ladder; L4 caps/hollow
+  stem/ledge/stairs (a rope ladder only when nothing else fits); L5 ledge/tunnel/stairs/ladder/walkway;
+  L6 ledge/tunnel/cave/stairs/ladder/walkway; L7 ledge/tunnel/cave/stairs/ladder. Walks bend every
+  30–60 blocks; at most a quarter turn around the shaft along the wall, then a radial passage (into the
+  rock / over the void) or a turn back. A turn back only happens at a ladder foot or with a ladder placed
+  where the walker stands, so nothing ever cuts an earlier floor. Grade from the route-length table
+  (slope ×0.7 in L1, ×0.85 below). If nothing fits: emergency tunnel, then a ladder at or near the
+  walker (both recorded; tests require 0 faults on 3 seeds).
+  Collisions: every piece has a polar hull (boxes of ≤ 4 blocks along walks); a new passage may only
+  touch the previous one at its first piece, the one before only within 3 blocks of the walker; camp
+  rooms are never touched (inset hull, no margin).
+  Labyrinths (L3): cells of 4 on a pitch of 5, 3–5 levels, DFS with straight runs ≤ 5 cells (20 blocks),
+  loops, a room, 1–2 ladder shafts per level, always solvable. Caps (L4): gaps 1.5–3 blocks, at most
+  1 block up, last cap tied to the wall; hollow stems: 5×5 shaft with a ladder and doors.
+  Camps every ~390 m of descent per chain (moved before overlap zones, never right after a vertical
+  passage): 10 × 7 alcove in the rock, 2 lanterns, a workbench; in L4 an optional rest cup in front.
+  Dressing (path blocks, fences, signs, roots, vines, huts, traces) comes in phase 5.
+  Waterfalls keep clear of every route piece. In vanilla rows fluids next to a route piece become rock
+  (no aquifer leaks onto a path).
 
 ## Progress
 | Phase | Status |
@@ -284,7 +311,7 @@ also shows the current ascent and turns red.
 | 0 Project, versions, CLAUDE.md | ✅ build OK, 9 unit tests, client and dedicated server start with the mod + GeckoLib |
 | 1 Hole, forced ocean, ring island | ✅ 3 seeds 6/6 checks (see Phase 1 measurements); memory: keep -2032, ≥ 8 GB heap; awaiting user check in game |
 | 2 Segments and transitions | ✅ seams identical (0 differences on 5 × 1.1 M blocks), entities and players pass both ways; awaiting user check in game |
-| 3 Routes, camps, deadly shaft, flight blocked, pressure | 🚧 done: flight blocked, deadly shaft, pressure, routes + camps (walk test OK on 2 seeds). Missing: climbing walls, roots, ruins, dangerous shortcuts; in-game check. Server (seed 42): seams 0 differences with routes; bench wall 128 ms/chunk, genstats +18 ms avg. Test jar: branch `builds` (releases are not allowed from cloud sessions) |
+| 3 Routes, camps, deadly shaft, flight blocked, pressure | 🚧 done: 1 km hole, flight blocked, deadly shaft, pressure, route network 8→4→2→1 with varied passages + camps (8 route tests OK on 3 seeds: 0 faults, every node and stretch standable, rules, lengths 0.8–1.3, camps). Missing: in-game check by the user. Server (seed 42): seams 0 differences with routes; bench wall 128 ms/chunk, genstats +18 ms avg. Test jar: branch `builds` (releases are not allowed from cloud sessions) |
 | 4 Curse and Narehate | — |
 | 5 Layers 1–4 | — |
 | 6 Layers 5–7, sea, Ido Front, elevator, city | — |

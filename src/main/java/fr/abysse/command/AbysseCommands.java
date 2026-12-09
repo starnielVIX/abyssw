@@ -374,7 +374,8 @@ public final class AbysseCommands {
         Vec3 position = new Vec3(point[0] + 0.5, segment.toY(point[1]), point[2] + 0.5);
         entity.teleport(new TeleportTransition(level, position, Vec3.ZERO, point[3], 20.0F, TeleportTransition.DO_NOTHING));
         int shown = point[1];
-        source.sendSuccess(() -> Component.translatable("commands.abysse.trail.success", route + 1, shown), true);
+        String where = point[0] + " " + (int) Math.floor(position.y) + " " + point[2];
+        source.sendSuccess(() -> Component.translatable("commands.abysse.trail.success", route + 1, shown, where, segment.path()), true);
         return 1;
     }
 

@@ -47,5 +47,5 @@
   "commands.abysse.info.rules.on": "in force",
   "commands.abysse.info.rules.off": "not here (or creative/spectator)",
   "abysse.camp.only": "The Abyss will not let you settle here: only a camp holds a resting place.",
-  "commands.abysse.trail.success": "On route %s at %s m: follow it down."
+  "commands.abysse.trail.success": "On route %s at %s m (%s in %s): follow it down."
 }
