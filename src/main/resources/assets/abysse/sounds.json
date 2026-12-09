@@ -570,5 +570,194 @@
       }
     ],
     "subtitle": "subtitles.abysse.entity.silkfang_matriarch.special"
+  },
+  "entity.corpse_weeper.ambient": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.ghast.ambient",
+        "type": "event",
+        "pitch": 1.6,
+        "volume": 0.35
+      },
+      {
+        "name": "minecraft:entity.ghast.ambient",
+        "type": "event",
+        "pitch": 1.8,
+        "volume": 0.3
+      }
+    ],
+    "subtitle": "subtitles.abysse.entity.corpse_weeper.ambient"
+  },
+  "entity.corpse_weeper.hurt": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.parrot.hurt",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 1.0
+      }
+    ],
+    "subtitle": "subtitles.abysse.entity.corpse_weeper.hurt"
+  },
+  "entity.corpse_weeper.death": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.ghast.death",
+        "type": "event",
+        "pitch": 1.8,
+        "volume": 0.6
+      }
+    ],
+    "subtitle": "subtitles.abysse.entity.corpse_weeper.death"
+  },
+  "entity.corpse_weeper.attack": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.phantom.bite",
+        "type": "event",
+        "pitch": 1.6,
+        "volume": 1.0
+      }
+    ],
+    "subtitle": "subtitles.abysse.entity.corpse_weeper.attack"
+  },
+  "entity.corpse_weeper.special": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.villager.ambient",
+        "type": "event",
+        "pitch": 0.85,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:entity.player.hurt",
+        "type": "event",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:entity.wandering_trader.ambient",
+        "type": "event",
+        "pitch": 0.9,
+        "volume": 1.0
+      }
+    ],
+    "subtitle": "subtitles.abysse.entity.corpse_weeper.special"
+  },
+  "entity.weeper_alpha.ambient": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.ghast.ambient",
+        "type": "event",
+        "pitch": 1.1,
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.abysse.entity.weeper_alpha.ambient"
+  },
+  "entity.weeper_alpha.hurt": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.ghast.hurt",
+        "type": "event",
+        "pitch": 1.3,
+        "volume": 1.0
+      }
+    ],
+    "subtitle": "subtitles.abysse.entity.weeper_alpha.hurt"
+  },
+  "entity.weeper_alpha.death": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.ghast.death",
+        "type": "event",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ],
+    "subtitle": "subtitles.abysse.entity.weeper_alpha.death"
+  },
+  "entity.weeper_alpha.attack": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.phantom.bite",
+        "type": "event",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ],
+    "subtitle": "subtitles.abysse.entity.weeper_alpha.attack"
+  },
+  "entity.weeper_alpha.special": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.ghast.scream",
+        "type": "event",
+        "pitch": 1.2,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:entity.ghast.scream",
+        "type": "event",
+        "pitch": 0.9,
+        "volume": 1.0
+      }
+    ],
+    "subtitle": "subtitles.abysse.entity.weeper_alpha.special"
+  },
+  "entity.inbyo.ambient": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.polar_bear.ambient",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 1.0
+      }
+    ],
+    "subtitle": "subtitles.abysse.entity.inbyo.ambient"
+  },
+  "entity.inbyo.hurt": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.polar_bear.hurt",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 1.0
+      }
+    ],
+    "subtitle": "subtitles.abysse.entity.inbyo.hurt"
+  },
+  "entity.inbyo.death": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.polar_bear.death",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 1.0
+      }
+    ],
+    "subtitle": "subtitles.abysse.entity.inbyo.death"
+  },
+  "entity.inbyo.attack": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.ravager.attack",
+        "type": "event",
+        "pitch": 1.2,
+        "volume": 1.0
+      }
+    ],
+    "subtitle": "subtitles.abysse.entity.inbyo.attack"
+  },
+  "entity.inbyo.special": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.ravager.roar",
+        "type": "event",
+        "pitch": 1.3,
+        "volume": 1.0
+      }
+    ],
+    "subtitle": "subtitles.abysse.entity.inbyo.special"
   }
 }

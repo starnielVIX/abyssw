@@ -1,0 +1,309 @@
+{
+ "format_version": "1.12.0",
+ "minecraft:geometry": [
+  {
+   "description": {
+    "identifier": "geometry.abysse.corpse_weeper",
+    "texture_width": 128,
+    "texture_height": 128,
+    "visible_bounds_width": 3,
+    "visible_bounds_height": 2,
+    "visible_bounds_offset": [
+     0,
+     0.3125,
+     0
+    ]
+   },
+   "bones": [
+    {
+     "name": "root",
+     "pivot": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "body",
+     "pivot": [
+      0,
+      7.0,
+      0
+     ],
+     "parent": "root",
+     "cubes": [
+      {
+       "origin": [
+        -3.0,
+        5.0,
+        -4.5
+       ],
+       "size": [
+        6.0,
+        5.0,
+        9.0
+       ],
+       "uv": [
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "neck",
+     "pivot": [
+      0,
+      9.0,
+      -4.0
+     ],
+     "parent": "body",
+     "cubes": [
+      {
+       "origin": [
+        -1.0,
+        5.0,
+        -8.0
+       ],
+       "size": [
+        2.0,
+        5.0,
+        4.0
+       ],
+       "uv": [
+        30,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "head",
+     "pivot": [
+      0,
+      7.0,
+      -8.0
+     ],
+     "parent": "neck",
+     "cubes": [
+      {
+       "origin": [
+        -2.0,
+        4.0,
+        -11.0
+       ],
+       "size": [
+        4.0,
+        5.0,
+        3.0
+       ],
+       "uv": [
+        0,
+        14
+       ]
+      },
+      {
+       "origin": [
+        -1.5,
+        2.5,
+        -11.5
+       ],
+       "size": [
+        1,
+        2.5,
+        0.5
+       ],
+       "uv": [
+        40,
+        14
+       ]
+      },
+      {
+       "origin": [
+        0.5,
+        2.5,
+        -11.5
+       ],
+       "size": [
+        1,
+        2.5,
+        0.5
+       ],
+       "uv": [
+        44,
+        14
+       ]
+      }
+     ]
+    },
+    {
+     "name": "wing_l",
+     "pivot": [
+      3.0,
+      9.5,
+      0
+     ],
+     "parent": "body",
+     "cubes": [
+      {
+       "origin": [
+        3.0,
+        9.0,
+        -3.5
+       ],
+       "size": [
+        11.0,
+        1,
+        8.0
+       ],
+       "uv": [
+        42,
+        0
+       ]
+      },
+      {
+       "origin": [
+        5.0,
+        8.0,
+        3.5
+       ],
+       "size": [
+        8.0,
+        1,
+        2.0
+       ],
+       "uv": [
+        48,
+        14
+       ]
+      }
+     ]
+    },
+    {
+     "name": "wing_r",
+     "pivot": [
+      -3.0,
+      9.5,
+      0
+     ],
+     "parent": "body",
+     "cubes": [
+      {
+       "origin": [
+        -14.0,
+        9.0,
+        -3.5
+       ],
+       "size": [
+        11.0,
+        1,
+        8.0
+       ],
+       "uv": [
+        80,
+        0
+       ]
+      },
+      {
+       "origin": [
+        -13.0,
+        8.0,
+        3.5
+       ],
+       "size": [
+        8.0,
+        1,
+        2.0
+       ],
+       "uv": [
+        68,
+        14
+       ]
+      }
+     ]
+    },
+    {
+     "name": "tail",
+     "pivot": [
+      0,
+      7.0,
+      4.5
+     ],
+     "parent": "body",
+     "cubes": [
+      {
+       "origin": [
+        -1.5,
+        6.5,
+        4.5
+       ],
+       "size": [
+        3.0,
+        1,
+        6.0
+       ],
+       "uv": [
+        14,
+        14
+       ]
+      }
+     ]
+    },
+    {
+     "name": "leg_l",
+     "pivot": [
+      1.5,
+      5.0,
+      1.0
+     ],
+     "parent": "body",
+     "cubes": [
+      {
+       "origin": [
+        1.0,
+        0,
+        0.5
+       ],
+       "size": [
+        1,
+        5.0,
+        1
+       ],
+       "uv": [
+        32,
+        14
+       ]
+      }
+     ]
+    },
+    {
+     "name": "leg_r",
+     "pivot": [
+      -1.5,
+      5.0,
+      1.0
+     ],
+     "parent": "body",
+     "cubes": [
+      {
+       "origin": [
+        -2.0,
+        0,
+        0.5
+       ],
+       "size": [
+        1,
+        5.0,
+        1
+       ],
+       "uv": [
+        36,
+        14
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

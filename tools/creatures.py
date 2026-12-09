@@ -94,7 +94,74 @@ def silkfang_matriarch():
                                 eye=(255, 90, 160)), crown=True)
 
 
-DESIGNS = {'hammerbeak': hammerbeak, 'silkfang': silkfang, 'silkfang_matriarch': silkfang_matriarch}
+def weeper(scale, palette, faces):
+    """The Corpse-Weeper body plan: a hunched pale bird, a long drooping neck, a mask of a face with dark
+    streaks running down from the eyes, ragged wings, long dangling legs. The alpha has three faces."""
+    s = scale
+
+    def v(x):
+        return round(x * s * 2) / 2
+
+    head_cubes = [box(-v(2), v(4), -v(11), v(4), v(5), v(3), paint='light', eyes=[(1, 1, 1, 1), (int(v(4)) - 2, 1, 1, 1)]),
+                  box(-v(1.5), v(2.5), -v(11.5), 1, v(2.5), 0.5, paint='accent'),
+                  box(v(1.5) - 1, v(2.5), -v(11.5), 1, v(2.5), 0.5, paint='accent')]
+    bones = [
+        Bone('root', [0, 0, 0]),
+        Bone('body', [0, v(7), 0], 'root', cubes=[centred(0, v(5), 0, v(6), v(5), v(9))]),
+        Bone('neck', [0, v(9), -v(4)], 'body', cubes=[box(-v(1), v(5), -v(8), v(2), v(5), v(4), paint='light')]),
+        Bone('head', [0, v(7), -v(8)], 'neck', cubes=head_cubes),
+        Bone('wing_l', [v(3), v(9.5), 0], 'body', cubes=[box(v(3), v(9), -v(3.5), v(11), 1, v(8), paint='plates'),
+                                                          box(v(5), v(8), v(3.5), v(8), 1, v(2), paint='accent')]),
+        Bone('wing_r', [-v(3), v(9.5), 0], 'body', cubes=[box(-v(14), v(9), -v(3.5), v(11), 1, v(8), paint='plates'),
+                                                           box(-v(13), v(8), v(3.5), v(8), 1, v(2), paint='accent')]),
+        Bone('tail', [0, v(7), v(4.5)], 'body', cubes=[box(-v(1.5), v(6.5), v(4.5), v(3), 1, v(6), paint='shade')]),
+        Bone('leg_l', [v(1.5), v(5), v(1)], 'body', cubes=[box(v(1), 0, v(0.5), 1, v(5), 1, paint='shade')]),
+        Bone('leg_r', [-v(1.5), v(5), v(1)], 'body', cubes=[box(-v(1) - 1, 0, v(0.5), 1, v(5), 1, paint='shade')]),
+    ]
+    if faces > 1:
+        for side, name in ((1, 'head_l'), (-1, 'head_r')):
+            x0 = v(2.5) if side > 0 else -v(2.5) - v(3)
+            bones.append(Bone(name, [v(1.5) * side, v(7), -v(8)], 'neck', rotation=[0, -25 * side, 0], cubes=[
+                box(x0, v(3.5), -v(10.5), v(3), v(4), v(2.5), paint='light', eyes=[(0, 1, 1, 1), (int(v(3)) - 1, 1, 1, 1)]),
+                box(x0 + 0.5, v(2), -v(11), 1, v(2), 0.5, paint='accent')]))
+        bones.append(Bone('crest', [0, v(10), -v(9)], 'head', cubes=[
+            box(-v(2) + i * v(1.3), v(9), -v(10), 1, v(2.5) + (1 if i in (1, 2) else 0), 1, paint='shade') for i in range(4)]))
+    return dict(palette=palette, bones=bones)
+
+
+def corpse_weeper():
+    return weeper(1.0, dict(base=(176, 170, 160), shade=(110, 104, 98), light=(232, 226, 214), accent=(40, 34, 40), eye=(20, 16, 20)), 1)
+
+
+def weeper_alpha():
+    return weeper(1.8, dict(base=(150, 142, 136), shade=(86, 78, 76), light=(226, 218, 204), accent=(70, 20, 30), eye=(140, 20, 30)), 3)
+
+
+def inbyo():
+    """A heavy ape: broad hunched shoulders, knuckle-walking arms longer than its legs, a small head under a
+    bony crest, two tusks, moss on the back."""
+    return dict(
+        palette=dict(base=(96, 84, 72), shade=(66, 58, 50), light=(132, 118, 100), accent=(88, 124, 64), eye=(240, 200, 80)),
+        bones=[
+            Bone('root', [0, 0, 0]),
+            Bone('leg_l', [3, 9, 2], 'root', cubes=[centred(3, 0, 2, 4, 9, 4)]),
+            Bone('leg_r', [-3, 9, 2], 'root', cubes=[centred(-3, 0, 2, 4, 9, 4)]),
+            Bone('body', [0, 9, 2], 'root', rotation=[20, 0, 0], cubes=[
+                centred(0, 9, 1, 12, 13, 9),
+                centred(0, 18, 4.5, 11, 3, 3, paint='spots'),
+                centred(0, 14, 5, 9, 5, 2, paint='spots')]),
+            Bone('head', [0, 22, -1], 'body', cubes=[
+                centred(0, 21, -4, 6, 6, 5, eyes=[(1, 2, 1, 1), (4, 2, 1, 1)]),
+                centred(0, 27, -3, 2, 2, 6, paint='light'),
+                box(-2.5, 20, -7, 1, 3, 1, paint='light'),
+                box(1.5, 20, -7, 1, 3, 1, paint='light')]),
+            Bone('arm_l', [7.5, 20, 0], 'body', cubes=[centred(8, 0, -1, 4, 20, 4), centred(8, -1, -1.5, 5, 2, 5, paint='shade')]),
+            Bone('arm_r', [-7.5, 20, 0], 'body', cubes=[centred(-8, 0, -1, 4, 20, 4), centred(-8, -1, -1.5, 5, 2, 5, paint='shade')]),
+        ])
+
+
+DESIGNS = {'hammerbeak': hammerbeak, 'silkfang': silkfang, 'silkfang_matriarch': silkfang_matriarch,
+           'corpse_weeper': corpse_weeper, 'weeper_alpha': weeper_alpha, 'inbyo': inbyo}
 
 
 # ---------------------------------------------------------------------------------- animations
@@ -162,10 +229,77 @@ def spinner_animations(bones, slow):
     return idle, move, attack, special, (3.0 * k, 0.6 * k, t, u)
 
 
+def alpha_animations(names):
+    """The alpha flies like a weeper; on the ground (idle) she folds her wings and weeps, heads bowed."""
+    _, move, attack, special, _ = flyer_animations(names)
+    idle = {
+        'wing_l': {'rotation': [0, -55, -30]},
+        'wing_r': {'rotation': [0, 55, 30]},
+        'neck': {'rotation': nh.keys([(30, 0, 0), (36, 0, 0)], 2.0)},
+        'head': {'rotation': nh.keys([(15, 0, 0), (20, 0, 4), (15, 0, 0), (20, 0, -4)], 2.0)},
+        'tail': {'rotation': [20, 0, 0]},
+    }
+    for side, name in ((1, 'head_l'), (-1, 'head_r')):
+        idle[name] = {'rotation': nh.keys([(10, -25 * side, 0), (18, -25 * side, 0)], 2.0)}
+        move[name] = {'rotation': [0, -25 * side, 0]}
+    # Attack while resting: a sob that shakes the whole body; special: the chorus, all three heads up.
+    special = dict(special)
+    special['neck'] = {'rotation': {'0': [0, 0, 0], '0.3': [-40, 0, 0], '1.2': [-40, 0, 0], '1.6': [0, 0, 0]}}
+    for side, name in ((1, 'head_l'), (-1, 'head_r')):
+        special[name] = {'rotation': {'0': [0, -25 * side, 0], '0.3': [-30, -45 * side, 0], '1.2': [-30, -45 * side, 0], '1.6': [0, -25 * side, 0]}}
+    special.pop('body', None)
+    special.pop('wing_l', None)
+    special.pop('wing_r', None)
+    special['wing_l'] = {'rotation': {'0': [0, 0, 0], '0.3': [0, 0, -50], '1.2': [0, 0, -50], '1.6': [0, 0, 0]}}
+    special['wing_r'] = {'rotation': {'0': [0, 0, 0], '0.3': [0, 0, 50], '1.2': [0, 0, 50], '1.6': [0, 0, 0]}}
+    return idle, move, attack, special, (2.0, 0.5, 0.5, 1.6)
+
+
+def ape_animations(names):
+    idle = {
+        'body': {'rotation': nh.keys([(20, 0, 0), (22, 0, 0)], 3.0)},
+        'head': {'rotation': nh.keys([(0, 0, 0), (0, 15, 0), (0, 0, 0), (0, -15, 0)], 4.0)},
+        'arm_l': {'rotation': nh.keys([(-20, 0, 0), (-22, 0, -2)], 3.0)},
+        'arm_r': {'rotation': nh.keys([(-20, 0, 0), (-22, 0, 2)], 3.0)},
+    }
+    move = {
+        'body': {'rotation': nh.keys([(22, 0, 3), (22, 0, -3)], 0.9)},
+        'arm_l': {'rotation': nh.keys([(-45, 0, 0), (5, 0, 0)], 0.9)},
+        'arm_r': {'rotation': nh.keys([(5, 0, 0), (-45, 0, 0)], 0.9)},
+        'leg_l': {'rotation': nh.keys([(25, 0, 0), (-25, 0, 0)], 0.9)},
+        'leg_r': {'rotation': nh.keys([(-25, 0, 0), (25, 0, 0)], 0.9)},
+    }
+    attack = {
+        'body': {'rotation': {'0': [20, 0, 0], '0.25': [-10, 0, 0], '0.45': [40, 0, 0], '0.7': [20, 0, 0]}},
+        'arm_l': {'rotation': {'0': [-20, 0, 0], '0.25': [-170, 0, -10], '0.45': [-40, 0, 0], '0.7': [-20, 0, 0]}},
+        'arm_r': {'rotation': {'0': [-20, 0, 0], '0.25': [-170, 0, 10], '0.45': [-40, 0, 0], '0.7': [-20, 0, 0]}},
+    }
+    beat_l, beat_r = {}, {}
+    for i in range(6):
+        t = 0.15 + i * 0.15
+        beat_l[f'{t:.3g}'] = [-95, 0, 25] if i % 2 == 0 else [-60, 0, 5]
+        beat_r[f'{t:.3g}'] = [-60, 0, -5] if i % 2 == 0 else [-95, 0, -25]
+    beat_l['0'] = [-20, 0, 0]
+    beat_r['0'] = [-20, 0, 0]
+    beat_l['1.2'] = [-20, 0, 0]
+    beat_r['1.2'] = [-20, 0, 0]
+    special = {
+        'body': {'rotation': {'0': [20, 0, 0], '0.15': [-15, 0, 0], '1.05': [-15, 0, 0], '1.2': [20, 0, 0]}},
+        'head': {'rotation': {'0': [0, 0, 0], '0.15': [-25, 0, 0], '1.05': [-25, 0, 0], '1.2': [0, 0, 0]}},
+        'arm_l': {'rotation': beat_l},
+        'arm_r': {'rotation': beat_r},
+    }
+    return idle, move, attack, special, (4.0, 0.9, 0.7, 1.2)
+
+
 def animations(name, bones):
     names = {b.name for b in bones}
-    if name == 'hammerbeak':
+    if name in ('hammerbeak', 'corpse_weeper'):
         idle, move, attack, special, lengths = flyer_animations(names)
+    elif name == 'weeper_alpha':
+        idle, move, attack, special, lengths = alpha_animations(names)
+    elif name == 'inbyo':
+        idle, move, attack, special, lengths = ape_animations(names)
     else:
         idle, move, attack, special, lengths = spinner_animations(bones, 1.6 if name == 'silkfang_matriarch' else 1.0)
     li, lm, la, ls = lengths
@@ -205,6 +339,26 @@ SOUNDS = {
         death=[ev('minecraft:entity.spider.death', 0.45), ev('minecraft:entity.ravager.death', 1.4, 0.6)],
         attack=[ev('minecraft:entity.ravager.attack', 1.3)],
         special=[ev('minecraft:entity.llama.spit', 0.4), ev('minecraft:entity.warden.roar', 1.7, 0.6)]),
+    'corpse_weeper': dict(
+        ambient=[ev('minecraft:entity.ghast.ambient', 1.6, 0.35), ev('minecraft:entity.ghast.ambient', 1.8, 0.3)],
+        hurt=[ev('minecraft:entity.parrot.hurt', 0.7)],
+        death=[ev('minecraft:entity.ghast.death', 1.8, 0.6)],
+        attack=[ev('minecraft:entity.phantom.bite', 1.6)],
+        # A human voice: the call it throws to lure.
+        special=[ev('minecraft:entity.villager.ambient', 0.85), ev('minecraft:entity.player.hurt', 1.0),
+                 ev('minecraft:entity.wandering_trader.ambient', 0.9)]),
+    'weeper_alpha': dict(
+        ambient=[ev('minecraft:entity.ghast.ambient', 1.1, 0.8)],
+        hurt=[ev('minecraft:entity.ghast.hurt', 1.3)],
+        death=[ev('minecraft:entity.ghast.death', 1.0)],
+        attack=[ev('minecraft:entity.phantom.bite', 1.0)],
+        special=[ev('minecraft:entity.ghast.scream', 1.2), ev('minecraft:entity.ghast.scream', 0.9)]),
+    'inbyo': dict(
+        ambient=[ev('minecraft:entity.polar_bear.ambient', 0.7)],
+        hurt=[ev('minecraft:entity.polar_bear.hurt', 0.8)],
+        death=[ev('minecraft:entity.polar_bear.death', 0.7)],
+        attack=[ev('minecraft:entity.ravager.attack', 1.2)],
+        special=[ev('minecraft:entity.ravager.roar', 1.3)]),
 }
 
 

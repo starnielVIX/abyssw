@@ -503,8 +503,8 @@ also shows the current ascent and turns red.
   sounds.json: vanilla sound events at another pitch). No vanilla monster spawns in the Abyss (the abyss
   biome has none); `CreatureSpawner` spawns ours: every 4 s per player in the zone, one chance in two, a
   weighted pick among the spawns of the depth, at 16–40 blocks (8 up or down) on a floor, against a wall,
-  in open air or in water; cap 2 + (layer + 1) / 2 creatures within 48 blocks; never in a camp, the living
-  city or within sight range of nothing (closed caves are allowed: they are part of the world). Peaceful:
+  in open air or in water; cap 2 + (layer + 1) / 2 creatures within 48 blocks; never in a camp or the living
+  city (closed caves are allowed: they are part of the world). Peaceful:
   no hostile creature. They despawn like monsters.
   Bosses are not tied to a fixed lair: each layer has a depth band; every 5 s a player on the ground there,
   outside a camp, has one chance in six to be found by the boss (none if one of that layer is within 96

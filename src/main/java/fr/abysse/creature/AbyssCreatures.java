@@ -36,12 +36,24 @@ public final class AbyssCreatures {
     public static final DeferredHolder<EntityType<?>, EntityType<SilkfangMatriarch>> SILKFANG_MATRIARCH =
             creature("silkfang_matriarch", SilkfangMatriarch::new, 2.6F, 1.6F, 1.4F, SilkfangMatriarch::attributes);
 
+    // ---------------------------------------------------------------- layer 2
+    public static final DeferredHolder<EntityType<?>, EntityType<CorpseWeeper>> CORPSE_WEEPER =
+            creature("corpse_weeper", CorpseWeeper::new, 0.8F, 0.8F, 0.4F, CorpseWeeper::attributes);
+    public static final DeferredHolder<EntityType<?>, EntityType<Inbyo>> INBYO =
+            creature("inbyo", Inbyo::new, 1.4F, 1.9F, 0.9F, Inbyo::attributes);
+    public static final DeferredHolder<EntityType<?>, EntityType<WeeperAlpha>> WEEPER_ALPHA =
+            creature("weeper_alpha", WeeperAlpha::new, 1.6F, 1.4F, 1.0F, WeeperAlpha::attributes);
+
     static {
         // Layer 1: hammerbeaks nest on the cliffs from the rim down, silkfangs lurk lower on the ledges.
         CreatureSpawner.add(new CreatureSpawner.Spawn(HAMMERBEAK, 0, 1350, 10, CreatureSpawner.Placement.WALL, 1, 1, 1, 2));
         CreatureSpawner.add(new CreatureSpawner.Spawn(SILKFANG, 200, 1400, 4, CreatureSpawner.Placement.GROUND, 2, 1, 1, 1));
         CreatureSpawner.add(new CreatureSpawner.Spawn(SILKFANG, 200, 1400, 6, CreatureSpawner.Placement.WALL, 1, 1, 1, 1));
         BossEncounters.lair(new BossEncounters.Lair(1, SILKFANG_MATRIARCH, 800, 1300, CreatureSpawner.Placement.GROUND, 3, 2));
+        // Layer 2: weepers roost in flocks among the trees, the inbyo keeps its patch of ground.
+        CreatureSpawner.add(new CreatureSpawner.Spawn(CORPSE_WEEPER, 1350, 2600, 10, CreatureSpawner.Placement.AIR, 1, 1, 2, 3));
+        CreatureSpawner.add(new CreatureSpawner.Spawn(INBYO, 1350, 2450, 6, CreatureSpawner.Placement.GROUND, 2, 2, 1, 1));
+        BossEncounters.lair(new BossEncounters.Lair(2, WEEPER_ALPHA, 1700, 2500, CreatureSpawner.Placement.AIR, 2, 2));
     }
 
     private AbyssCreatures() {
@@ -67,6 +79,7 @@ public final class AbyssCreatures {
         CreatureSounds.register(modEventBus);
         BossEncounters.register(modEventBus);
         CreatureSpawner.register();
+        Voices.register();
         modEventBus.addListener(EntityAttributeCreationEvent.class, event -> {
             for (Kind<?> kind : ALL) {
                 event.put(kind.holder().get(), kind.attributes().get().build());
