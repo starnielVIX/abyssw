@@ -540,13 +540,114 @@ def turbinid_dragon():
         ] + legs)
 
 
+def still_watcher():
+    """A tall gaunt shape of ash-grey bone: long stilt legs, a narrow ribbed chest, arms hanging below the
+    knees, a smooth pale mask for a face with two thin dark slits."""
+    return dict(
+        palette=dict(base=(112, 108, 106), shade=(70, 66, 66), light=(236, 232, 222), accent=(150, 140, 136), eye=(16, 10, 14)),
+        bones=[
+            Bone('root', [0, 0, 0]),
+            Bone('leg_l', [2, 19, 0], 'root', cubes=[centred(2, 0, 0, 2, 19, 2)]),
+            Bone('leg_r', [-2, 19, 0], 'root', cubes=[centred(-2, 0, 0, 2, 19, 2)]),
+            Bone('body', [0, 19, 0], 'root', cubes=[centred(0, 19, 0, 7, 15, 4, paint='bands'),
+                                                   centred(0, 26, 0, 5, 2, 5, paint='shade')]),
+            Bone('head', [0, 34, 0], 'body', cubes=[centred(0, 34, 0, 2, 2, 2, paint='shade'),
+                                                   centred(0, 36, -0.5, 6, 7, 5, paint='light', eyes=[(1, 3, 1, 2), (4, 3, 1, 2)])]),
+            Bone('arm_l', [4.5, 33, 0], 'body', cubes=[box(4, 11, -1, 2, 22, 2), box(4, 8, -1.5, 2, 3, 1, paint='light'),
+                                                      box(4.8, 8, 0, 1, 3, 1, paint='light')]),
+            Bone('arm_r', [-4.5, 33, 0], 'body', cubes=[box(-6, 11, -1, 2, 22, 2), box(-6, 8, -1.5, 2, 3, 1, paint='light'),
+                                                       box(-5.8, 8, 0, 1, 3, 1, paint='light')]),
+        ])
+
+
+def hollow_hound():
+    """A lean eyeless hound: grey hide stretched over showing ribs, long thin legs, a narrow head with no eyes
+    at all, a wet red mouth and two great cupped ears turned forward; a whip tail."""
+    legs = []
+    for name, x, z in (('leg_fl', 2.5, -5), ('leg_fr', -2.5, -5), ('leg_bl', 2.5, 5), ('leg_br', -2.5, 5)):
+        legs.append(Bone(name, [x, 9, z], 'root', cubes=[centred(x, 0, z, 2, 9, 2, paint='shade')]))
+    return dict(
+        palette=dict(base=(122, 118, 114), shade=(80, 74, 72), light=(204, 194, 180), accent=(150, 50, 52), eye=(150, 50, 52)),
+        bones=[
+            Bone('root', [0, 0, 0]),
+            Bone('body', [0, 11, 0], 'root', cubes=[box(-3, 8, -7, 6, 6, 14, paint='bands'), box(-2.5, 7.5, -5, 5, 1, 6, paint='light')]),
+            Bone('head', [0, 13, -7], 'body', cubes=[box(-2, 10, -13, 4, 4, 6), box(-1.5, 9, -12.5, 3, 1, 5, paint='accent')]),
+            Bone('ear_l', [1.5, 14, -9], 'head', rotation=[0, 0, -20], cubes=[box(1.5, 14, -10, 1, 5, 4, paint='light')]),
+            Bone('ear_r', [-1.5, 14, -9], 'head', rotation=[0, 0, 20], cubes=[box(-2.5, 14, -10, 1, 5, 4, paint='light')]),
+            Bone('tail', [0, 13, 7], 'body', rotation=[-30, 0, 0], cubes=[box(-0.5, 12.5, 7, 1, 1, 9, paint='shade')]),
+        ] + legs)
+
+
+def mirage_weaver():
+    """A veiled figure of dusk violet that ends above the ground in tatters: a hood with a pale blank face,
+    six thin arms along its sides, each trailing a long pale thread."""
+    arms = []
+    for k, (y, sx) in enumerate(((26, 1), (26, -1), (22, 1), (22, -1), (18, 1), (18, -1))):
+        x0 = 4 if sx > 0 else -5
+        name = f'arm{k + 1}'
+        arms.append(Bone(name, [4 * sx, y, 0], 'body', rotation=[0, 0, -25 * sx - 8 * (k // 2) * sx],
+                         cubes=[box(x0 + (0 if sx > 0 else 0), y - 9, -0.5, 1, 9, 1, paint='shade'),
+                                box(x0 + 0.25, y - 21, -0.25, 0.5, 12, 0.5, paint='light')]))
+    return dict(
+        palette=dict(base=(62, 56, 84), shade=(38, 34, 54), light=(234, 230, 242), accent=(172, 152, 212), eye=(250, 250, 255)),
+        bones=[
+            Bone('root', [0, 0, 0]),
+            Bone('body', [0, 20, 0], 'root', cubes=[
+                centred(0, 20, 0, 7, 9, 5), centred(0, 13, 0, 8, 7, 6), centred(0, 6, 0, 9, 7, 7, paint='shade'),
+                centred(-2.5, 3, 1, 2, 3, 2, paint='shade'), centred(2, 4, -2, 2, 2, 2, paint='shade')]),
+            Bone('head', [0, 29, 0], 'body', cubes=[centred(0, 29, 0, 6, 6, 6, paint='shade'),
+                                                   box(-2, 30, -3.2, 4, 4, 1, paint='light', eyes=[(1, 1, 1, 1), (2, 1, 1, 1)]),
+                                                   centred(0, 35, 1, 4, 2, 4, paint='accent')]),
+        ] + arms)
+
+
+def abyss_node():
+    """A pillar of black flesh rooted in the floor, veined in violet, crowned with a cluster of crystal and a
+    glowing slit."""
+    return dict(
+        palette=dict(base=(34, 24, 38), shade=(20, 14, 24), light=(206, 168, 255), accent=(132, 70, 192), eye=(240, 220, 255)),
+        bones=[
+            Bone('root', [0, 0, 0]),
+            Bone('base', [0, 0, 0], 'root', cubes=[centred(0, 0, 0, 14, 4, 14, paint='cracks'), centred(0, 4, 0, 10, 14, 10, paint='cracks',
+                                                                                               eyes=[(4, 4, 2, 6)])]),
+            Bone('crown', [0, 18, 0], 'base', cubes=[centred(0, 18, 0, 8, 10, 8, paint='accent'), centred(-2, 26, 1, 3, 9, 3, paint='light'),
+                                                    centred(2.5, 26, -1, 3, 12, 3, paint='light'), centred(0, 28, 2.5, 2, 7, 2, paint='accent')]),
+        ])
+
+
+def abyss_heart():
+    """A vast floating heart of black flesh veined with violet crystal, one great pale eye in its front, held in
+    a cage of six bone ribs, crystals bursting through its top, four tendrils trailing beneath."""
+    ribs = []
+    for k in range(6):
+        a = k * math.pi / 3 + math.pi / 6
+        x, z = round(math.cos(a) * 13, 2), round(math.sin(a) * 13, 2)
+        ribs.append(Bone(f'rib{k + 1}', [x, 26, z], 'core', rotation=[round(-math.sin(a) * 12, 1), 0, round(math.cos(a) * 12, 1)],
+                         cubes=[centred(x, 12, z, 2, 28, 2, paint='light')]))
+    tendrils = []
+    for k, (x, z) in enumerate(((5, 4), (-5, 4), (5, -4), (-5, -4))):
+        tendrils.append(Bone(f'tendril{k + 1}', [x, 12, z], 'core', cubes=[centred(x, 4, z, 3, 8, 3, paint='shade')]))
+        tendrils.append(Bone(f'tendril{k + 1}b', [x, 4, z], f'tendril{k + 1}', cubes=[centred(x, -6, z, 2, 10, 2, paint='shade')]))
+    return dict(
+        texture=256,
+        palette=dict(base=(40, 26, 44), shade=(24, 16, 28), light=(226, 216, 200), accent=(150, 80, 214), eye=(236, 228, 255)),
+        bones=[
+            Bone('root', [0, 0, 0]),
+            Bone('core', [0, 26, 0], 'root', cubes=[
+                centred(0, 14, 0, 20, 24, 18, paint='cracks', eyes=[(7, 8, 6, 5)]),
+                centred(-6, 30, 0, 10, 10, 12, paint='cracks'), centred(6, 31, 1, 9, 9, 11, paint='cracks'),
+                centred(-3, 39, 0, 4, 8, 4, paint='accent'), centred(3, 39, 2, 3, 11, 3, paint='light'), centred(1, 40, -3, 3, 7, 3, paint='accent')]),
+        ] + ribs + tendrils)
+
+
 DESIGNS = {'hammerbeak': hammerbeak, 'silkfang': silkfang, 'silkfang_matriarch': silkfang_matriarch,
            'corpse_weeper': corpse_weeper, 'weeper_alpha': weeper_alpha, 'inbyo': inbyo,
            'madokajack': madokajack, 'neritantan': neritantan, 'amakagame': amakagame, 'crimson_splitjaw': crimson_splitjaw,
            'shroombear': shroombear, 'amaranthine_deceptor': amaranthine_deceptor, 'kazura_squid': kazura_squid,
            'orb_piercer': orb_piercer, 'gravefin': gravefin, 'glimmerbell': glimmerbell,
            'tidebound_sentinel': tidebound_sentinel, 'stray_narehate': stray_narehate, 'prismscale': prismscale,
-           'turbinid_dragon': turbinid_dragon}
+           'turbinid_dragon': turbinid_dragon, 'still_watcher': still_watcher, 'hollow_hound': hollow_hound,
+           'mirage_weaver': mirage_weaver, 'abyss_node': abyss_node, 'abyss_heart': abyss_heart}
 
 
 # ---------------------------------------------------------------------------------- animations
@@ -1034,6 +1135,97 @@ def dragon_animations(names):
     return idle, move, attack, special, (4.0, 1.2, 0.6, 3.2), {'charge': {'animation_length': 2.4, 'bones': charge}}
 
 
+def watcher_animations(names):
+    """Idle: nothing moves but a slow tilt of the mask; move: long fast strides, arms trailing; attack: both arms
+    lash forward; special: the mask turns aside."""
+    idle = {'head': {'rotation': nh.keys([(0, 0, 0), (0, 0, 6)], 6.0)}}
+    move = {'leg_l': {'rotation': nh.keys([(35, 0, 0), (-35, 0, 0)], 0.7)},
+            'leg_r': {'rotation': nh.keys([(-35, 0, 0), (35, 0, 0)], 0.7)},
+            'arm_l': {'rotation': nh.keys([(25, 0, 0), (35, 0, 0)], 0.7)},
+            'arm_r': {'rotation': nh.keys([(35, 0, 0), (25, 0, 0)], 0.7)},
+            'body': {'rotation': nh.keys([(12, 0, 0), (14, 0, 0)], 0.35)}}
+    attack = {'arm_l': {'rotation': {'0': [0, 0, 0], '0.15': [-140, 0, 15], '0.35': [-40, 0, 0], '0.5': [0, 0, 0]}},
+              'arm_r': {'rotation': {'0': [0, 0, 0], '0.15': [-140, 0, -15], '0.35': [-40, 0, 0], '0.5': [0, 0, 0]}}}
+    special = {'head': {'rotation': {'0': [0, 0, 0], '0.3': [0, 50, 20], '0.9': [0, 50, 20], '1.2': [0, 0, 0]}}}
+    return idle, move, attack, special, (6.0, 0.7, 0.5, 1.2)
+
+
+def hound_animations(names):
+    """Idle: the ears turn this way and that, the head sniffs; move: a loping gallop; attack: a lunge and snap;
+    special: the head jerks up, ears forward (it heard something)."""
+    idle = {'ear_l': {'rotation': nh.keys([(0, 0, -20), (0, 20, -10), (0, 0, -20), (0, -10, -25)], 2.4)},
+            'ear_r': {'rotation': nh.keys([(0, 0, 20), (0, 10, 25), (0, 0, 20), (0, -20, 10)], 2.4)},
+            'head': {'rotation': nh.keys([(0, 0, 0), (8, 0, 0), (0, 0, 0), (-5, 0, 0)], 2.4)},
+            'tail': {'rotation': nh.keys([(-30, 0, 0), (-30, 15, 0), (-30, 0, 0), (-30, -15, 0)], 2.4)}}
+    move = {'leg_fl': {'rotation': nh.keys([(40, 0, 0), (-40, 0, 0)], 0.5)},
+            'leg_fr': {'rotation': nh.keys([(30, 0, 0), (-45, 0, 0)], 0.5)},
+            'leg_bl': {'rotation': nh.keys([(-40, 0, 0), (40, 0, 0)], 0.5)},
+            'leg_br': {'rotation': nh.keys([(-45, 0, 0), (30, 0, 0)], 0.5)},
+            'body': {'rotation': nh.keys([(4, 0, 0), (-4, 0, 0)], 0.5)},
+            'ear_l': {'rotation': nh.keys([(-40, 0, -20), (-30, 0, -20)], 0.5)},
+            'ear_r': {'rotation': nh.keys([(-40, 0, 20), (-30, 0, 20)], 0.5)}}
+    attack = {'head': {'rotation': {'0': [0, 0, 0], '0.1': [-25, 0, 0], '0.25': [20, 0, 0], '0.4': [0, 0, 0]},
+                       'position': {'0': [0, 0, 0], '0.15': [0, 0, -2], '0.4': [0, 0, 0]}}}
+    special = {'head': {'rotation': {'0': [0, 0, 0], '0.15': [-30, 0, 0], '0.8': [-30, 0, 0], '1.0': [0, 0, 0]}},
+               'ear_l': {'rotation': {'0': [0, 0, -20], '0.15': [-30, 0, 0], '0.8': [-30, 0, 0], '1.0': [0, 0, -20]}},
+               'ear_r': {'rotation': {'0': [0, 0, 20], '0.15': [-30, 0, 0], '0.8': [-30, 0, 0], '1.0': [0, 0, 20]}}}
+    return idle, move, attack, special, (2.4, 0.5, 0.4, 1.0)
+
+
+def weaver_animations(names):
+    """It drifts, bobbing; the six arms sway like weed in water; attack: the upper arms thrust; special: all six
+    spread wide (weaving copies, drawing the darkness)."""
+    arms = sorted(n for n in names if n.startswith('arm'))
+    idle = {'body': {'position': nh.keys([(0, 0, 0), (0, 1.2, 0)], 3.0)}}
+    for k, arm in enumerate(arms):
+        s = 1 if k % 2 == 0 else -1
+        idle[arm] = {'rotation': nh.keys([(10, 0, 0), (-10, 0, 6 * s)], 2.0 + 0.3 * k)}
+    move = {'body': {'rotation': nh.keys([(15, 0, 0), (18, 0, 0)], 1.5), 'position': nh.keys([(0, 0, 0), (0, 1.0, 0)], 1.5)}}
+    for k, arm in enumerate(arms):
+        move[arm] = {'rotation': nh.keys([(30, 0, 0), (40, 0, 0)], 1.5)}
+    attack = {}
+    for arm in arms[:2]:
+        attack[arm] = {'rotation': {'0': [0, 0, 0], '0.15': [-110, 0, 0], '0.35': [-60, 0, 0], '0.5': [0, 0, 0]}}
+    special = {'head': {'rotation': {'0': [0, 0, 0], '0.3': [-20, 0, 0], '1.2': [-20, 0, 0], '1.5': [0, 0, 0]}}}
+    for k, arm in enumerate(arms):
+        s = 1 if k % 2 == 0 else -1
+        special[arm] = {'rotation': {'0': [0, 0, 0], '0.3': [0, 0, -60 * s], '1.2': [0, 0, -60 * s], '1.5': [0, 0, 0]}}
+    return idle, move, attack, special, (3.0, 1.5, 0.5, 1.5)
+
+
+def node_animations(names):
+    """The crown glows and swells slowly; attack: it recoils as it looses a shard; special: a deep pulse."""
+    idle = {'crown': {'scale': nh.keys([(1, 1, 1), (1.06, 1.04, 1.06)], 2.0)}}
+    move = idle
+    attack = {'crown': {'rotation': {'0': [0, 0, 0], '0.1': [-12, 0, 0], '0.4': [0, 0, 0]}}}
+    special = {'crown': {'scale': {'0': [1, 1, 1], '0.3': [1.2, 1.15, 1.2], '0.8': [1, 1, 1]}}}
+    return idle, move, attack, special, (2.0, 2.0, 0.4, 0.8)
+
+
+def heart_animations(names):
+    """The Heart beats (the core swells twice), the ribs breathe, the tendrils trail; attack: the ribs open to
+    loose shards; special: one great beat, ribs flung wide; beam: it draws in for 1.5 s, then holds its eye on
+    the prey for 3 s."""
+    ribs = sorted(n for n in names if n.startswith('rib'))
+    tendrils = sorted(n for n in names if n.startswith('tendril'))
+    beat = {'0': [1, 1, 1], '0.15': [1.07, 1.07, 1.07], '0.3': [1, 1, 1], '0.45': [1.05, 1.05, 1.05], '0.6': [1, 1, 1], '1.6': [1, 1, 1]}
+    idle = {'core': {'scale': beat, 'position': nh.keys([(0, 0, 0), (0, 1.5, 0)], 3.2)}}
+    for k, t in enumerate(tendrils):
+        idle[t] = {'rotation': nh.keys([(12, 0, 6), (-12, 0, -6)], 2.4 + 0.2 * k)}
+    move = {'core': {'scale': beat}}
+    for k, t in enumerate(tendrils):
+        move[t] = {'rotation': nh.keys([(30, 0, 8), (20, 0, -8)], 1.2 + 0.1 * k)}
+    attack = {}
+    for k, r in enumerate(ribs):
+        attack[r] = {'scale': {'0': [1, 1, 1], '0.15': [1.3, 1.0, 1.3], '0.5': [1, 1, 1]}}
+    special = {'core': {'scale': {'0': [1, 1, 1], '0.3': [1.18, 1.18, 1.18], '0.7': [0.95, 0.95, 0.95], '1.2': [1, 1, 1]}}}
+    for r in ribs:
+        special[r] = {'scale': {'0': [1, 1, 1], '0.3': [1.5, 1.05, 1.5], '1.0': [1, 1, 1]}}
+    beam = {'core': {'scale': {'0': [1, 1, 1], '1.5': [0.88, 0.88, 0.88], '1.7': [1.12, 1.12, 1.12], '4.3': [1.12, 1.12, 1.12], '4.6': [1, 1, 1]},
+                     'rotation': {'0': [0, 0, 0], '1.5': [10, 0, 0], '4.3': [10, 0, 0], '4.6': [0, 0, 0]}}}
+    return idle, move, attack, special, (3.2, 1.2, 0.5, 1.2), {'beam': {'animation_length': 4.6, 'bones': beam}}
+
+
 def animations(name, bones):
     names = {b.name for b in bones}
     extra = {}
@@ -1071,6 +1263,16 @@ def animations(name, bones):
         idle, move, attack, special, lengths = lizard_animations(names)
     elif name == 'turbinid_dragon':
         idle, move, attack, special, lengths, extra = dragon_animations(names)
+    elif name == 'still_watcher':
+        idle, move, attack, special, lengths = watcher_animations(names)
+    elif name == 'hollow_hound':
+        idle, move, attack, special, lengths = hound_animations(names)
+    elif name == 'mirage_weaver':
+        idle, move, attack, special, lengths = weaver_animations(names)
+    elif name == 'abyss_node':
+        idle, move, attack, special, lengths = node_animations(names)
+    elif name == 'abyss_heart':
+        idle, move, attack, special, lengths, extra = heart_animations(names)
     else:
         idle, move, attack, special, lengths = spinner_animations(bones, 1.6 if name == 'silkfang_matriarch' else 1.0)
     li, lm, la, ls = lengths
@@ -1222,6 +1424,39 @@ SOUNDS = {
         attack=[ev('minecraft:entity.breeze.wind_burst', 0.7), ev('minecraft:entity.ravager.attack', 0.9, 0.7)],
         # The shell spins up the gale.
         special=[ev('minecraft:entity.breeze.inhale', 0.5), ev('minecraft:entity.ravager.roar', 1.1, 0.7)]),
+    'still_watcher': dict(
+        ambient=[ev('minecraft:entity.skeleton.ambient', 0.4, 0.5), ev('minecraft:block.bone_block.step', 0.6, 0.6)],
+        hurt=[ev('minecraft:entity.skeleton.hurt', 0.5)],
+        death=[ev('minecraft:entity.skeleton.death', 0.4), ev('minecraft:block.bone_block.break', 0.5)],
+        attack=[ev('minecraft:entity.warden.attack_impact', 1.4, 0.7)],
+        special=[ev('minecraft:block.bone_block.place', 0.5)]),
+    'hollow_hound': dict(
+        ambient=[ev('minecraft:entity.wolf.pant', 0.6), ev('minecraft:entity.warden.sniff', 1.6, 0.5)],
+        hurt=[ev('minecraft:entity.wolf.hurt', 0.6)],
+        death=[ev('minecraft:entity.wolf.death', 0.5)],
+        attack=[ev('minecraft:entity.wolf.growl', 0.7), ev('minecraft:entity.phantom.bite', 0.8, 0.7)],
+        # It heard something.
+        special=[ev('minecraft:entity.warden.listening', 1.5), ev('minecraft:entity.wolf.growl', 0.5, 0.6)]),
+    'mirage_weaver': dict(
+        ambient=[ev('minecraft:entity.illusioner.ambient', 0.7, 0.6), ev('minecraft:entity.allay.ambient_without_item', 0.4, 0.5)],
+        hurt=[ev('minecraft:entity.illusioner.hurt', 0.8)],
+        death=[ev('minecraft:entity.illusioner.death', 0.7)],
+        attack=[ev('minecraft:entity.illusioner.cast_spell', 1.2, 0.8)],
+        # Weaving copies, drawing the dark.
+        special=[ev('minecraft:entity.illusioner.prepare_mirror', 0.8), ev('minecraft:entity.illusioner.prepare_blindness', 0.7)]),
+    'abyss_node': dict(
+        ambient=[ev('minecraft:block.amethyst_block.resonate', 0.4, 0.5), ev('minecraft:block.sculk.spread', 0.6, 0.5)],
+        hurt=[ev('minecraft:block.amethyst_block.hit', 0.5), ev('minecraft:block.sculk_shrieker.break', 0.8, 0.6)],
+        death=[ev('minecraft:block.amethyst_cluster.break', 0.4), ev('minecraft:block.sculk_shrieker.break', 0.5)],
+        attack=[ev('minecraft:entity.shulker.shoot', 0.6)],
+        special=[ev('minecraft:block.beacon.ambient', 0.6)]),
+    'abyss_heart': dict(
+        ambient=[ev('minecraft:entity.warden.heartbeat', 0.5), ev('minecraft:entity.warden.heartbeat', 0.6)],
+        hurt=[ev('minecraft:entity.warden.hurt', 0.5), ev('minecraft:block.amethyst_block.hit', 0.4, 0.6)],
+        death=[ev('minecraft:entity.wither.death', 0.6), ev('minecraft:entity.warden.death', 0.5)],
+        attack=[ev('minecraft:entity.shulker.shoot', 0.5), ev('minecraft:entity.warden.sonic_charge', 1.6, 0.5)],
+        # A great beat, the beam gathering.
+        special=[ev('minecraft:entity.warden.roar', 0.6), ev('minecraft:entity.warden.sonic_charge', 0.7)]),
 }
 
 

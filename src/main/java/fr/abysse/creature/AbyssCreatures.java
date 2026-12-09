@@ -85,6 +85,20 @@ public final class AbyssCreatures {
     public static final DeferredHolder<EntityType<?>, EntityType<TurbinidDragon>> TURBINID_DRAGON =
             creature("turbinid_dragon", TurbinidDragon::new, 2.8F, 2.6F, 1.8F, TurbinidDragon::attributes);
 
+    // ---------------------------------------------------------------- layer 7
+    public static final DeferredHolder<EntityType<?>, EntityType<StillWatcher>> STILL_WATCHER =
+            creature("still_watcher", StillWatcher::new, 0.8F, 2.6F, 0.5F, StillWatcher::attributes);
+    public static final DeferredHolder<EntityType<?>, EntityType<HollowHound>> HOLLOW_HOUND =
+            creature("hollow_hound", HollowHound::new, 0.9F, 1.0F, 0.5F, HollowHound::attributes);
+    /** No shadow: it drifts. */
+    public static final DeferredHolder<EntityType<?>, EntityType<MirageWeaver>> MIRAGE_WEAVER =
+            creature("mirage_weaver", MirageWeaver::new, 0.8F, 2.2F, 0.0F, MirageWeaver::attributes);
+    public static final DeferredHolder<EntityType<?>, EntityType<AbyssNode>> ABYSS_NODE =
+            creature("abyss_node", AbyssNode::new, 1.0F, 3.0F, 0.6F, AbyssNode::attributes);
+    /** No shadow: it floats. */
+    public static final DeferredHolder<EntityType<?>, EntityType<AbyssHeart>> ABYSS_HEART =
+            creature("abyss_heart", AbyssHeart::new, 3.0F, 3.4F, 0.0F, AbyssHeart::attributes);
+
     static {
         // Layer 1: hammerbeaks nest on the cliffs from the rim down, silkfangs lurk lower on the ledges.
         CreatureSpawner.add(new CreatureSpawner.Spawn(HAMMERBEAK, 0, 1350, 10, CreatureSpawner.Placement.WALL, 1, 1, 1, 2));
@@ -117,6 +131,13 @@ public final class AbyssCreatures {
         CreatureSpawner.add(new CreatureSpawner.Spawn(STRAY_NAREHATE, 13050, 15500, 8, CreatureSpawner.Placement.GROUND, 1, 2, 2, 3));
         CreatureSpawner.add(new CreatureSpawner.Spawn(PRISMSCALE, 13050, 15500, 5, CreatureSpawner.Placement.GROUND, 2, 1, 1, 1));
         BossEncounters.lair(new BossEncounters.Lair(6, TURBINID_DRAGON, 13100, 15450, CreatureSpawner.Placement.GROUND, 3, 3));
+        // Layer 7: neritantans again (their ears are the walker's best warning), the watcher, the blind packs and the
+        // weaver; the Heart of the Abyss waits near the bottom. Its nodes only rise around it.
+        CreatureSpawner.add(new CreatureSpawner.Spawn(NERITANTAN, 15500, 19900, 5, CreatureSpawner.Placement.GROUND, 1, 1, 2, 3));
+        CreatureSpawner.add(new CreatureSpawner.Spawn(STILL_WATCHER, 15500, 19990, 3, CreatureSpawner.Placement.GROUND, 1, 3, 1, 1));
+        CreatureSpawner.add(new CreatureSpawner.Spawn(HOLLOW_HOUND, 15500, 19990, 6, CreatureSpawner.Placement.GROUND, 1, 1, 3, 4));
+        CreatureSpawner.add(new CreatureSpawner.Spawn(MIRAGE_WEAVER, 16000, 19990, 4, CreatureSpawner.Placement.GROUND, 1, 3, 1, 1));
+        BossEncounters.lair(new BossEncounters.Lair(7, ABYSS_HEART, 18500, 19950, CreatureSpawner.Placement.GROUND, 4, 4));
     }
 
     private AbyssCreatures() {

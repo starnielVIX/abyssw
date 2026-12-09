@@ -1757,5 +1757,370 @@
       }
     ],
     "subtitle": "subtitles.abysse.entity.turbinid_dragon.special"
+  },
+  "entity.still_watcher.ambient": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.skeleton.ambient",
+        "type": "event",
+        "pitch": 0.4,
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:block.bone_block.step",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.6
+      }
+    ],
+    "subtitle": "subtitles.abysse.entity.still_watcher.ambient"
+  },
+  "entity.still_watcher.hurt": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.skeleton.hurt",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 1.0
+      }
+    ],
+    "subtitle": "subtitles.abysse.entity.still_watcher.hurt"
+  },
+  "entity.still_watcher.death": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.skeleton.death",
+        "type": "event",
+        "pitch": 0.4,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:block.bone_block.break",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 1.0
+      }
+    ],
+    "subtitle": "subtitles.abysse.entity.still_watcher.death"
+  },
+  "entity.still_watcher.attack": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.warden.attack_impact",
+        "type": "event",
+        "pitch": 1.4,
+        "volume": 0.7
+      }
+    ],
+    "subtitle": "subtitles.abysse.entity.still_watcher.attack"
+  },
+  "entity.still_watcher.special": {
+    "sounds": [
+      {
+        "name": "minecraft:block.bone_block.place",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 1.0
+      }
+    ],
+    "subtitle": "subtitles.abysse.entity.still_watcher.special"
+  },
+  "entity.hollow_hound.ambient": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.wolf.pant",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:entity.warden.sniff",
+        "type": "event",
+        "pitch": 1.6,
+        "volume": 0.5
+      }
+    ],
+    "subtitle": "subtitles.abysse.entity.hollow_hound.ambient"
+  },
+  "entity.hollow_hound.hurt": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.wolf.hurt",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1.0
+      }
+    ],
+    "subtitle": "subtitles.abysse.entity.hollow_hound.hurt"
+  },
+  "entity.hollow_hound.death": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.wolf.death",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 1.0
+      }
+    ],
+    "subtitle": "subtitles.abysse.entity.hollow_hound.death"
+  },
+  "entity.hollow_hound.attack": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.wolf.growl",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:entity.phantom.bite",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 0.7
+      }
+    ],
+    "subtitle": "subtitles.abysse.entity.hollow_hound.attack"
+  },
+  "entity.hollow_hound.special": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.warden.listening",
+        "type": "event",
+        "pitch": 1.5,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:entity.wolf.growl",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 0.6
+      }
+    ],
+    "subtitle": "subtitles.abysse.entity.hollow_hound.special"
+  },
+  "entity.mirage_weaver.ambient": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.illusioner.ambient",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:entity.allay.ambient_without_item",
+        "type": "event",
+        "pitch": 0.4,
+        "volume": 0.5
+      }
+    ],
+    "subtitle": "subtitles.abysse.entity.mirage_weaver.ambient"
+  },
+  "entity.mirage_weaver.hurt": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.illusioner.hurt",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 1.0
+      }
+    ],
+    "subtitle": "subtitles.abysse.entity.mirage_weaver.hurt"
+  },
+  "entity.mirage_weaver.death": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.illusioner.death",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 1.0
+      }
+    ],
+    "subtitle": "subtitles.abysse.entity.mirage_weaver.death"
+  },
+  "entity.mirage_weaver.attack": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.illusioner.cast_spell",
+        "type": "event",
+        "pitch": 1.2,
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.abysse.entity.mirage_weaver.attack"
+  },
+  "entity.mirage_weaver.special": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.illusioner.prepare_mirror",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:entity.illusioner.prepare_blindness",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 1.0
+      }
+    ],
+    "subtitle": "subtitles.abysse.entity.mirage_weaver.special"
+  },
+  "entity.abyss_node.ambient": {
+    "sounds": [
+      {
+        "name": "minecraft:block.amethyst_block.resonate",
+        "type": "event",
+        "pitch": 0.4,
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:block.sculk.spread",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.5
+      }
+    ],
+    "subtitle": "subtitles.abysse.entity.abyss_node.ambient"
+  },
+  "entity.abyss_node.hurt": {
+    "sounds": [
+      {
+        "name": "minecraft:block.amethyst_block.hit",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:block.sculk_shrieker.break",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 0.6
+      }
+    ],
+    "subtitle": "subtitles.abysse.entity.abyss_node.hurt"
+  },
+  "entity.abyss_node.death": {
+    "sounds": [
+      {
+        "name": "minecraft:block.amethyst_cluster.break",
+        "type": "event",
+        "pitch": 0.4,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:block.sculk_shrieker.break",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 1.0
+      }
+    ],
+    "subtitle": "subtitles.abysse.entity.abyss_node.death"
+  },
+  "entity.abyss_node.attack": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.shulker.shoot",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1.0
+      }
+    ],
+    "subtitle": "subtitles.abysse.entity.abyss_node.attack"
+  },
+  "entity.abyss_node.special": {
+    "sounds": [
+      {
+        "name": "minecraft:block.beacon.ambient",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1.0
+      }
+    ],
+    "subtitle": "subtitles.abysse.entity.abyss_node.special"
+  },
+  "entity.abyss_heart.ambient": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.warden.heartbeat",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:entity.warden.heartbeat",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1.0
+      }
+    ],
+    "subtitle": "subtitles.abysse.entity.abyss_heart.ambient"
+  },
+  "entity.abyss_heart.hurt": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.warden.hurt",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:block.amethyst_block.hit",
+        "type": "event",
+        "pitch": 0.4,
+        "volume": 0.6
+      }
+    ],
+    "subtitle": "subtitles.abysse.entity.abyss_heart.hurt"
+  },
+  "entity.abyss_heart.death": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.wither.death",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:entity.warden.death",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 1.0
+      }
+    ],
+    "subtitle": "subtitles.abysse.entity.abyss_heart.death"
+  },
+  "entity.abyss_heart.attack": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.shulker.shoot",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:entity.warden.sonic_charge",
+        "type": "event",
+        "pitch": 1.6,
+        "volume": 0.5
+      }
+    ],
+    "subtitle": "subtitles.abysse.entity.abyss_heart.attack"
+  },
+  "entity.abyss_heart.special": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.warden.roar",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:entity.warden.sonic_charge",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 1.0
+      }
+    ],
+    "subtitle": "subtitles.abysse.entity.abyss_heart.special"
   }
 }
