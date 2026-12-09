@@ -150,6 +150,32 @@ public final class AbyssRoutes {
         return best;
     }
 
+    /**
+     * Dressing of the routes at block (x, d, z) (see {@link RouteDress}); {@code r} is the
+     * distance of its centre from the centre. The caller checks the dressing's target.
+     */
+    public RouteDress dressAt(int x, int d, int z, double r) {
+        int[] ids = cell(x, d, z);
+        if (ids == null) {
+            return RouteDress.NONE;
+        }
+        double a = Double.NaN;
+        for (int id : ids) {
+            RoutePiece piece = pieces[id];
+            if (!piece.containsWorld(x, d, z) && !piece.containsWorld(x, d - 1, z)) {
+                continue;
+            }
+            if (Double.isNaN(a)) {
+                a = frame.angle(x, z);
+            }
+            RouteDress dress = piece.dress(x, d, z, r, a, frame);
+            if (dress != RouteDress.NONE) {
+                return dress;
+            }
+        }
+        return RouteDress.NONE;
+    }
+
     /** Whether a route piece is within a few blocks of the block (fluids are sealed there). */
     public boolean near(int x, int d, int z) {
         int[] ids = cell(x, d, z);

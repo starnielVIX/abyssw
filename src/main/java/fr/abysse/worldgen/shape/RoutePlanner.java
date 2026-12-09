@@ -1164,6 +1164,7 @@ final class RoutePlanner {
             if (!piece.worldBoxSet) {
                 frame.worldBox(piece);
             }
+            piece.passage = passage.type;
             pieces.add(piece);
             List<double[]> hull = piece.hull();
             hulls.add(hull);

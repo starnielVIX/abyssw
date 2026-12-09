@@ -111,8 +111,74 @@ def steam_vent():
     save(img, 'block/steam_vent.png')
 
 
+def rotten_planks():
+    """Dark, damp planks: grey-brown boards, green rot creeping along the seams, split ends."""
+    img = Image.new('RGBA', (16, 16), (0, 0, 0, 255))
+    px = img.load()
+    for y in range(16):
+        board = y // 4
+        for x in range(16):
+            v = ((x * 5 + y * 11 + board * 7) ^ (x * 3)) % 6
+            px[x, y] = (78 + v * 3 - board * 2, 60 + v * 2, 44 + v, 255)
+        if y % 4 == 3:
+            for x in range(16):
+                px[x, y] = (40, 32, 26, 255)     # seam between boards
+    for x, y in ((3, 2), (4, 2), (5, 3), (10, 6), (11, 6), (12, 7), (1, 10), (2, 11), (13, 11), (14, 10), (7, 14), (8, 14)):
+        px[x, y] = (70, 92, 52, 255)             # rot
+    for x, y in ((6, 5), (6, 6), (9, 9), (9, 10), (12, 13), (4, 1)):
+        px[x, y] = (34, 26, 22, 255)             # splits
+    save(img, 'block/rotten_planks.png')
+
+
+def fragile_cap():
+    """Pale, chalky mushroom flesh crossed by fine cracks."""
+    img = Image.new('RGBA', (16, 16), (0, 0, 0, 255))
+    px = img.load()
+    for y in range(16):
+        for x in range(16):
+            v = ((x * 9 + y * 5) ^ (x + y * 3)) % 5
+            px[x, y] = (214 + v * 4, 204 + v * 4, 184 + v * 3, 255)
+    for x, y in ((1, 4), (2, 5), (3, 5), (4, 6), (5, 6), (6, 7), (7, 7), (8, 8), (8, 9), (9, 10), (10, 10),
+                 (11, 11), (12, 11), (13, 12), (9, 3), (10, 2), (11, 2), (6, 12), (5, 13), (4, 14)):
+        px[x, y] = (138, 124, 104, 255)
+    save(img, 'block/fragile_cap.png')
+
+
+def bouncy_cap():
+    """Glossy rose mushroom skin with paler round spots."""
+    img = Image.new('RGBA', (16, 16), (0, 0, 0, 255))
+    px = img.load()
+    for y in range(16):
+        for x in range(16):
+            v = ((x * 3 + y * 7) ^ (x * y)) % 4
+            px[x, y] = (196 + v * 6, 84 + v * 5, 128 + v * 5, 255)
+    for cx, cy in ((4, 4), (11, 3), (8, 10), (2, 12), (13, 12)):
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                if abs(dx) + abs(dy) < 2:
+                    px[(cx + dx) % 16, (cy + dy) % 16] = (246, 196, 214, 255)
+        px[cx, cy] = (255, 228, 238, 255)
+    save(img, 'block/bouncy_cap.png')
+
+
+def burnt_torch():
+    """A torch burnt out long ago: grey stick, charred black head (torch layout, columns 7-8)."""
+    img = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+    px = img.load()
+    for y in range(8, 16):
+        px[7, y] = (92, 78, 64, 255)
+        px[8, y] = (70, 58, 48, 255)
+    for x, y, c in ((7, 6, (34, 30, 30)), (8, 6, (52, 46, 44)), (7, 7, (24, 22, 22)), (8, 7, (40, 36, 34))):
+        px[x, y] = c + (255,)
+    save(img, 'block/burnt_torch.png')
+
+
 if __name__ == '__main__':
     eternal_flower()
     steam_vent()
+    rotten_planks()
+    fragile_cap()
+    bouncy_cap()
+    burnt_torch()
     curse_warding_box()
     cursed_heart()

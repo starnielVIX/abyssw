@@ -3,6 +3,7 @@ package fr.abysse.worldgen;
 import fr.abysse.block.AbysseBlocks;
 import fr.abysse.layer.LayerPalette;
 import fr.abysse.worldgen.shape.LayerDecor;
+import fr.abysse.worldgen.shape.RouteDress;
 import java.util.EnumMap;
 import java.util.Map;
 import net.minecraft.core.Direction;
@@ -33,6 +34,8 @@ final class LayerBlocks {
     final Map<LayerPalette.Plant, BlockState> plant = new EnumMap<>(LayerPalette.Plant.class);
     final Map<LayerDecor.Part, BlockState> decor = new EnumMap<>(LayerDecor.Part.class);
     final BlockState hangingRoots = Blocks.HANGING_ROOTS.defaultBlockState();
+    /** Route dressing (vines and fence connections are set by the writer). */
+    final Map<RouteDress, BlockState> route = new EnumMap<>(RouteDress.class);
     final BlockState[] vine = new BlockState[4];
     final BlockState[] lichen = new BlockState[4];
     private final BlockState caveVinesHead;
@@ -91,6 +94,25 @@ final class LayerBlocks {
         decor.put(LayerDecor.Part.CUP_BOWL, Blocks.BROWN_MUSHROOM_BLOCK.defaultBlockState());
         decor.put(LayerDecor.Part.HOT_WATER, Blocks.WATER.defaultBlockState());
         decor.put(LayerDecor.Part.STEAM_VENT, AbysseBlocks.STEAM_VENT.get().defaultBlockState());
+
+        route.put(RouteDress.DIRT_PATH, Blocks.DIRT_PATH.defaultBlockState());
+        route.put(RouteDress.COARSE_DIRT, Blocks.COARSE_DIRT.defaultBlockState());
+        route.put(RouteDress.ROOTED_DIRT, Blocks.ROOTED_DIRT.defaultBlockState());
+        route.put(RouteDress.MARK, Blocks.CHISELED_DEEPSLATE.defaultBlockState());
+        route.put(RouteDress.ROTTEN_PLANKS, AbysseBlocks.ROTTEN_PLANKS.get().defaultBlockState());
+        route.put(RouteDress.BOUNCY_CAP, AbysseBlocks.BOUNCY_CAP.get().defaultBlockState());
+        route.put(RouteDress.FRAGILE_CAP, AbysseBlocks.FRAGILE_CAP.get().defaultBlockState());
+        route.put(RouteDress.HOT_WATER, Blocks.WATER.defaultBlockState());
+        route.put(RouteDress.CUP_FLOOR, Blocks.BROWN_MUSHROOM_BLOCK.defaultBlockState());
+        route.put(RouteDress.STEAM_VENT, AbysseBlocks.STEAM_VENT.get().defaultBlockState());
+        route.put(RouteDress.FENCE, Blocks.SPRUCE_FENCE.defaultBlockState());
+        route.put(RouteDress.LANTERN, Blocks.LANTERN.defaultBlockState());
+        route.put(RouteDress.LOG_X, log(Blocks.JUNGLE_LOG, Direction.Axis.X));
+        route.put(RouteDress.LOG_Z, log(Blocks.JUNGLE_LOG, Direction.Axis.Z));
+        route.put(RouteDress.BURNT_TORCH, AbysseBlocks.BURNT_TORCH.get().defaultBlockState());
+        route.put(RouteDress.SKULL, Blocks.SKELETON_SKULL.defaultBlockState());
+        route.put(RouteDress.SIGN, Blocks.SPRUCE_WALL_SIGN.defaultBlockState());
+        route.put(RouteDress.HANGING_ROOTS, Blocks.HANGING_ROOTS.defaultBlockState());
     }
 
     static LayerBlocks get() {

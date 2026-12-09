@@ -60,6 +60,50 @@ final class DiscPiece extends RoutePiece {
         return Math.abs(x - columnX) <= 1 && Math.abs(z - columnZ) <= 1;
     }
 
+    /** Kind of cap: 0 plain, 1 springy, 2 fragile, 3 hot-water cup (layer 4 caps only). */
+    int variant() {
+        if (passage != RoutePlanner.Type.CAPS || surface != RoutePart.CAP || RouteDress.zone(feet) != RouteDress.GOBLET) {
+            return 0;
+        }
+        int v = (int) Math.floorMod(AbyssNoise.mix(Double.doubleToLongBits(a) * 31L + feet), 100L);
+        if (v < 20) {
+            return 1;
+        } else if (v < 35) {
+            // Only thick caps crumble: the row under the fallen one still holds.
+            return rows >= 2 ? 2 : 0;
+        } else if (v < 47) {
+            return radius >= 4.0 ? 3 : 0;
+        }
+        return 0;
+    }
+
+    @Override
+    RouteDress dress(int x, int d, int z, double br, double ba, Frame frame) {
+        int variant = variant();
+        if (variant == 0) {
+            return RouteDress.NONE;
+        }
+        double s = (ba - a) * r;
+        double q = br - r;
+        double dist2 = s * s + q * q;
+        int rel = d - feet;
+        if (variant == 1 || variant == 2) {
+            return rel == 1 && dist2 <= radius * radius
+                    ? (variant == 1 ? RouteDress.BOUNCY_CAP : RouteDress.FRAGILE_CAP) : RouteDress.NONE;
+        }
+        double basin = radius - 2.0;
+        if (dist2 > basin * basin) {
+            return RouteDress.NONE;
+        }
+        if (rel == 1) {
+            return RouteDress.HOT_WATER;
+        }
+        if (rel == 2) {
+            return x == columnX && z == columnZ ? RouteDress.STEAM_VENT : RouteDress.CUP_FLOOR;
+        }
+        return RouteDress.NONE;
+    }
+
     @Override
     RoutePart part(int x, int d, int z, double br, double ba) {
         if (inColumn(x, z) && d >= columnTop && d <= columnBottom) {

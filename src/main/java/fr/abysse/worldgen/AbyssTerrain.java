@@ -167,6 +167,7 @@ public final class AbyssTerrain {
         }
         LayerDressing.dress(chunk, world, segment, mask, distance);
         changedSurface |= LayerDressing.decorate(chunk, world, segment, mask);
+        changedSurface |= LayerDressing.routes(chunk, world, segment, mask, distance);
         if (changedSurface || vanillaFloor == NO_VANILLA) {
             rebuildHeightmaps(chunk);
         }

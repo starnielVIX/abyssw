@@ -1,0 +1,122 @@
+package fr.abysse.worldgen.shape;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import fr.abysse.worldgen.shape.RoutePlanner.Chain;
+import fr.abysse.worldgen.shape.RoutePlanner.Node;
+import java.util.EnumMap;
+import java.util.Map;
+import org.junit.jupiter.api.Test;
+
+/**
+ * Checks the dressing of the routes: every kind shows up somewhere, nothing stands on the
+ * recorded points of the routes, the hot water of the cups is closed, and the dressing only
+ * depends on the block.
+ */
+class RouteDressTest {
+    private static final AbyssShape SHAPE = new AbyssShape(42L, new AbyssLocation(0, 0), 1.0);
+    private static final int MAX_VOLUME = 400_000;
+
+    private static double r(int x, int z) {
+        return SHAPE.location().distance(x + 0.5, z + 0.5);
+    }
+
+    private static boolean obstacle(RouteDress dress) {
+        return dress == RouteDress.FENCE || dress == RouteDress.LOG_X || dress == RouteDress.LOG_Z
+                || dress == RouteDress.LANTERN;
+    }
+
+    @Test
+    void everyKindShowsUpAndPointsStayClear() {
+        AbyssRoutes routes = SHAPE.routes();
+        Map<RouteDress, Integer> counts = new EnumMap<>(RouteDress.class);
+        int hotWater = 0;
+        int openWater = 0;
+        for (RoutePiece piece : routes.pieces()) {
+            if (piece.dLo > 12000) {
+                continue;
+            }
+            long volume = (long) (piece.x1 - piece.x0 + 1) * (piece.z1 - piece.z0 + 1) * (piece.dHi - piece.dLo + 2);
+            if (volume > MAX_VOLUME) {
+                continue;
+            }
+            for (int x = piece.x0; x <= piece.x1; x++) {
+                for (int z = piece.z0; z <= piece.z1; z++) {
+                    double r = r(x, z);
+                    for (int d = piece.dLo; d <= piece.dHi + 1; d++) {
+                        RouteDress dress = routes.dressAt(x, d, z, r);
+                        if (dress == RouteDress.NONE) {
+                            continue;
+                        }
+                        counts.merge(dress, 1, Integer::sum);
+                        if (dress == RouteDress.HOT_WATER && routes.at(x, d, z, r) == RoutePart.CAP) {
+                            hotWater++;
+                            if (!closed(routes, x, d, z)) {
+                                openWater++;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        System.out.println("route dressing: " + counts);
+        for (RouteDress kind : RouteDress.values()) {
+            if (kind != RouteDress.NONE) {
+                assertTrue(counts.getOrDefault(kind, 0) > 0, "no " + kind);
+            }
+        }
+        assertTrue(hotWater > 0);
+        assertEquals(0, openWater, "hot water next to the open air");
+
+        int blocked = 0;
+        for (Chain chain : routes.planner().chains) {
+            for (Node node : chain.nodes) {
+                int x = routes.frame().blockX(node.a(), node.r());
+                int z = routes.frame().blockZ(node.a(), node.r());
+                for (int d = node.d() - 1; d <= node.d(); d++) {
+                    if (obstacle(routes.dressAt(x, d, z, r(x, z)))) {
+                        blocked++;
+                    }
+                }
+            }
+        }
+        assertEquals(0, blocked, "dressing standing on a point of a route");
+    }
+
+    /** Hot water is held by the cap (or the rock floor of the path onto it) around it and the basin floor under it. */
+    private static boolean closed(AbyssRoutes routes, int x, int d, int z) {
+        int[][] sides = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+        for (int[] side : sides) {
+            int nx = x + side[0];
+            int nz = z + side[1];
+            double nr = r(nx, nz);
+            RoutePart part = routes.at(nx, d, nz, nr);
+            boolean solid = part == RoutePart.CAP || part == RoutePart.FLOOR || part == RoutePart.STEM;
+            if (routes.dressAt(nx, d, nz, nr) != RouteDress.HOT_WATER && !solid) {
+                return false;
+            }
+        }
+        RouteDress below = routes.dressAt(x, d + 1, z, r(x, z));
+        return below == RouteDress.CUP_FLOOR || below == RouteDress.STEAM_VENT;
+    }
+
+    @Test
+    void dressingIsAPureFunctionOfTheBlock() {
+        AbyssShape again = new AbyssShape(42L, new AbyssLocation(0, 0), 1.0);
+        int checked = 0;
+        for (RoutePiece piece : SHAPE.routes().pieces()) {
+            if (piece.dLo > 12000 || checked > 200_000) {
+                continue;
+            }
+            int x = (piece.x0 + piece.x1) / 2;
+            int z = (piece.z0 + piece.z1) / 2;
+            double r = r(x, z);
+            for (int d = piece.dLo; d <= piece.dHi + 1; d++) {
+                assertEquals(SHAPE.routes().dressAt(x, d, z, r), again.routes().dressAt(x, d, z, r));
+                checked++;
+            }
+        }
+        assertTrue(checked > 1000);
+    }
+}

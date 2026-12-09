@@ -41,6 +41,17 @@ final class RoomPiece extends RoutePiece {
     }
 
     @Override
+    RouteDress dress(int x, int d, int z, double br, double ba, Frame frame) {
+        if (!camp || d - feet != -1) {
+            return RouteDress.NONE;
+        }
+        double s = (ba - a) * r;
+        double q = br - r;
+        // A sign on the back wall, between the workbench and a lantern.
+        return q > halfQ - 1.0 && q <= halfQ && Math.abs(s - 2.0) <= 0.5 ? RouteDress.SIGN : RouteDress.NONE;
+    }
+
+    @Override
     RoutePart part(int x, int d, int z, double br, double ba) {
         double s = (ba - a) * r;
         double q = br - r;

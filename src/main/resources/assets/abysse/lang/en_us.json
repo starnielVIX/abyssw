@@ -88,5 +88,10 @@
   "subtitles.abysse.ambient.goblet.additions": "Hot water bubbles",
   "subtitles.abysse.layer.enter": "The Abyss resounds",
   "block.abysse.eternal_flower": "Eternal Flower",
-  "block.abysse.steam_vent": "Steam Vent"
+  "block.abysse.steam_vent": "Steam Vent",
+  "block.abysse.rotten_planks": "Rotten Planks",
+  "block.abysse.fragile_cap": "Fragile Cap",
+  "block.abysse.bouncy_cap": "Springy Cap",
+  "block.abysse.burnt_torch": "Burnt-Out Torch",
+  "abysse.sign.camp": "Camp"
 }

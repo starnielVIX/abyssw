@@ -28,12 +28,23 @@ abstract class RoutePiece {
     boolean isolated;
     /** Whether the piece filled its world box itself (block-exact pieces). */
     boolean worldBoxSet;
+    /** Type of the passage the piece belongs to, set when the passage is committed. */
+    RoutePlanner.Type passage;
 
     /**
      * What this piece forces at the block (x, d, z), whose centre is at distance {@code r} and
      * relative angle {@code a}. Only called for blocks inside the world bounding box.
      */
     abstract RoutePart part(int x, int d, int z, double r, double a);
+
+    /**
+     * Dressing of this piece at the block (x, d, z) (same arguments as {@link #part}). Also called
+     * for the row just under the world bounding box (roots hanging under a floor). The writer
+     * checks that the block is of the dressing's {@link RouteDress#target()} before applying it.
+     */
+    RouteDress dress(int x, int d, int z, double r, double a, Frame frame) {
+        return RouteDress.NONE;
+    }
 
     /** Whether the carved air of this piece is a camp (where a bed holds the respawn point). */
     boolean camp() {

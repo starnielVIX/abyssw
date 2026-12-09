@@ -117,6 +117,91 @@ final class WalkPiece extends RoutePiece {
     }
 
     @Override
+    RouteDress dress(int x, int d, int z, double r, double a, Frame frame) {
+        int zone = RouteDress.zone(d0);
+        if (zone == 0) {
+            return RouteDress.NONE;
+        }
+        double s = (a - a0) * rRef;
+        double q = r - r0;
+        double u = Math.max(0.0, Math.min(1.0, (s * sEnd + q * qEnd) / length2));
+        double ls = s - u * sEnd;
+        double lq = q - u * qEnd;
+        if (ls * ls + lq * lq > half * half) {
+            return RouteDress.NONE;
+        }
+        int rel = d - feetAt(u);
+        double length = Math.sqrt(length2);
+        long salt = AbyssNoise.mix(Double.doubleToLongBits(a0) * 31L + Double.doubleToLongBits(r0) + ((long) d0 << 32));
+        int step = (int) Math.floor(u * length);
+        long hash = AbyssNoise.mix(salt + step * 0x9E3779B97F4A7C15L);
+        // Away from the ends, where the next passages join, and along the wall (the void on the inner side).
+        boolean inner = length >= 10.0 && u * length > 4.0 && (1.0 - u) * length > 4.0;
+        boolean along = Math.abs(qEnd) < 0.35 * length;
+        boolean trail = passage == RoutePlanner.Type.LEDGE || passage == RoutePlanner.Type.STAIRS
+                || passage == RoutePlanner.Type.LADDER;
+        if (rel == 1 && floor == RoutePart.FLOOR) {
+            long b = RouteDress.block(salt, x, d, z);
+            if (zone == RouteDress.CLIFFS && trail) {
+                return (b & 3) == 0 ? RouteDress.COARSE_DIRT : RouteDress.DIRT_PATH;
+            }
+            if (zone == RouteDress.JUNGLE && (trail || passage == RoutePlanner.Type.TUNNEL)) {
+                int k = (int) Math.floorMod(b, 5L);
+                return k < 2 ? RouteDress.COARSE_DIRT : k < 4 ? RouteDress.DIRT_PATH : RouteDress.ROOTED_DIRT;
+            }
+            return RouteDress.NONE;
+        }
+        if (rel == 1 && floor == RoutePart.PLANKS) {
+            // Some long bridges have a band of rotten planks across the middle: keep walking.
+            boolean rotten = passage == RoutePlanner.Type.BRIDGES && sag > 0 && (salt & 1) == 0;
+            return rotten && Math.abs(u - 0.5) * length <= 1.0 ? RouteDress.ROTTEN_PLANKS : RouteDress.NONE;
+        }
+        if (rel == floorRows + 1) {
+            boolean rooted = (zone == RouteDress.JUNGLE || zone == RouteDress.INVERTED_FOREST)
+                    && passage != RoutePlanner.Type.TUNNEL;
+            return rooted && (RouteDress.block(salt, x, d, z) & 3) == 0 ? RouteDress.HANGING_ROOTS : RouteDress.NONE;
+        }
+        if (!inner) {
+            return RouteDress.NONE;
+        }
+        if (zone == RouteDress.CLIFFS && passage == RoutePlanner.Type.LEDGE && along && lq < -0.5) {
+            // Broken fence on the void side: posts missing here and there, whole runs gone.
+            long run = AbyssNoise.mix(salt + (step / 6) * 0x51AF5L);
+            boolean post = Math.floorMod(hash, 5L) != 0 && (run & 3) != 0;
+            if (post && rel == 0) {
+                return RouteDress.FENCE;
+            }
+            if (post && rel == -1 && step % 12 == 6) {
+                return RouteDress.LANTERN;
+            }
+            return RouteDress.NONE;
+        }
+        if (zone == RouteDress.JUNGLE && passage == RoutePlanner.Type.LEDGE && along && lq > 0.5 && rel == 0) {
+            // A trunk lying along the wall side, four blocks long, once in a while.
+            int bucket = step / 24;
+            long t = AbyssNoise.mix(salt + bucket * 0x7F4A7C15L);
+            int start = bucket * 24 + (int) Math.floorMod(t, 16L);
+            if (((t >>> 20) & 1) == 0 && step >= start && step < start + 4) {
+                int dx = frame.blockX(a1, r1) - frame.blockX(a0, r0);
+                int dz = frame.blockZ(a1, r1) - frame.blockZ(a0, r0);
+                return Math.abs(dx) >= Math.abs(dz) ? RouteDress.LOG_X : RouteDress.LOG_Z;
+            }
+            return RouteDress.NONE;
+        }
+        if (zone == RouteDress.GREAT_FAULT && rel == 0
+                && (passage == RoutePlanner.Type.LEDGE || passage == RoutePlanner.Type.TUNNEL)) {
+            // Explorers' traces on one edge of the path: burnt torches, now and then a skull.
+            double side = (sEnd * lq - qEnd * ls) / length;
+            if (side < half - 1.0) {
+                return RouteDress.NONE;
+            }
+            int k = (int) Math.floorMod(hash, 36L);
+            return k == 0 ? RouteDress.BURNT_TORCH : k == 1 ? RouteDress.SKULL : RouteDress.NONE;
+        }
+        return RouteDress.NONE;
+    }
+
+    @Override
     List<double[]> hull() {
         double length = length();
         int parts = Math.max(1, (int) Math.ceil(length / 4.0));

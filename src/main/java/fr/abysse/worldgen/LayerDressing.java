@@ -5,6 +5,21 @@ import fr.abysse.layer.LayerAmbiance;
 import fr.abysse.layer.LayerPalette;
 import fr.abysse.worldgen.shape.AbyssShape;
 import fr.abysse.worldgen.shape.LayerDecor;
+import fr.abysse.depth.AbyssLayer;
+import fr.abysse.worldgen.shape.AbyssRoutes;
+import fr.abysse.worldgen.shape.RouteDress;
+import fr.abysse.worldgen.shape.RoutePart;
+import java.util.List;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.level.block.CrossCollisionBlock;
+import net.minecraft.world.level.block.SkullBlock;
+import net.minecraft.world.level.block.WallSignBlock;
+import net.minecraft.world.level.block.entity.SignText;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.LevelChunkSection;
@@ -192,5 +207,155 @@ final class LayerDressing {
             }
         }
         return written;
+    }
+
+    /**
+     * Writes the dressing of the routes ({@link RouteDress}): every kind is only applied where the
+     * route really put the block it replaces, so it never cuts another piece. Returns whether a
+     * block of the vanilla rows changed.
+     */
+    static boolean routes(ChunkAccess chunk, AbyssWorld world, AbyssSegment segment, Mask mask, double[] distance) {
+        AbyssRoutes routes = world.shape().routes();
+        int x0 = chunk.getPos().getMinBlockX();
+        int z0 = chunk.getPos().getMinBlockZ();
+        int minY = chunk.getMinY();
+        if (!routes.mayTouch(x0, z0, x0 + 15, z0 + 15, segment.toDepth(chunk.getMaxY()) - 1, segment.toDepth(minY))) {
+            return false;
+        }
+        LayerBlocks blocks = LayerBlocks.get();
+        LevelChunkSection[] sections = chunk.getSections();
+        boolean vanillaChanged = false;
+        for (int index = 0; index < sections.length; index++) {
+            int sectionMinY = minY + index * 16;
+            if (!routes.mayTouch(x0, z0, x0 + 15, z0 + 15, segment.toDepth(sectionMinY + 15) - 1, segment.toDepth(sectionMinY))) {
+                continue;
+            }
+            LevelChunkSection section = sections[index];
+            for (int ly = 0; ly < 16; ly++) {
+                int y = sectionMinY + ly;
+                int d = segment.toDepth(y);
+                for (int lz = 0; lz < 16; lz++) {
+                    for (int lx = 0; lx < 16; lx++) {
+                        int x = x0 + lx;
+                        int z = z0 + lz;
+                        double r = distance[lz * 16 + lx];
+                        RouteDress dress = routes.dressAt(x, d, z, r);
+                        if (dress == RouteDress.NONE) {
+                            continue;
+                        }
+                        RoutePart part = routes.at(x, d, z, r);
+                        if (!accepts(routes, mask, dress, part, x, y, d, z, r, lx, lz)) {
+                            continue;
+                        }
+                        BlockState state = routeState(routes, blocks, world, dress, part, x, d, z, r);
+                        section.setBlockState(lx, ly, lz, state, false);
+                        if (dress == RouteDress.SIGN) {
+                            chunk.setBlockEntityNbt(sign(new BlockPos(x, y, z), d));
+                        }
+                        vanillaChanged |= y >= mask.floor;
+                    }
+                }
+            }
+        }
+        return vanillaChanged;
+    }
+
+    /** Whether the route really put, at this block, the kind of block the dressing replaces. */
+    private static boolean accepts(AbyssRoutes routes, Mask mask, RouteDress dress, RoutePart part,
+            int x, int y, int d, int z, double r, int lx, int lz) {
+        return switch (dress.target()) {
+            case NONE -> false;
+            case FLOOR -> part == RoutePart.FLOOR;
+            case PLANKS -> part == RoutePart.PLANKS;
+            case CAP -> part == RoutePart.CAP && (dress != RouteDress.HOT_WATER || holdsWater(routes, mask, x, y, d, z, r, lx, lz));
+            case UNDER -> part == RoutePart.CAP || part == RoutePart.STEM
+                    || (part == RoutePart.NONE && mask.at(lx, y, lz) == Mask.AIR);
+            case LADDER -> part.isLadder();
+            case AIR -> part == RoutePart.AIR && standing(routes, dress, x, d, z, r);
+            case OPEN -> part == RoutePart.NONE && mask.at(lx, y, lz) == Mask.AIR && floor(routes.at(x, d - 1, z, r));
+        };
+    }
+
+    /** Whether the block under hot water will be solid: a cap, a stem, a path floor, the basin floor or rock. */
+    private static boolean holdsWater(AbyssRoutes routes, Mask mask, int x, int y, int d, int z, double r, int lx, int lz) {
+        RoutePart below = routes.at(x, d + 1, z, r);
+        if (below == RoutePart.CAP || below == RoutePart.STEM || below == RoutePart.FLOOR) {
+            return true;
+        }
+        byte code = mask.at(lx, y - 1, lz);
+        return below == RoutePart.NONE && (code == Mask.AIR || code == Mask.SOLID);
+    }
+
+    /** Whether a dressing in the air of the route has what it stands on (a wall sign hangs on the wall). */
+    private static boolean standing(AbyssRoutes routes, RouteDress dress, int x, int d, int z, double r) {
+        if (dress == RouteDress.SIGN) {
+            return true;
+        }
+        if (dress == RouteDress.LANTERN) {
+            return routes.dressAt(x, d + 1, z, r) == RouteDress.FENCE && routes.at(x, d + 1, z, r) == RoutePart.AIR
+                    && floor(routes.at(x, d + 2, z, r));
+        }
+        return floor(routes.at(x, d + 1, z, r));
+    }
+
+    private static boolean floor(RoutePart part) {
+        return part == RoutePart.FLOOR || part == RoutePart.PLANKS || part == RoutePart.CAP;
+    }
+
+    private static BlockState routeState(AbyssRoutes routes, LayerBlocks blocks, AbyssWorld world, RouteDress dress,
+            RoutePart part, int x, int d, int z, double r) {
+        return switch (dress) {
+            case VINE -> blocks.vine[supportSide(part)];
+            case FENCE -> {
+                BlockState fence = blocks.route.get(RouteDress.FENCE);
+                for (int i = 0; i < 4; i++) {
+                    Direction side = LayerBlocks.SIDES[i];
+                    int nx = x + side.getStepX();
+                    int nz = z + side.getStepZ();
+                    double nr = world.location().distance(nx + 0.5, nz + 0.5);
+                    if (routes.dressAt(nx, d, nz, nr) == RouteDress.FENCE && routes.at(nx, d, nz, nr) == RoutePart.AIR) {
+                        fence = fence.setValue(CrossCollisionBlock.PROPERTY_BY_DIRECTION.get(side), true);
+                    }
+                }
+                yield fence;
+            }
+            case SKULL -> blocks.route.get(RouteDress.SKULL).setValue(SkullBlock.ROTATION, Math.floorMod(x * 7 + z * 13 + d, 16));
+            case SIGN -> {
+                double dx = world.location().centerX() - (x + 0.5);
+                double dz = world.location().centerZ() - (z + 0.5);
+                Direction facing = Direction.getApproximateNearest(dx, 0.0, dz);
+                yield blocks.route.get(RouteDress.SIGN).setValue(WallSignBlock.FACING, facing);
+            }
+            default -> blocks.route.get(dress);
+        };
+    }
+
+    /** Index in {@link LayerBlocks#SIDES} of the support of a ladder (opposite to the way it faces). */
+    private static int supportSide(RoutePart ladder) {
+        return switch (ladder) {
+            case LADDER_NORTH -> 2;
+            case LADDER_EAST -> 3;
+            case LADDER_SOUTH -> 0;
+            case LADDER_WEST -> 1;
+            default -> throw new IllegalArgumentException(ladder.name());
+        };
+    }
+
+    /** Block entity data of a camp sign: "Camp", the depth, the layer. Waxed, so nobody edits it. */
+    private static CompoundTag sign(BlockPos pos, int d) {
+        List<Component> lines = List.of(
+                Component.translatable("abysse.sign.camp"),
+                Component.literal(d + " m"),
+                Component.translatable("abysse.layer." + AbyssLayer.at(d).number()),
+                Component.empty());
+        SignText text = new SignText(lines, lines, DyeColor.BLACK, false);
+        CompoundTag tag = new CompoundTag();
+        tag.putString("id", "minecraft:sign");
+        tag.putInt("x", pos.getX());
+        tag.putInt("y", pos.getY());
+        tag.putInt("z", pos.getZ());
+        tag.put("front_text", SignText.CODEC.encodeStart(NbtOps.INSTANCE, text).getOrThrow());
+        tag.putBoolean("is_waxed", true);
+        return tag;
     }
 }

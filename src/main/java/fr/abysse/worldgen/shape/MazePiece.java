@@ -324,6 +324,32 @@ final class MazePiece extends RoutePiece {
         return RoutePart.FLOOR;
     }
 
+    @Override
+    RouteDress dress(int x, int d, int z, double r, double a, Frame frame) {
+        if (RouteDress.zone(top) != RouteDress.GREAT_FAULT) {
+            return RouteDress.NONE;
+        }
+        double s = localS(a);
+        double q = r - qBase;
+        int dd = d - top;
+        if (dd < -2) {
+            return RouteDress.NONE;
+        }
+        int level = Math.floorDiv(dd + 2, PITCH);
+        int rel = dd - PITCH * level;
+        long hash = RouteDress.block(Double.doubleToLongBits(aA) + top, x, d, z);
+        if (rel == -1 && !air(s, q, level)
+                && (air(s + 1, q, level) || air(s - 1, q, level) || air(s, q + 1, level) || air(s, q - 1, level))) {
+            // Marks the explorers chiselled at eye height to find their way back.
+            return Math.floorMod(hash, 14L) == 0 ? RouteDress.MARK : RouteDress.NONE;
+        }
+        if (rel == 0 && air(s, q, level)) {
+            int k = (int) Math.floorMod(hash, 90L);
+            return k == 0 ? RouteDress.BURNT_TORCH : k == 1 ? RouteDress.SKULL : RouteDress.NONE;
+        }
+        return RouteDress.NONE;
+    }
+
     /** Whether the exit can be reached from the entrance (breadth-first search over cells and shafts). */
     boolean solvable() {
         boolean[][][] seen = new boolean[nl][ns][nq];

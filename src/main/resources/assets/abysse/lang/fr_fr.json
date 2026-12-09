@@ -88,5 +88,10 @@
   "subtitles.abysse.ambient.goblet.additions": "Eau chaude qui bouillonne",
   "subtitles.abysse.layer.enter": "L'Abysse résonne",
   "block.abysse.eternal_flower": "Fleur éternelle",
-  "block.abysse.steam_vent": "Évent de vapeur"
+  "block.abysse.steam_vent": "Évent de vapeur",
+  "block.abysse.rotten_planks": "Planches pourries",
+  "block.abysse.fragile_cap": "Chapeau fragile",
+  "block.abysse.bouncy_cap": "Chapeau élastique",
+  "block.abysse.burnt_torch": "Torche consumée",
+  "abysse.sign.camp": "Campement"
 }

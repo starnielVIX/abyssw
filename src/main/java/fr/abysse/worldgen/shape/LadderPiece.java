@@ -54,6 +54,13 @@ final class LadderPiece extends RoutePiece {
     }
 
     @Override
+    RouteDress dress(int bx, int d, int bz, double r, double a, Frame frame) {
+        // In the jungle the way down is a curtain of vines on the rock instead of a ladder.
+        boolean jungle = RouteDress.zone(top) == RouteDress.JUNGLE && passage != RoutePlanner.Type.BRIDGES;
+        return jungle && bx == x && bz == z ? RouteDress.VINE : RouteDress.NONE;
+    }
+
+    @Override
     RoutePart part(int bx, int d, int bz, double r, double a) {
         if (bx == x && bz == z) {
             if (d < top || (d > lastRung() && d <= bottom)) {
