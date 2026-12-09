@@ -10,7 +10,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -95,8 +94,9 @@ public class MirageWeaver extends AbyssCreature implements Enemy {
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
         if (illusion()) {
-            // A copy comes undone at the first touch (not by the shards of its own kind).
-            if (!source.is(DamageTypes.IN_WALL) && !(source.getEntity() instanceof MirageWeaver)) {
+            // A copy comes undone at the first touch of a hand or a shot (not by the shards of its
+            // own kind); a fall, a wall or the weather leave it whole.
+            if (source.getEntity() != null && !(source.getEntity() instanceof MirageWeaver)) {
                 vanish(level);
             }
             return false;
