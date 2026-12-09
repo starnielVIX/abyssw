@@ -140,7 +140,6 @@ public class WeeperAlpha extends AbyssBoss {
         }
         weeper.snapTo(at.x, at.y, at.z, getRandom().nextFloat() * 360.0F, 0.0F);
         weeper.setTarget(target);
-        weeper.setPersistenceRequired();
         level.addFreshEntity(weeper);
         colony.add(weeper.getUUID());
     }
@@ -164,6 +163,9 @@ public class WeeperAlpha extends AbyssBoss {
         private int timer;
         private int swoop;
         private int restIn = 500;
+        private int callIn;
+        private int chorusIn = 200;
+        private int voiceIn = 300;
         private int rest;
         private double angle;
         private BlockPos ground;
@@ -223,17 +225,21 @@ public class WeeperAlpha extends AbyssBoss {
                 return;
             }
             List<CorpseWeeper> alive = colony(level);
-            if (timer % 300 == 0 && alive.size() < COLONY) {
+            if (--callIn <= 0 && alive.size() < COLONY) {
                 call(level, target);
+                // She comes with two of them; then one more every 15 s.
+                callIn = alive.size() < 1 ? 10 : 300;
             }
-            if (timer % 320 == 160 && alive.size() >= 2) {
+            if (--chorusIn <= 0 && alive.size() >= 2) {
                 chorus(level, target);
+                chorusIn = 320;
             }
-            if (timer % 400 == 200) {
+            if (--voiceIn <= 0) {
+                voiceIn = 400;
                 // The prey's own words, from behind its back.
                 Vec3 behind = target.position().subtract(target.getLookAngle().multiply(6.0, 0.0, 6.0)).add(0, 1.0, 0);
                 act("special");
-                CorpseWeeper.mimic(WeeperAlpha.this, level, behind);
+                CorpseWeeper.mimic(WeeperAlpha.this, level, behind, true);
             }
             if (--restIn <= 0) {
                 ground = CreatureSpawner.find(level, target.blockPosition(), 3, 10, CreatureSpawner.Placement.GROUND, 2, 2, getRandom(), 24, 6);

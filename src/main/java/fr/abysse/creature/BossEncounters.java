@@ -106,10 +106,15 @@ public final class BossEncounters {
         if (record.defeated().contains(lair.layer()) || level.getGameTime() < record.next() || player.getRandom().nextInt(6) != 0) {
             return;
         }
-        if (!level.getEntitiesOfClass(AbyssBoss.class, new AABB(player.blockPosition()).inflate(96.0), b -> b.layer() == lair.layer()).isEmpty()) {
+        if (near(player, lair)) {
             return;
         }
         begin(player, lair);
+    }
+
+    /** Whether a boss of the lair's layer is already within 96 blocks of the player. */
+    private static boolean near(ServerPlayer player, Lair lair) {
+        return !player.level().getEntitiesOfClass(AbyssBoss.class, new AABB(player.blockPosition()).inflate(96.0), b -> b.layer() == lair.layer()).isEmpty();
     }
 
     /** Brings the boss of a lair to a player now; false if no place was found for it. */
@@ -145,7 +150,8 @@ public final class BossEncounters {
     public static boolean summon(ServerPlayer player, int layer) {
         for (Lair lair : LAIRS) {
             if (lair.layer() == layer) {
-                return begin(player, lair);
+                // Never two bosses of one layer at once (the encounter of the depth band may have begun).
+                return near(player, lair) ? false : begin(player, lair);
             }
         }
         return false;

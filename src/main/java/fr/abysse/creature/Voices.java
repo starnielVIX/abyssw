@@ -27,7 +27,7 @@ final class Voices {
     static void register() {
         NeoForge.EVENT_BUS.addListener(ServerChatEvent.class, event -> {
             ServerPlayer player = event.getPlayer();
-            if (fr.abysse.descent.AbyssZone.appliesTo(player)) {
+            if (fr.abysse.descent.AbyssZone.contains(player.level(), player.getX(), player.getY(), player.getZ())) {
                 synchronized (HEARD) {
                     HEARD.addFirst(new Heard(player.getGameProfile().name(), event.getRawText(), player.level().dimension(),
                             player.position(), player.level().getGameTime()));

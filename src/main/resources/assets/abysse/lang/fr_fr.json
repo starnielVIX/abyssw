@@ -269,7 +269,7 @@
   "abysse.boss.escaped": "%s a perdu votre trace.",
   "abysse.boss.defeated": "Vous avez vaincu %s. Cette créature ne vous chassera plus.",
   "commands.abysse.boss.reset": "Les boss vaincus par %s reviendront le chasser.",
-  "commands.abysse.boss.failed": "Impossible de faire venir le boss de la couche %s ici (pas de boss pour cette couche, ou pas de place libre à 10–18 blocs).",
+  "commands.abysse.boss.failed": "Impossible de faire venir le boss de la couche %s ici (pas de boss pour cette couche, il est déjà là, ou pas de place libre à 10–18 blocs).",
   "subtitles.abysse.entity.hammerbeak.ambient": "Bec-marteau : cri",
   "subtitles.abysse.entity.hammerbeak.hurt": "Bec-marteau : blessure",
   "subtitles.abysse.entity.hammerbeak.death": "Bec-marteau : mort",

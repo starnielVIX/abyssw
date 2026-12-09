@@ -269,7 +269,7 @@
   "abysse.boss.escaped": "%s lost your trail.",
   "abysse.boss.defeated": "You defeated %s. This creature will hunt you no more.",
   "commands.abysse.boss.reset": "The bosses defeated by %s will hunt them again.",
-  "commands.abysse.boss.failed": "Could not bring the boss of layer %s here (no boss for this layer, or no free place 10–18 blocks away).",
+  "commands.abysse.boss.failed": "Could not bring the boss of layer %s here (no boss for this layer, it is already here, or no free place 10–18 blocks away).",
   "subtitles.abysse.entity.hammerbeak.ambient": "Hammerbeak calls",
   "subtitles.abysse.entity.hammerbeak.hurt": "Hammerbeak hurts",
   "subtitles.abysse.entity.hammerbeak.death": "Hammerbeak dies",

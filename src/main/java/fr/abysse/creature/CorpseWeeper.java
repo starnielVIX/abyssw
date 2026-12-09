@@ -33,6 +33,9 @@ import net.minecraft.world.phys.Vec3;
 public class CorpseWeeper extends AbyssCreature implements Enemy {
     /** Stock calls (lang keys abysse.weeper.call.N) when it has overheard nothing. */
     static final int CALLS = 6;
+    /** A player hears at most one voice of the forest every 30 s (the alpha's voices excepted). */
+    private static final long QUIET = 600;
+    private static final java.util.Map<java.util.UUID, Long> LAST_HEARD = new java.util.concurrent.ConcurrentHashMap<>();
 
     public CorpseWeeper(EntityType<? extends CorpseWeeper> type, Level level) {
         super(type, level);
@@ -111,7 +114,16 @@ public class CorpseWeeper extends AbyssCreature implements Enemy {
      * Speaks with a human voice to the players around: words overheard nearby, said again under the
      * name of whoever said them, or a call for help. Shared with the alpha of the colony.
      */
-    static void mimic(AbyssCreature speaker, ServerLevel level, Vec3 from) {
+    static void mimic(AbyssCreature speaker, ServerLevel level, Vec3 from, boolean always) {
+        java.util.List<ServerPlayer> hearers = new java.util.ArrayList<>();
+        for (ServerPlayer player : level.players()) {
+            if (player.distanceToSqr(speaker) < 40.0 * 40.0 && (always || level.getGameTime() - LAST_HEARD.getOrDefault(player.getUUID(), -QUIET) >= QUIET)) {
+                hearers.add(player);
+            }
+        }
+        if (hearers.isEmpty()) {
+            return;
+        }
         Voices.Heard heard = Voices.near(level, speaker.position(), 64.0, speaker.getRandom());
         Component line = heard != null
                 ? Component.translatable("chat.type.text", heard.name(), heard.text())
@@ -119,10 +131,9 @@ public class CorpseWeeper extends AbyssCreature implements Enemy {
                         Component.translatable("abysse.weeper.call." + speaker.getRandom().nextInt(CALLS))).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC);
         level.playSound(null, from.x, from.y, from.z, CreatureSounds.get(speaker.creature(), CreatureSounds.Kind.SPECIAL),
                 speaker.getSoundSource(), 3.0F, 0.9F + speaker.getRandom().nextFloat() * 0.2F);
-        for (ServerPlayer player : level.players()) {
-            if (player.distanceToSqr(speaker) < 40.0 * 40.0) {
-                player.sendSystemMessage(line);
-            }
+        for (ServerPlayer player : hearers) {
+            player.sendSystemMessage(line);
+            LAST_HEARD.put(player.getUUID(), level.getGameTime());
         }
     }
 
@@ -152,7 +163,7 @@ public class CorpseWeeper extends AbyssCreature implements Enemy {
         public void start() {
             if (speaker.level() instanceof ServerLevel level) {
                 speaker.triggerAnim("action", "special");
-                mimic(speaker, level, speaker.position());
+                mimic(speaker, level, speaker.position(), false);
             }
         }
 

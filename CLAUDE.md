@@ -107,7 +107,10 @@ fr.abysse
 │   ├── CreatureSpawner our own spawner (no vanilla spawns): weighted per depth, GROUND/WALL/AIR/WATER places
 │   ├── CreatureSounds  sound events per creature
 │   ├── CreatureProjectile silk (sticks), spine (poison), rock
-│   └── Hammerbeak, Silkfang, SilkfangMatriarch (layer 1)
+│   ├── Flight          shared flyer navigation + swoop attack
+│   ├── Voices          what the Corpse-Weepers overhear (last 32 chat lines said in the Abyss, memory only)
+│   ├── Hammerbeak, Silkfang, SilkfangMatriarch (layer 1)
+│   └── CorpseWeeper, Inbyo, WeeperAlpha (layer 2)
 ├── client/CreatureRenderer  GeckoLib renderer of a creature (model/texture/animation named after its id)
 ├── item/AbysseItems     abysse:curse_warding_box (tools tab; obtainable as a relic in phase 8), abysse:white_whistle
 ├── elevator             (phase 6)
@@ -521,6 +524,20 @@ also shows the current ascent and turns red.
   placed in an overlap zone. Checked in game (seed 42): spawns on the route at d 700 (3 creatures within
   30 s), dive (−3.5 hearts, nausea, slowness), spit + bites, boss found on a narrow ledge at d 1000, brood
   and shield, death message, loot.
+- Layer 2: Corpse-Weeper (pale long-necked bird, flocks of 2–3 in the air, d 1350–2600: speaks with a human
+  voice now and then, the words a player said in the chat within 64 blocks, repeated as a chat line under that
+  player's name, or a call for help in grey; a player hears at most one voice of the forest every 30 s; hunts
+  only the wounded (< 50 % health) or those within 5 blocks; the whole flock answers a cry of pain); Inbyo
+  (heavy ape, d 1350–2450, home where it spawned: warns an intruder within 10 blocks by drumming its chest for
+  3 s, then charges whoever stays or comes within 6 blocks: the charge throws the prey ~5 blocks, over the edge
+  if it is near; throws stones at prey it cannot reach; gives up beyond 18 blocks from home and mends there);
+  Weeper Mother (boss, d 1700–2500, three faces: hovers 9 blocks above her prey and swoops now and then; comes
+  with 2 weepers, one more every 15 s up to 5; the chorus every 16 s with 2 or more: darkness 5 s within 24
+  blocks and the whole colony dives; every 20 s she throws the prey's own words from behind its back; every
+  25–35 s she must come down to rest and weep 6 s on the ground, taking +50 % damage, without calling).
+  Players' knockback from creatures uses `syncVelocity` (sent to the player itself; `needsSync` only reaches
+  the others). Checked in game (seed 42): models, the weeper repeating the player's words, the charge
+  (thrown 5 blocks), colony 3 → 5, chorus darkness, rest, defeat.
 
 ## Progress
 | Phase | Status |
@@ -532,7 +549,7 @@ also shows the current ascent and turns red.
 | 4 Curse and Narehate | 🚧 done: curse core (10 unit tests), server and client effects, weak fields, Narehate, warding box, commands. Client check (seed 42, survival player swimming up 68 m in L3): 0/1/2/2.5 cursed hearts at 17/35/53/68 m, black hearts drawn after the usable ones, dark frame + sway, `cure` and `curse off` work, no client error. Not seen yet in game: false monsters, L4–L7 symptoms, Narehate (unit-tested only); user check pending |
 | 5 Layers 1–4 | 🚧 done: 45 biome bands (fog, sky, light, particles, sounds fade with d), layer titles, rock per layer + strata, cover, plants, vines, hanging plants, jungle/inverted trees, giant cups of hot water with steam vents, field of eternal flowers (9200–10400), mill ruins, abandoned huts, Seekers' Camp (2450 m), route dressing (L1 path blocks, broken fences, lanterns, camp signs; L2 tracks, lying trunks, vines instead of ladders, roots, rotten-plank bands on long bridges; L3 burnt torches, skulls, chiselled marks in the labyrinths; L4 springy 20 %, fragile 15 %, hot-water 12 % caps). Tests: 71. Generation (fixed set of 289 segment chunks, seed 42): 26 ms extra per chunk against 19–21 ms before phase 5. Missing: in-game check by the user |
 | 6 Layers 5–7, sea, Ido Front, elevator, city | 🚧 done: Sea of Corpses (still water, rules), Ido Front, white whistle, warning book, elevator (ride checked in game: about 3 min, arrival 13,049.9, no-return death), ruined city of layer 6 (39 terraces, 5 kinds of ways down, camps, relic chests, `/abysse city`; tests: exact classification, a safe way per terrace, walker from the elevator foot to the start of layer 7 on 3 seeds), living city « le Fanal » (10 Narehate dwellers with own models, work/sleep, barter, 30 lines of talk, 6 errands, law; checked in game). Tests: 85. Generation with the city: 110 ms extra per chunk on average (was 80–88 ms before the city). Missing: in-game check by the user |
-| 7 Creatures and bosses | 🚧 7a done: framework (spawner, encounters, renderer, generator) + layer 1 (Hammerbeak, Silkfang, Silkfang Matriarch), checked in game. Next: layers 2–7 |
+| 7 Creatures and bosses | 🚧 7a done: framework (spawner, encounters, renderer, generator) + layer 1 (Hammerbeak, Silkfang, Silkfang Matriarch); 7b: layer 2 (Corpse-Weeper, Inbyo, Weeper Mother); checked in game. Next: layers 3–7 |
 | 8 Relics, whistles, gear, Orth | — |
 | 9 Balancing, release | — |
 

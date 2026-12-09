@@ -139,7 +139,7 @@ public class Inbyo extends AbyssCreature implements Enemy {
             // The charge throws the prey away from the ape, and up a little.
             Vec3 push = target.position().subtract(this.position()).multiply(1, 0, 1).normalize().scale(1.8).add(0, 0.5, 0);
             target.setDeltaMovement(push);
-            target.needsSync = true;
+            target.syncVelocity = true;
             charging = false;
         }
         return hit;

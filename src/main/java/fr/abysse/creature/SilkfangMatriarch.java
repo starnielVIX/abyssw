@@ -190,7 +190,7 @@ public class SilkfangMatriarch extends AbyssBoss {
             specialSound(1.5F);
             Vec3 pull = position().subtract(target.position()).normalize().scale(1.6).add(0, 0.45, 0);
             target.setDeltaMovement(pull);
-            target.needsSync = true;
+            target.syncVelocity = true;
             if (target instanceof Player player) {
                 player.hurtServer((ServerLevel) level(), damageSources().mobAttack(SilkfangMatriarch.this), 2.0F);
             }
