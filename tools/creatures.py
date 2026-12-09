@@ -387,11 +387,78 @@ def orb_piercer():
         ])
 
 
+def gravefin():
+    """A long pale eyeless fish of the Sea of Corpses: a row of flat grey plates along its back like a
+    line of headstones, a dark red mouth of needle teeth, a ribbon tail."""
+    stones = [box(-0.5, 8, z, 1, h, 2.5, paint='shade') for z, h in ((-4.5, 3), (-1, 4), (2.5, 3))]
+    return dict(
+        palette=dict(base=(214, 206, 190), shade=(140, 138, 134), light=(236, 230, 216), accent=(120, 30, 40), eye=(40, 36, 34)),
+        bones=[
+            Bone('root', [0, 0, 0]),
+            Bone('body', [0, 5, 0], 'root', cubes=[box(-2.5, 2, -6, 5, 6, 10, paint='bands')] + stones),
+            Bone('head', [0, 5, -6], 'body', cubes=[box(-2, 3.5, -12, 4, 4.5, 6), box(-1.5, 3, -12.5, 3, 1, 1, paint='accent')]),
+            Bone('jaw', [0, 3.5, -6.5], 'head', cubes=[box(-1.8, 2, -12, 3.6, 1.5, 5.5, paint='light'),
+                                                      box(-1.5, 3.5, -11.8, 1, 1, 1, paint='accent'), box(0.5, 3.5, -11.8, 1, 1, 1, paint='accent')]),
+            Bone('fin_l', [2.5, 3, -3], 'body', cubes=[box(2.5, 2.5, -4, 4, 1, 3, paint='shade')]),
+            Bone('fin_r', [-2.5, 3, -3], 'body', cubes=[box(-6.5, 2.5, -4, 4, 1, 3, paint='shade')]),
+            Bone('tail1', [0, 5, 4], 'body', cubes=[box(-2, 3, 4, 4, 4.5, 7, paint='bands'), box(-0.5, 7.5, 6, 1, 3, 2.5, paint='shade')]),
+            Bone('tail2', [0, 5, 11], 'tail1', cubes=[box(-1.2, 3.5, 11, 2.4, 3, 6)]),
+            Bone('tail3', [0, 5, 17], 'tail2', cubes=[box(-0.5, 0.5, 17, 1, 9, 5, paint='light')]),
+        ])
+
+
+def glimmerbell():
+    """A drifting bell of pale lilac flesh, lit from within (cyan glow spots), trailing glowing threads."""
+    bones = [Bone('root', [0, 0, 0]),
+             Bone('bell', [0, 14, 0], 'root', cubes=[
+                 centred(0, 12, 0, 12, 6, 12, paint='spots'),
+                 centred(0, 18, 0, 9, 3, 9, paint='spots'),
+                 centred(0, 21, 0, 5, 1.5, 5, paint='light'),
+                 centred(0, 11, 0, 13, 1, 13, paint='accent')])]
+    for i in range(6):
+        a = 2 * math.pi * i / 6
+        x, z = round(4.5 * math.cos(a), 1), round(4.5 * math.sin(a), 1)
+        bones.append(Bone(f'thread{i + 1}', [x, 11, z], 'bell', cubes=[box(x - 0.5, 3, z - 0.5, 1, 8, 1, paint='accent')]))
+        bones.append(Bone(f'thread{i + 1}b', [x, 3, z], f'thread{i + 1}', cubes=[box(x - 0.5, -3, z - 0.5, 1, 6, 1, paint='light')]))
+    return dict(palette=dict(base=(222, 208, 234), shade=(168, 148, 190), light=(242, 236, 250), accent=(130, 246, 230), eye=(250, 255, 240)),
+                bones=bones)
+
+
+def tidebound_sentinel():
+    """A hulking crab-like warden: a teal-grey shell grown over with the wreckage of the sea (planks, a
+    broken mast, barnacles), two great bone-pale claws, six legs, one lantern eye under the shell."""
+    legs = []
+    for side, sx in (('l', 1), ('r', -1)):
+        for k, z in enumerate((-5, 1, 7)):
+            x0 = 13 if sx > 0 else -16
+            legs.append(Bone(f'leg_{side}{k + 1}', [14 * sx, 10, z + 1.5], 'body',
+                             cubes=[box(x0, 0, z, 3, 10, 3, paint='shade'), box(x0 + (2 if sx > 0 else -1), 0, z, 2, 2, 3, paint='light')]))
+    return dict(
+        texture=256,
+        palette=dict(base=(66, 86, 82), shade=(92, 70, 50), light=(196, 186, 160), accent=(206, 190, 132), eye=(252, 206, 84)),
+        bones=[
+            Bone('root', [0, 0, 0]),
+            Bone('body', [0, 12, 0], 'root', cubes=[
+                centred(0, 8, 0, 28, 12, 22, paint='plates'),
+                centred(0, 20, 2, 24, 7, 18, paint='cracks'),
+                box(-11, 27, -3, 14, 2, 3, paint='shade'), box(1, 27, 4, 9, 2.5, 2, paint='shade'),
+                box(4, 27, 0, 1.5, 9, 1.5, paint='shade'), box(1.5, 33, 0.25, 6, 1, 1, paint='shade'),
+                box(-9, 26.5, 6, 3, 1.5, 3, paint='accent'), box(7, 26.5, -6, 2, 1, 2, paint='accent')]),
+            Bone('head', [0, 14, -11], 'body', cubes=[box(-5, 10, -15, 10, 6, 4, eyes=[(4, 2, 2, 2)]),
+                                                     box(-6, 15, -14, 12, 2, 3, paint='plates')]),
+            Bone('claw_l', [12, 15, -9], 'body', cubes=[box(11, 12, -18, 4, 4, 9, paint='light')]),
+            Bone('pincer_l', [13, 14, -18], 'claw_l', cubes=[box(10, 9, -27, 7, 7, 9, paint='light'), box(12.5, 9, -30, 2, 2, 3, paint='light')]),
+            Bone('claw_r', [-12, 15, -9], 'body', cubes=[box(-15, 12, -18, 4, 4, 9, paint='light')]),
+            Bone('pincer_r', [-13, 14, -18], 'claw_r', cubes=[box(-17, 9, -27, 7, 7, 9, paint='light'), box(-14.5, 9, -30, 2, 2, 3, paint='light')]),
+        ] + legs)
+
+
 DESIGNS = {'hammerbeak': hammerbeak, 'silkfang': silkfang, 'silkfang_matriarch': silkfang_matriarch,
            'corpse_weeper': corpse_weeper, 'weeper_alpha': weeper_alpha, 'inbyo': inbyo,
            'madokajack': madokajack, 'neritantan': neritantan, 'amakagame': amakagame, 'crimson_splitjaw': crimson_splitjaw,
            'shroombear': shroombear, 'amaranthine_deceptor': amaranthine_deceptor, 'kazura_squid': kazura_squid,
-           'orb_piercer': orb_piercer}
+           'orb_piercer': orb_piercer, 'gravefin': gravefin, 'glimmerbell': glimmerbell,
+           'tidebound_sentinel': tidebound_sentinel}
 
 
 # ---------------------------------------------------------------------------------- animations
@@ -750,6 +817,69 @@ def orb_animations(names):
     return idle, move, attack, special, (4.0, 0.5, 0.5, 1.2), {'dodge': {'animation_length': 0.5, 'bones': dodge}}
 
 
+def fish_animations(names):
+    """It swims in waves down its tail; attack: the jaw drops; special: the leap, arched out of the water."""
+    def swim(amp, length):
+        out = {}
+        for i, (bone, a) in enumerate((('body', 0.25), ('tail1', 0.6), ('tail2', 1.0), ('tail3', 1.3))):
+            vals = [(0, round(amp * a * math.sin(2 * math.pi * k / 8 + i * 0.9), 2), 0) for k in range(8)]
+            out[bone] = {'rotation': nh.keys(vals, length)}
+        out['fin_l'] = {'rotation': nh.keys([(0, 0, -20), (0, 0, 15)], length / 2)}
+        out['fin_r'] = {'rotation': nh.keys([(0, 0, 20), (0, 0, -15)], length / 2)}
+        return out
+    idle = swim(14, 2.0)
+    move = swim(22, 0.8)
+    attack = {'jaw': {'rotation': {'0': [0, 0, 0], '0.1': [40, 0, 0], '0.3': [0, 0, 0]}},
+              'head': {'rotation': {'0': [0, 0, 0], '0.1': [-15, 0, 0], '0.3': [0, 0, 0]}}}
+    special = {'body': {'rotation': {'0': [0, 0, 0], '0.2': [-25, 0, 0], '0.7': [25, 0, 0], '1.0': [0, 0, 0]}},
+               'tail1': {'rotation': {'0': [0, 0, 0], '0.2': [20, 0, 0], '0.7': [-20, 0, 0], '1.0': [0, 0, 0]}},
+               'jaw': {'rotation': {'0': [0, 0, 0], '0.3': [45, 0, 0], '0.6': [0, 0, 0]}}}
+    return idle, move, attack, special, (2.0, 0.8, 0.3, 1.0)
+
+
+def bell_animations(names):
+    """The bell pulses and its threads drift; enthralling (move) it beats faster; special: the flash."""
+    idle, move = {}, {}
+    idle['bell'] = {'position': nh.keys([(0, 0, 0), (0, 0.8, 0)], 3.0)}
+    move['bell'] = {'position': nh.keys([(0, 0, 0), (0, 1.0, 0)], 1.0), 'rotation': nh.keys([(0, 0, 0), (0, 60, 0), (0, 120, 0)], 3.0)}
+    for i in range(1, 7):
+        s = 1 if i % 2 else -1
+        idle[f'thread{i}'] = {'rotation': nh.keys([(8 * s, 0, 5), (-6 * s, 0, -6)], 2.0 + 0.2 * i)}
+        idle[f'thread{i}b'] = {'rotation': nh.keys([(12, 0, 0), (-10, 0, 0)], 1.4 + 0.1 * i)}
+        move[f'thread{i}'] = {'rotation': nh.keys([(20 * s, 0, 15), (-20 * s, 0, -15)], 0.5)}
+        move[f'thread{i}b'] = {'rotation': nh.keys([(25, 0, 0), (-25, 0, 0)], 0.5)}
+    attack = {'bell': {'position': {'0': [0, 0, 0], '0.15': [0, 1.5, 0], '0.4': [0, 0, 0]}}}
+    special = {'bell': {'position': {'0': [0, 0, 0], '0.1': [0, 2, 0], '0.6': [0, 0, 0]}}}
+    for i in range(1, 7):
+        a = 2 * math.pi * (i - 1) / 6
+        special[f'thread{i}'] = {'rotation': {'0': [0, 0, 0], '0.1': [round(-45 * math.sin(a), 1), 0, round(45 * math.cos(a), 1)], '0.6': [0, 0, 0]}}
+    return idle, move, attack, special, (4.0, 3.0, 0.4, 0.6)
+
+
+def crab_animations(names):
+    """It scuttles on six legs; attack: a swipe of the left claw; special: the right claw seizes and holds
+    (2 s); slam: it rears, claws high, and crashes down at 1 s."""
+    idle = {'body': {'position': nh.keys([(0, 0, 0), (0, 0.6, 0)], 2.4)},
+            'pincer_l': {'rotation': nh.keys([(0, 0, 0), (0, -8, 0)], 1.2)},
+            'pincer_r': {'rotation': nh.keys([(0, 0, 0), (0, 8, 0)], 1.4)},
+            'claw_l': {'rotation': nh.keys([(0, 0, 0), (-5, 0, 0)], 2.4)},
+            'claw_r': {'rotation': nh.keys([(0, 0, 0), (-5, 0, 0)], 2.4)}}
+    move = {'body': {'rotation': nh.keys([(0, 0, 3), (0, 0, -3)], 0.6)}}
+    for side in ('l', 'r'):
+        for k in (1, 2, 3):
+            a = 25 if (k + (side == 'l')) % 2 else -25
+            move[f'leg_{side}{k}'] = {'rotation': nh.keys([(a, 0, 0), (-a, 0, 0)], 0.6)}
+    attack = {'claw_l': {'rotation': {'0': [0, 0, 0], '0.15': [-30, -30, 0], '0.35': [10, 30, 0], '0.55': [0, 0, 0]}},
+              'pincer_l': {'rotation': {'0': [0, 0, 0], '0.15': [0, -25, 0], '0.35': [0, 0, 0]}}}
+    special = {'claw_r': {'rotation': {'0': [0, 0, 0], '0.2': [-40, 20, 0], '1.8': [-40, 20, 0], '2.0': [0, 0, 0]}},
+               'pincer_r': {'rotation': {'0': [0, 0, 0], '0.1': [0, 30, 0], '0.25': [0, 0, 0], '2.0': [0, 0, 0]}}}
+    slam = {'body': {'rotation': {'0': [0, 0, 0], '0.8': [-30, 0, 0], '1.0': [8, 0, 0], '1.4': [0, 0, 0]},
+                     'position': {'0': [0, 0, 0], '0.8': [0, 4, 0], '1.0': [0, -1, 0], '1.4': [0, 0, 0]}},
+            'claw_l': {'rotation': {'0': [0, 0, 0], '0.8': [-70, 0, -20], '1.0': [20, 0, 0], '1.4': [0, 0, 0]}},
+            'claw_r': {'rotation': {'0': [0, 0, 0], '0.8': [-70, 0, 20], '1.0': [20, 0, 0], '1.4': [0, 0, 0]}}}
+    return idle, move, attack, special, (2.4, 0.6, 0.55, 2.0), {'slam': {'animation_length': 1.4, 'bones': slam}}
+
+
 def animations(name, bones):
     names = {b.name for b in bones}
     extra = {}
@@ -775,6 +905,12 @@ def animations(name, bones):
         idle, move, attack, special, lengths = squid_animations(names)
     elif name == 'orb_piercer':
         idle, move, attack, special, lengths, extra = orb_animations(names)
+    elif name == 'gravefin':
+        idle, move, attack, special, lengths = fish_animations(names)
+    elif name == 'glimmerbell':
+        idle, move, attack, special, lengths = bell_animations(names)
+    elif name == 'tidebound_sentinel':
+        idle, move, attack, special, lengths, extra = crab_animations(names)
     else:
         idle, move, attack, special, lengths = spinner_animations(bones, 1.6 if name == 'silkfang_matriarch' else 1.0)
     li, lm, la, ls = lengths
@@ -885,6 +1021,26 @@ SOUNDS = {
         attack=[ev('minecraft:entity.shulker.shoot', 0.8), ev('minecraft:entity.puffer_fish.sting', 0.8)],
         # The spines rise for a volley.
         special=[ev('minecraft:entity.puffer_fish.blow_up', 0.5), ev('minecraft:entity.shulker.open', 0.6)]),
+    'gravefin': dict(
+        ambient=[ev('minecraft:entity.guardian.ambient', 0.6, 0.5)],
+        hurt=[ev('minecraft:entity.guardian.hurt', 0.7)],
+        death=[ev('minecraft:entity.guardian.death', 0.6)],
+        attack=[ev('minecraft:entity.phantom.bite', 0.8), ev('minecraft:entity.guardian.attack', 1.4, 0.6)],
+        # Bursting out of the water.
+        special=[ev('minecraft:entity.generic.splash', 0.7), ev('minecraft:entity.guardian.ambient_land', 0.6)]),
+    'glimmerbell': dict(
+        ambient=[ev('minecraft:block.amethyst_block.chime', 0.6), ev('minecraft:block.amethyst_cluster.step', 0.5, 0.6)],
+        hurt=[ev('minecraft:block.amethyst_block.hit', 0.7)],
+        death=[ev('minecraft:block.amethyst_cluster.break', 0.6)],
+        attack=[ev('minecraft:block.amethyst_block.chime', 1.2)],
+        # The lure: a soft call.
+        special=[ev('minecraft:block.bell.resonate', 1.6), ev('minecraft:entity.allay.ambient_without_item', 0.5)]),
+    'tidebound_sentinel': dict(
+        ambient=[ev('minecraft:entity.elder_guardian.ambient', 0.6, 0.8), ev('minecraft:entity.creaking.ambient', 0.5, 0.6)],
+        hurt=[ev('minecraft:entity.iron_golem.hurt', 0.6), ev('minecraft:block.wood.hit', 0.5)],
+        death=[ev('minecraft:entity.elder_guardian.death', 0.6)],
+        attack=[ev('minecraft:entity.iron_golem.attack', 0.6), ev('minecraft:entity.generic.explode', 1.6, 0.5)],
+        special=[ev('minecraft:entity.ravager.roar', 0.8), ev('minecraft:entity.elder_guardian.curse', 0.6, 0.6)]),
 }
 
 

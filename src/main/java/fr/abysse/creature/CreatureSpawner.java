@@ -88,7 +88,9 @@ public final class CreatureSpawner {
                 break;
             }
         }
-        BlockPos at = find(level, player.blockPosition(), 16, 40, chosen.placement(), chosen.width(), chosen.height(), random, 24, 8);
+        // The sea lies up to 10 m under the walkway and the ledges: look further down for water.
+        BlockPos at = find(level, player.blockPosition(), 16, 40, chosen.placement(), chosen.width(), chosen.height(), random, 24,
+                chosen.placement() == Placement.WATER ? 16 : 8);
         if (at == null) {
             return;
         }

@@ -1,0 +1,428 @@
+{
+ "format_version": "1.12.0",
+ "minecraft:geometry": [
+  {
+   "description": {
+    "identifier": "geometry.abysse.glimmerbell",
+    "texture_width": 128,
+    "texture_height": 128,
+    "visible_bounds_width": 3,
+    "visible_bounds_height": 2,
+    "visible_bounds_offset": [
+     0,
+     0.703125,
+     0
+    ]
+   },
+   "bones": [
+    {
+     "name": "root",
+     "pivot": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "bell",
+     "pivot": [
+      0,
+      14,
+      0
+     ],
+     "parent": "root",
+     "cubes": [
+      {
+       "origin": [
+        -6.0,
+        12,
+        -6.0
+       ],
+       "size": [
+        12,
+        6,
+        12
+       ],
+       "uv": [
+        0,
+        0
+       ]
+      },
+      {
+       "origin": [
+        -4.5,
+        18,
+        -4.5
+       ],
+       "size": [
+        9,
+        3,
+        9
+       ],
+       "uv": [
+        0,
+        18
+       ]
+      },
+      {
+       "origin": [
+        -2.5,
+        21,
+        -2.5
+       ],
+       "size": [
+        5,
+        1.5,
+        5
+       ],
+       "uv": [
+        60,
+        18
+       ]
+      },
+      {
+       "origin": [
+        -6.5,
+        11,
+        -6.5
+       ],
+       "size": [
+        13,
+        1,
+        13
+       ],
+       "uv": [
+        48,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "thread1",
+     "pivot": [
+      4.5,
+      11,
+      0.0
+     ],
+     "parent": "bell",
+     "cubes": [
+      {
+       "origin": [
+        4.0,
+        3,
+        -0.5
+       ],
+       "size": [
+        1,
+        8,
+        1
+       ],
+       "uv": [
+        36,
+        18
+       ]
+      }
+     ]
+    },
+    {
+     "name": "thread1b",
+     "pivot": [
+      4.5,
+      3,
+      0.0
+     ],
+     "parent": "thread1",
+     "cubes": [
+      {
+       "origin": [
+        4.0,
+        -3,
+        -0.5
+       ],
+       "size": [
+        1,
+        6,
+        1
+       ],
+       "uv": [
+        80,
+        18
+       ]
+      }
+     ]
+    },
+    {
+     "name": "thread2",
+     "pivot": [
+      2.3,
+      11,
+      3.9
+     ],
+     "parent": "bell",
+     "cubes": [
+      {
+       "origin": [
+        1.7999999999999998,
+        3,
+        3.4
+       ],
+       "size": [
+        1,
+        8,
+        1
+       ],
+       "uv": [
+        40,
+        18
+       ]
+      }
+     ]
+    },
+    {
+     "name": "thread2b",
+     "pivot": [
+      2.3,
+      3,
+      3.9
+     ],
+     "parent": "thread2",
+     "cubes": [
+      {
+       "origin": [
+        1.7999999999999998,
+        -3,
+        3.4
+       ],
+       "size": [
+        1,
+        6,
+        1
+       ],
+       "uv": [
+        84,
+        18
+       ]
+      }
+     ]
+    },
+    {
+     "name": "thread3",
+     "pivot": [
+      -2.2,
+      11,
+      3.9
+     ],
+     "parent": "bell",
+     "cubes": [
+      {
+       "origin": [
+        -2.7,
+        3,
+        3.4
+       ],
+       "size": [
+        1,
+        8,
+        1
+       ],
+       "uv": [
+        44,
+        18
+       ]
+      }
+     ]
+    },
+    {
+     "name": "thread3b",
+     "pivot": [
+      -2.2,
+      3,
+      3.9
+     ],
+     "parent": "thread3",
+     "cubes": [
+      {
+       "origin": [
+        -2.7,
+        -3,
+        3.4
+       ],
+       "size": [
+        1,
+        6,
+        1
+       ],
+       "uv": [
+        88,
+        18
+       ]
+      }
+     ]
+    },
+    {
+     "name": "thread4",
+     "pivot": [
+      -4.5,
+      11,
+      0.0
+     ],
+     "parent": "bell",
+     "cubes": [
+      {
+       "origin": [
+        -5.0,
+        3,
+        -0.5
+       ],
+       "size": [
+        1,
+        8,
+        1
+       ],
+       "uv": [
+        48,
+        18
+       ]
+      }
+     ]
+    },
+    {
+     "name": "thread4b",
+     "pivot": [
+      -4.5,
+      3,
+      0.0
+     ],
+     "parent": "thread4",
+     "cubes": [
+      {
+       "origin": [
+        -5.0,
+        -3,
+        -0.5
+       ],
+       "size": [
+        1,
+        6,
+        1
+       ],
+       "uv": [
+        92,
+        18
+       ]
+      }
+     ]
+    },
+    {
+     "name": "thread5",
+     "pivot": [
+      -2.3,
+      11,
+      -3.9
+     ],
+     "parent": "bell",
+     "cubes": [
+      {
+       "origin": [
+        -2.8,
+        3,
+        -4.4
+       ],
+       "size": [
+        1,
+        8,
+        1
+       ],
+       "uv": [
+        52,
+        18
+       ]
+      }
+     ]
+    },
+    {
+     "name": "thread5b",
+     "pivot": [
+      -2.3,
+      3,
+      -3.9
+     ],
+     "parent": "thread5",
+     "cubes": [
+      {
+       "origin": [
+        -2.8,
+        -3,
+        -4.4
+       ],
+       "size": [
+        1,
+        6,
+        1
+       ],
+       "uv": [
+        96,
+        18
+       ]
+      }
+     ]
+    },
+    {
+     "name": "thread6",
+     "pivot": [
+      2.3,
+      11,
+      -3.9
+     ],
+     "parent": "bell",
+     "cubes": [
+      {
+       "origin": [
+        1.7999999999999998,
+        3,
+        -4.4
+       ],
+       "size": [
+        1,
+        8,
+        1
+       ],
+       "uv": [
+        56,
+        18
+       ]
+      }
+     ]
+    },
+    {
+     "name": "thread6b",
+     "pivot": [
+      2.3,
+      3,
+      -3.9
+     ],
+     "parent": "thread6",
+     "cubes": [
+      {
+       "origin": [
+        1.7999999999999998,
+        -3,
+        -4.4
+       ],
+       "size": [
+        1,
+        6,
+        1
+       ],
+       "uv": [
+        100,
+        18
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

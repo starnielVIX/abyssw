@@ -66,6 +66,16 @@ public final class AbyssCreatures {
     public static final DeferredHolder<EntityType<?>, EntityType<OrbPiercer>> ORB_PIERCER =
             creature("orb_piercer", OrbPiercer::new, 2.0F, 2.0F, 1.4F, OrbPiercer::attributes);
 
+    // ---------------------------------------------------------------- layer 5
+    /** No shadow: it lives under the water. */
+    public static final DeferredHolder<EntityType<?>, EntityType<Gravefin>> GRAVEFIN =
+            creature("gravefin", Gravefin::new, 1.4F, 0.7F, 0.0F, Gravefin::attributes);
+    /** No shadow: a light in the air. */
+    public static final DeferredHolder<EntityType<?>, EntityType<Glimmerbell>> GLIMMERBELL =
+            creature("glimmerbell", Glimmerbell::new, 0.9F, 1.2F, 0.0F, Glimmerbell::attributes);
+    public static final DeferredHolder<EntityType<?>, EntityType<TideboundSentinel>> TIDEBOUND_SENTINEL =
+            creature("tidebound_sentinel", TideboundSentinel::new, 2.6F, 2.2F, 1.6F, TideboundSentinel::attributes);
+
     static {
         // Layer 1: hammerbeaks nest on the cliffs from the rim down, silkfangs lurk lower on the ledges.
         CreatureSpawner.add(new CreatureSpawner.Spawn(HAMMERBEAK, 0, 1350, 10, CreatureSpawner.Placement.WALL, 1, 1, 1, 2));
@@ -88,6 +98,11 @@ public final class AbyssCreatures {
         CreatureSpawner.add(new CreatureSpawner.Spawn(AMARANTHINE_DECEPTOR, 9000, 10600, 8, CreatureSpawner.Placement.GROUND, 1, 1, 1, 2));
         CreatureSpawner.add(new CreatureSpawner.Spawn(KAZURA_SQUID, 7000, 12000, 6, CreatureSpawner.Placement.CEILING, 1, 2, 1, 1));
         BossEncounters.lair(new BossEncounters.Lair(4, ORB_PIERCER, 8000, 11500, CreatureSpawner.Placement.GROUND, 3, 3));
+        // Layer 5: gravefins roam under the surface of the sea (seen from the ledges, the walkway and the elevator),
+        // glimmerbells drift in the air over it; the sentinel climbs out of the sea onto the last ledges and the walkway.
+        CreatureSpawner.add(new CreatureSpawner.Spawn(GRAVEFIN, 12200, 12990, 8, CreatureSpawner.Placement.WATER, 1, 1, 1, 2));
+        CreatureSpawner.add(new CreatureSpawner.Spawn(GLIMMERBELL, 12100, 12400, 5, CreatureSpawner.Placement.AIR, 1, 2, 1, 1));
+        BossEncounters.lair(new BossEncounters.Lair(5, TIDEBOUND_SENTINEL, 12150, 12395, CreatureSpawner.Placement.GROUND, 3, 3));
     }
 
     private AbyssCreatures() {

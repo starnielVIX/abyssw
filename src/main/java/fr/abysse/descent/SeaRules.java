@@ -1,6 +1,7 @@
 package fr.abysse.descent;
 
 import fr.abysse.Abysse;
+import fr.abysse.creature.SeaDweller;
 import fr.abysse.depth.AbyssDimensions;
 import fr.abysse.depth.AbyssSegment;
 import fr.abysse.worldgen.AbyssWorld;
@@ -115,7 +116,8 @@ public final class SeaRules {
             return;
         }
         boolean living = entity instanceof LivingEntity;
-        if (!living && !(entity instanceof AbstractBoat)) {
+        if ((!living && !(entity instanceof AbstractBoat)) || entity instanceof SeaDweller) {
+            // The creatures of the sea are what drags; the sea does not drag them.
             return;
         }
         AbyssSegment segment = segment(level);
