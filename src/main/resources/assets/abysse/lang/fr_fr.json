@@ -86,5 +86,7 @@
   "subtitles.abysse.ambient.great_fault.additions": "Pierres qui tombent",
   "subtitles.abysse.ambient.goblet.loop": "Vapeur",
   "subtitles.abysse.ambient.goblet.additions": "Eau chaude qui bouillonne",
-  "subtitles.abysse.layer.enter": "L'Abysse résonne"
+  "subtitles.abysse.layer.enter": "L'Abysse résonne",
+  "block.abysse.eternal_flower": "Fleur éternelle",
+  "block.abysse.steam_vent": "Évent de vapeur"
 }

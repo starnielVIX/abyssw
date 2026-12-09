@@ -2,9 +2,11 @@ package fr.abysse.worldgen;
 
 import fr.abysse.Abysse;
 import fr.abysse.config.AbysseConfig;
+import fr.abysse.layer.LayerPalette;
 import fr.abysse.worldgen.shape.AbyssLocation;
 import fr.abysse.worldgen.shape.AbyssShape;
 import fr.abysse.worldgen.shape.AbyssWaterfalls;
+import fr.abysse.worldgen.shape.LayerDecor;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
@@ -23,12 +25,16 @@ public final class AbyssWorld {
     private final long abyssSeed;
     private final AbyssShape shape;
     private final AbyssWaterfalls waterfalls;
+    private final LayerPalette palette;
+    private final LayerDecor decor;
 
     private AbyssWorld(long abyssSeed) {
         this.abyssSeed = abyssSeed;
         AbyssLocation location = AbysseConfig.location(abyssSeed);
         this.shape = new AbyssShape(abyssSeed, location, AbysseConfig.scale());
         this.waterfalls = new AbyssWaterfalls(abyssSeed, shape);
+        this.palette = new LayerPalette(abyssSeed);
+        this.decor = new LayerDecor(abyssSeed, shape);
     }
 
     /** From the random that {@code DensityFunction.CompileContext#createRandom(SEED_ID)} returns. */
@@ -56,6 +62,16 @@ public final class AbyssWorld {
 
     public AbyssWaterfalls waterfalls() {
         return waterfalls;
+    }
+
+    /** Rock, cover and plants of the layer walls. */
+    public LayerPalette palette() {
+        return palette;
+    }
+
+    /** Trees and giant cups of the layer walls. */
+    public LayerDecor decor() {
+        return decor;
     }
 
     public AbyssLocation location() {

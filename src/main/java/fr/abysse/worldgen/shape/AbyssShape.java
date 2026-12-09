@@ -252,6 +252,14 @@ public final class AbyssShape {
         return new CaveGrid(this, chunkMinX, chunkMinZ, d0, d1);
     }
 
+    /**
+     * Cave density nodes covering the blocks [x0, x1] × [z0, z1] between depths d0 and d1 (a
+     * chunk with a margin, for the neighbours of its edge blocks).
+     */
+    public CaveGrid caveGrid(int x0, int z0, int x1, int z1, int d0, int d1) {
+        return new CaveGrid(this, x0, z0, x1, z1, d0, d1);
+    }
+
     /** Material at one block. {@code r} must be {@code location().distance(x + 0.5, z + 0.5)}. */
     public Material sample(int x, int d, int z, double r, CaveGrid grid) {
         float voidRadius = voidRadius(d);

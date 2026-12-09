@@ -66,6 +66,53 @@ def cursed_heart():
     save(img, 'gui/sprites/hud/cursed_heart.png')
 
 
+def eternal_flower():
+    """A white five-petal flower on a thin pale stem, a faint blue heart: it never wilts."""
+    img = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+    px = img.load()
+    stem = (120, 168, 120, 255)
+    for y in range(8, 16):
+        px[8 if y > 11 else 7, y] = stem
+    for (x, y) in ((6, 12), (5, 11), (9, 14), (10, 13)):
+        px[x, y] = (96, 150, 100, 255)          # leaves
+    petals = [(7, 2), (8, 2), (6, 3), (7, 3), (8, 3), (9, 3),       # top petal
+              (3, 4), (4, 4), (4, 5), (5, 5), (3, 5),                # left petal
+              (11, 4), (12, 4), (10, 5), (11, 5), (12, 5),           # right petal
+              (4, 7), (5, 7), (5, 8), (4, 8), (6, 7),                # lower left
+              (10, 7), (11, 7), (10, 8), (11, 8), (9, 7)]            # lower right
+    for (x, y) in petals:
+        px[x, y] = (244, 246, 250, 255)
+    for (x, y) in ((6, 4), (9, 4), (6, 6), (9, 6), (5, 6), (10, 6), (7, 7), (8, 7)):
+        px[x, y] = (226, 230, 238, 255)          # petal bases
+    for (x, y) in ((7, 4), (8, 4), (7, 5), (8, 5), (7, 6), (8, 6)):
+        px[x, y] = (200, 220, 245, 255)          # heart
+    px[7, 5] = (150, 190, 240, 255)
+    px[8, 5] = (170, 205, 245, 255)
+    save(img, 'block/eternal_flower.png')
+
+
+def steam_vent():
+    """Dark porous rock, cracked by glowing orange seams, pale mineral crust around the pores."""
+    img = Image.new('RGBA', (16, 16), (0, 0, 0, 255))
+    px = img.load()
+    for y in range(16):
+        for x in range(16):
+            v = ((x * 7 + y * 13) ^ (x * y)) % 5
+            px[x, y] = (46 + v * 4, 42 + v * 3, 44 + v * 3, 255)
+    cracks = [(2, 3), (3, 4), (4, 4), (5, 5), (6, 6), (7, 6), (8, 7), (9, 8), (10, 8), (11, 9), (12, 10),
+              (8, 8), (8, 9), (7, 10), (6, 11), (6, 12), (13, 3), (12, 4), (12, 5), (11, 6), (10, 7)]
+    for i, (x, y) in enumerate(cracks):
+        px[x, y] = (230, 120, 40, 255) if i % 3 else (255, 176, 72, 255)
+    for (x, y) in ((3, 12), (12, 13), (13, 13), (2, 9), (14, 6)):
+        px[x, y] = (20, 18, 20, 255)            # pores
+        for (dx, dy) in ((1, 0), (0, 1), (-1, 0)):
+            if 0 <= x + dx < 16 and 0 <= y + dy < 16:
+                px[x + dx, y + dy] = (170, 164, 150, 255)
+    save(img, 'block/steam_vent.png')
+
+
 if __name__ == '__main__':
+    eternal_flower()
+    steam_vent()
     curse_warding_box()
     cursed_heart()

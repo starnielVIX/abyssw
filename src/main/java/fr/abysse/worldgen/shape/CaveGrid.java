@@ -20,11 +20,16 @@ public final class CaveGrid {
     private final float[] nodes;
 
     CaveGrid(AbyssShape shape, int chunkMinX, int chunkMinZ, int d0, int d1) {
-        this.nodeX0 = Math.floorDiv(chunkMinX, CELL) * CELL;
-        this.nodeZ0 = Math.floorDiv(chunkMinZ, CELL) * CELL;
+        this(shape, chunkMinX, chunkMinZ, chunkMinX + 15, chunkMinZ + 15, d0, d1);
+    }
+
+    /** Nodes covering the blocks [x0, x1] × [z0, z1] between depths d0 and d1. */
+    CaveGrid(AbyssShape shape, int x0, int z0, int x1, int z1, int d0, int d1) {
+        this.nodeX0 = Math.floorDiv(x0, CELL) * CELL;
+        this.nodeZ0 = Math.floorDiv(z0, CELL) * CELL;
         this.nodeD0 = Math.floorDiv(Math.min(d0, d1), CELL) * CELL;
-        int nodeX1 = Math.floorDiv(chunkMinX + 15, CELL) * CELL + CELL;
-        int nodeZ1 = Math.floorDiv(chunkMinZ + 15, CELL) * CELL + CELL;
+        int nodeX1 = Math.floorDiv(x1, CELL) * CELL + CELL;
+        int nodeZ1 = Math.floorDiv(z1, CELL) * CELL + CELL;
         int nodeD1 = Math.floorDiv(Math.max(d0, d1), CELL) * CELL + CELL;
         this.countX = (nodeX1 - nodeX0) / CELL + 1;
         this.countZ = (nodeZ1 - nodeZ0) / CELL + 1;

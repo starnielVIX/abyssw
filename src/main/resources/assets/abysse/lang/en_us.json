@@ -86,5 +86,7 @@
   "subtitles.abysse.ambient.great_fault.additions": "Falling stones",
   "subtitles.abysse.ambient.goblet.loop": "Steam",
   "subtitles.abysse.ambient.goblet.additions": "Hot water bubbles",
-  "subtitles.abysse.layer.enter": "The Abyss resounds"
+  "subtitles.abysse.layer.enter": "The Abyss resounds",
+  "block.abysse.eternal_flower": "Eternal Flower",
+  "block.abysse.steam_vent": "Steam Vent"
 }

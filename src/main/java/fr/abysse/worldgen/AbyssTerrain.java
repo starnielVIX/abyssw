@@ -1,6 +1,8 @@
 package fr.abysse.worldgen;
 
 import fr.abysse.depth.AbyssSegment;
+import fr.abysse.layer.LayerPalette;
+import fr.abysse.worldgen.shape.LayerDecor;
 import fr.abysse.worldgen.shape.AbyssLocation;
 import fr.abysse.worldgen.shape.AbyssShape;
 import fr.abysse.worldgen.shape.AbyssShape.Material;
@@ -33,6 +35,12 @@ import net.minecraft.world.level.material.Fluids;
  * are all void, all rock or outside are handled in one go (fresh single-value sections, no
  * per-block work); mixed sections are split into 4×4×4 sub-boxes classified the same way, and
  * only mixed sub-boxes are evaluated block by block, writing straight into the section.
+ *
+ * <p>Below the vanilla floor the rock is the base rock of each layer ({@link LayerPalette}). A
+ * second pass dresses the faces of mixed sections near the void (strata, cover, plants, hanging
+ * and climbing plants), a third writes the large decorations ({@link LayerDecor}). Both decide
+ * from the shape alone (a mask of what each block is, neighbours outside the chunk sampled), so
+ * they are as deterministic as the rest.
  */
 public final class AbyssTerrain {
     /** Fluids closer than this to the void are turned into rock so the Abyss never floods. */
@@ -96,13 +104,17 @@ public final class AbyssTerrain {
     public static void shapeChunk(ChunkAccess chunk, AbyssWorld world, AbyssSegment segment, int vanillaFloor) {
         AbyssShape shape = world.shape();
         AbyssLocation location = shape.location();
+        LayerPalette palette = world.palette();
         ChunkPos pos = chunk.getPos();
         int x0 = pos.getMinBlockX();
         int z0 = pos.getMinBlockZ();
         int minY = chunk.getMinY();
         int maxY = chunk.getMaxY();
         int floor = vanillaFloor;
-        CaveGrid grid = shape.caveGrid(x0, z0, segment.toDepth(maxY), segment.toDepth(minY));
+        // One block of margin around the chunk (and a few rows above and below) for the dressing.
+        CaveGrid grid = shape.caveGrid(x0 - 1, z0 - 1, x0 + 16, z0 + 16,
+                segment.toDepth(maxY) - LayerPalette.MAX_HANG - 2, segment.toDepth(minY) + LayerPalette.MAX_HANG + 2);
+        Mask mask = new Mask(chunk, world, segment, grid, floor);
         double[] distance = new double[256];
         for (int lz = 0; lz < 16; lz++) {
             for (int lx = 0; lx < 16; lx++) {
@@ -122,6 +134,12 @@ public final class AbyssTerrain {
             boolean vanilla = sectionMinY >= floor;
             boolean bedrockRows = vanilla && sectionMinY < floor + BEDROCK_ROWS;
             LevelChunkSection section = sections[index];
+            mask.uniform[index] = vanilla ? Mask.VANILLA : switch (region) {
+                case ALL_VOID -> Mask.AIR;
+                case ALL_ROCK -> Mask.SOLID;
+                case ALL_OUTSIDE -> Mask.OTHER;
+                case MIXED -> Mask.SOLID;
+            };
 
             switch (region) {
                 case ALL_VOID -> {
@@ -135,17 +153,52 @@ public final class AbyssTerrain {
                 }
                 case ALL_ROCK -> {
                     if (!vanilla) {
-                        sections[index] = new LevelChunkSection(new PalettedContainer<>(DEEP_ROCK, STATES), section.getBiomes());
+                        sections[index] = rockSection(palette, segment, sectionMinY, section);
                     } else if (bedrockRows) {
                         replaceBedrock(section, sectionMinY, floor);
                     }
                 }
-                case MIXED -> changedSurface |= shapeSection(section, shape, grid, waterfalls, distance, segment, x0, z0, sectionMinY, vanilla, floor);
+                case MIXED -> {
+                    byte[] codes = vanilla ? null : new byte[16 * 16 * 16];
+                    mask.sections[index] = codes;
+                    changedSurface |= shapeSection(section, shape, palette, grid, waterfalls, distance, segment, x0, z0, sectionMinY, vanilla, floor, codes);
+                }
             }
         }
+        LayerDressing.dress(chunk, world, segment, mask, distance);
+        changedSurface |= LayerDressing.decorate(chunk, world, segment, mask);
         if (changedSurface || vanillaFloor == NO_VANILLA) {
             rebuildHeightmaps(chunk);
         }
+    }
+
+    /** Base rock of the layer at depth d, below the vanilla floor. */
+    static BlockState baseRock(LayerPalette palette, int d) {
+        return LayerBlocks.get().rock.get(palette.baseRock(d));
+    }
+
+    /** A section of solid rock: one state when the 16 rows share the same base rock. */
+    private static LevelChunkSection rockSection(LayerPalette palette, AbyssSegment segment, int sectionMinY, LevelChunkSection old) {
+        BlockState[] rows = new BlockState[16];
+        boolean same = true;
+        for (int ly = 0; ly < 16; ly++) {
+            rows[ly] = baseRock(palette, segment.toDepth(sectionMinY + ly));
+            same &= rows[ly] == rows[0];
+        }
+        LevelChunkSection section = new LevelChunkSection(new PalettedContainer<>(rows[0], STATES), old.getBiomes());
+        if (!same) {
+            for (int ly = 0; ly < 16; ly++) {
+                if (rows[ly] == rows[0]) {
+                    continue;
+                }
+                for (int lz = 0; lz < 16; lz++) {
+                    for (int lx = 0; lx < 16; lx++) {
+                        section.setBlockState(lx, ly, lz, rows[ly], false);
+                    }
+                }
+            }
+        }
+        return section;
     }
 
     private static void replaceBedrock(LevelChunkSection section, int sectionMinY, int floor) {
@@ -171,6 +224,7 @@ public final class AbyssTerrain {
     private static boolean shapeSection(
             LevelChunkSection section,
             AbyssShape shape,
+            LayerPalette palette,
             CaveGrid grid,
             List<Waterfall> waterfalls,
             double[] distance,
@@ -179,7 +233,8 @@ public final class AbyssTerrain {
             int z0,
             int sectionMinY,
             boolean vanilla,
-            int floor) {
+            int floor,
+            byte[] codes) {
         boolean removed = false;
         for (int by = 0; by < 16; by += SUB_BOX) {
             int dTop = segment.toDepth(sectionMinY + by + SUB_BOX - 1);
@@ -191,9 +246,13 @@ public final class AbyssTerrain {
                             : Region.MIXED;
                     if (!vanilla && region != Region.MIXED) {
                         // Below the floor the section starts empty: only rock has to be written.
+                        byte code = region == Region.ALL_ROCK ? Mask.SOLID : region == Region.ALL_VOID ? Mask.AIR : Mask.OTHER;
                         if (region == Region.ALL_ROCK) {
-                            fillBox(section, bx, by, bz, DEEP_ROCK);
+                            for (int ly = by; ly < by + SUB_BOX; ly++) {
+                                fillRow(section, bx, ly, bz, baseRock(palette, segment.toDepth(sectionMinY + ly)));
+                            }
                         }
+                        Mask.fillBox(codes, bx, by, bz, SUB_BOX, code);
                         continue;
                     }
                     if (vanilla && region == Region.ALL_OUTSIDE) {
@@ -202,8 +261,8 @@ public final class AbyssTerrain {
                     for (int ly = by; ly < by + SUB_BOX; ly++) {
                         for (int lz = bz; lz < bz + SUB_BOX; lz++) {
                             for (int lx = bx; lx < bx + SUB_BOX; lx++) {
-                                removed |= shapeBlock(section, shape, grid, waterfalls, distance[lz * 16 + lx],
-                                        segment, x0, z0, sectionMinY, lx, ly, lz, vanilla, floor);
+                                removed |= shapeBlock(section, shape, palette, grid, waterfalls, distance[lz * 16 + lx],
+                                        segment, x0, z0, sectionMinY, lx, ly, lz, vanilla, floor, codes);
                             }
                         }
                     }
@@ -213,12 +272,10 @@ public final class AbyssTerrain {
         return removed;
     }
 
-    private static void fillBox(LevelChunkSection section, int bx, int by, int bz, BlockState state) {
-        for (int ly = by; ly < by + SUB_BOX; ly++) {
-            for (int lz = bz; lz < bz + SUB_BOX; lz++) {
-                for (int lx = bx; lx < bx + SUB_BOX; lx++) {
-                    section.setBlockState(lx, ly, lz, state, false);
-                }
+    private static void fillRow(LevelChunkSection section, int bx, int ly, int bz, BlockState state) {
+        for (int lz = bz; lz < bz + SUB_BOX; lz++) {
+            for (int lx = bx; lx < bx + SUB_BOX; lx++) {
+                section.setBlockState(lx, ly, lz, state, false);
             }
         }
     }
@@ -227,6 +284,7 @@ public final class AbyssTerrain {
     private static boolean shapeBlock(
             LevelChunkSection section,
             AbyssShape shape,
+            LayerPalette palette,
             CaveGrid grid,
             List<Waterfall> waterfalls,
             double r,
@@ -238,12 +296,13 @@ public final class AbyssTerrain {
             int ly,
             int lz,
             boolean vanilla,
-            int floor) {
+            int floor,
+            byte[] codes) {
         int x = x0 + lx;
         int y = sectionMinY + ly;
         int z = z0 + lz;
         int d = segment.toDepth(y);
-        BlockState rock = rockAt(d);
+        BlockState rock = vanilla ? rockAt(d) : baseRock(palette, d);
 
         Part part = Part.NONE;
         boolean nearWaterfall = false;
@@ -256,6 +315,9 @@ public final class AbyssTerrain {
             nearWaterfall |= waterfall.intersects(x - 2, z - 2, x + 2, z + 2, d - 2, d + 2);
         }
         if (part != Part.NONE) {
+            if (codes != null) {
+                codes[Mask.index(lx, ly, lz)] = Mask.OTHER;
+            }
             BlockState forced = switch (part) {
                 case AIR -> AIR;
                 case ROCK -> rock;
@@ -272,6 +334,9 @@ public final class AbyssTerrain {
         }
 
         Material material = shape.sample(x, d, z, r, grid);
+        if (codes != null) {
+            codes[Mask.index(lx, ly, lz)] = Mask.code(material);
+        }
         if (vanilla) {
             BlockState current = section.getBlockState(lx, ly, lz);
             if (material == Material.VOID || material == Material.PATH) {
@@ -294,7 +359,7 @@ public final class AbyssTerrain {
             }
             return false;
         }
-        BlockState placed = deepBlock(material);
+        BlockState placed = material == Material.ROCK || material == Material.PATH_FLOOR ? rock : deepBlock(material);
         if (!placed.isAir()) {
             section.setBlockState(lx, ly, lz, placed, false);
         }

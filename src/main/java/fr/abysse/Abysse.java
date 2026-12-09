@@ -1,6 +1,7 @@
 package fr.abysse;
 
 import com.mojang.logging.LogUtils;
+import fr.abysse.block.AbysseBlocks;
 import fr.abysse.command.AbysseCommands;
 import fr.abysse.config.AbysseConfig;
 import fr.abysse.curse.AbyssCurse;
@@ -37,6 +38,7 @@ public final class Abysse {
         AbyssShaft.register();
         AbyssCamps.register();
         AbyssPressure.register(modEventBus);
+        AbysseBlocks.register(modEventBus);
         AbysseItems.register(modEventBus);
         AbyssCurse.register(modEventBus);
         LayerSounds.register(modEventBus);
