@@ -8,6 +8,7 @@ import fr.abysse.depth.AbyssSegment;
 import fr.abysse.descent.AbyssZone;
 import fr.abysse.worldgen.AbyssWorld;
 import fr.abysse.worldgen.shape.AbyssCity;
+import fr.abysse.worldgen.shape.CityPart;
 import fr.abysse.worldgen.shape.CityVillage;
 import fr.abysse.worldgen.shape.NarehateRole;
 import java.util.EnumSet;
@@ -102,6 +103,31 @@ public final class NarehateCity {
         AbyssSegment segment = AbyssDimensions.segmentOf(level.dimension());
         AbyssCity city = city(serverLevel.getServer());
         return segment != null && city != null && city.inVillage(pos.getX(), segment.toDepth(pos.getY()), pos.getZ());
+    }
+
+    /** Whether a block was built by the city (not air of the city, so not a block a player placed). */
+    static boolean built(Level level, BlockPos pos) {
+        if (!inCity(level, pos)) {
+            return false;
+        }
+        AbyssSegment segment = AbyssDimensions.segmentOf(level.dimension());
+        CityPart part = city(((ServerLevel) level).getServer()).at(pos.getX(), segment.toDepth(pos.getY()), pos.getZ());
+        return part != null && part != CityPart.AIR;
+    }
+
+    /** Whether a block is the chest of a dweller (generated with the city). */
+    static boolean dwellerChest(Level level, BlockPos pos) {
+        if (!inCity(level, pos)) {
+            return false;
+        }
+        AbyssSegment segment = AbyssDimensions.segmentOf(level.dimension());
+        int d = segment.toDepth(pos.getY());
+        for (long[] chest : city(((ServerLevel) level).getServer()).chests(pos.getX(), pos.getZ(), pos.getX(), pos.getZ(), d, d)) {
+            if (chest[0] == pos.getX() && chest[1] == d && chest[2] == pos.getZ() && chest[4] == 1) {
+                return true;
+            }
+        }
+        return false;
     }
 
     static BlockPos pos(AbyssSegment segment, int[] xdz) {

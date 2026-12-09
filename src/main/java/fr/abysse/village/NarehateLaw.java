@@ -58,8 +58,8 @@ public final class NarehateLaw {
     static void offence(ServerPlayer player, Offence offence) {
         NarehateStanding standing = standing(player);
         long now = player.level().getGameTime();
-        // A flurry of blows is one offence.
-        if (now - standing.lastOffence < 100 && offence == Offence.HIT) {
+        // A flurry of blows, or of strokes of the pick, is one offence; a murder always counts.
+        if (now - standing.lastOffence < 100 && offence != Offence.MURDER) {
             return;
         }
         standing.lastOffence = now;
@@ -72,6 +72,7 @@ public final class NarehateLaw {
         String kind = offence.name().toLowerCase(java.util.Locale.ROOT);
         player.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("abysse.law." + kind).withStyle(ChatFormatting.DARK_RED)));
         player.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("abysse.law.outcast", days)));
+        player.sendSystemMessage(Component.translatable("abysse.law." + kind + ".chat", days).withStyle(ChatFormatting.RED));
         player.level().playSound(null, player.blockPosition(), SoundEvents.BELL_BLOCK, SoundSource.NEUTRAL, 2.0F, 0.6F);
         ServerLevel level = player.level();
         for (NarehateDweller dweller : level.getEntitiesOfClass(NarehateDweller.class, new AABB(player.blockPosition()).inflate(48.0))) {
@@ -103,7 +104,7 @@ public final class NarehateLaw {
 
     static void onBreak(BreakBlockEvent event) {
         if (event.getLevel() instanceof ServerLevel level && judged(event.getPlayer())
-                && NarehateCity.inCity(level, event.getPos())) {
+                && NarehateCity.built(level, event.getPos())) {
             event.setCanceled(true);
             offence((ServerPlayer) event.getPlayer(), Offence.VANDALISM);
         }
@@ -111,7 +112,7 @@ public final class NarehateLaw {
 
     private static Container dwellerChest(PlayerContainerEvent event) {
         if (event.getContainer() instanceof ChestMenu menu && menu.getContainer() instanceof BlockEntity chest
-                && chest.getLevel() instanceof ServerLevel level && NarehateCity.inCity(level, chest.getBlockPos())) {
+                && chest.getLevel() instanceof ServerLevel level && NarehateCity.dwellerChest(level, chest.getBlockPos())) {
             return menu.getContainer();
         }
         return null;

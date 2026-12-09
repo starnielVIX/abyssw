@@ -62,6 +62,8 @@ public class NarehateDweller extends PathfinderMob implements GeoEntity, Merchan
     private BlockPos work = BlockPos.ZERO;
     private @Nullable Player tradingPlayer;
     private @Nullable MerchantOffers offers;
+    /** Ticks a dweller looks for its way home at night before it is found asleep in its bed. */
+    private static final int MAX_WAY_HOME = 1200;
     /** Day of the last restock of the offers. */
     private long stockDay = -1;
 
@@ -75,7 +77,7 @@ public class NarehateDweller extends PathfinderMob implements GeoEntity, Merchan
                 .add(Attributes.MAX_HEALTH, 40.0)
                 .add(Attributes.MOVEMENT_SPEED, 0.25)
                 .add(Attributes.ATTACK_DAMAGE, 3.0)
-                .add(Attributes.FOLLOW_RANGE, 32.0);
+                .add(Attributes.FOLLOW_RANGE, 96.0);
     }
 
     /** Gives a new dweller its role, home and place of work. */
@@ -231,10 +233,18 @@ public class NarehateDweller extends PathfinderMob implements GeoEntity, Merchan
         if (sleeping()) {
             this.setDeltaMovement(Vec3.ZERO);
         }
+        // The gatekeeper lets go of a player who was pardoned or who left the city.
+        if (!this.level().isClientSide() && this.getTarget() instanceof Player player
+                && (!NarehateLaw.outcast(player) || !NarehateCity.inCity(this.level(), player.blockPosition()))) {
+            this.setTarget(null);
+        }
     }
 
     /** At night: home, into bed, asleep until the morning or until hurt. */
     private final class SleepGoal extends Goal {
+        /** Ticks spent trying to get home this night. */
+        private int trying;
+
         SleepGoal() {
             this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK, Goal.Flag.JUMP));
         }
@@ -255,14 +265,21 @@ public class NarehateDweller extends PathfinderMob implements GeoEntity, Merchan
         }
 
         @Override
+        public void start() {
+            trying = 0;
+        }
+
+        @Override
         public void tick() {
             if (sleeping()) {
                 return;
             }
+            trying++;
             double distance = distanceToSqr(bed.getX() + 0.5, bed.getY(), bed.getZ() + 0.5);
-            if (distance < 2.5 * 2.5) {
+            if (distance < 2.5 * 2.5 || trying > MAX_WAY_HOME) {
+                // Home, or lost on the way for a minute: the dweller finds its bed in the dark.
                 lieDown();
-            } else if (getNavigation().isDone()) {
+            } else if (getNavigation().isDone() && trying % 20 == 1) {
                 getNavigation().moveTo(bed.getX() - 0.5, bed.getY(), bed.getZ() + 0.5, 0.8);
             }
         }
