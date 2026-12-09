@@ -138,13 +138,19 @@ public final class ElevatorCabin extends Entity {
         return false;
     }
 
+    /** Never saved with the chunk (its block displays ride it, so they are not saved either). */
+    @Override
+    public boolean shouldBeSaved() {
+        return false;
+    }
+
     @Override
     protected void readAdditionalSaveData(ValueInput input) {
-        // Never saved (see the entity type): nothing to read.
+        // Never saved (see shouldBeSaved): nothing to read.
     }
 
     @Override
     protected void addAdditionalSaveData(ValueOutput output) {
-        // Never saved (see the entity type): nothing to write.
+        // Never saved (see shouldBeSaved): nothing to write.
     }
 }

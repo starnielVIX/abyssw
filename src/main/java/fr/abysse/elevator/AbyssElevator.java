@@ -88,7 +88,8 @@ public final class AbyssElevator {
     private static final DeferredRegister<AttachmentType<?>> ATTACHMENTS = DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, Abysse.MOD_ID);
 
     public static final DeferredHolder<EntityType<?>, EntityType<ElevatorCabin>> CABIN = ENTITIES.register("elevator_cabin",
-            id -> EntityType.Builder.of(ElevatorCabin::new, MobCategory.MISC).noLootTable().noSave().noSummon()
+            // Not noSave(): riding needs a serializable vehicle type (the cabin refuses saving itself).
+            id -> EntityType.Builder.of(ElevatorCabin::new, MobCategory.MISC).noLootTable().noSummon()
                     .sized(0.5F, 0.5F).clientTrackingRange(10).updateInterval(1)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
@@ -322,7 +323,17 @@ public final class AbyssElevator {
     }
 
     private static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player && of(player).riding()) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        if (player.getVehicle() instanceof ElevatorCabin stray) {
+            // A cabin restored from the player's save after a crash: never the live one.
+            stray.releasing = true;
+            player.stopRiding();
+            stray.discard();
+            of(player).setRiding(true);
+        }
+        if (of(player).riding()) {
             sendToFoot(player);
         }
     }
