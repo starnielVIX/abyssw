@@ -44,6 +44,17 @@ public final class AbyssCreatures {
     public static final DeferredHolder<EntityType<?>, EntityType<WeeperAlpha>> WEEPER_ALPHA =
             creature("weeper_alpha", WeeperAlpha::new, 1.6F, 1.4F, 1.0F, WeeperAlpha::attributes);
 
+    // ---------------------------------------------------------------- layer 3
+    public static final DeferredHolder<EntityType<?>, EntityType<Madokajack>> MADOKAJACK =
+            creature("madokajack", Madokajack::new, 2.4F, 1.4F, 1.6F, Madokajack::attributes);
+    public static final DeferredHolder<EntityType<?>, EntityType<Neritantan>> NERITANTAN =
+            creature("neritantan", Neritantan::new, 0.6F, 0.5F, 0.3F, Neritantan::attributes);
+    /** No shadow: it passes for a bush. */
+    public static final DeferredHolder<EntityType<?>, EntityType<Amakagame>> AMAKAGAME =
+            creature("amakagame", Amakagame::new, 1.0F, 1.0F, 0.0F, Amakagame::attributes);
+    public static final DeferredHolder<EntityType<?>, EntityType<CrimsonSplitjaw>> CRIMSON_SPLITJAW =
+            creature("crimson_splitjaw", CrimsonSplitjaw::new, 2.0F, 1.4F, 1.2F, CrimsonSplitjaw::attributes);
+
     static {
         // Layer 1: hammerbeaks nest on the cliffs from the rim down, silkfangs lurk lower on the ledges.
         CreatureSpawner.add(new CreatureSpawner.Spawn(HAMMERBEAK, 0, 1350, 10, CreatureSpawner.Placement.WALL, 1, 1, 1, 2));
@@ -54,6 +65,12 @@ public final class AbyssCreatures {
         CreatureSpawner.add(new CreatureSpawner.Spawn(CORPSE_WEEPER, 1350, 2600, 10, CreatureSpawner.Placement.AIR, 1, 1, 2, 3));
         CreatureSpawner.add(new CreatureSpawner.Spawn(INBYO, 1350, 2450, 6, CreatureSpawner.Placement.GROUND, 2, 2, 1, 1));
         BossEncounters.lair(new BossEncounters.Lair(2, WEEPER_ALPHA, 1700, 2500, CreatureSpawner.Placement.AIR, 2, 2));
+        // Layer 3: the madokajack sails the void of the fault, neritantans graze the ledges, the amakagame
+        // waits on the ledges and in the tunnels; the splitjaw haunts the middle of the fault.
+        CreatureSpawner.add(new CreatureSpawner.Spawn(MADOKAJACK, 2600, 7000, 4, CreatureSpawner.Placement.AIR, 3, 2, 1, 1));
+        CreatureSpawner.add(new CreatureSpawner.Spawn(NERITANTAN, 2600, 7000, 7, CreatureSpawner.Placement.GROUND, 1, 1, 2, 3));
+        CreatureSpawner.add(new CreatureSpawner.Spawn(AMAKAGAME, 2600, 7000, 5, CreatureSpawner.Placement.GROUND, 1, 1, 1, 1));
+        BossEncounters.lair(new BossEncounters.Lair(3, CRIMSON_SPLITJAW, 4000, 6800, CreatureSpawner.Placement.AIR, 2, 2));
     }
 
     private AbyssCreatures() {

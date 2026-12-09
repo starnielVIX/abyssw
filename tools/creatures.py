@@ -8,6 +8,7 @@ the bent elder of the living city). Mirrored bones (left/right) get opposite Y a
 Sounds are vanilla sound events played at another pitch ("type": "event").
 """
 import json
+import math
 import os
 import random
 
@@ -160,8 +161,130 @@ def inbyo():
         ])
 
 
+def madokajack():
+    """A vast eyeless raptor: a hooked bone skull with two horns, a long scaly body, two great wings in two
+    segments and a pair of hind wings, a whip tail ending in a fin, talons hanging under the body."""
+    return dict(
+        palette=dict(base=(54, 48, 58), shade=(34, 30, 38), light=(214, 204, 186), accent=(120, 36, 34), eye=(10, 8, 10)),
+        bones=[
+            Bone('root', [0, 0, 0]),
+            Bone('body', [0, 14, 0], 'root', cubes=[centred(0, 10, 0, 12, 9, 22, paint='plates')]),
+            Bone('neck', [0, 16, -10], 'body', cubes=[box(-3, 12, -18, 6, 6, 8)]),
+            Bone('head', [0, 15, -18], 'neck', cubes=[
+                box(-4, 11, -27, 8, 7, 9, paint='light'),
+                box(-2, 9, -33, 4, 6, 6, paint='light'),
+                box(-3.5, 18, -23, 1.5, 5, 1.5, paint='light'),
+                box(2, 18, -23, 1.5, 5, 1.5, paint='light')]),
+            Bone('jaw', [0, 11, -24], 'head', cubes=[box(-3, 9, -31, 6, 2, 7, paint='shade')]),
+            Bone('wing_l', [6, 18, -4], 'body', cubes=[box(6, 17.5, -10, 22, 1, 14, paint='accent'),
+                                                       box(6, 18, -11, 22, 1.5, 1.5, paint='light')]),
+            Bone('wing_l2', [28, 18, -4], 'wing_l', cubes=[box(28, 17.5, -9, 18, 1, 10, paint='accent'),
+                                                          box(28, 18, -10, 18, 1.5, 1.5, paint='light')]),
+            Bone('wing_r', [-6, 18, -4], 'body', cubes=[box(-28, 17.5, -10, 22, 1, 14, paint='accent'),
+                                                        box(-28, 18, -11, 22, 1.5, 1.5, paint='light')]),
+            Bone('wing_r2', [-28, 18, -4], 'wing_r', cubes=[box(-46, 17.5, -9, 18, 1, 10, paint='accent'),
+                                                           box(-46, 18, -10, 18, 1.5, 1.5, paint='light')]),
+            Bone('hind_l', [6, 15, 7], 'body', cubes=[box(6, 14.5, 4, 12, 1, 8, paint='accent')]),
+            Bone('hind_r', [-6, 15, 7], 'body', cubes=[box(-18, 14.5, 4, 12, 1, 8, paint='accent')]),
+            Bone('tail', [0, 13, 11], 'body', cubes=[box(-2, 11, 11, 4, 4, 12)]),
+            Bone('tail2', [0, 13, 23], 'tail', cubes=[box(-1, 12, 23, 2, 2, 12, paint='shade'),
+                                                     box(-4, 12.5, 31, 8, 1, 5, paint='accent')]),
+            Bone('leg_l', [3, 10, 0], 'body', cubes=[box(2, 2, -1, 2, 8, 2, paint='shade'), box(1.5, 0, -3, 3, 2, 4, paint='light')]),
+            Bone('leg_r', [-3, 10, 0], 'body', cubes=[box(-4, 2, -1, 2, 8, 2, paint='shade'), box(-4.5, 0, -3, 3, 2, 4, paint='light')]),
+        ])
+
+
+def neritantan():
+    """A small round rodent of the ledges: huge upright ears, a pink nose and two front teeth, a long tail
+    curled up into a pale tuft."""
+    return dict(
+        palette=dict(base=(182, 150, 112), shade=(130, 104, 78), light=(236, 222, 196), accent=(226, 150, 150), eye=(20, 20, 20)),
+        bones=[
+            Bone('root', [0, 0, 0]),
+            Bone('body', [0, 4, 0], 'root', cubes=[centred(0, 2, 0.5, 5, 4, 7)]),
+            Bone('head', [0, 5, -3], 'body', cubes=[
+                box(-2, 3, -6.5, 4, 4, 4, eyes=[(0, 1, 1, 1), (3, 1, 1, 1)]),
+                box(-0.5, 4, -7, 1, 1, 0.5, paint='accent'),
+                box(-0.5, 2.5, -6.7, 1, 1, 0.5, paint='light')]),
+            Bone('ear_l', [1, 7, -4.5], 'head', cubes=[box(0.5, 7, -5, 3, 5, 1, paint='light')]),
+            Bone('ear_r', [-1, 7, -4.5], 'head', cubes=[box(-3.5, 7, -5, 3, 5, 1, paint='light')]),
+            Bone('tail', [0, 4, 4], 'body', cubes=[box(-0.5, 3.5, 4, 1, 1, 6, paint='shade')]),
+            Bone('tail2', [0, 4, 9.5], 'tail', cubes=[box(-0.5, 4, 9, 1, 5, 1, paint='shade'), box(-1, 9, 8.5, 2, 2, 2, paint='light')]),
+            Bone('leg_fl', [1.5, 2, -2], 'body', cubes=[box(1, 0, -2.5, 1, 2, 1, paint='shade')]),
+            Bone('leg_fr', [-1.5, 2, -2], 'body', cubes=[box(-2, 0, -2.5, 1, 2, 1, paint='shade')]),
+            Bone('leg_bl', [1.5, 2, 2.5], 'body', cubes=[box(1, 0, 2, 1.5, 2, 1.5, paint='shade')]),
+            Bone('leg_br', [-1.5, 2, 2.5], 'body', cubes=[box(-2.5, 0, 2, 1.5, 2, 1.5, paint='shade')]),
+        ])
+
+
+def amakagame():
+    """A low flowering bush on a skirt of leaves; its top is two halves that open sideways on a red maw lined
+    with pale teeth, two yellow eyes at the back of the throat."""
+    jaw_l = [box(0, 5, -5.5, 5.5, 6, 11, paint='spots'),
+             box(1.5, 11, -3, 2, 1.5, 2, paint='accent'), box(2, 11, 2, 2, 1.5, 2, paint='accent')]
+    jaw_r = [box(-5.5, 5, -5.5, 5.5, 6, 11, paint='spots'),
+             box(-3.5, 11, -1, 2, 1.5, 2, paint='accent')]
+    for i in range(4):
+        jaw_l.append(box(0.2, 3.5, -4.5 + i * 2.8, 1, 1.5, 1, paint='accent'))
+        jaw_r.append(box(-1.2, 3.5, -4.5 + i * 2.8, 1, 1.5, 1, paint='accent'))
+    return dict(
+        palette=dict(base=(66, 112, 56), shade=(42, 74, 40), light=(156, 34, 46), accent=(238, 228, 204), eye=(250, 226, 120)),
+        bones=[
+            Bone('root', [0, 0, 0]),
+            Bone('base', [0, 0, 0], 'root', cubes=[
+                centred(0, 0, 0, 12, 5, 12, paint='spots'),
+                box(-8, 0, -2, 3, 2, 4, paint='shade'), box(5, 0, -2, 3, 2, 4, paint='shade'),
+                box(-2, 0, -8, 4, 2, 3, paint='shade'), box(-2, 0, 5, 4, 2, 3, paint='shade')]),
+            Bone('maw', [0, 5, 0], 'base', cubes=[centred(0, 4.5, 0, 10, 1, 10, paint='light'),
+                                                 box(-3, 4.5, 2, 6, 2.5, 2, paint='light', eyes=[(1, 0, 1, 1), (4, 0, 1, 1)])]),
+            Bone('jaw_l', [5.5, 5, 0], 'base', cubes=jaw_l),
+            Bone('jaw_r', [-5.5, 5, 0], 'base', cubes=jaw_r),
+        ])
+
+
+def crimson_splitjaw():
+    """A long crimson serpent with pale bone spines along its back, two pairs of fins, a bladed tail, and a
+    snout split into four jaws (top, bottom and two sides) lined with fangs."""
+    bones = [
+        Bone('root', [0, 0, 0]),
+        Bone('neck', [0, 11, 0], 'root', cubes=[box(-4, 7, -4, 8, 8, 8, paint='plates'), box(-0.5, 15, -2, 1, 2, 3, paint='light')]),
+        Bone('head', [0, 11, -4], 'neck', cubes=[
+            box(-4.5, 7, -12, 9, 8, 8, eyes=[(1, 2, 2, 1), (6, 2, 2, 1)]),
+            box(-7, 12, -6, 14, 5, 1, paint='shade')]),
+        Bone('jaw_top', [0, 13, -12], 'head', cubes=[box(-3, 13, -20, 6, 2, 8),
+                                                    box(-2.5, 11.5, -19.5, 1, 1.5, 1, paint='accent'),
+                                                    box(1.5, 11.5, -19.5, 1, 1.5, 1, paint='accent')]),
+        Bone('jaw_low', [0, 9, -12], 'head', cubes=[box(-3, 8, -20, 6, 2, 8, paint='light'),
+                                                   box(-2.5, 10, -19.5, 1, 1.5, 1, paint='accent'),
+                                                   box(1.5, 10, -19.5, 1, 1.5, 1, paint='accent')]),
+        Bone('jaw_l', [3, 11, -12], 'head', cubes=[box(3, 9.5, -19, 2, 3, 7, paint='shade'),
+                                                  box(2.2, 10.5, -18.5, 1, 1, 1, paint='accent')]),
+        Bone('jaw_r', [-3, 11, -12], 'head', cubes=[box(-5, 9.5, -19, 2, 3, 7, paint='shade'),
+                                                   box(-3.2, 10.5, -18.5, 1, 1, 1, paint='accent')]),
+    ]
+    widths = [7, 6, 6, 5, 5, 4, 3]
+    parent = 'neck'
+    for i, w in enumerate(widths):
+        z = 4 + 8 * i
+        name = f'seg{i + 1}'
+        bones.append(Bone(name, [0, 11, z], parent, cubes=[box(-w / 2, 11 - w / 2, z, w, w, 8, paint='plates'),
+                                                         box(-0.5, 11 + w / 2, z + 3, 1, 2, 2, paint='light')]))
+        parent = name
+    bones.append(Bone('tail', [0, 11, 60], parent, cubes=[box(-1, 10, 60, 2, 2, 6, paint='shade'),
+                                                          box(-0.5, 7, 63, 1, 8, 6, paint='light')]))
+    bones += [
+        Bone('fin_l', [3.5, 12, 6], 'seg1', cubes=[box(3.5, 11.5, 3, 10, 1, 7, paint='shade')]),
+        Bone('fin_r', [-3.5, 12, 6], 'seg1', cubes=[box(-13.5, 11.5, 3, 10, 1, 7, paint='shade')]),
+        Bone('fin_l2', [2.5, 12, 30], 'seg4', cubes=[box(2.5, 11.5, 28, 7, 1, 5, paint='shade')]),
+        Bone('fin_r2', [-2.5, 12, 30], 'seg4', cubes=[box(-9.5, 11.5, 28, 7, 1, 5, paint='shade')]),
+    ]
+    return dict(palette=dict(base=(150, 28, 36), shade=(92, 16, 24), light=(230, 196, 160), accent=(244, 232, 210), eye=(250, 210, 60)),
+                bones=bones)
+
+
 DESIGNS = {'hammerbeak': hammerbeak, 'silkfang': silkfang, 'silkfang_matriarch': silkfang_matriarch,
-           'corpse_weeper': corpse_weeper, 'weeper_alpha': weeper_alpha, 'inbyo': inbyo}
+           'corpse_weeper': corpse_weeper, 'weeper_alpha': weeper_alpha, 'inbyo': inbyo,
+           'madokajack': madokajack, 'neritantan': neritantan, 'amakagame': amakagame, 'crimson_splitjaw': crimson_splitjaw}
 
 
 # ---------------------------------------------------------------------------------- animations
@@ -292,14 +415,155 @@ def ape_animations(names):
     return idle, move, attack, special, (4.0, 0.9, 0.7, 1.2)
 
 
+def raptor_animations(names):
+    """The madokajack glides on slow beats, flaps hard when it hunts, strikes with its talons, screeches."""
+    idle = {
+        'wing_l': {'rotation': nh.keys([(0, 0, -8), (0, 0, 8)], 2.4)},
+        'wing_r': {'rotation': nh.keys([(0, 0, 8), (0, 0, -8)], 2.4)},
+        'wing_l2': {'rotation': nh.keys([(0, 0, -4), (0, 0, 6)], 2.4)},
+        'wing_r2': {'rotation': nh.keys([(0, 0, 4), (0, 0, -6)], 2.4)},
+        'body': {'position': nh.keys([(0, 0, 0), (0, 1.5, 0)], 2.4)},
+        'tail': {'rotation': nh.keys([(0, 6, 0), (0, -6, 0)], 2.4)},
+        'tail2': {'rotation': nh.keys([(0, 10, 0), (0, -10, 0)], 2.4)},
+        'leg_l': {'rotation': [50, 0, 0]},
+        'leg_r': {'rotation': [50, 0, 0]},
+    }
+    move = {
+        'wing_l': {'rotation': nh.keys([(0, 0, -30), (0, 0, 25)], 0.9)},
+        'wing_r': {'rotation': nh.keys([(0, 0, 30), (0, 0, -25)], 0.9)},
+        'wing_l2': {'rotation': nh.keys([(0, 0, -15), (0, 0, 20)], 0.9)},
+        'wing_r2': {'rotation': nh.keys([(0, 0, 15), (0, 0, -20)], 0.9)},
+        'hind_l': {'rotation': nh.keys([(0, 0, -15), (0, 0, 15)], 0.9)},
+        'hind_r': {'rotation': nh.keys([(0, 0, 15), (0, 0, -15)], 0.9)},
+        'body': {'position': nh.keys([(0, 0, 0), (0, 2, 0)], 0.9)},
+        'tail': {'rotation': nh.keys([(0, 8, 0), (0, -8, 0)], 1.8)},
+        'tail2': {'rotation': nh.keys([(0, 14, 0), (0, -14, 0)], 1.8)},
+        'leg_l': {'rotation': [60, 0, 0]},
+        'leg_r': {'rotation': [60, 0, 0]},
+    }
+    attack = {
+        'leg_l': {'rotation': {'0': [60, 0, 0], '0.15': [-60, 0, 0], '0.35': [10, 0, 0], '0.6': [60, 0, 0]}},
+        'leg_r': {'rotation': {'0': [60, 0, 0], '0.15': [-60, 0, 0], '0.35': [10, 0, 0], '0.6': [60, 0, 0]}},
+        'jaw': {'rotation': {'0': [0, 0, 0], '0.15': [35, 0, 0], '0.35': [0, 0, 0]}},
+    }
+    special = {
+        'neck': {'rotation': {'0': [0, 0, 0], '0.2': [-30, 0, 0], '1.0': [-30, 0, 0], '1.2': [0, 0, 0]}},
+        'jaw': {'rotation': {'0': [0, 0, 0], '0.2': [45, 0, 0], '1.0': [45, 0, 0], '1.2': [0, 0, 0]}},
+        'wing_l': {'rotation': {'0': [0, 0, 0], '0.2': [0, 0, -40], '1.0': [0, 0, -40], '1.2': [0, 0, 0]}},
+        'wing_r': {'rotation': {'0': [0, 0, 0], '0.2': [0, 0, 40], '1.0': [0, 0, 40], '1.2': [0, 0, 0]}},
+        'leg_l': {'rotation': {'0': [60, 0, 0], '0.2': [-30, 0, 0], '1.0': [-30, 0, 0], '1.2': [60, 0, 0]}},
+        'leg_r': {'rotation': {'0': [60, 0, 0], '0.2': [-30, 0, 0], '1.0': [-30, 0, 0], '1.2': [60, 0, 0]}},
+    }
+    return idle, move, attack, special, (2.4, 0.9, 0.6, 1.2)
+
+
+def rodent_animations(names):
+    idle = {
+        'ear_l': {'rotation': nh.keys([(0, 0, 0), (0, 0, 0), (-15, 0, -10), (0, 0, 0)], 2.0)},
+        'ear_r': {'rotation': nh.keys([(0, 0, 0), (0, 0, 0), (0, 0, 0), (-15, 0, 10)], 2.0)},
+        'head': {'rotation': nh.keys([(0, 0, 0), (6, 0, 0), (0, 0, 0), (0, 10, 0)], 2.0)},
+        'tail': {'rotation': nh.keys([(0, 8, 0), (0, -8, 0)], 2.0)},
+    }
+    move = {
+        'leg_fl': {'rotation': nh.keys([(40, 0, 0), (-40, 0, 0)], 0.4)},
+        'leg_fr': {'rotation': nh.keys([(-40, 0, 0), (40, 0, 0)], 0.4)},
+        'leg_bl': {'rotation': nh.keys([(-40, 0, 0), (40, 0, 0)], 0.4)},
+        'leg_br': {'rotation': nh.keys([(40, 0, 0), (-40, 0, 0)], 0.4)},
+        'body': {'position': nh.keys([(0, 0, 0), (0, 0.6, 0)], 0.2)},
+        'ear_l': {'rotation': [30, 0, -10]},
+        'ear_r': {'rotation': [30, 0, 10]},
+        'tail': {'rotation': nh.keys([(-10, 10, 0), (-10, -10, 0)], 0.4)},
+    }
+    attack = {'head': {'rotation': {'0': [0, 0, 0], '0.1': [20, 0, 0], '0.2': [0, 0, 0], '0.3': [20, 0, 0], '0.4': [0, 0, 0]}}}
+    # The alarm: up on the hind legs, ears spread, head thrown back.
+    special = {
+        'body': {'rotation': {'0': [0, 0, 0], '0.15': [-45, 0, 0], '1.0': [-45, 0, 0], '1.2': [0, 0, 0]}},
+        'head': {'rotation': {'0': [0, 0, 0], '0.15': [-20, 0, 0], '1.0': [-20, 0, 0], '1.2': [0, 0, 0]}},
+        'ear_l': {'rotation': {'0': [0, 0, 0], '0.15': [-10, 0, -25], '1.0': [-10, 0, -25], '1.2': [0, 0, 0]}},
+        'ear_r': {'rotation': {'0': [0, 0, 0], '0.15': [-10, 0, 25], '1.0': [-10, 0, 25], '1.2': [0, 0, 0]}},
+        'leg_fl': {'rotation': {'0': [0, 0, 0], '0.15': [-30, 0, 0], '1.0': [-30, 0, 0], '1.2': [0, 0, 0]}},
+        'leg_fr': {'rotation': {'0': [0, 0, 0], '0.15': [-30, 0, 0], '1.0': [-30, 0, 0], '1.2': [0, 0, 0]}},
+    }
+    return idle, move, attack, special, (2.0, 0.4, 0.4, 1.2)
+
+
+OPEN_JAW = 70
+
+
+def trap_animations(names):
+    """Closed it is a bush in the draught (idle); open, the maw chews (move); special: it snaps open."""
+    o = OPEN_JAW
+    idle = {'base': {'rotation': nh.keys([(0, 0, 0), (2, 0, 1), (0, 0, 0), (-2, 0, -1)], 4.0)}}
+    move = {
+        'jaw_l': {'rotation': nh.keys([(0, 0, -o), (0, 0, -o + 30)], 0.6)},
+        'jaw_r': {'rotation': nh.keys([(0, 0, o), (0, 0, o - 30)], 0.6)},
+    }
+    attack = {
+        'jaw_l': {'rotation': {'0': [0, 0, -o], '0.12': [0, 0, -5], '0.35': [0, 0, -o]}},
+        'jaw_r': {'rotation': {'0': [0, 0, o], '0.12': [0, 0, 5], '0.35': [0, 0, o]}},
+    }
+    special = {
+        'jaw_l': {'rotation': {'0': [0, 0, 0], '0.08': [0, 0, -o - 15], '0.3': [0, 0, -o]}},
+        'jaw_r': {'rotation': {'0': [0, 0, 0], '0.08': [0, 0, o + 15], '0.3': [0, 0, o]}},
+        'base': {'position': {'0': [0, 0, 0], '0.08': [0, 1.5, 0], '0.3': [0, 0, 0]}},
+    }
+    return idle, move, attack, special, (4.0, 0.6, 0.35, 0.3)
+
+
+def serpent_animations(names):
+    """The splitjaw swims through the air in waves running down its body; its four jaws split to bite;
+    special: rears and roars, jaws wide (dive into the rock, bursting out); sweep: a lash of the tail."""
+    segs = [f'seg{i}' for i in range(1, 8)] + ['tail']
+
+    def wave(amplitude, length, n=8):
+        out = {}
+        for i, seg in enumerate(segs):
+            vals = []
+            for k in range(n):
+                a = 2 * math.pi * k / n + i * 0.9
+                vals.append((round(3 * math.cos(a), 2), round(amplitude * math.sin(a), 2), 0))
+            out[seg] = {'rotation': nh.keys(vals, length)}
+        return out
+
+    idle = wave(8, 3.2)
+    idle['neck'] = {'rotation': nh.keys([(0, 5, 0), (0, -5, 0)], 3.2)}
+    idle['fin_l'] = {'rotation': nh.keys([(0, 0, -10), (0, 0, 10)], 1.6)}
+    idle['fin_r'] = {'rotation': nh.keys([(0, 0, 10), (0, 0, -10)], 1.6)}
+    move = wave(14, 1.6)
+    move['neck'] = {'rotation': nh.keys([(0, 8, 0), (0, -8, 0)], 1.6)}
+    for fin, s in (('fin_l', 1), ('fin_r', -1), ('fin_l2', 1), ('fin_r2', -1)):
+        move[fin] = {'rotation': nh.keys([(0, 0, -25 * s), (0, 0, 20 * s)], 0.8)}
+    bite = {
+        'jaw_top': [-45, 0, 0], 'jaw_low': [45, 0, 0], 'jaw_l': [0, 40, 0], 'jaw_r': [0, -40, 0],
+    }
+    attack = {bone: {'rotation': {'0': [0, 0, 0], '0.12': rot, '0.3': [0, 0, 0]}} for bone, rot in bite.items()}
+    attack['head'] = {'rotation': {'0': [0, 0, 0], '0.12': [-10, 0, 0], '0.3': [10, 0, 0], '0.4': [0, 0, 0]}}
+    special = {bone: {'rotation': {'0': [0, 0, 0], '0.2': [r[0] * 1.3, r[1] * 1.3, 0], '1.0': [r[0] * 1.3, r[1] * 1.3, 0], '1.2': [0, 0, 0]}}
+               for bone, r in bite.items()}
+    special['neck'] = {'rotation': {'0': [0, 0, 0], '0.2': [-30, 0, 0], '1.0': [-30, 0, 0], '1.2': [0, 0, 0]}}
+    sweep = {}
+    for seg in ('seg4', 'seg5', 'seg6', 'seg7', 'tail'):
+        sweep[seg] = {'rotation': {'0': [0, 0, 0], '0.15': [0, 30, 0], '0.35': [0, -40, 0], '0.6': [0, 0, 0]}}
+    return idle, move, attack, special, (3.2, 1.6, 0.4, 1.2), {'sweep': {'animation_length': 0.6, 'bones': sweep}}
+
+
 def animations(name, bones):
     names = {b.name for b in bones}
+    extra = {}
     if name in ('hammerbeak', 'corpse_weeper'):
         idle, move, attack, special, lengths = flyer_animations(names)
     elif name == 'weeper_alpha':
         idle, move, attack, special, lengths = alpha_animations(names)
     elif name == 'inbyo':
         idle, move, attack, special, lengths = ape_animations(names)
+    elif name == 'madokajack':
+        idle, move, attack, special, lengths = raptor_animations(names)
+    elif name == 'neritantan':
+        idle, move, attack, special, lengths = rodent_animations(names)
+    elif name == 'amakagame':
+        idle, move, attack, special, lengths = trap_animations(names)
+    elif name == 'crimson_splitjaw':
+        idle, move, attack, special, lengths, extra = serpent_animations(names)
     else:
         idle, move, attack, special, lengths = spinner_animations(bones, 1.6 if name == 'silkfang_matriarch' else 1.0)
     li, lm, la, ls = lengths
@@ -310,7 +574,7 @@ def animations(name, bones):
             'move': {'loop': True, 'animation_length': lm, 'bones': move},
             'attack': {'animation_length': la, 'bones': attack},
             'special': {'animation_length': ls, 'bones': special},
-        },
+        } | extra,
     }
 
 
@@ -359,6 +623,31 @@ SOUNDS = {
         death=[ev('minecraft:entity.polar_bear.death', 0.7)],
         attack=[ev('minecraft:entity.ravager.attack', 1.2)],
         special=[ev('minecraft:entity.ravager.roar', 1.3)]),
+    'madokajack': dict(
+        ambient=[ev('minecraft:entity.phantom.ambient', 0.5), ev('minecraft:entity.ender_dragon.growl', 1.8, 0.3)],
+        hurt=[ev('minecraft:entity.phantom.hurt', 0.6)],
+        death=[ev('minecraft:entity.phantom.death', 0.45)],
+        attack=[ev('minecraft:entity.phantom.bite', 0.7)],
+        special=[ev('minecraft:entity.ender_dragon.flap', 0.8), ev('minecraft:entity.phantom.swoop', 0.6)]),
+    'neritantan': dict(
+        ambient=[ev('minecraft:entity.rabbit.ambient', 1.0), ev('minecraft:entity.fox.ambient', 1.6, 0.5)],
+        hurt=[ev('minecraft:entity.rabbit.hurt', 1.3)],
+        death=[ev('minecraft:entity.rabbit.death', 1.2)],
+        attack=[ev('minecraft:entity.rabbit.attack', 1.3)],
+        # The alarm cry.
+        special=[ev('minecraft:entity.fox.screech', 1.8), ev('minecraft:entity.bat.ambient', 0.8)]),
+    'amakagame': dict(
+        ambient=[ev('minecraft:entity.generic.eat', 0.6, 0.6)],
+        hurt=[ev('minecraft:block.azalea_leaves.break', 0.8), ev('minecraft:entity.slime.hurt', 0.6, 0.5)],
+        death=[ev('minecraft:block.big_dripleaf.break', 0.6)],
+        attack=[ev('minecraft:entity.evoker_fangs.attack', 0.9)],
+        special=[ev('minecraft:entity.evoker_fangs.attack', 0.6), ev('minecraft:block.big_dripleaf.tilt_down', 0.6)]),
+    'crimson_splitjaw': dict(
+        ambient=[ev('minecraft:entity.ender_dragon.growl', 1.5, 0.5)],
+        hurt=[ev('minecraft:entity.ender_dragon.hurt', 1.4)],
+        death=[ev('minecraft:entity.ender_dragon.death', 1.7, 0.5)],
+        attack=[ev('minecraft:entity.evoker_fangs.attack', 0.7), ev('minecraft:entity.phantom.bite', 0.6)],
+        special=[ev('minecraft:entity.ravager.roar', 1.5), ev('minecraft:entity.warden.dig', 1.0)]),
 }
 
 

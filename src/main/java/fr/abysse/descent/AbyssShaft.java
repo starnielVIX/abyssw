@@ -1,6 +1,7 @@
 package fr.abysse.descent;
 
 import fr.abysse.Abysse;
+import fr.abysse.creature.Madokajack;
 import fr.abysse.worldgen.AbyssWorld;
 import java.util.Map;
 import java.util.UUID;
@@ -26,8 +27,8 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 /**
  * The central shaft is deadly (see {@link FreeFall}): beyond 40 blocks of free fall, gusts throw
  * the player against the walls and nothing softens the landing; beyond 120 blocks a flying
- * predator of the Abyss carries the player away. The predator is heard and its shadow darkens
- * the screen; its model comes with the creatures of phase 7.
+ * predator of the Abyss carries the player away. The predator is heard, its shadow darkens the
+ * screen, and a madokajack rises out of the dark beside the player.
  */
 public final class AbyssShaft {
     public static final ResourceKey<DamageType> IMPACT = key("shaft_impact");
@@ -107,6 +108,8 @@ public final class AbyssShaft {
                 level.playSound(null, player.getX(), player.getY() - 12.0, player.getZ(), SoundEvents.PHANTOM_SWOOP, SoundSource.HOSTILE, 3.0F, 0.45F);
                 level.playSound(null, player.getX(), player.getY() - 8.0, player.getZ(), SoundEvents.ENDER_DRAGON_FLAP, SoundSource.HOSTILE, 2.0F, 0.6F);
                 player.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 80, 0, false, false));
+                // The predator itself: a madokajack rises out of the dark beside the falling player.
+                Madokajack.rise(level, player);
             }
             case SNATCHED -> {
                 level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PHANTOM_BITE, SoundSource.HOSTILE, 3.0F, 0.4F);
