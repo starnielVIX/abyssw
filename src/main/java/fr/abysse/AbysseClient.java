@@ -1,6 +1,9 @@
 package fr.abysse;
 
 import fr.abysse.client.AbyssClientEffects;
+import fr.abysse.client.AbyssCurseClient;
+import fr.abysse.config.AbysseClientConfig;
+import net.neoforged.fml.config.ModConfig;
 import fr.abysse.client.AbyssMistScreen;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.RegisterDimensionTransitionScreenEvent;
@@ -17,5 +20,7 @@ public final class AbysseClient {
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         modEventBus.addListener(RegisterDimensionTransitionScreenEvent.class, AbyssMistScreen::register);
         AbyssClientEffects.register();
+        container.registerConfig(ModConfig.Type.CLIENT, AbysseClientConfig.SPEC);
+        AbyssCurseClient.register(modEventBus);
     }
 }

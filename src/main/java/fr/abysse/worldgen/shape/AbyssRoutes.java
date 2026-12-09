@@ -22,6 +22,12 @@ public final class AbyssRoutes {
     public static final int END_DEPTH = AbyssShape.FLOOR_TOP - 1;
     /** Margin of the index around each piece, for {@link #near}. */
     private static final int NEAR = 4;
+    /** Radius of a weak-field spot on a route. */
+    public static final int WEAK_RADIUS = 8;
+
+    private final long seed;
+    /** Weak-field spots on the routes {x, d, z}, sorted by depth. */
+    private final int[][] weakSpots;
 
     private final Frame frame;
     private final RoutePlanner planner;
@@ -31,6 +37,7 @@ public final class AbyssRoutes {
 
     public AbyssRoutes(long abyssSeed, AbyssLocation location, IntToDoubleFunction voidRadius) {
         long seed = AbyssNoise.mix(abyssSeed ^ 0x726F75746573L);
+        this.seed = seed;
         double theta0 = AbyssNoise.unit(AbyssNoise.mix(seed + 1)) * Math.PI * 2.0 - Math.PI;
         this.frame = new Frame(location.centerX(), location.centerZ(), theta0);
         this.planner = new RoutePlanner(seed, frame, voidRadius);
@@ -50,6 +57,65 @@ public final class AbyssRoutes {
         for (Map.Entry<Long, List<Integer>> entry : cells.entrySet()) {
             index.put(entry.getKey(), entry.getValue().stream().mapToInt(Integer::intValue).toArray());
         }
+        this.weakSpots = weakSpots(seed);
+    }
+
+    /**
+     * Weak-field spots: rare places along the walls where the curse does not act. One every
+     * 600–1200 m of descent on each chain, on a stretch of the route against the wall (never in
+     * a labyrinth, on a ladder or inside a hollow stem).
+     */
+    private int[][] weakSpots(long seed) {
+        List<int[]> spots = new ArrayList<>();
+        for (RoutePlanner.Chain chain : planner.chains) {
+            long hash = AbyssNoise.mix(seed + 31L * chain.id);
+            int next = chain.nodes.get(0).d() + 300 + (int) Math.floorMod(hash, 500L);
+            for (RoutePlanner.Node node : chain.nodes) {
+                RoutePlanner.Type type = node.type();
+                if (node.d() < next || type == RoutePlanner.Type.LADDER || type == RoutePlanner.Type.HOLLOW_STEM
+                        || type == RoutePlanner.Type.MAZE || type == RoutePlanner.Type.CAMP) {
+                    continue;
+                }
+                spots.add(new int[] {frame.blockX(node.a(), node.r()), node.d(), frame.blockZ(node.a(), node.r())});
+                hash = AbyssNoise.mix(hash);
+                next = node.d() + 600 + (int) Math.floorMod(hash, 600L);
+            }
+        }
+        spots.sort((p, q) -> Integer.compare(p[1], q[1]));
+        return spots.toArray(new int[0][]);
+    }
+
+    /** Weak-field spots {x, d, z} (for commands and tests). */
+    public List<int[]> weakSpots() {
+        return List.of(weakSpots);
+    }
+
+    /**
+     * Whether the curse is held back at this block: within {@link #WEAK_RADIUS} of a weak-field
+     * spot, or inside one camp out of three (the shelters).
+     */
+    public boolean weakField(int x, int d, int z) {
+        int lo = 0;
+        int hi = weakSpots.length;
+        while (lo < hi) {
+            int mid = (lo + hi) >>> 1;
+            if (weakSpots[mid][1] < d - WEAK_RADIUS) {
+                lo = mid + 1;
+            } else {
+                hi = mid;
+            }
+        }
+        for (int i = lo; i < weakSpots.length && weakSpots[i][1] <= d + WEAK_RADIUS; i++) {
+            int[] spot = weakSpots[i];
+            long dx = x - spot[0];
+            long dd = d - spot[1];
+            long dz = z - spot[2];
+            if (dx * dx + dd * dd + dz * dz <= (long) WEAK_RADIUS * WEAK_RADIUS) {
+                return true;
+            }
+        }
+        int camp = campId(x, d, z);
+        return camp >= 0 && Math.floorMod(AbyssNoise.mix(seed + 7919L * camp), 3L) == 0;
     }
 
     private static long key(int cx, int cy, int cz) {
@@ -122,20 +188,25 @@ public final class AbyssRoutes {
 
     /** Whether the block lies in the room of a camp. */
     public boolean inCamp(int x, int d, int z) {
+        return campId(x, d, z) >= 0;
+    }
+
+    /** Id of the camp piece whose room holds the block, or -1. */
+    private int campId(int x, int d, int z) {
         int[] ids = cell(x, d, z);
         if (ids == null) {
-            return false;
+            return -1;
         }
         for (int id : ids) {
             RoutePiece piece = pieces[id];
             if (piece.camp() && piece.containsWorld(x, d, z)) {
                 RoutePart part = piece.part(x, d, z, frame.radius(x, z), frame.angle(x, z));
                 if (part == RoutePart.AIR || part == RoutePart.LANTERN || part == RoutePart.WORKBENCH) {
-                    return true;
+                    return id;
                 }
             }
         }
-        return false;
+        return -1;
     }
 
     /**

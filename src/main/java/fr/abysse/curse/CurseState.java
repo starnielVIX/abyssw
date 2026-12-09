@@ -11,6 +11,8 @@ package fr.abysse.curse;
 public final class CurseState {
     /** Climbing less than this in a tick still counts as standing still (bobbing, steps). */
     static final double STILL = 0.05;
+    /** A rise larger than this in one tick is a teleport. */
+    static final double TELEPORT = 16.0;
 
     public enum Result {
         /** Nothing new. */
@@ -29,6 +31,7 @@ public final class CurseState {
     private int beforeTrigger;
     private int rest;
     private boolean narehate;
+    private int lastLayer = 1;
 
     public CurseState() {
     }
@@ -48,7 +51,10 @@ public final class CurseState {
      * @param threshold ascent of the first step of the curse (10 m by default)
      */
     public Result tick(double depth, boolean weakField, boolean inCamp, double threshold) {
-        int layer = CurseRules.curseLayer(depth);
+        // A jump up (teleport, portal) is paid at the curse of the place it started from.
+        boolean jump = !Double.isNaN(lastDepth) && lastDepth - depth > TELEPORT;
+        int layer = CurseRules.curseLayer(jump ? lastDepth : depth);
+        lastLayer = layer;
         if (Double.isNaN(reference) || depth > reference) {
             reference = depth;
         }
@@ -90,6 +96,11 @@ public final class CurseState {
         return result;
     }
 
+    /** Layer whose curse applied at the last tick (for a jump: where it started). */
+    public int lastLayer() {
+        return lastLayer;
+    }
+
     /** Height above the reference, in metres. */
     public double ascent() {
         return Double.isNaN(reference) || Double.isNaN(lastDepth) ? 0.0 : Math.max(0.0, reference - lastDepth);
@@ -126,6 +137,12 @@ public final class CurseState {
     public void settle(double depth) {
         reference = depth;
         lastDepth = depth;
+    }
+
+    /** Forgets the reference: the next tick starts a new one where the player is (respawn, operator teleport). */
+    public void forgetReference() {
+        reference = Double.NaN;
+        lastDepth = Double.NaN;
     }
 
     /** Forgets the position (the player left the Abyss); the reference is kept. */

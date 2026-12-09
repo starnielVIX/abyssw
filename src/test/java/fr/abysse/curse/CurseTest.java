@@ -177,9 +177,22 @@ class CurseTest {
         state.ward();
         assertEquals(0, state.cursedHalves());
         assertTrue(state.ascent() < 0.01);
-        // Teleporting up counts as climbing.
+        // Teleporting up counts as climbing, at the curse of the place it started from.
         state.tick(9400, false, false, T);
         // 90 m in layer 4: 4 + 0.8 × 3 = 6.4 hearts.
         assertEquals(12, state.cursedHalves());
+        CurseState deep = new CurseState();
+        deep.tick(17500, false, false, T);
+        assertEquals(CurseState.Result.FATAL, deep.tick(0.0, false, false, T));
+    }
+
+    @Test
+    void narehateSpeechIsTwistedButNotEmpty() {
+        String text = "Bonjour, je descends vers la quatrieme couche";
+        String twisted = NarehateSpeech.twist(text, 42L);
+        assertTrue(!twisted.equals(text), twisted);
+        assertTrue(twisted.length() > text.length() / 2, twisted);
+        assertEquals(twisted, NarehateSpeech.twist(text, 42L));
+        assertEquals("...", NarehateSpeech.twist("", 1L));
     }
 }

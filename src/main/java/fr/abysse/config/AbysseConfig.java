@@ -67,6 +67,23 @@ public final class AbysseConfig {
 
     static {
         BUILDER.pop();
+        BUILDER.comment("The curse of the Abyss: going back up costs dearly.").push("curse");
+    }
+
+    public static final ModConfigSpec.BooleanValue CURSE_ENABLED = BUILDER
+            .comment("Default state of the curse (operators can switch it with /abysse curse on|off).")
+            .define("curseEnabled", true);
+
+    public static final ModConfigSpec.DoubleValue CURSE_THRESHOLD = BUILDER
+            .comment("Ascent (metres) of the first step of the curse. The other steps (25, 50, 100 m by default) scale with it.")
+            .defineInRange("curseThreshold", 10.0, 2.0, 100.0);
+
+    public static final ModConfigSpec.BooleanValue NAREHATE_PERMANENT = BUILDER
+            .comment("A Narehate stays one after death (only /abysse cure turns them back).")
+            .define("narehatePermanent", true);
+
+    static {
+        BUILDER.pop();
     }
 
     public static final ModConfigSpec SPEC = BUILDER.build();

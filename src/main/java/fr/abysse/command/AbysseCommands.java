@@ -18,6 +18,11 @@ import fr.abysse.descent.AbyssPressure;
 import fr.abysse.descent.AbyssZone;
 import fr.abysse.worldgen.shape.AbyssRoutes;
 import fr.abysse.config.AbysseConfig;
+import fr.abysse.curse.AbyssCurse;
+import fr.abysse.curse.CurseState;
+import fr.abysse.curse.CurseView;
+import java.util.Collection;
+import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.server.level.ServerPlayer;
 import fr.abysse.worldgen.shape.AbyssLocation;
 import fr.abysse.worldgen.shape.AbyssShape;
@@ -75,6 +80,13 @@ public final class AbysseCommands {
                         .executes(c -> seams(c, 2))
                         .then(Commands.argument("step", IntegerArgumentType.integer(1, 8))
                                 .executes(c -> seams(c, IntegerArgumentType.getInteger(c, "step")))))
+                .then(Commands.literal("curse")
+                        .then(Commands.literal("on").executes(c -> curse(c, true)))
+                        .then(Commands.literal("off").executes(c -> curse(c, false))))
+                .then(Commands.literal("cure")
+                        .executes(c -> cure(c, List.of(c.getSource().getPlayerOrException())))
+                        .then(Commands.argument("targets", EntityArgument.players())
+                                .executes(c -> cure(c, EntityArgument.getPlayers(c, "targets")))))
                 .then(Commands.literal("map").executes(AbysseCommands::map))
                 .then(Commands.literal("bench").executes(AbysseCommands::bench))
                 .then(Commands.literal("genstats")
@@ -346,6 +358,7 @@ public final class AbysseCommands {
             return 0;
         }
         Vec3 position = new Vec3(entity.getX(), segment.toY(depth), entity.getZ());
+        AbyssCurse.settleLater(entity);
         entity.teleport(new TeleportTransition(level, position, Vec3.ZERO, entity.getYRot(), entity.getXRot(), TeleportTransition.DO_NOTHING));
         String shown = String.format(Locale.ROOT, "%.0f", depth);
         source.sendSuccess(() -> Component.translatable("commands.abysse.tp.success", shown, segment.path()), true);
@@ -372,6 +385,7 @@ public final class AbysseCommands {
             return 0;
         }
         Vec3 position = new Vec3(point[0] + 0.5, segment.toY(point[1]), point[2] + 0.5);
+        AbyssCurse.settleLater(entity);
         entity.teleport(new TeleportTransition(level, position, Vec3.ZERO, point[3], 20.0F, TeleportTransition.DO_NOTHING));
         int shown = point[1];
         String where = point[0] + " " + (int) Math.floor(position.y) + " " + point[2];
@@ -400,8 +414,37 @@ public final class AbysseCommands {
             String recharge = String.format(Locale.ROOT, "%.0f", AbysseConfig.pressureRecharge(layer.number()));
             Component rules = Component.translatable(AbyssZone.appliesTo(player) ? "commands.abysse.info.rules.on" : "commands.abysse.info.rules.off");
             source.sendSuccess(() -> Component.translatable("commands.abysse.info.pressure", reserve, capacity, recharge, rules), false);
+            if (!AbyssCurse.enabled(source.getServer())) {
+                source.sendSuccess(() -> Component.translatable("commands.abysse.info.curse.off"), false);
+            } else {
+                CurseState curse = AbyssCurse.of(player);
+                CurseView view = player.getData(AbyssCurse.VIEW);
+                String ascent = String.format(Locale.ROOT, "%.1f", curse.ascent());
+                String reference = Double.isNaN(curse.reference()) ? "-" : String.format(Locale.ROOT, "%.0f", curse.reference());
+                String hearts = String.format(Locale.ROOT, "%.1f", curse.cursedHalves() / 2.0);
+                Component extra = Component.empty()
+                        .append(curse.narehate() ? Component.translatable("commands.abysse.info.curse.narehate") : Component.empty())
+                        .append(view.weakField() ? Component.translatable("commands.abysse.info.curse.weak") : Component.empty());
+                source.sendSuccess(() -> Component.translatable("commands.abysse.info.curse", ascent, reference, hearts, extra), false);
+            }
         }
         return (int) Math.round(depth);
+    }
+
+    /** Server-wide switch of the curse. */
+    private static int curse(CommandContext<CommandSourceStack> context, boolean on) {
+        AbyssCurse.setEnabled(context.getSource().getServer(), on);
+        context.getSource().sendSuccess(() -> Component.translatable(on ? "commands.abysse.curse.on" : "commands.abysse.curse.off"), true);
+        return 1;
+    }
+
+    /** Clears the curse, the cursed hearts and the Narehate state of players. */
+    private static int cure(CommandContext<CommandSourceStack> context, Collection<ServerPlayer> players) {
+        for (ServerPlayer player : players) {
+            AbyssCurse.cure(player);
+            context.getSource().sendSuccess(() -> Component.translatable("commands.abysse.cure.success", player.getDisplayName()), true);
+        }
+        return players.size();
     }
 
     /**

@@ -303,4 +303,31 @@ class AbyssRoutesTest {
         }
         assertTrue(checked > 1000);
     }
+
+    @Test
+    void weakFieldsAreRareAndOnTheRoutes() {
+        AbyssShape shape = shape(0);
+        AbyssRoutes routes = shape.routes();
+        List<int[]> spots = routes.weakSpots();
+        // One every 600–1200 m of descent on each chain: a few dozen in the whole Abyss.
+        assertTrue(spots.size() > 30 && spots.size() < 200, spots.size() + " weak spots");
+        for (int[] spot : spots) {
+            assertTrue(routes.weakField(spot[0], spot[1], spot[2]));
+            assertTrue(!routes.weakField(spot[0] + AbyssRoutes.WEAK_RADIUS + 1, spot[1], spot[2])
+                    || routes.inCamp(spot[0] + AbyssRoutes.WEAK_RADIUS + 1, spot[1], spot[2])
+                    || nearOther(spots, spot[0] + AbyssRoutes.WEAK_RADIUS + 1, spot[1], spot[2]));
+        }
+    }
+
+    private static boolean nearOther(List<int[]> spots, int x, int d, int z) {
+        for (int[] s : spots) {
+            long dx = x - s[0];
+            long dd = d - s[1];
+            long dz = z - s[2];
+            if (dx * dx + dd * dd + dz * dz <= (long) AbyssRoutes.WEAK_RADIUS * AbyssRoutes.WEAK_RADIUS) {
+                return true;
+            }
+        }
+        return false;
+    }
 }

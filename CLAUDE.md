@@ -68,9 +68,21 @@ fr.abysse
 ├── AbysseClient        client entry point (@Mod dist = CLIENT), config screen, client effects
 ├── client
 │   ├── AbyssClientEffects  mist near seams (fog = f(d) only), sky dark disc kept in segments, fog colour
-│   └── AbyssMistScreen     plain mist-coloured loading screen between consecutive segments
-├── command/AbysseCommands   /abysse locate|survey|map|bench|genstats|tp|info|seams|trail <1-8> [depth] (op level 2)
-├── config/AbysseConfig      STARTUP config: centre mode/distance/fixed X,Z, hole radius
+│   ├── AbyssMistScreen     plain mist-coloured loading screen between consecutive segments
+│   └── AbyssCurseClient    black cursed hearts (HUD layer above player_health), heartbeat, veil, red edges,
+│                           sway, false sounds/monsters/void, blackouts + silence, inverted input, FOV warp
+├── command/AbysseCommands   /abysse locate|survey|map|bench|genstats|tp|info|seams|trail <1-8> [depth]|curse on/off|cure [players] (op level 2)
+├── config/AbysseConfig      STARTUP config: centre mode/distance/fixed X,Z, hole radius, descent, curse
+│   AbysseClientConfig       CLIENT config: reducedCurseVisuals (accessibility)
+├── curse                (phase 4)
+│   ├── CurseRules      PURE JAVA tables: hearts per layer at 10/25/50/100 m, severity, warning, decay, rest
+│   ├── CurseState      PURE JAVA per player: reference (deepest point), ascent, cursed half-hearts, rest, Narehate
+│   ├── NarehateSpeech  PURE JAVA twisted chat text
+│   ├── CurseView       record synced to the player's own client (ascent, severity, warning, layer, hearts…)
+│   ├── AbyssCurse      server: attachments abysse:curse (saved, kept on death) / curse_view / curse_switch
+│   │                   (overworld), max-health modifiers, symptoms, fatal steps, Narehate body and chat
+│   └── CurseWardingBox consumes one box instead of a trigger
+├── item/AbysseItems     abysse:curse_warding_box (tools tab; obtainable as a relic in phase 8)
 ├── descent              rules of the descent (phase 3)
 │   ├── AbyssZone       where the rules apply: segments + overworld below sea level inside the shell
 │   ├── AbyssFlight     no elytra/slow falling/levitation/pearl/chorus/knockback/riptide/flying mount;
@@ -305,6 +317,39 @@ also shows the current ascent and turns red.
   Waterfalls keep clear of every route piece. In vanilla rows fluids next to a route piece become rock
   (no aquifer leaks onto a path).
 
+- Curse (phase 4, post-test guideline): reference = deepest point reached, ascent = reference − d. It
+  never resets on a trigger; going down lowers it; at constant height (not climbing more than 0.05 m a
+  tick) it fades 10/5/2/1 m/min in L1–4, never in L5–7; back on the surface (d ≤ 0, outside the zone)
+  it is cleared. Curse layer = layer at d + 100 (the curse of the layer below applies within 100 m above
+  its top). A rise of more than 16 m in a tick (teleport) uses the curse of the departure layer;
+  leaving for another dimension from inside the Abyss counts as a jump to d = 0. Operator teleports
+  (/tp, /spreadplayers, /abysse tp|trail), respawn and creative/spectator start a new reference.
+  Cursed hearts: table of the guideline, linear metre by metre between 10/25/50/100 m (steps scale with
+  config curseThreshold); a step marked death lerps towards 10 hearts but never takes more than 9.5
+  before it. Kept as the maximum reached; implemented as a transient ADD_MULTIPLIED_TOTAL modifier of
+  max health (−halves/20), so potions, apples, totems cannot refill them; drawn as original black heart
+  sprites after the usable ones. Recovery: one heart per 2/2/2/2/5/10/10 min spent in a camp room
+  (leaving restarts the count). Fatal steps: L7 death at 50 m; L6 at 100 m 50 % death (damage type
+  abysse:curse, bypasses totems) / 50 % Narehate; a Narehate is immune to the L6 curse.
+  Symptoms (server, once a second; strength s = 0.25 per step, metre by metre): L1 nausea pulses →
+  constant nausea, slowness, weakness; L2 + mining fatigue up to III, slowness II, held stack dropped
+  (5 %·s per second from s ≥ 0.75); L4 + bleeding (every 8 → 2 s, 1–3 HP, not below 1 HP before L5,
+  red dust), no healing from s ≥ 0.5, 5 s collapse when s crosses 0.75; L5 + blindness at s ≥ 0.75;
+  L6 + body scale ±15 %·s, armour pieces slip off. Client: heartbeat from 5 m (1.2 s → 0.35 s), dark
+  frame, L2 ringing (note-block bell, pitch 2), L3 camera roll/yaw/pitch sway, false mob sounds, then
+  false monsters (client-only zombie/enderman, vanish within 5 blocks), false void (dark lower half),
+  pitched-down voices; L4 red frame; L5 short blackouts → full black, all sounds cancelled, inverted
+  controls (wrapped ClientInput); L6 FOV wobble. Accessibility (client config) scales camera and
+  overlays down and removes the false void; never the hearts.
+  Weak-field zones: radius 8 around one route node every 600–1200 m of descent per chain (not on a
+  ladder, labyrinth, stem or camp), and one camp in three. The ascent cannot grow there and no symptom
+  or trigger applies.
+  Narehate: kept after death (config narehatePermanent), half max health, armour moved to the
+  inventory, chat twisted, sees the force field (end-rod glitter in overlap zones); model in phase 7.
+  Curse-Warding Box: carried anywhere in the inventory, it breaks instead of the next trigger (hearts
+  or fatal step) and moves the reference up to the player.
+  `/abysse curse on|off` = server-wide switch saved on the overworld (default: config curseEnabled).
+
 ## Progress
 | Phase | Status |
 |---|---|
@@ -312,7 +357,7 @@ also shows the current ascent and turns red.
 | 1 Hole, forced ocean, ring island | ✅ 3 seeds 6/6 checks (see Phase 1 measurements); memory: keep -2032, ≥ 8 GB heap; awaiting user check in game |
 | 2 Segments and transitions | ✅ seams identical (0 differences on 5 × 1.1 M blocks), entities and players pass both ways; awaiting user check in game |
 | 3 Routes, camps, deadly shaft, flight blocked, pressure | 🚧 done: 1 km hole, flight blocked, deadly shaft, pressure, route network 8→4→2→1 with varied passages + camps (8 route tests OK on 3 seeds: 0 faults, every node and stretch standable, rules, lengths 0.8–1.3, camps). Missing: in-game check by the user. Server (seed 42): seams 0 differences with routes; bench wall 128 ms/chunk, genstats +18 ms avg. Test jar: branch `builds` (releases are not allowed from cloud sessions) |
-| 4 Curse and Narehate | — |
+| 4 Curse and Narehate | 🚧 curse core (9 unit tests), server effects, client effects, Narehate, box, commands; in-game check pending |
 | 5 Layers 1–4 | — |
 | 6 Layers 5–7, sea, Ido Front, elevator, city | — |
 | 7 Creatures and bosses | — |

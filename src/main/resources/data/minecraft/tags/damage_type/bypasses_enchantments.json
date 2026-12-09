@@ -2,6 +2,8 @@
   "values": [
     "abysse:shaft_impact",
     "abysse:snatched",
-    "abysse:pressure"
+    "abysse:pressure",
+    "abysse:curse",
+    "abysse:bleeding"
   ]
 }
