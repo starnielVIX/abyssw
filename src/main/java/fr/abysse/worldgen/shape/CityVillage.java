@@ -16,7 +16,7 @@ import java.util.List;
  */
 public final class CityVillage {
     /** Lots from the centre to the edge of the block. */
-    static final int HALF = 2;
+    public static final int HALF = 2;
 
     /** What a lot of the living city is. */
     enum Use {

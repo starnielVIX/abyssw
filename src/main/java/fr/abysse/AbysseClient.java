@@ -2,6 +2,8 @@ package fr.abysse;
 
 import fr.abysse.client.AbyssClientEffects;
 import fr.abysse.client.AbyssCurseClient;
+import fr.abysse.client.NarehateRenderer;
+import fr.abysse.village.NarehateCity;
 import fr.abysse.config.AbysseClientConfig;
 import fr.abysse.elevator.AbyssElevator;
 import net.minecraft.client.renderer.entity.NoopRenderer;
@@ -28,5 +30,7 @@ public final class AbysseClient {
         // The cabin itself is invisible: its floor and glass are block displays riding it.
         modEventBus.addListener(EntityRenderersEvent.RegisterRenderers.class,
                 event -> event.registerEntityRenderer(AbyssElevator.CABIN.get(), NoopRenderer::new));
+        modEventBus.addListener(EntityRenderersEvent.RegisterRenderers.class,
+                event -> event.registerEntityRenderer(NarehateCity.DWELLER.get(), NarehateRenderer::new));
     }
 }

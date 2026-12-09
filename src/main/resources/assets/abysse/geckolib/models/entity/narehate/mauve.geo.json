@@ -1,0 +1,319 @@
+{
+ "format_version": "1.12.0",
+ "minecraft:geometry": [
+  {
+   "description": {
+    "identifier": "geometry.abysse.mauve",
+    "texture_width": 128,
+    "texture_height": 128,
+    "visible_bounds_width": 3,
+    "visible_bounds_height": 2,
+    "visible_bounds_offset": [
+     0,
+     0.6875,
+     0
+    ]
+   },
+   "bones": [
+    {
+     "name": "root",
+     "pivot": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "leg_l",
+     "pivot": [
+      1.5,
+      8,
+      0
+     ],
+     "parent": "root",
+     "cubes": [
+      {
+       "origin": [
+        0.5,
+        0,
+        -1.0
+       ],
+       "size": [
+        2,
+        8,
+        2
+       ],
+       "uv": [
+        68,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "leg_r",
+     "pivot": [
+      -1.5,
+      8,
+      0
+     ],
+     "parent": "root",
+     "cubes": [
+      {
+       "origin": [
+        -2.5,
+        0,
+        -1.0
+       ],
+       "size": [
+        2,
+        8,
+        2
+       ],
+       "uv": [
+        76,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "body",
+     "pivot": [
+      0,
+      8,
+      0
+     ],
+     "parent": "root",
+     "cubes": [
+      {
+       "origin": [
+        -3.0,
+        8,
+        -2.0
+       ],
+       "size": [
+        6,
+        8,
+        4
+       ],
+       "uv": [
+        0,
+        0
+       ]
+      },
+      {
+       "origin": [
+        1.5,
+        15,
+        -1.0
+       ],
+       "size": [
+        2,
+        2,
+        2
+       ],
+       "uv": [
+        22,
+        12
+       ]
+      },
+      {
+       "origin": [
+        -3.5,
+        15,
+        -1.0
+       ],
+       "size": [
+        2,
+        2,
+        2
+       ],
+       "uv": [
+        30,
+        12
+       ]
+      }
+     ]
+    },
+    {
+     "name": "head",
+     "pivot": [
+      0,
+      16,
+      0
+     ],
+     "parent": "body",
+     "cubes": [
+      {
+       "origin": [
+        -3.0,
+        16,
+        -3.0
+       ],
+       "size": [
+        6,
+        6,
+        6
+       ],
+       "uv": [
+        20,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "ear_l",
+     "pivot": [
+      3,
+      20,
+      0
+     ],
+     "parent": "head",
+     "rotation": [
+      0,
+      0,
+      -30
+     ],
+     "cubes": [
+      {
+       "origin": [
+        3,
+        19,
+        -2.5
+       ],
+       "size": [
+        6,
+        1,
+        5
+       ],
+       "uv": [
+        100,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "ear_r",
+     "pivot": [
+      -3,
+      20,
+      0
+     ],
+     "parent": "head",
+     "rotation": [
+      0,
+      0,
+      30
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -9,
+        19,
+        -2.5
+       ],
+       "size": [
+        6,
+        1,
+        5
+       ],
+       "uv": [
+        0,
+        12
+       ]
+      }
+     ]
+    },
+    {
+     "name": "arm_l",
+     "pivot": [
+      4,
+      15,
+      0
+     ],
+     "parent": "body",
+     "cubes": [
+      {
+       "origin": [
+        3.0,
+        8,
+        -1.0
+       ],
+       "size": [
+        2,
+        7,
+        2
+       ],
+       "uv": [
+        84,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "arm_r",
+     "pivot": [
+      -4,
+      15,
+      0
+     ],
+     "parent": "body",
+     "cubes": [
+      {
+       "origin": [
+        -5.0,
+        8,
+        -1.0
+       ],
+       "size": [
+        2,
+        7,
+        2
+       ],
+       "uv": [
+        92,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "tail",
+     "pivot": [
+      0,
+      9,
+      2
+     ],
+     "parent": "body",
+     "rotation": [
+      -20,
+      0,
+      0
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -1,
+        8,
+        2
+       ],
+       "size": [
+        2,
+        2,
+        10
+       ],
+       "uv": [
+        44,
+        0
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -17,6 +17,7 @@ import fr.abysse.worldgen.AbyssWorld;
 import fr.abysse.descent.AbyssPressure;
 import fr.abysse.descent.AbyssZone;
 import fr.abysse.worldgen.shape.AbyssCity;
+import fr.abysse.worldgen.shape.CityVillage;
 import fr.abysse.worldgen.shape.AbyssRoutes;
 import fr.abysse.config.AbysseConfig;
 import fr.abysse.curse.AbyssCurse;
@@ -24,6 +25,7 @@ import fr.abysse.curse.CurseState;
 import fr.abysse.curse.CurseView;
 import fr.abysse.elevator.AbyssElevator;
 import fr.abysse.item.AbysseItems;
+import fr.abysse.village.NarehateCity;
 import fr.abysse.worldgen.shape.IdoFront;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.util.Prediction;
@@ -102,6 +104,7 @@ public final class AbysseCommands {
                         .executes(AbysseCommands::cityInfo)
                         .then(Commands.argument("terrace", IntegerArgumentType.integer(0))
                                 .executes(c -> city(c, IntegerArgumentType.getInteger(c, "terrace")))))
+                .then(Commands.literal("village").executes(AbysseCommands::village))
                 .then(Commands.literal("map").executes(AbysseCommands::map))
                 .then(Commands.literal("bench").executes(AbysseCommands::bench))
                 .then(Commands.literal("genstats")
@@ -458,6 +461,7 @@ public final class AbysseCommands {
         for (ServerPlayer player : players) {
             AbyssCurse.cure(player);
             AbyssElevator.cure(player);
+            NarehateCity.pardon(player);
             context.getSource().sendSuccess(() -> Component.translatable("commands.abysse.cure.success", player.getDisplayName()), true);
         }
         return players.size();
@@ -570,6 +574,32 @@ public final class AbysseCommands {
             long[] chest = nearest;
             source.sendSuccess(() -> Component.translatable("commands.abysse.city.chest",
                     depthLink((int) chest[0], (int) chest[1], (int) chest[2])), false);
+        }
+        return 1;
+    }
+
+    /** Takes the player to the square of the living city and lists where each dweller sleeps. */
+    private static int village(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        CommandSourceStack source = context.getSource();
+        Entity entity = source.getEntityOrException();
+        AbyssWorld world = abyss(source);
+        if (world == null) {
+            return 0;
+        }
+        AbyssCity city = world.shape().routes().city();
+        int[] square = city.villageSquare();
+        AbyssSegment segment = AbyssDepth.canonicalSegment(square[1]);
+        ServerLevel level = source.getServer().getLevel(AbyssDimensions.key(segment));
+        if (level == null) {
+            return 0;
+        }
+        entity.teleport(new TeleportTransition(level, new Vec3(square[0] + 0.5, segment.toY(square[1]), square[2] + 0.5),
+                Vec3.ZERO, entity.getYRot(), 0.0F, TeleportTransition.DO_NOTHING));
+        source.sendSuccess(() -> Component.translatable("commands.abysse.village.success", city.villageLevel(), square[1]), true);
+        for (CityVillage.Dweller dweller : city.dwellers()) {
+            int[] bed = dweller.bed();
+            source.sendSuccess(() -> Component.translatable("commands.abysse.village.dweller",
+                    Component.translatable("entity.abysse.narehate." + dweller.role().id()), depthLink(bed[0], bed[1], bed[2])), false);
         }
         return 1;
     }

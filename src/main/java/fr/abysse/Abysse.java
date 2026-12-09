@@ -16,6 +16,8 @@ import fr.abysse.layer.LayerSounds;
 import fr.abysse.layer.LayerTitles;
 import fr.abysse.transition.AbyssForceField;
 import fr.abysse.transition.AbyssTransitions;
+import fr.abysse.village.NarehateCity;
+import fr.abysse.village.NarehateTalk;
 import fr.abysse.worldgen.AbysseWorldgen;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -47,6 +49,10 @@ public final class Abysse {
         AbyssCurse.register(modEventBus);
         LayerSounds.register(modEventBus);
         LayerTitles.register(modEventBus);
-        NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, event -> AbysseCommands.register(event.getDispatcher()));
+        NarehateCity.register(modEventBus);
+        NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, event -> {
+            AbysseCommands.register(event.getDispatcher());
+            NarehateTalk.register(event.getDispatcher());
+        });
     }
 }
