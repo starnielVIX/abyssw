@@ -157,7 +157,7 @@ public class Glimmerbell extends AbyssCreature implements Enemy {
         }
         Vec3 to = this.position().subtract(player.position()).multiply(1, 0, 1);
         if (to.lengthSqr() > 1.0) {
-            Vec3 step = to.normalize().scale(0.11);
+            Vec3 step = to.normalize().scale(0.13);
             Vec3 motion = player.getDeltaMovement();
             player.setDeltaMovement(step.x, motion.y, step.z);
             player.syncVelocity = true;

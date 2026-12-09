@@ -251,7 +251,8 @@ public class TideboundSentinel extends AbyssBoss {
             if (target == null || !(level() instanceof ServerLevel level)) {
                 return;
             }
-            getLookControl().setLookAt(target, 20.0F, 20.0F);
+            // A heavy shell turns slowly: quick feet can get round it.
+            getLookControl().setLookAt(target, 8.0F, 20.0F);
             if (attackCooldown > 0) {
                 attackCooldown--;
             }

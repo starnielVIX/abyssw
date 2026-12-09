@@ -10,8 +10,11 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -26,9 +29,12 @@ public class Gravefin extends AbyssCreature implements Enemy, SeaDweller {
     private static final double SWIM = 0.12;
     private static final double CHASE = 0.32;
     private static final int LEAP_TICKS = 14;
+    private static final double LEAP_GRAVITY = 0.08;
 
     private @Nullable Vec3 wander;
     private int wanderFor;
+    private @Nullable Vec3 ambush;
+    private int ambushFor;
     private int leapCooldown = 100;
     private int biteCooldown;
     private boolean leaping;
@@ -105,25 +111,72 @@ public class Gravefin extends AbyssCreature implements Enemy, SeaDweller {
         this.setXRot((float) (-Mth.atan2(motion.y, motion.horizontalDistance()) * Mth.RAD_TO_DEG) * 0.6F);
     }
 
-    /** A walker near the water within reach of a leap. */
+    /** A walker near the water within reach of a leap (once it has come up under the surface). */
     private @Nullable Player leapTarget(ServerLevel level, int surface) {
-        if (surface - this.getY() > 4.0) {
-            return null;
-        }
         Player nearest = null;
         double best = Double.MAX_VALUE;
         for (Player player : level.players()) {
             if (player.isCreative() || player.isSpectator() || player.isInWater()) {
                 continue;
             }
-            double dy = player.getY() - this.getY();
+            double dy = player.getY() - surface;
             double flat = player.position().subtract(this.position()).horizontalDistanceSqr();
-            if (dy > 1.0 && dy < 11.0 && flat < 100.0 && flat < best && this.hasLineOfSight(player)) {
+            if (dy > -1.0 && dy < 10.0 && flat < 144.0 && flat < best) {
                 nearest = player;
                 best = flat;
             }
         }
         return nearest;
+    }
+
+    /** Whether the arc of a leap at the walker is clear of blocks, segment by segment, from the surface to its body. */
+    private boolean clearArc(ServerLevel level, int surface, Vec3 start, Player player) {
+        Vec3 velocity = leapVelocity(start, player);
+        Vec3 at = start;
+        for (int tick = 0; tick < LEAP_TICKS; tick++) {
+            Vec3 next = at.add(velocity);
+            velocity = velocity.add(0, -LEAP_GRAVITY, 0);
+            if (next.y > surface) {
+                Vec3 from = at.y < surface ? new Vec3(at.x, surface + 0.05, at.z) : at;
+                if (level.clip(new ClipContext(from, next, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE,
+                        CollisionContext.empty())).getType() != HitResult.Type.MISS) {
+                    return false;
+                }
+            }
+            at = next;
+        }
+        return true;
+    }
+
+    /** The velocity that brings it onto the walker's body after LEAP_TICKS of free flight. */
+    private static Vec3 leapVelocity(Vec3 start, Player walker) {
+        Vec3 to = walker.position().add(0, walker.getBbHeight() * 0.5, 0).subtract(start);
+        double t = LEAP_TICKS;
+        return new Vec3(to.x / t, to.y / t + 0.5 * LEAP_GRAVITY * (t - 1), to.z / t);
+    }
+
+    /**
+     * Where to come up for a leap at the walker: open water 3–5 blocks from it, under open air, from where the arc
+     * is clear (never under the walker's own deck), the nearest such point to the fish.
+     */
+    private @Nullable Vec3 ambushPoint(ServerLevel level, int surface, Player walker) {
+        Vec3 best = null;
+        double bestDistance = Double.MAX_VALUE;
+        for (int ring = 3; ring <= 5; ring++) {
+            for (int step = 0; step < 16; step++) {
+                double angle = step * Math.PI / 8.0;
+                Vec3 point = new Vec3(walker.getX() + Math.cos(angle) * ring, surface - 1.5, walker.getZ() + Math.sin(angle) * ring);
+                double distance = point.distanceToSqr(this.position());
+                if (distance >= bestDistance || level.getFluidState(BlockPos.containing(point)).isEmpty()
+                        || !level.getFluidState(BlockPos.containing(point.x, surface, point.z)).isEmpty()
+                        || !clearArc(level, surface, point, walker)) {
+                    continue;
+                }
+                best = point;
+                bestDistance = distance;
+            }
+        }
+        return best;
     }
 
     /** A swimmer in the sea within 32 blocks. */
@@ -190,8 +243,22 @@ public class Gravefin extends AbyssCreature implements Enemy, SeaDweller {
         } else {
             Player walker = leapCooldown == 0 ? leapTarget(level, surface) : null;
             if (walker != null) {
-                leap(walker);
-                return;
+                // Comes up under open air a few blocks from the walker, then leaps when the arc is clear.
+                if (ambush == null || --ambushFor <= 0) {
+                    ambush = ambushPoint(level, surface, walker);
+                    ambushFor = 20;
+                }
+                if (ambush != null) {
+                    if (surface - this.getY() <= 4.0 && this.position().subtract(ambush).horizontalDistanceSqr() < 2.25
+                            && clearArc(level, surface, this.position(), walker)) {
+                        ambush = null;
+                        leap(walker);
+                        return;
+                    }
+                    swimTowards(ambush, CHASE);
+                    this.face(this.getDeltaMovement());
+                    return;
+                }
             }
             if (wander == null || --wanderFor <= 0 || this.position().distanceToSqr(wander) < 2.0) {
                 // Roam 2–12 blocks under the surface, near where it is.
@@ -211,11 +278,7 @@ public class Gravefin extends AbyssCreature implements Enemy, SeaDweller {
 
     /** Out of the water in an arc that comes down on the walker. */
     private void leap(Player walker) {
-        Vec3 to = walker.position().add(0, walker.getBbHeight() * 0.5, 0).subtract(this.position());
-        double t = LEAP_TICKS;
-        double gravity = 0.08;
-        Vec3 velocity = new Vec3(to.x / t, to.y / t + 0.5 * gravity * t, to.z / t);
-        this.setDeltaMovement(velocity);
+        this.setDeltaMovement(leapVelocity(this.position(), walker));
         leaping = true;
         bitten = false;
         leapCooldown = 160 + this.random.nextInt(80);

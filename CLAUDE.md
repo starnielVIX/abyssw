@@ -112,7 +112,8 @@ fr.abysse
 │   ├── Hammerbeak, Silkfang, SilkfangMatriarch (layer 1)
 │   ├── CorpseWeeper, Inbyo, WeeperAlpha (layer 2)
 │   ├── Madokajack (also the shaft predator), Neritantan, Amakagame, CrimsonSplitjaw (layer 3)
-│   └── Shroombear, AmaranthineDeceptor, KazuraSquid, OrbPiercer (layer 4)
+│   ├── Shroombear, AmaranthineDeceptor, KazuraSquid, OrbPiercer (layer 4)
+│   └── SeaDweller (marker), Gravefin, Glimmerbell, TideboundSentinel (layer 5)
 ├── client/CreatureRenderer  GeckoLib renderer of a creature (model/texture/animation named after its id)
 ├── item/AbysseItems     abysse:curse_warding_box (tools tab; obtainable as a relic in phase 8), abysse:white_whistle
 ├── elevator             (phase 6)
@@ -591,6 +592,23 @@ also shows the current ascent and turns red.
   and a shroombear in the flower field. Fixes from the test: swarm pushing its host off the platform (collision),
   knockback of the feeding damage, spine poison II 5 s refreshed every volley lowered to poison I 3 s, orb model
   rounded (texture 256).
+- Layer 5 (sea creatures keep out of the sea rules: marker interface `SeaDweller`): Gravefin (eel-like pale fish of
+  the Sea of Corpses, d 12200–12990 in water, groups of 1–2, 30 HP: swimmers within 32 blocks are chased and bitten;
+  a walker on a deck or ledge less than 10 blocks above the sea and 12 blocks away is ambushed: the fish comes up in
+  open water 3–5 blocks from it, under open air, where the ballistic arc of the leap (simulated tick by tick and
+  clipped against blocks) is clear, then leaps out (14 ticks) and bites once (6, abysse:devoured) before falling
+  back; every 8–12 s; stranded it dries out and flops). Glimmerbell (drifting luminous bell, d 12100–12400 in the
+  air above the sea, 12 HP): a player who gazes at it for 1.5 s within 20 blocks is lured for 4 s: drawn towards it
+  (0.13 a tick, nausea) while it sinks towards the water; crouching, any damage, 28 blocks or the end of the lure
+  frees them, then 10 s of respite. Tidebound Sentinel (boss, the guardian of the Ido Front, d 12150–12395,
+  260 HP, armour 8: a crab-like construct of shell and barnacles): its front shell takes 40 % of the damage (it
+  turns 8° a tick, so it can be flanked), grabs a player in its claw for 2 s (1 damage every 7 ticks, freed after
+  10 damage dealt), slams the deck every 10 s (7 abysse:crushed + Slowness II 3 s to everyone on the ground within
+  9 blocks), under half health it calls 3 Gravefins out of the sea once.
+  Checked in game (seed 42): the three models, the lure (player drawn 4 blocks towards the edge), the Sentinel on
+  the Front (grab, shell 6.7 against 18.7 from behind, slam and slowness), the Gravefin leap and bite on a deck 4
+  blocks above the sea. Fixes from the test: the fish waited under the player's deck (no arc from there) → ambush
+  point chosen in open water with a clear simulated arc; Sentinel turning too fast to be flanked (20 → 8°/tick).
 
 ## Progress
 | Phase | Status |
@@ -602,7 +620,7 @@ also shows the current ascent and turns red.
 | 4 Curse and Narehate | 🚧 done: curse core (10 unit tests), server and client effects, weak fields, Narehate, warding box, commands. Client check (seed 42, survival player swimming up 68 m in L3): 0/1/2/2.5 cursed hearts at 17/35/53/68 m, black hearts drawn after the usable ones, dark frame + sway, `cure` and `curse off` work, no client error. Not seen yet in game: false monsters, L4–L7 symptoms, Narehate (unit-tested only); user check pending |
 | 5 Layers 1–4 | 🚧 done: 45 biome bands (fog, sky, light, particles, sounds fade with d), layer titles, rock per layer + strata, cover, plants, vines, hanging plants, jungle/inverted trees, giant cups of hot water with steam vents, field of eternal flowers (9200–10400), mill ruins, abandoned huts, Seekers' Camp (2450 m), route dressing (L1 path blocks, broken fences, lanterns, camp signs; L2 tracks, lying trunks, vines instead of ladders, roots, rotten-plank bands on long bridges; L3 burnt torches, skulls, chiselled marks in the labyrinths; L4 springy 20 %, fragile 15 %, hot-water 12 % caps). Tests: 71. Generation (fixed set of 289 segment chunks, seed 42): 26 ms extra per chunk against 19–21 ms before phase 5. Missing: in-game check by the user |
 | 6 Layers 5–7, sea, Ido Front, elevator, city | 🚧 done: Sea of Corpses (still water, rules), Ido Front, white whistle, warning book, elevator (ride checked in game: about 3 min, arrival 13,049.9, no-return death), ruined city of layer 6 (39 terraces, 5 kinds of ways down, camps, relic chests, `/abysse city`; tests: exact classification, a safe way per terrace, walker from the elevator foot to the start of layer 7 on 3 seeds), living city « le Fanal » (10 Narehate dwellers with own models, work/sleep, barter, 30 lines of talk, 6 errands, law; checked in game). Tests: 85. Generation with the city: 110 ms extra per chunk on average (was 80–88 ms before the city). Missing: in-game check by the user |
-| 7 Creatures and bosses | 🚧 7a done: framework (spawner, encounters, renderer, generator) + layer 1 (Hammerbeak, Silkfang, Silkfang Matriarch); 7b: layer 2 (Corpse-Weeper, Inbyo, Weeper Mother); 7c: layer 3 (Madokajack, Neritantan, Amakagame, Crimson Splitjaw); 7d: layer 4 (Shroombear, Amaranthine Deceptor, Kazura Squid, Orb Piercer); checked in game. Next: layers 5–7 |
+| 7 Creatures and bosses | 🚧 7a done: framework (spawner, encounters, renderer, generator) + layer 1 (Hammerbeak, Silkfang, Silkfang Matriarch); 7b: layer 2 (Corpse-Weeper, Inbyo, Weeper Mother); 7c: layer 3 (Madokajack, Neritantan, Amakagame, Crimson Splitjaw); 7d: layer 4 (Shroombear, Amaranthine Deceptor, Kazura Squid, Orb Piercer); 7e: layer 5 (Gravefin, Glimmerbell, Tidebound Sentinel); checked in game. Next: layers 6–7 |
 | 8 Relics, whistles, gear, Orth | — |
 | 9 Balancing, release | — |
 
