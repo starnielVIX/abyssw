@@ -1,6 +1,7 @@
 package fr.abysse.layer;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
@@ -26,7 +27,9 @@ class LayerPaletteTest {
         assertEquals(LayerPalette.Rock.TUFF, palette.baseRock(2300));
         assertEquals(LayerPalette.Rock.DEEPSLATE, palette.baseRock(4000));
         assertEquals(LayerPalette.Rock.CALCITE, palette.baseRock(9000));
-        assertEquals(LayerPalette.Rock.DEEPSLATE, palette.baseRock(15000));
+        assertEquals(LayerPalette.Rock.DEEPSLATE, palette.baseRock(12500));
+        assertEquals(LayerPalette.Rock.TUFF, palette.baseRock(14000));
+        assertEquals(LayerPalette.Rock.BLACKSTONE, palette.baseRock(18000));
     }
 
     @Test
@@ -61,13 +64,30 @@ class LayerPaletteTest {
     }
 
     @Test
-    void nothingGrowsInTheFaultAndBelowLayerFour() {
+    void nothingGrowsInTheFaultAndBelowTheSea() {
+        int crystals = 0;
         for (int x = 0; x < 300; x++) {
             assertEquals(LayerPalette.Plant.NONE, palette.plant(x, 4000, 1));
             assertEquals(LayerPalette.Plant.NONE, palette.plant(x, 14000, 1));
-            assertEquals(LayerPalette.Hang.NONE, palette.hanger(x, 14000, 1).kind());
+            assertEquals(LayerPalette.Plant.NONE, palette.plant(x, 18000, 1));
+            LayerPalette.Hang hang = palette.hanger(x, 14000, 1).kind();
+            assertTrue(hang == LayerPalette.Hang.NONE || hang == LayerPalette.Hang.DRIPSTONE, hang.toString());
+            for (int side = 0; side < 4; side++) {
+                crystals += palette.side(x, 14000, 1, side) == LayerPalette.Side.CRYSTAL ? 1 : 0;
+                assertNotEquals(LayerPalette.Side.CRYSTAL, palette.side(x, 9000, 1, side));
+            }
             assertEquals(LayerPalette.Side.NONE, palette.side(x, 3000, 1, 0) == LayerPalette.Side.VINE ? LayerPalette.Side.VINE : LayerPalette.Side.NONE);
         }
+        assertTrue(crystals > 10, "crystals in the capital: " + crystals);
+    }
+
+    @Test
+    void theSeaBedHoldsBones() {
+        int bones = 0;
+        for (int x = 0; x < 1000; x++) {
+            bones += palette.seabed(x, 12980, 3) == LayerPalette.Cover.BONE_BLOCK ? 1 : 0;
+        }
+        assertTrue(bones > 40 && bones < 140, "bones " + bones);
     }
 
     @Test

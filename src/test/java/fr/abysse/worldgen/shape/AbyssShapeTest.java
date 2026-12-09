@@ -132,6 +132,7 @@ class AbyssShapeTest {
                 }
                 Material expected = switch (region) {
                     case ALL_VOID -> Material.VOID;
+                    case ALL_WATER -> Material.WATER;
                     case ALL_ROCK -> Material.ROCK;
                     case ALL_OUTSIDE -> Material.OUTSIDE;
                     case MIXED -> throw new AssertionError();

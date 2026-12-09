@@ -7,6 +7,7 @@ import fr.abysse.worldgen.shape.RouteDress;
 import java.util.EnumMap;
 import java.util.Map;
 import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.AmethystClusterBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.GrowingPlantHeadBlock;
@@ -38,6 +39,8 @@ final class LayerBlocks {
     final Map<RouteDress, BlockState> route = new EnumMap<>(RouteDress.class);
     final BlockState[] vine = new BlockState[4];
     final BlockState[] lichen = new BlockState[4];
+    /** Amethyst clusters growing out of a face, pointing away from the rock (index of the rock side). */
+    final BlockState[] crystal = new BlockState[4];
     private final BlockState caveVinesHead;
     private final BlockState caveVinesBody;
     private final BlockState dripstoneTip;
@@ -52,6 +55,8 @@ final class LayerBlocks {
         rock.put(LayerPalette.Rock.SMOOTH_BASALT, Blocks.SMOOTH_BASALT.defaultBlockState());
         rock.put(LayerPalette.Rock.CALCITE, Blocks.CALCITE.defaultBlockState());
         rock.put(LayerPalette.Rock.DRIPSTONE, Blocks.DRIPSTONE_BLOCK.defaultBlockState());
+        rock.put(LayerPalette.Rock.BLACKSTONE, Blocks.BLACKSTONE.defaultBlockState());
+        rock.put(LayerPalette.Rock.BASALT, Blocks.BASALT.defaultBlockState());
 
         cover.put(LayerPalette.Cover.GRASS_BLOCK, Blocks.GRASS_BLOCK.defaultBlockState());
         cover.put(LayerPalette.Cover.MOSS_BLOCK, Blocks.MOSS_BLOCK.defaultBlockState());
@@ -59,6 +64,9 @@ final class LayerBlocks {
         cover.put(LayerPalette.Cover.COARSE_DIRT, Blocks.COARSE_DIRT.defaultBlockState());
         cover.put(LayerPalette.Cover.GRAVEL, Blocks.GRAVEL.defaultBlockState());
         cover.put(LayerPalette.Cover.COBBLED_DEEPSLATE, Blocks.COBBLED_DEEPSLATE.defaultBlockState());
+        cover.put(LayerPalette.Cover.MUD, Blocks.MUD.defaultBlockState());
+        cover.put(LayerPalette.Cover.BONE_BLOCK, Blocks.BONE_BLOCK.defaultBlockState());
+        cover.put(LayerPalette.Cover.SOUL_SOIL, Blocks.SOUL_SOIL.defaultBlockState());
 
         plant.put(LayerPalette.Plant.SHORT_GRASS, Blocks.SHORT_GRASS.defaultBlockState());
         plant.put(LayerPalette.Plant.FERN, Blocks.FERN.defaultBlockState());
@@ -74,6 +82,7 @@ final class LayerBlocks {
         for (int i = 0; i < 4; i++) {
             vine[i] = Blocks.VINE.defaultBlockState().setValue(VineBlock.getPropertyForFace(SIDES[i]), true);
             lichen[i] = Blocks.GLOW_LICHEN.defaultBlockState().setValue(MultifaceBlock.getFaceProperty(SIDES[i]), true);
+            crystal[i] = Blocks.AMETHYST_CLUSTER.defaultBlockState().setValue(AmethystClusterBlock.FACING, SIDES[i].getOpposite());
         }
         caveVinesHead = Blocks.CAVE_VINES.defaultBlockState().setValue(GrowingPlantHeadBlock.AGE, GrowingPlantHeadBlock.MAX_AGE);
         caveVinesBody = Blocks.CAVE_VINES_PLANT.defaultBlockState();

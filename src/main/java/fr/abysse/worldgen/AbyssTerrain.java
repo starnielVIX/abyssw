@@ -66,6 +66,8 @@ public final class AbyssTerrain {
     private static final BlockState LADDER_WEST = Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.WEST);
     private static final BlockState LADDER_EAST = Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.EAST);
     private static final BlockState WATER_SOURCE = Blocks.WATER.defaultBlockState();
+    /** Stand-in for a block of the Ido Front where its exact part is not needed (base columns). */
+    private static final BlockState FRONT = Blocks.DEEPSLATE_BRICKS.defaultBlockState();
     private static final BlockState WATER_LIP = Fluids.WATER.getFlowing(7, false).createLegacyBlock();
     private static final BlockState WATER_FALLING = Fluids.WATER.getFlowing(8, true).createLegacyBlock();
 
@@ -87,6 +89,8 @@ public final class AbyssTerrain {
             case LADDER_SOUTH -> LADDER_SOUTH;
             case LADDER_WEST -> LADDER_WEST;
             case LADDER_EAST -> LADDER_EAST;
+            case WATER -> WATER_SOURCE;
+            case FRONT -> FRONT;
             case VOID, CAVE, OUTSIDE, PATH -> AIR;
         };
     }
@@ -136,6 +140,7 @@ public final class AbyssTerrain {
             LevelChunkSection section = sections[index];
             mask.uniform[index] = vanilla ? Mask.VANILLA : switch (region) {
                 case ALL_VOID -> Mask.AIR;
+                case ALL_WATER -> Mask.WATER;
                 case ALL_ROCK -> Mask.SOLID;
                 case ALL_OUTSIDE -> Mask.OTHER;
                 case MIXED -> Mask.SOLID;
@@ -147,6 +152,10 @@ public final class AbyssTerrain {
                         sections[index] = new LevelChunkSection(new PalettedContainer<>(AIR, STATES), section.getBiomes());
                         changedSurface = true;
                     }
+                }
+                case ALL_WATER -> {
+                    // The sea is far below the vanilla floor: always a fresh section of still water.
+                    sections[index] = new LevelChunkSection(new PalettedContainer<>(WATER_SOURCE, STATES), section.getBiomes());
                 }
                 case ALL_OUTSIDE -> {
                     // Vanilla terrain above the floor, nothing below it.
@@ -165,6 +174,7 @@ public final class AbyssTerrain {
                 }
             }
         }
+        FrontWriter.blockEntities(chunk, world, segment);
         LayerDressing.dress(chunk, world, segment, mask, distance);
         changedSurface |= LayerDressing.decorate(chunk, world, segment, mask);
         changedSurface |= LayerDressing.routes(chunk, world, segment, mask, distance);
@@ -247,10 +257,19 @@ public final class AbyssTerrain {
                             : Region.MIXED;
                     if (!vanilla && region != Region.MIXED) {
                         // Below the floor the section starts empty: only rock has to be written.
-                        byte code = region == Region.ALL_ROCK ? Mask.SOLID : region == Region.ALL_VOID ? Mask.AIR : Mask.OTHER;
+                        byte code = switch (region) {
+                            case ALL_ROCK -> Mask.SOLID;
+                            case ALL_VOID -> Mask.AIR;
+                            case ALL_WATER -> Mask.WATER;
+                            default -> Mask.OTHER;
+                        };
                         if (region == Region.ALL_ROCK) {
                             for (int ly = by; ly < by + SUB_BOX; ly++) {
                                 fillRow(section, bx, ly, bz, baseRock(palette, segment.toDepth(sectionMinY + ly)));
+                            }
+                        } else if (region == Region.ALL_WATER) {
+                            for (int ly = by; ly < by + SUB_BOX; ly++) {
+                                fillRow(section, bx, ly, bz, WATER_SOURCE);
                             }
                         }
                         Mask.fillBox(codes, bx, by, bz, SUB_BOX, code);
@@ -360,7 +379,9 @@ public final class AbyssTerrain {
             }
             return false;
         }
-        BlockState placed = material == Material.ROCK || material == Material.PATH_FLOOR ? rock : deepBlock(material);
+        BlockState placed = material == Material.ROCK || material == Material.PATH_FLOOR ? rock
+                : material == Material.FRONT ? FrontWriter.state(shape.routes().front(), x, d, z)
+                : deepBlock(material);
         if (!placed.isAir()) {
             section.setBlockState(lx, ly, lz, placed, false);
         }

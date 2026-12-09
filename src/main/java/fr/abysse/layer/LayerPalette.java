@@ -3,7 +3,7 @@ package fr.abysse.layer;
 import fr.abysse.layer.LayerAmbiance.Zone;
 
 /**
- * PURE JAVA look of the walls of layers 1 to 4: rock, strata, ground cover, plants, hanging
+ * PURE JAVA look of the walls of the seven layers: rock, strata, ground cover, plants, hanging
  * plants and climbing plants. Every answer is a function of the Abyss seed and the global
  * position ({@code x}, {@code d}, {@code z}) only, so an overlap zone is dressed the same way in
  * both dimensions.
@@ -22,10 +22,10 @@ public final class LayerPalette {
     public static final int FLOWER_FIELD_TOP = 9200;
     public static final int FLOWER_FIELD_BOTTOM = 10400;
 
-    public enum Rock { STONE, ANDESITE, DIORITE, TUFF, DEEPSLATE, SMOOTH_BASALT, CALCITE, DRIPSTONE }
+    public enum Rock { STONE, ANDESITE, DIORITE, TUFF, DEEPSLATE, SMOOTH_BASALT, CALCITE, DRIPSTONE, BLACKSTONE, BASALT }
 
     /** What covers the top of a rock face open to the sky. */
-    public enum Cover { NONE, GRASS_BLOCK, MOSS_BLOCK, ROOTED_DIRT, COARSE_DIRT, GRAVEL, COBBLED_DEEPSLATE;
+    public enum Cover { NONE, GRASS_BLOCK, MOSS_BLOCK, ROOTED_DIRT, COARSE_DIRT, GRAVEL, COBBLED_DEEPSLATE, MUD, BONE_BLOCK, SOUL_SOIL;
         /** Whether grass and flowers can grow on it. */
         public boolean soil() {
             return this == GRASS_BLOCK || this == MOSS_BLOCK || this == ROOTED_DIRT || this == COARSE_DIRT;
@@ -38,8 +38,8 @@ public final class LayerPalette {
     /** Plant hanging under rock. */
     public enum Hang { NONE, HANGING_ROOTS, CAVE_VINES, DRIPSTONE }
 
-    /** Plant on a vertical face. */
-    public enum Side { NONE, VINE, GLOW_LICHEN }
+    /** Plant (or crystal) on a vertical face. */
+    public enum Side { NONE, VINE, GLOW_LICHEN, CRYSTAL }
 
     private final long seed;
 
@@ -82,8 +82,10 @@ public final class LayerPalette {
         return switch (zone) {
             case CLIFFS, JUNGLE -> Rock.STONE;
             case INVERTED_FOREST -> Rock.TUFF;
-            case GREAT_FAULT, DEEP -> Rock.DEEPSLATE;
+            case GREAT_FAULT, SEA -> Rock.DEEPSLATE;
             case GOBLET -> Rock.CALCITE;
+            case CAPITAL -> Rock.TUFF;
+            case MAELSTROM -> Rock.BLACKSTONE;
         };
     }
 
@@ -97,7 +99,9 @@ public final class LayerPalette {
             case INVERTED_FOREST -> u < 0.5 ? Rock.TUFF : u < 0.8 ? Rock.DEEPSLATE : Rock.ANDESITE;
             case GREAT_FAULT -> u < 0.6 ? Rock.DEEPSLATE : u < 0.8 ? Rock.TUFF : Rock.SMOOTH_BASALT;
             case GOBLET -> u < 0.5 ? Rock.CALCITE : u < 0.8 ? Rock.DIORITE : Rock.DRIPSTONE;
-            case DEEP -> Rock.DEEPSLATE;
+            case SEA -> u < 0.6 ? Rock.DEEPSLATE : u < 0.85 ? Rock.TUFF : Rock.SMOOTH_BASALT;
+            case CAPITAL -> u < 0.5 ? Rock.TUFF : u < 0.8 ? Rock.DEEPSLATE : Rock.CALCITE;
+            case MAELSTROM -> u < 0.5 ? Rock.BLACKSTONE : u < 0.8 ? Rock.BASALT : Rock.DEEPSLATE;
         };
     }
 
@@ -112,8 +116,19 @@ public final class LayerPalette {
             case INVERTED_FOREST -> u < 0.5 ? Cover.MOSS_BLOCK : u < 0.8 ? Cover.ROOTED_DIRT : Cover.NONE;
             case GREAT_FAULT -> u < 0.25 ? Cover.GRAVEL : u < 0.45 ? Cover.COBBLED_DEEPSLATE : Cover.NONE;
             case GOBLET -> u < 0.5 ? Cover.MOSS_BLOCK : u < 0.7 ? Cover.GRASS_BLOCK : Cover.NONE;
-            case DEEP -> Cover.NONE;
+            case SEA -> u < 0.3 ? Cover.COBBLED_DEEPSLATE : u < 0.4 ? Cover.MOSS_BLOCK : Cover.NONE;
+            case CAPITAL -> u < 0.2 ? Cover.GRAVEL : u < 0.3 ? Cover.MOSS_BLOCK : Cover.NONE;
+            case MAELSTROM -> u < 0.3 ? Cover.SOUL_SOIL : u < 0.45 ? Cover.GRAVEL : Cover.NONE;
         };
+    }
+
+    /**
+     * Cover of a rock block at (x, d, z) under still water (the floor and ledges of the sea):
+     * mud, gravel and the bones that gave the sea its name.
+     */
+    public Cover seabed(int x, int d, int z) {
+        double u = unit(10, x, d, z);
+        return u < 0.08 ? Cover.BONE_BLOCK : u < 0.45 ? Cover.MUD : u < 0.7 ? Cover.GRAVEL : Cover.NONE;
     }
 
     /** Whether depth d lies in the field of white flowers. */
@@ -142,7 +157,8 @@ public final class LayerPalette {
                     ? (u < 0.45 ? Plant.ETERNAL_FLOWER : u < 0.55 ? Plant.SHORT_GRASS : Plant.NONE)
                     : (u < 0.04 ? Plant.LILY_OF_THE_VALLEY : u < 0.24 ? Plant.SHORT_GRASS : u < 0.29 ? Plant.MOSS_CARPET
                     : u < 0.30 ? Plant.ETERNAL_FLOWER : Plant.NONE);
-            case GREAT_FAULT, DEEP -> Plant.NONE;
+            case SEA -> below == Cover.MOSS_BLOCK && u < 0.3 ? Plant.MOSS_CARPET : Plant.NONE;
+            case GREAT_FAULT, CAPITAL, MAELSTROM -> Plant.NONE;
         };
     }
 
@@ -163,7 +179,9 @@ public final class LayerPalette {
                     : u < 0.37 ? new Hanger(Hang.CAVE_VINES, length) : Hanger.NONE;
             case GREAT_FAULT -> u < 0.04 ? new Hanger(Hang.DRIPSTONE, 1 + length % 2) : Hanger.NONE;
             case GOBLET -> u < 0.05 ? new Hanger(Hang.HANGING_ROOTS, 1) : Hanger.NONE;
-            case DEEP -> Hanger.NONE;
+            case SEA -> u < 0.06 ? new Hanger(Hang.HANGING_ROOTS, 1) : Hanger.NONE;
+            case CAPITAL -> u < 0.05 ? new Hanger(Hang.DRIPSTONE, 1 + length % 2) : Hanger.NONE;
+            case MAELSTROM -> u < 0.08 ? new Hanger(Hang.DRIPSTONE, 1 + length % 3) : Hanger.NONE;
         };
     }
 
@@ -183,7 +201,8 @@ public final class LayerPalette {
             case JUNGLE -> 0.45;
             case INVERTED_FOREST -> 0.30;
             case GOBLET -> 0.10;
-            case GREAT_FAULT, DEEP -> 0.0;
+            case SEA -> 0.06;
+            case GREAT_FAULT, CAPITAL, MAELSTROM -> 0.0;
         };
         int maxRun = zone == Zone.JUNGLE ? 14 : 10;
         int bucket = Math.floorDiv(d, 16);
@@ -198,10 +217,17 @@ public final class LayerPalette {
             }
         }
         double lichen = switch (zone) {
-            case INVERTED_FOREST, GOBLET -> 0.05;
-            case GREAT_FAULT -> 0.02;
+            case INVERTED_FOREST, GOBLET, SEA -> 0.05;
+            case GREAT_FAULT, MAELSTROM -> 0.02;
+            case CAPITAL -> 0.04;
             default -> 0.0;
         };
-        return unit(9, x * 4L + side, d, z) < lichen ? Side.GLOW_LICHEN : Side.NONE;
+        double crystal = switch (zone) {
+            case CAPITAL -> 0.03;
+            case MAELSTROM -> 0.012;
+            default -> 0.0;
+        };
+        double v = unit(9, x * 4L + side, d, z);
+        return v < lichen ? Side.GLOW_LICHEN : v < lichen + crystal ? Side.CRYSTAL : Side.NONE;
     }
 }

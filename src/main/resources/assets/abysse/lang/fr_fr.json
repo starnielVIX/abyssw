@@ -86,6 +86,12 @@
   "subtitles.abysse.ambient.great_fault.additions": "Pierres qui tombent",
   "subtitles.abysse.ambient.goblet.loop": "Vapeur",
   "subtitles.abysse.ambient.goblet.additions": "Eau chaude qui bouillonne",
+  "subtitles.abysse.ambient.sea_of_corpses.loop": "Eau immobile",
+  "subtitles.abysse.ambient.sea_of_corpses.additions": "Quelque chose appelle sous l'eau",
+  "subtitles.abysse.ambient.capital.loop": "Le vent dans les ruines",
+  "subtitles.abysse.ambient.capital.additions": "Les cristaux tintent",
+  "subtitles.abysse.ambient.maelstrom.loop": "Les profondeurs grondent",
+  "subtitles.abysse.ambient.maelstrom.additions": "Un battement lent",
   "subtitles.abysse.layer.enter": "L'Abysse résonne",
   "block.abysse.eternal_flower": "Fleur éternelle",
   "block.abysse.steam_vent": "Évent de vapeur",
@@ -94,5 +100,10 @@
   "block.abysse.bouncy_cap": "Chapeau élastique",
   "block.abysse.burnt_torch": "Torche consumée",
   "abysse.sign.camp": "Campement",
-  "abysse.sign.seekers_camp": "Camp des Chercheurs"
+  "abysse.sign.seekers_camp": "Camp des Chercheurs",
+  "abysse.book.last_dive.title": "La dernière plongée",
+  "abysse.book.last_dive.page1": "Toi qui lis ces lignes, arrête-toi. Cet ascenseur ne fait que descendre.",
+  "abysse.book.last_dive.page2": "En bas commence la sixième couche. Après cela, on ne revient pas. Si tu tentes de remonter, l'Abysse prendra ton corps, ton esprit, puis ta vie.",
+  "abysse.book.last_dive.page3": "Ta maison, tes coffres, ceux qui t'attendent en haut : tu ne les reverras plus. Même la mort ne te ramènera pas à la surface.",
+  "abysse.book.last_dive.page4": "Si tu as encore une raison de rentrer, fais demi-tour maintenant. Sinon, actionne le levier. Bonne dernière plongée."
 }

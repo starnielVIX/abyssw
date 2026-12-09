@@ -1,7 +1,6 @@
 package fr.abysse.worldgen;
 
 import fr.abysse.depth.AbyssSegment;
-import fr.abysse.layer.LayerAmbiance;
 import fr.abysse.layer.LayerPalette;
 import fr.abysse.worldgen.shape.AbyssShape;
 import fr.abysse.worldgen.shape.LayerDecor;
@@ -33,8 +32,6 @@ import net.minecraft.world.level.chunk.LevelChunkSection;
 final class LayerDressing {
     /** Faces farther than this behind the mean wall are not dressed (caves deep in the rock stay bare). */
     private static final int WALL_REACH = AbyssShape.WALL_AMPLITUDE + 3;
-    /** No dressing below this depth (layers 5 to 7 come with phase 6). */
-    private static final int LAST_DEPTH = LayerAmbiance.Zone.DEEP.minDepth + LayerPalette.BLEND;
 
     private LayerDressing() {
     }
@@ -51,9 +48,6 @@ final class LayerDressing {
                 continue;
             }
             int sectionMinY = chunk.getMinY() + index * 16;
-            if (segment.toDepth(sectionMinY + 15) >= LAST_DEPTH) {
-                continue;
-            }
             LevelChunkSection section = sections[index];
             double[] reach = new double[16];
             for (int ly = 0; ly < 16; ly++) {
@@ -112,15 +106,22 @@ final class LayerDressing {
 
     /** New state of a rock block, or null to keep the base rock. */
     private static BlockState face(Mask mask, LayerPalette palette, LayerBlocks blocks, int x, int y, int d, int z, int lx, int lz) {
-        boolean openAbove = mask.at(lx, y + 1, lz) == Mask.AIR;
-        boolean exposed = openAbove
-                || mask.at(lx, y - 1, lz) == Mask.AIR
-                || mask.at(lx - 1, y, lz) == Mask.AIR
-                || mask.at(lx + 1, y, lz) == Mask.AIR
-                || mask.at(lx, y, lz - 1) == Mask.AIR
-                || mask.at(lx, y, lz + 1) == Mask.AIR;
+        byte above = mask.at(lx, y + 1, lz);
+        boolean openAbove = above == Mask.AIR;
+        boolean exposed = openAbove || above == Mask.WATER
+                || open(mask.at(lx, y - 1, lz))
+                || open(mask.at(lx - 1, y, lz))
+                || open(mask.at(lx + 1, y, lz))
+                || open(mask.at(lx, y, lz - 1))
+                || open(mask.at(lx, y, lz + 1));
         if (!exposed) {
             return null;
+        }
+        if (above == Mask.WATER) {
+            LayerPalette.Cover bed = palette.seabed(x, d, z);
+            if (bed != LayerPalette.Cover.NONE && (bed != LayerPalette.Cover.GRAVEL || mask.at(lx, y - 1, lz) == Mask.SOLID)) {
+                return blocks.cover.get(bed);
+            }
         }
         if (openAbove) {
             LayerPalette.Cover cover = palette.cover(x, d, z);
@@ -131,6 +132,11 @@ final class LayerDressing {
         }
         LayerPalette.Rock rock = palette.faceRock(d);
         return rock == palette.baseRock(d) ? null : blocks.rock.get(rock);
+    }
+
+    /** Open air or the water of the sea: a face there shows its strata. */
+    private static boolean open(byte code) {
+        return code == Mask.AIR || code == Mask.WATER;
     }
 
     /** What grows in an open block, or null. */
@@ -159,6 +165,9 @@ final class LayerDressing {
             }
             if (side == LayerPalette.Side.GLOW_LICHEN) {
                 return blocks.lichen[i];
+            }
+            if (side == LayerPalette.Side.CRYSTAL) {
+                return blocks.crystal[i];
             }
         }
         return null;

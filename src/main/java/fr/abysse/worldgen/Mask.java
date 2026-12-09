@@ -26,6 +26,8 @@ final class Mask {
     static final byte OTHER = 3;
     /** Vanilla terrain: read the block itself. */
     static final byte VANILLA = 4;
+    /** Still water of the Sea of Corpses. */
+    static final byte WATER = 5;
 
     private final ChunkAccess chunk;
     private final AbyssWorld world;
@@ -65,6 +67,7 @@ final class Mask {
     static byte code(Material material) {
         return switch (material) {
             case VOID, CAVE -> AIR;
+            case WATER -> WATER;
             case ROCK -> SOLID;
             case SHELL, OUTSIDE -> OTHER;
             default -> ROUTE;

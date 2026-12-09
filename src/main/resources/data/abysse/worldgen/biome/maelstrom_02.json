@@ -1,6 +1,11 @@
 {
   "attributes": {
     "minecraft:audio/ambient_sounds": {
+      "additions": {
+        "sound": "abysse:ambient.maelstrom.additions",
+        "tick_chance": 0.007
+      },
+      "loop": "abysse:ambient.maelstrom.loop",
       "mood": {
         "block_search_extent": 8,
         "offset": 2.0,
@@ -24,18 +29,29 @@
       },
       "modifier": "overlay"
     },
-    "minecraft:visual/ambient_light_color": "#202018",
-    "minecraft:visual/fog_color": "#5c5850",
-    "minecraft:visual/fog_end_distance": 160.0,
-    "minecraft:visual/sky_color": "#3a3630",
-    "minecraft:visual/sky_light_factor": 0.32
+    "minecraft:visual/ambient_light_color": "#180808",
+    "minecraft:visual/ambient_particles": {
+      "argument": [
+        {
+          "particle": {
+            "type": "minecraft:ash"
+          },
+          "probability": 0.006
+        }
+      ],
+      "modifier": "append"
+    },
+    "minecraft:visual/fog_color": "#140808",
+    "minecraft:visual/fog_end_distance": 64.533,
+    "minecraft:visual/sky_color": "#080404",
+    "minecraft:visual/sky_light_factor": 0.021
   },
   "carvers": [],
   "downfall": 0.5,
   "effects": {
-    "foliage_color": "#6a7a60",
-    "grass_color": "#7a8a70",
-    "water_color": "#3f76e4"
+    "foliage_color": "#4a3a34",
+    "grass_color": "#5a4a44",
+    "water_color": "#301818"
   },
   "features": [
     [],

@@ -30,8 +30,12 @@ public final class LayerAmbiance {
         INVERTED_FOREST("inverted_forest", 2100, 2600, 0x4f8a5a, 0x3d7a48, 0x34689a, "minecraft:spore_blossom_air", 0.006F, 0.0111),
         GREAT_FAULT("great_fault", 2600, 7000, 0x7a8a70, 0x6a7a60, 0x2f5878, "minecraft:white_ash", 0.004F, 0.0080),
         GOBLET("goblet", 7000, 12000, 0xa8c890, 0x9ac080, 0x5fc8b8, "minecraft:white_ash", 0.006F, 0.0111),
-        /** Layers 5 to 7: their own ambiance comes with phase 6. */
-        DEEP("the_abyss", 12000, Integer.MAX_VALUE, 0x7a8a70, 0x6a7a60, 0x3f76e4, null, 0.0F, 0.0);
+        /** Layer 5: grey mist over still, dark water. */
+        SEA("sea_of_corpses", 12000, 13000, 0x6a7468, 0x56645a, 0x1c2c38, "minecraft:white_ash", 0.002F, 0.0090),
+        /** Layer 6: the ruined capital, blue-violet light of the crystals. */
+        CAPITAL("capital", 13000, 15500, 0x5e6a78, 0x4c5868, 0x262a48, "minecraft:warped_spore", 0.003F, 0.0080),
+        /** Layer 7: red darkness down to the bottom. */
+        MAELSTROM("maelstrom", 15500, Integer.MAX_VALUE, 0x5a4a44, 0x4a3a34, 0x301818, "minecraft:ash", 0.006F, 0.0070);
 
         public final String id;
         public final int minDepth;
@@ -64,18 +68,17 @@ public final class LayerAmbiance {
                     return zone;
                 }
             }
-            return DEEP;
+            return MAELSTROM;
         }
 
-        /** Sound event of the loop (abysse namespace), or null. */
+        /** Sound event of the loop (abysse namespace). */
         String loop() {
-            return this == DEEP ? null : "abysse:ambient." + id + ".loop";
+            return "abysse:ambient." + id + ".loop";
         }
 
-        /** Sound event of the random additions (abysse namespace), or null. */
+        /** Sound event of the random additions (abysse namespace). */
         String additions() {
             return switch (this) {
-                case DEEP -> null;
                 case INVERTED_FOREST -> "abysse:ambient.jungle.additions";
                 default -> "abysse:ambient." + id + ".additions";
             };
@@ -98,7 +101,8 @@ public final class LayerAmbiance {
 
     /**
      * Keyframes. Daylight reaches layers 1 and 2 (the inverted forest already shades it), then
-     * weakens through the Great Fault; the Goblet of Giants is lighter, white with steam.
+     * weakens through the Great Fault; the Goblet of Giants is lighter, white with steam. Below, grey mist
+     * over the sea, violet gloom in the capital, red darkness in the last layer.
      */
     private static final Key[] KEYS = {
             new Key(0, new Look(0xc0d8ff, 0x78a7ff, 1.00F, 0x0a0a0a, 1024.0F)),
@@ -109,6 +113,10 @@ public final class LayerAmbiance {
             new Key(7000, new Look(0x434858, 0x2c3040, 0.38F, 0x1e1e28, 224.0F)),
             new Key(7300, new Look(0x8a8478, 0x5c5850, 0.45F, 0x26221c, 160.0F)),
             new Key(12000, new Look(0x5c5850, 0x3a3630, 0.32F, 0x202018, 160.0F)),
+            new Key(12400, new Look(0x4e5a60, 0x2e383e, 0.22F, 0x181c20, 128.0F)),
+            new Key(13000, new Look(0x2c2a3c, 0x1c1a2a, 0.14F, 0x1c1828, 160.0F)),
+            new Key(15500, new Look(0x241618, 0x120a0c, 0.07F, 0x201010, 112.0F)),
+            new Key(20000, new Look(0x140808, 0x080404, 0.02F, 0x180808, 64.0F)),
     };
 
     private static final List<Band> BANDS = cut();

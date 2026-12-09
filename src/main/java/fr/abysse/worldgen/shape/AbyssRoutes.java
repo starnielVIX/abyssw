@@ -30,6 +30,7 @@ public final class AbyssRoutes {
     private final int[][] weakSpots;
 
     private final Frame frame;
+    private final IdoFront front;
     private final RoutePlanner planner;
     private final RoutePiece[] pieces;
     /** 16×16×16 cell → ids of the pieces whose padded box meets it. */
@@ -40,6 +41,7 @@ public final class AbyssRoutes {
         this.seed = seed;
         double theta0 = AbyssNoise.unit(AbyssNoise.mix(seed + 1)) * Math.PI * 2.0 - Math.PI;
         this.frame = new Frame(location.centerX(), location.centerZ(), theta0);
+        this.front = new IdoFront(frame, voidRadius);
         this.planner = new RoutePlanner(seed, frame, voidRadius);
         planner.plan();
         this.pieces = planner.pieces.toArray(new RoutePiece[0]);
@@ -285,6 +287,11 @@ public final class AbyssRoutes {
         int[] next = best + 1 < list.size() ? list.get(best + 1) : point;
         int yaw = (int) Math.round(Math.toDegrees(Math.atan2(-(next[0] - point[0]), next[2] - point[2])));
         return new int[] {point[0], point[1], point[2], yaw};
+    }
+
+    /** The Ido Front, its walkways and the elevator shaft. */
+    public IdoFront front() {
+        return front;
     }
 
     /** Planner output, for tests. */

@@ -86,6 +86,12 @@
   "subtitles.abysse.ambient.great_fault.additions": "Falling stones",
   "subtitles.abysse.ambient.goblet.loop": "Steam",
   "subtitles.abysse.ambient.goblet.additions": "Hot water bubbles",
+  "subtitles.abysse.ambient.sea_of_corpses.loop": "Still water",
+  "subtitles.abysse.ambient.sea_of_corpses.additions": "Something calls under the water",
+  "subtitles.abysse.ambient.capital.loop": "Wind in the ruins",
+  "subtitles.abysse.ambient.capital.additions": "Crystals ring",
+  "subtitles.abysse.ambient.maelstrom.loop": "The depths roar",
+  "subtitles.abysse.ambient.maelstrom.additions": "A slow pulse",
   "subtitles.abysse.layer.enter": "The Abyss resounds",
   "block.abysse.eternal_flower": "Eternal Flower",
   "block.abysse.steam_vent": "Steam Vent",
@@ -94,5 +100,10 @@
   "block.abysse.bouncy_cap": "Springy Cap",
   "block.abysse.burnt_torch": "Burnt-Out Torch",
   "abysse.sign.camp": "Camp",
-  "abysse.sign.seekers_camp": "Seekers' Camp"
+  "abysse.sign.seekers_camp": "Seekers' Camp",
+  "abysse.book.last_dive.title": "The Last Dive",
+  "abysse.book.last_dive.page1": "You who read these lines, stop. This elevator only goes down.",
+  "abysse.book.last_dive.page2": "Below begins the sixth layer. After that, there is no coming back. If you try to climb back, the Abyss will take your body, your mind, then your life.",
+  "abysse.book.last_dive.page3": "Your home, your chests, those who wait for you above: you will not see them again. Even death will not bring you back to the surface.",
+  "abysse.book.last_dive.page4": "If you still have a reason to go home, turn back now. Otherwise, pull the lever. Have a good last dive."
 }

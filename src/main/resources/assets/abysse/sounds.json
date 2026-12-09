@@ -274,6 +274,104 @@
     ],
     "subtitle": "subtitles.abysse.ambient.goblet.additions"
   },
+  "ambient.sea_of_corpses.loop": {
+    "sounds": [
+      {
+        "name": "minecraft:ambient/underwater/underwater_ambience",
+        "pitch": 0.6,
+        "volume": 0.35,
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.abysse.ambient.sea_of_corpses.loop"
+  },
+  "ambient.sea_of_corpses.additions": {
+    "sounds": [
+      {
+        "name": "minecraft:ambient/underwater/additions/bass_whale1",
+        "pitch": 0.5,
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:ambient/underwater/additions/bass_whale2",
+        "pitch": 0.45,
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:ambient/underwater/additions/dark1",
+        "pitch": 0.6,
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:ambient/underwater/additions/dark3",
+        "pitch": 0.6,
+        "volume": 0.5
+      }
+    ],
+    "subtitle": "subtitles.abysse.ambient.sea_of_corpses.additions"
+  },
+  "ambient.capital.loop": {
+    "sounds": [
+      {
+        "name": "minecraft:ambient/nether/soulsand_valley/ambience",
+        "pitch": 0.7,
+        "volume": 0.3,
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.abysse.ambient.capital.loop"
+  },
+  "ambient.capital.additions": {
+    "sounds": [
+      {
+        "name": "minecraft:block/amethyst/shimmer",
+        "pitch": 0.6,
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:ambient/underwater/additions/earth_crack",
+        "pitch": 0.7,
+        "volume": 0.4
+      },
+      {
+        "name": "minecraft:block/beacon/ambient",
+        "pitch": 0.5,
+        "volume": 0.3
+      }
+    ],
+    "subtitle": "subtitles.abysse.ambient.capital.additions"
+  },
+  "ambient.maelstrom.loop": {
+    "sounds": [
+      {
+        "name": "minecraft:ambient/nether/basalt_deltas/ambience",
+        "pitch": 0.6,
+        "volume": 0.35,
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.abysse.ambient.maelstrom.loop"
+  },
+  "ambient.maelstrom.additions": {
+    "sounds": [
+      {
+        "name": "minecraft:mob/warden/heartbeat_1",
+        "pitch": 0.6,
+        "volume": 0.4
+      },
+      {
+        "name": "minecraft:mob/warden/heartbeat_3",
+        "pitch": 0.6,
+        "volume": 0.4
+      },
+      {
+        "name": "minecraft:ambient/underwater/additions/dark2",
+        "pitch": 0.4,
+        "volume": 0.5
+      }
+    ],
+    "subtitle": "subtitles.abysse.ambient.maelstrom.additions"
+  },
   "layer.enter": {
     "sounds": [
       {

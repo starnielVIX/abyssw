@@ -30,7 +30,7 @@ class AbyssRoutesTest {
     }
 
     private static boolean ladder(Material m) {
-        return m.ordinal() >= Material.LADDER_NORTH.ordinal();
+        return m == Material.LADDER_NORTH || m == Material.LADDER_SOUTH || m == Material.LADDER_WEST || m == Material.LADDER_EAST;
     }
 
     private static boolean passable(Material m) {
@@ -287,6 +287,7 @@ class AbyssRoutesTest {
                     }
                     Material expected = switch (region) {
                         case ALL_VOID -> Material.VOID;
+                        case ALL_WATER -> Material.WATER;
                         case ALL_ROCK -> Material.ROCK;
                         default -> Material.OUTSIDE;
                     };

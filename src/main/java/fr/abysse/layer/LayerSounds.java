@@ -21,6 +21,9 @@ public final class LayerSounds {
             "ambient.inverted_forest.loop",
             "ambient.great_fault.loop", "ambient.great_fault.additions",
             "ambient.goblet.loop", "ambient.goblet.additions",
+            "ambient.sea_of_corpses.loop", "ambient.sea_of_corpses.additions",
+            "ambient.capital.loop", "ambient.capital.additions",
+            "ambient.maelstrom.loop", "ambient.maelstrom.additions",
     };
 
     /** Low bell when a layer is entered for the first time. */

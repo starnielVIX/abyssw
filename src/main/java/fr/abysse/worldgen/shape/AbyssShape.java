@@ -19,6 +19,8 @@ public final class AbyssShape {
         ROCK,
         /** Air pocket inside the rock. */
         CAVE,
+        /** Still water of the Sea of Corpses (void and caves between its surface and its floor). */
+        WATER,
         /** Unbreakable wall closing the rock ring. */
         SHELL,
         /** Beyond the shell: not part of the Abyss. */
@@ -43,7 +45,9 @@ public final class AbyssShape {
         LADDER_NORTH,
         LADDER_SOUTH,
         LADDER_WEST,
-        LADDER_EAST;
+        LADDER_EAST,
+        /** Anything of the Ido Front other than open air (see {@link IdoFront#at}). */
+        FRONT;
 
         /** Whether a route forces this material over any terrain. */
         public boolean routeSolid() {
@@ -72,6 +76,8 @@ public final class AbyssShape {
     /** Result of classifying a whole box (typically a 16×16×16 section). */
     public enum Region {
         ALL_VOID,
+        /** Every block is still water of the Sea of Corpses. */
+        ALL_WATER,
         ALL_ROCK,
         ALL_OUTSIDE,
         MIXED
@@ -95,6 +101,12 @@ public final class AbyssShape {
      * shell is unbreakable shell.
      */
     public static final int FLOOR_TOP = AbyssDepth.MAX_DEPTH - 2;
+    /** First row of water of the Sea of Corpses. */
+    public static final int SEA_SURFACE = IdoFront.SEA_SURFACE;
+    /** First row of the rock floor that closes the sea (everything inside the shell is rock down to {@link #SEA_FLOOR_BOTTOM}). */
+    public static final int SEA_FLOOR = IdoFront.SEA_FLOOR;
+    /** First row of layer 6, under the floor of the sea. */
+    public static final int SEA_FLOOR_BOTTOM = IdoFront.FLOOR_BOTTOM;
     /** Width of the moving average applied to the radius profile. */
     public static final int PROFILE_SMOOTHING = 200;
 
@@ -270,20 +282,42 @@ public final class AbyssShape {
         if (part != RoutePart.NONE) {
             return Material.of(part);
         }
-        if (r < voidRadius - WALL_AMPLITUDE) {
-            return Material.VOID;
-        }
-        if (r < voidRadius + WALL_AMPLITUDE && r < voidRadius + WALL_AMPLITUDE * wallNoise(x, d, z)) {
-            return Material.VOID;
+        if (d >= SEA_SURFACE - IdoFront.ROOF_TOP && d <= SEA_FLOOR_BOTTOM + 30) {
+            IdoFront.Part front = routes.front().at(x, d, z);
+            if (front == IdoFront.Part.AIR) {
+                return Material.PATH;
+            }
+            if (front != IdoFront.Part.NONE) {
+                return Material.FRONT;
+            }
         }
         float shellRadius = voidRadius + WALL_AMPLITUDE + ROCK_THICKNESS;
+        if (r < shellRadius && d >= SEA_FLOOR && d < SEA_FLOOR_BOTTOM) {
+            return Material.ROCK;
+        }
+        if (r < voidRadius - WALL_AMPLITUDE) {
+            return open(d, Material.VOID);
+        }
+        if (r < voidRadius + WALL_AMPLITUDE && r < voidRadius + WALL_AMPLITUDE * wallNoise(x, d, z)) {
+            return open(d, Material.VOID);
+        }
         if (r >= shellRadius) {
             return r >= shellRadius + shellThickness(d) ? Material.OUTSIDE : Material.SHELL;
         }
         if (r < shellRadius - CAVE_FREE_NEAR_SHELL && grid.density(x, d, z) < CAVE_THRESHOLD) {
-            return Material.CAVE;
+            return open(d, Material.CAVE);
         }
         return Material.ROCK;
+    }
+
+    /** Whether depth d lies in the water of the Sea of Corpses. */
+    public static boolean inSea(int d) {
+        return d >= SEA_SURFACE && d < SEA_FLOOR;
+    }
+
+    /** Open space at depth d: still water in the sea, else {@code air}. */
+    private static Material open(int d, Material air) {
+        return inSea(d) ? Material.WATER : air;
     }
 
     /** Convenience for tests and commands: material at one block, building a one-off grid. */
@@ -315,11 +349,22 @@ public final class AbyssShape {
         if (d1 >= FLOOR_TOP) {
             return Region.MIXED;
         }
-        if (routes.mayTouch(x0, z0, x1, z1, d0, d1)) {
+        if (routes.mayTouch(x0, z0, x1, z1, d0, d1) || routes.front().mayTouch(x0, z0, x1, z1, d0, d1)) {
             return Region.MIXED;
         }
+        double shellLow = voidMin + WALL_AMPLITUDE + ROCK_THICKNESS;
+        if (d0 >= SEA_FLOOR && d1 < SEA_FLOOR_BOTTOM) {
+            return rMax < shellLow ? Region.ALL_ROCK : Region.MIXED;
+        }
+        if (d1 >= SEA_FLOOR && d0 < SEA_FLOOR_BOTTOM) {
+            return Region.MIXED;
+        }
+        boolean wet = d0 < SEA_FLOOR && d1 >= SEA_SURFACE;
         if (rMax < voidMin - WALL_AMPLITUDE) {
-            return Region.ALL_VOID;
+            if (!wet) {
+                return Region.ALL_VOID;
+            }
+            return inSea(d0) && inSea(d1) ? Region.ALL_WATER : Region.MIXED;
         }
         double shellMin = voidMin + WALL_AMPLITUDE + ROCK_THICKNESS;
         if (rMin >= voidMax + WALL_AMPLITUDE && rMax < shellMin && grid.minDensity(x0, z0, x1, z1, d0, d1) >= CAVE_THRESHOLD) {
