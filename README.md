@@ -26,3 +26,21 @@ in their depth band, or `/abysse boss <1-7>`; `/abysse boss reset` lets defeated
 - layer 7: Still Watcher (moves only when nobody looks at it), Hollow Hound (blind, crouch to stay unheard),
   Mirage Weaver (copies of itself), final boss Heart of the Abyss (break its four nodes first, it sinks
   within reach after each volley, hide from its beam).
+
+Phase 8: relics, whistles, gear and the town of Orth.
+- Gear: depth meter (depth, layer and ascent, red when the curse is near), headlamp (light on the head),
+  ice pick (hold it against a wall to slide down slowly), grappling hook, explorer's notebook
+  (creatures met and relics found).
+- 15 relics with their own powers, graded 4 to 1 plus one special; found in the explorers' caches of the
+  route caves (`/abysse cache` lists the nearest), the ruins and on the bosses.
+- Orth (`/abysse orth`, or `/abysse orth platform|pier|guild_master|appraiser|curator|smith|innkeeper|matron|miller|harbour_master`):
+  the town of the divers on the island against the inner cliff: tiers, stairs and footbridges, guild with its
+  bell tower, relic market, museum (relics in sealed frames), forge, inn, orphanage, houses, two windmills, a
+  harbour with its pier and the descent platform over the void. Eight citizens: right-click to talk, then
+  click the choices in the chat.
+- Whistles: register with the guild master (red whistle), bring back 5 relics (blue), defeat the boss of
+  layer 2 (moon), 4 (black), 5 (white: the elevator answers). A whistle never stops you: it opens trades
+  (the guild master equips you according to your rank, the relic market buys every relic and sells to blue
+  whistles), rumours at the inn and errands. `/abysse rank <player> [rank]` sets a rank.
+- Config `spawnAtOrth` (abysse-startup.toml, off by default): new players start on the square of Orth and
+  come back there when they die without a bed.
