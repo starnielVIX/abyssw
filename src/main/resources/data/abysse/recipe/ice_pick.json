@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "F": "minecraft:flint",
+    "S": "minecraft:stick"
+  },
+  "pattern": [
+    "IIF",
+    " S ",
+    " S "
+  ],
+  "result": {
+    "id": "abysse:ice_pick"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "X": "minecraft:compass",
+    "R": "minecraft:redstone"
+  },
+  "pattern": [
+    " C ",
+    "CXC",
+    " R "
+  ],
+  "result": {
+    "id": "abysse:depth_meter"
+  }
+}

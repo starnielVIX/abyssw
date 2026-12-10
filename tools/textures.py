@@ -219,6 +219,115 @@ def silk():
     save(img, 'block/silk.png')
 
 
+def depth_meter():
+    """A round brass gauge on a short chain: pale dial, dark depth marks, a red needle."""
+    img = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+    px = img.load()
+    cx, cy = 8.0, 9.0
+    for y in range(16):
+        for x in range(16):
+            r = ((x + 0.5 - cx) ** 2 + (y + 0.5 - cy) ** 2) ** 0.5
+            if r <= 6.2:
+                px[x, y] = (176, 132, 58, 255) if r > 5.0 else (226, 218, 192, 255)
+            if 5.0 < r <= 6.2 and x + y < 16:
+                px[x, y] = (214, 172, 86, 255)       # brass highlight
+    for (x, y) in ((8, 4), (12, 8), (4, 8), (5, 5), (11, 5)):
+        px[x, y] = (60, 52, 44, 255)                 # depth marks
+    for (x, y) in ((8, 9), (9, 10), (10, 11), (7, 8)):
+        px[x, y] = (190, 36, 30, 255)                # needle
+    px[8, 9] = (40, 34, 30, 255)
+    for (x, y) in ((8, 2), (8, 1), (7, 0), (9, 0)):
+        px[x, y] = (150, 120, 70, 255)               # ring and chain
+    save(img, 'item/depth_meter.png')
+
+
+def headlamp():
+    """A leather headband seen from the front with a round brass lamp, its glass glowing pale yellow."""
+    img = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+    px = img.load()
+    for x in range(1, 15):
+        for y in (9, 10, 11):
+            px[x, y] = (104, 68, 40, 255) if y != 10 else (124, 84, 50, 255)
+    for x in (1, 14):
+        px[x, 8] = (90, 58, 34, 255)
+        px[x, 12] = (90, 58, 34, 255)
+    for y in range(4, 13):
+        for x in range(4, 12):
+            r = ((x + 0.5 - 8) ** 2 + (y + 0.5 - 8) ** 2) ** 0.5
+            if r <= 4.2:
+                px[x, y] = (150, 116, 56, 255) if r > 3.0 else (250, 238, 160, 255)
+    px[7, 7] = (255, 255, 230, 255)
+    px[8, 7] = (255, 250, 210, 255)
+    save(img, 'item/headlamp.png')
+
+
+def ice_pick():
+    """An ice pick lying diagonally: a wooden haft, a steel head with a long pick and a short adze."""
+    img = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+    px = img.load()
+    wood = [(120, 84, 50), (98, 66, 38)]
+    for i in range(10):
+        x, y = 2 + i, 14 - i
+        px[x, y] = wood[i % 2] + (255,)
+        px[x + 1, y] = (78, 52, 30, 255)
+    px[2, 14] = (60, 60, 66, 255)                    # spike at the foot
+    steel = (190, 196, 204, 255)
+    dark = (120, 126, 136, 255)
+    for (x, y) in ((12, 4), (11, 3), (13, 5), (12, 3)):
+        px[x, y] = steel                             # head on the haft
+    for i in range(5):
+        px[7 + i, 1 + i // 2] = steel if i % 2 == 0 else dark   # long pick
+    px[6, 1] = dark
+    for (x, y) in ((13, 3), (14, 3), (14, 2), (15, 2)):
+        px[x, y] = dark                              # adze
+    save(img, 'item/ice_pick.png')
+
+
+def grappling_hook():
+    """Three iron prongs on a shank, a coil of rope beside it."""
+    img = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+    px = img.load()
+    iron = (150, 152, 158, 255)
+    dark = (96, 98, 106, 255)
+    for y in range(2, 10):
+        px[11, y] = iron                             # shank
+    for (x, y) in ((8, 3), (9, 4), (10, 5), (14, 3), (13, 4), (12, 5), (11, 1), (8, 2), (14, 2)):
+        px[x, y] = dark if y < 3 else iron           # prongs
+    px[11, 10] = dark                                # eye
+    px[11, 11] = (0, 0, 0, 0)
+    rope = [(176, 140, 92), (150, 116, 72)]
+    for y in range(8, 16):
+        for x in range(1, 10):
+            r = ((x + 0.5 - 5) ** 2 + ((y + 0.5 - 12) * 1.2) ** 2) ** 0.5
+            if 2.0 <= r <= 4.2:
+                px[x, y] = rope[(x + y) % 2] + (255,)
+    for (x, y) in ((9, 10), (10, 10)):
+        px[x, y] = rope[0] + (255,)
+    save(img, 'item/grappling_hook.png')
+
+
+def explorer_notebook():
+    """A worn notebook bound in brown leather, a strap across it, pale page edges, a bookmark cord."""
+    img = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+    px = img.load()
+    leather = [(92, 58, 34), (104, 66, 38), (84, 52, 30)]
+    for y in range(2, 15):
+        for x in range(3, 13):
+            px[x, y] = leather[(x * 7 + y * 3) % 3] + (255,)
+    for y in range(3, 14):
+        px[13, y] = (232, 224, 200, 255)             # page edges
+    for x in range(4, 14):
+        px[x, 14] = (214, 204, 178, 255)
+    for x in range(3, 14):
+        px[x, 8] = (52, 34, 22, 255)                 # strap
+    px[12, 8] = (180, 150, 90, 255)                  # buckle
+    for (x, y) in ((6, 4), (7, 4), (8, 4), (6, 5), (8, 5)):
+        px[x, y] = (196, 170, 110, 255)              # embossed mark
+    px[10, 15] = (160, 40, 36, 255)                  # bookmark
+    px[10, 14] = (160, 40, 36, 255)
+    save(img, 'item/explorer_notebook.png')
+
+
 if __name__ == '__main__':
     eternal_flower()
     steam_vent()
@@ -230,3 +339,8 @@ if __name__ == '__main__':
     white_whistle()
     cursed_heart()
     silk()
+    depth_meter()
+    headlamp()
+    ice_pick()
+    grappling_hook()
+    explorer_notebook()

@@ -2,6 +2,7 @@ package fr.abysse.descent;
 
 import fr.abysse.Abysse;
 import fr.abysse.creature.Madokajack;
+import fr.abysse.gear.ExplorerGear;
 import fr.abysse.worldgen.AbyssWorld;
 import java.util.Map;
 import java.util.UUID;
@@ -92,7 +93,7 @@ public final class AbyssShaft {
             state.settle--;
         }
         boolean held = player.onGround() || player.isInLiquid() || player.onClimbable() || player.isPassenger()
-                || player.isInPowderSnow || player.getAbilities().flying;
+                || player.isInPowderSnow || player.getAbilities().flying || ExplorerGear.supported(player);
         double depth = AbyssZone.depth(level, player.getY());
         FreeFall.Event fallEvent = state.fall.tick(depth, held, state.settle > 0, 12 + random.nextInt(16));
         switch (fallEvent) {

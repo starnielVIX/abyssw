@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "L": "minecraft:leather",
+    "T": "minecraft:lantern"
+  },
+  "pattern": [
+    "LTL"
+  ],
+  "result": {
+    "id": "abysse:headlamp"
+  }
+}
