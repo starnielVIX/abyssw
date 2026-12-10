@@ -95,6 +95,16 @@ public final class AbysseConfig {
 
     static {
         BUILDER.pop();
+        BUILDER.comment("Orth, the town of the divers on the island.").push("orth");
+    }
+
+    public static final ModConfigSpec.BooleanValue SPAWN_AT_ORTH = BUILDER
+            .comment("New players arrive on the town square of Orth, and come back there when they die without a bed or",
+                    "anchor of their own.")
+            .define("spawnAtOrth", false);
+
+    static {
+        BUILDER.pop();
     }
 
     public static final ModConfigSpec SPEC = BUILDER.build();

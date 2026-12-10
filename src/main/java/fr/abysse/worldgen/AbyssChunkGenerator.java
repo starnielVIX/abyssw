@@ -11,6 +11,7 @@ import fr.abysse.worldgen.shape.AbyssWaterfalls;
 import fr.abysse.worldgen.shape.AbyssWaterfalls.Part;
 import fr.abysse.worldgen.shape.AbyssWaterfalls.Waterfall;
 import fr.abysse.worldgen.shape.CaveGrid;
+import fr.abysse.worldgen.shape.OrthTown;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
@@ -19,6 +20,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
@@ -192,6 +194,8 @@ public class AbyssChunkGenerator extends NoiseBasedChunkGenerator {
         super.applyBiomeDecoration(level, chunk, structureManager);
         Cached state = cached(level.getSeed());
         AbyssShape shape = state.world().shape();
+        OrthTown town = orth(state.world(), level.getLevel());
+        OrthWriter.write(level, chunk, town, shape);
         ChunkPos pos = chunk.getPos();
         int x0 = pos.getMinBlockX();
         int z0 = pos.getMinBlockZ();
@@ -207,6 +211,12 @@ public class AbyssChunkGenerator extends NoiseBasedChunkGenerator {
             return;
         }
         sealDecorationFluids(chunk, shape, state.world().waterfalls(), floor);
+    }
+
+    /** The town of Orth of this world, planned from the height of this generator's ground. */
+    public OrthTown orth(AbyssWorld world, ServerLevel level) {
+        RandomState randomState = level.getChunkSource().randomState();
+        return world.orth((x, z) -> this.getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, level, randomState));
     }
 
     /**

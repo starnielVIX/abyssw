@@ -18,6 +18,8 @@ import fr.abysse.worldgen.AbyssWorld;
 import fr.abysse.descent.AbyssPressure;
 import fr.abysse.descent.AbyssZone;
 import fr.abysse.guild.Guild;
+import fr.abysse.town.Orth;
+import fr.abysse.worldgen.shape.OrthTown;
 import fr.abysse.guild.WhistleRank;
 import fr.abysse.worldgen.shape.AbyssCity;
 import fr.abysse.worldgen.shape.CityVillage;
@@ -112,6 +114,10 @@ public final class AbysseCommands {
                                 .executes(c -> city(c, IntegerArgumentType.getInteger(c, "terrace")))))
                 .then(Commands.literal("village").executes(AbysseCommands::village))
                 .then(Commands.literal("cache").executes(AbysseCommands::cache))
+                .then(Commands.literal("orth").executes(c -> orth(c, "square"))
+                        .then(Commands.argument("place", StringArgumentType.word())
+                                .suggests((c, b) -> SharedSuggestionProvider.suggest(orthPlaces(c.getSource()), b))
+                                .executes(c -> orth(c, StringArgumentType.getString(c, "place")))))
                 .then(Commands.literal("rank")
                         .executes(c -> rankInfo(c, List.of(c.getSource().getPlayerOrException())))
                         .then(Commands.argument("targets", EntityArgument.players())
@@ -656,6 +662,43 @@ public final class AbysseCommands {
             source.sendSuccess(() -> Component.translatable("commands.abysse.cache.entry", c[1], depthLink(c[0], c[1], c[2])), false);
         }
         return caches.size();
+    }
+
+    private static List<String> orthPlaces(CommandSourceStack source) {
+        List<String> places = new ArrayList<>(List.of("square", "platform", "pier"));
+        OrthTown town = Orth.town(source.getServer());
+        if (town != null) {
+            for (OrthTown.Spot spot : town.spots()) {
+                places.add(spot.role());
+            }
+        }
+        return places;
+    }
+
+    /** Goes to the square of Orth, the end of its platform or pier, or the place of one of its citizens. */
+    private static int orth(CommandContext<CommandSourceStack> context, String place) throws CommandSyntaxException {
+        CommandSourceStack source = context.getSource();
+        Entity entity = source.getEntityOrException();
+        OrthTown town = Orth.town(source.getServer());
+        if (town == null) {
+            source.sendFailure(Component.translatable("commands.abysse.no_abyss"));
+            return 0;
+        }
+        int[] at = switch (place) {
+            case "square" -> town.plaza();
+            case "platform" -> town.platformEnd();
+            case "pier" -> town.pierEnd();
+            default -> town.spots().stream().filter(s -> s.role().equals(place)).map(OrthTown.Spot::work).findFirst().orElse(null);
+        };
+        if (at == null) {
+            source.sendFailure(Component.translatable("commands.abysse.orth.unknown", place));
+            return 0;
+        }
+        entity.teleport(new TeleportTransition(source.getServer().overworld(), new Vec3(at[0] + 0.5, at[1], at[2] + 0.5),
+                Vec3.ZERO, entity.getYRot(), 0.0F, TeleportTransition.DO_NOTHING));
+        source.sendSuccess(() -> Component.translatable("commands.abysse.orth.success", Component.translatable("abysse.orth.place." + place),
+                at[0], at[1], at[2]), true);
+        return 1;
     }
 
     private static int village(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
