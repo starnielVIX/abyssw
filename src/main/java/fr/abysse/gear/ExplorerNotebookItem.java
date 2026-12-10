@@ -43,13 +43,15 @@ public class ExplorerNotebookItem extends Item {
     private static WrittenBookContent write(ServerPlayer player) {
         Journal journal = player.getData(ExplorerGear.JOURNAL);
         List<Filterable<Component>> pages = new ArrayList<>();
-        pages.add(Filterable.passThrough(Component.translatable("abysse.journal.title").withStyle(ChatFormatting.BOLD)
+        MutableComponent first = Component.empty()
+                .append(Component.translatable("abysse.journal.title").withStyle(ChatFormatting.BOLD))
                 .append("\n\n")
                 .append(Component.translatable("abysse.journal.count", journal.creatures().size(), ExplorerGear.creatureCount(),
-                        journal.relics().size(), ExplorerGear.relicCount()).withStyle(ChatFormatting.RESET))
-                .append(journal.creatures().isEmpty() && journal.relics().isEmpty()
-                        ? Component.literal("\n\n").append(Component.translatable("abysse.journal.empty").withStyle(ChatFormatting.ITALIC))
-                        : Component.empty())));
+                        journal.relics().size(), ExplorerGear.relicCount()));
+        if (journal.creatures().isEmpty() && journal.relics().isEmpty()) {
+            first.append("\n\n").append(Component.translatable("abysse.journal.empty").withStyle(ChatFormatting.ITALIC));
+        }
+        pages.add(Filterable.passThrough(first));
         for (String creature : journal.creatures()) {
             pages.add(Filterable.passThrough(entry(Component.translatable("entity.abysse." + creature),
                     Component.translatable("abysse.journal.kind.creature"), Component.translatable("abysse.journal.creature." + creature))));
