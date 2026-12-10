@@ -206,7 +206,7 @@ class AbyssShapeTest {
     }
 
     @Test
-    void continentsForceOceanAndIslandThenReturnToVanilla() {
+    void continentsForceOceanThenReturnToVanilla() {
         for (long seed : SEEDS) {
             AbyssShape s = shape(seed);
             AbyssLocation l = s.location();
@@ -214,14 +214,15 @@ class AbyssShapeTest {
                 double c = Math.cos(Math.toRadians(angle));
                 double n = Math.sin(Math.toRadians(angle));
                 for (double vanilla : new double[] {-1.0, -0.2, 0.0, 0.4, 1.0}) {
-                    assertTrue(s.continents(l.centerX() + c * 650, l.centerZ() + n * 650, vanilla) >= 0.18, "island");
-                    assertEquals(AbyssShape.DEEP_OCEAN, s.continents(l.centerX() + c * 1200, l.centerZ() + n * 1200, vanilla), 1e-9);
-                    assertEquals(AbyssShape.DEEP_OCEAN, s.continents(l.centerX() + c * 1700, l.centerZ() + n * 1700, vanilla), 1e-9);
-                    assertEquals(vanilla, s.continents(l.centerX() + c * 2300.5, l.centerZ() + n * 2300.5, vanilla), 1e-9);
+                    // Deep ocean all round (the ring inside is written over it), back to vanilla from 3,500 to 4,500.
+                    for (double r : new double[] {650, 1200, 2500, 3450}) {
+                        assertEquals(AbyssShape.DEEP_OCEAN, s.continents(l.centerX() + c * r, l.centerZ() + n * r, vanilla), 1e-9);
+                    }
+                    assertEquals(vanilla, s.continents(l.centerX() + c * 4502, l.centerZ() + n * 4502, vanilla), 1e-9);
                 }
                 // Continuous along the ray: no visible edge.
                 double previous = s.continents(l.centerX(), l.centerZ(), 0.6);
-                for (double r = 1; r < 3000; r += 1) {
+                for (double r = 1; r < 5000; r += 1) {
                     double v = s.continents(l.centerX() + c * r, l.centerZ() + n * r, 0.6);
                     assertTrue(Math.abs(v - previous) < 0.02, "jump at r=" + r);
                     previous = v;

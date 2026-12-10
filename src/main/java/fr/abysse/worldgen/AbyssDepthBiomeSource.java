@@ -43,6 +43,9 @@ public class AbyssDepthBiomeSource extends BiomeSource implements BiomeResolver 
     private final AbyssSegment segment;
     /** One holder per band of {@link LayerAmbiance#bands()}, same order. */
     private final List<Holder<Biome>> bands;
+    /** Surface biomes of the ring around the hole (overworld only): the town plateau and the mountains. */
+    private final Holder<Biome> plateau;
+    private final Holder<Biome> mountain;
 
     public AbyssDepthBiomeSource(HolderGetter<Biome> biomes, AbyssSegment segment) {
         this.segment = segment;
@@ -50,6 +53,16 @@ public class AbyssDepthBiomeSource extends BiomeSource implements BiomeResolver 
                 .<Holder<Biome>>map(band -> biomes.getOrThrow(ResourceKey.create(Registries.BIOME,
                         Identifier.fromNamespaceAndPath(Abysse.MOD_ID, band.name()))))
                 .toList();
+        this.plateau = biomes.getOrThrow(ResourceKey.create(Registries.BIOME, Identifier.fromNamespaceAndPath(Abysse.MOD_ID, "orth_plateau")));
+        this.mountain = biomes.getOrThrow(ResourceKey.create(Registries.BIOME, Identifier.fromNamespaceAndPath(Abysse.MOD_ID, "ring_mountain")));
+    }
+
+    public Holder<Biome> plateau() {
+        return plateau;
+    }
+
+    public Holder<Biome> mountain() {
+        return mountain;
     }
 
     public AbyssSegment segment() {

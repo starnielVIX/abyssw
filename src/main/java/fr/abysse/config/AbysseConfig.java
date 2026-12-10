@@ -24,16 +24,18 @@ public final class AbysseConfig {
     }
 
     public static final ModConfigSpec.EnumValue<CenterMode> CENTER_MODE = BUILDER
-            .comment("SEED: the Abyss is 'distance' blocks from the origin in a direction drawn from the seed. FIXED: it is at fixedX/fixedZ.")
+            .comment("SEED: the Abyss is 'centreDistance' blocks from the origin in a direction drawn from the seed. FIXED: it is at fixedX/fixedZ.")
             .defineEnum("centerMode", CenterMode.SEED);
 
     public static final ModConfigSpec.IntValue DISTANCE = BUILDER
-            .comment("Distance between (0, 0) and the centre of the Abyss in SEED mode.")
-            .defineInRange("distance", AbyssLocation.DEFAULT_DISTANCE, 3000, 1_000_000);
+            .comment("Distance between (0, 0) and the centre of the Abyss in SEED mode. The sea around it reaches 4,500 blocks",
+                    "from the centre (for a surface radius of 500), so the spawn stays on land. Replaces 'distance' of the versions",
+                    "before 1.1.0, whose old default (4000) put the spawn in the sea.")
+            .defineInRange("centreDistance", AbyssLocation.DEFAULT_DISTANCE, 5000, 1_000_000);
 
     public static final ModConfigSpec.IntValue FIXED_X = BUILDER
             .comment("X of the centre in FIXED mode.")
-            .defineInRange("fixedX", 4000, -29_000_000, 29_000_000);
+            .defineInRange("fixedX", AbyssLocation.DEFAULT_DISTANCE, -29_000_000, 29_000_000);
 
     public static final ModConfigSpec.IntValue FIXED_Z = BUILDER
             .comment("Z of the centre in FIXED mode.")

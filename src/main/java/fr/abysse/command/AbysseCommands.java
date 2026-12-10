@@ -41,6 +41,7 @@ import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.server.level.ServerPlayer;
 import fr.abysse.worldgen.shape.AbyssLocation;
 import fr.abysse.worldgen.shape.AbyssShape;
+import fr.abysse.worldgen.shape.RingTerrain;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -178,7 +179,7 @@ public final class AbysseCommands {
         }
         AbyssLocation location = world.location();
         ServerLevel overworld = source.getServer().overworld();
-        // A standing spot on the island, on the side facing the world origin.
+        // A standing spot on the plateau, on the side facing the world origin.
         double toOrigin = Math.atan2(-location.centerZ(), -location.centerX());
         double rimRadius = world.shape().voidRadius(0) + 120 * world.shape().scale();
         int rimX = (int) Math.floor(location.centerX() + Math.cos(toOrigin) * rimRadius);
@@ -207,7 +208,7 @@ public final class AbysseCommands {
 
     /**
      * Generates a few chunks around the Abyss and checks its shape: open hole down to the
-     * bottom of the overworld, rock and shell around it, island ring, ocean beyond.
+     * bottom of the overworld, rock and shell around it, plateau and ring mountain, open sea beyond.
      */
     private static int survey(CommandContext<CommandSourceStack> context) {
         CommandSourceStack source = context.getSource();
@@ -228,7 +229,8 @@ public final class AbysseCommands {
         int rockSolid = 0;
         int shellSamples = 0;
         int shellOk = 0;
-        int islandLand = 0;
+        int plateauLand = 0;
+        int ridgeHigh = 0;
         int oceanWater = 0;
         int oceanBiome = 0;
         int directions = 8;
@@ -263,14 +265,19 @@ public final class AbysseCommands {
                 shellSamples++;
                 shellOk += shell.is(Blocks.BEDROCK) ? 1 : 0;
             }
-            // Island ring.
-            double ri = shape.voidRadius(0) + 150 * shape.scale();
+            // Plateau of the town and ridge of the ring mountain.
+            double ri = shape.voidRadius(0) + 100 * shape.scale();
             int ix = (int) Math.floor(location.centerX() + cos * ri);
             int iz = (int) Math.floor(location.centerZ() + sin * ri);
-            int surface = level.getHeight(Heightmap.Types.OCEAN_FLOOR, ix, iz);
-            islandLand += surface > level.getSeaLevel() ? 1 : 0;
-            // Ocean beyond.
-            for (double ro : new double[] {1150, 1550}) {
+            // getHeight reads loaded chunks only: generate the chunk first.
+            int surface = level.getChunk(ix >> 4, iz >> 4).getHeight(Heightmap.Types.OCEAN_FLOOR, ix & 15, iz & 15) + 1;
+            plateauLand += surface > RingTerrain.RIM_TOP ? 1 : 0;
+            double rr = shape.ring().plateauOuter() + 0.5 * (shape.ring().cliff(angle) - shape.ring().plateauOuter());
+            int rx = (int) Math.floor(location.centerX() + cos * rr);
+            int rz = (int) Math.floor(location.centerZ() + sin * rr);
+            ridgeHigh += level.getChunk(rx >> 4, rz >> 4).getHeight(Heightmap.Types.OCEAN_FLOOR, rx & 15, rz & 15) + 1 >= RingTerrain.PASS_FLOOR ? 1 : 0;
+            // Open sea beyond the outer cliff.
+            for (double ro : new double[] {1200, 2500}) {
                 int ox = (int) Math.floor(location.centerX() + cos * ro * shape.scale());
                 int oz = (int) Math.floor(location.centerZ() + sin * ro * shape.scale());
                 BlockState sea = level.getBlockState(new BlockPos(ox, level.getSeaLevel() - 1, oz));
@@ -282,7 +289,8 @@ public final class AbysseCommands {
         checks.add(new Check("void open " + maxY + " -> " + minY, openColumns == columns, openColumns + "/" + columns));
         checks.add(new Check("rock around the void", rockSolid >= rockSamples * 0.7, rockSolid + "/" + rockSamples));
         checks.add(new Check("bedrock shell", shellOk == shellSamples, shellOk + "/" + shellSamples));
-        checks.add(new Check("island above sea level", islandLand >= directions - 1, islandLand + "/" + directions));
+        checks.add(new Check("plateau above the rim", plateauLand == directions, plateauLand + "/" + directions));
+        checks.add(new Check("ridge above the passes", ridgeHigh >= directions - 1, ridgeHigh + "/" + directions));
         checks.add(new Check("ocean water", oceanWater == directions * 2, oceanWater + "/" + directions * 2));
         checks.add(new Check("ocean biomes", oceanBiome == directions * 2, oceanBiome + "/" + directions * 2));
 

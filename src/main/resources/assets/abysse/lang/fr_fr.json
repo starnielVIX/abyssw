@@ -1,7 +1,7 @@
 {
   "neoforge.screen.mods.info.description.abysse": "Un gouffre de 1 000 blocs de large et 20 000 blocs de profondeur, au milieu de l'océan. Descendre est gratuit ; remonter se paie.",
   "commands.abysse.no_abyss": "Ce monde n'a pas d'Abysse (il n'a pas été créé avec un type de monde de l'Abysse).",
-  "commands.abysse.locate.success": "Le centre de l'Abysse est en %s (à %s blocs). Bord de l'île : %s",
+  "commands.abysse.locate.success": "Le centre de l'Abysse est en %s (à %s blocs). Bord du trou : %s",
   "commands.abysse.genstats": "Chunks de l'Abysse générés : %s, temps en plus par chunk : %s ms en moyenne, %s ms au maximum",
   "commands.abysse.genstats.reset": "Statistiques de génération de l'Abysse remises à zéro",
   "commands.abysse.survey.result": "Relevé de l'Abysse : %s/%s vérifications réussies",
@@ -12,7 +12,7 @@
   "abysse.configuration.worldgen": "Génération du monde",
   "abysse.configuration.worldgen.tooltip": "À régler avant de créer un monde.",
   "abysse.configuration.centerMode": "Position du centre",
-  "abysse.configuration.distance": "Distance depuis l'origine",
+  "abysse.configuration.centreDistance": "Distance du centre à l'origine",
   "abysse.configuration.fixedX": "X du centre fixe",
   "abysse.configuration.fixedZ": "Z du centre fixe",
   "abysse.configuration.surfaceRadius": "Rayon du trou en surface",

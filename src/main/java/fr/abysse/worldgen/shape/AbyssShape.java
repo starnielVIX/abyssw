@@ -1,5 +1,8 @@
 package fr.abysse.worldgen.shape;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import fr.abysse.depth.AbyssDepth;
 
 /**
@@ -118,17 +121,10 @@ public final class AbyssShape {
 
     /** Radius of the hole at the surface, before scaling: the default of the config surfaceRadius (a hole 1,000 blocks wide). */
     public static final double TOP_RADIUS = 500.0;
-    /** Island ring: outer radius (before noise and scaling). */
-    public static final double ISLAND_OUTER = 800.0;
-    public static final double ISLAND_OUTER_NOISE = 50.0;
-    /** The coast runs from this far inside the island edge... */
-    public static final double COAST_INNER = 60.0;
-    /** ...to this far outside it. */
-    public static final double COAST_OUTER = 90.0;
-    /** Deep ocean forced up to this radius... */
-    public static final double OCEAN_RADIUS = 1700.0;
+    /** Deep ocean forced up to this radius (the ring itself is written by {@link RingTerrain})... */
+    public static final double OCEAN_RADIUS = 3500.0;
     /** ...then blended back to vanilla over this width. */
-    public static final double OCEAN_BLEND = 600.0;
+    public static final double OCEAN_BLEND = 1000.0;
     /** Continentalness of the forced deep ocean. */
     public static final double DEEP_OCEAN = -0.75;
 
@@ -143,8 +139,8 @@ public final class AbyssShape {
     private final AbyssNoise wallSmall;
     private final AbyssNoise caveLarge;
     private final AbyssNoise caveSmall;
-    private final AbyssNoise rimNoise;
     private final AbyssRoutes routes;
+    private final RingTerrain ring;
 
     /**
      * @param abyssSeed seed derived from the world seed
@@ -158,7 +154,6 @@ public final class AbyssShape {
         this.wallSmall = new AbyssNoise(AbyssNoise.mix(abyssSeed + 2));
         this.caveLarge = new AbyssNoise(AbyssNoise.mix(abyssSeed + 3));
         this.caveSmall = new AbyssNoise(AbyssNoise.mix(abyssSeed + 4));
-        this.rimNoise = new AbyssNoise(AbyssNoise.mix(abyssSeed + 5));
 
         int size = PROFILE_MAX - PROFILE_MIN + 1;
         double[] prefix = new double[size + 1];
@@ -181,6 +176,13 @@ public final class AbyssShape {
             shell[i] = (byte) Math.min(120, MIN_SHELL + (int) Math.ceil(slope));
         }
         this.routes = new AbyssRoutes(abyssSeed, location, this::voidRadius);
+        this.ring = new RingTerrain(abyssSeed, location, scale, voidRadius(0));
+        List<int[]> heads = new ArrayList<>();
+        for (int route = 0; route < AbyssRoutes.COUNT; route++) {
+            int[] head = routes.points(route).get(0);
+            heads.add(new int[] {head[0], 64 - head[1], head[2]});
+        }
+        ring.trailheads(heads);
     }
 
     public AbyssRoutes routes() {
@@ -412,42 +414,27 @@ public final class AbyssShape {
         return Region.MIXED;
     }
 
-    // ---------------------------------------------------------------- ocean and island ring
+    // ---------------------------------------------------------------- ring and ocean
 
-    /** Outer radius of the island ring at the angle of (x, z). */
-    public double islandOuterRadius(double x, double z) {
-        double angle = Math.atan2(z - location.centerZ(), x - location.centerX());
-        double cx = Math.cos(angle);
-        double cz = Math.sin(angle);
-        double n = 0.7 * rimNoise.sample(cx * 3.0, cz * 3.0, 0.5) + 0.3 * rimNoise.sample(cx * 9.0 + 40.0, cz * 9.0, 7.5);
-        return (ISLAND_OUTER + ISLAND_OUTER_NOISE * Math.max(-1.0, Math.min(1.0, n))) * scale;
+    /** The plateau, the ring of mountains and the foot of its cliff. */
+    public RingTerrain ring() {
+        return ring;
     }
 
     /**
-     * Continentalness around the Abyss: island ring, then deep ocean up to {@link #OCEAN_RADIUS},
-     * then a smooth return to the vanilla value. Exactly {@code vanilla} further away.
+     * Continentalness around the Abyss: deep ocean up to {@link #OCEAN_RADIUS} (the ring inside it is
+     * written over the vanilla terrain by {@link RingTerrain}), then a smooth return to the vanilla
+     * value. Exactly {@code vanilla} further away.
      */
     public double continents(double x, double z, double vanilla) {
         double r = location.distance(x, z);
-        double oceanEnd = (OCEAN_RADIUS + OCEAN_BLEND) * scale;
-        if (r >= oceanEnd) {
+        if (r >= (OCEAN_RADIUS + OCEAN_BLEND) * scale) {
             return vanilla;
         }
-        double ocean = DEEP_OCEAN;
-        if (r > OCEAN_RADIUS * scale) {
-            ocean = lerp(smoothstep((r - OCEAN_RADIUS * scale) / (OCEAN_BLEND * scale)), DEEP_OCEAN, vanilla);
+        if (r <= OCEAN_RADIUS * scale) {
+            return DEEP_OCEAN;
         }
-        double outer = islandOuterRadius(x, z);
-        double coastStart = outer - COAST_INNER * scale;
-        double coastEnd = outer + COAST_OUTER * scale;
-        if (r >= coastEnd) {
-            return ocean;
-        }
-        double island = Math.max(0.18, Math.min(0.5, 0.3 + 0.15 * vanilla));
-        if (r <= coastStart) {
-            return island;
-        }
-        return lerp(smoothstep((r - coastStart) / (coastEnd - coastStart)), island, ocean);
+        return lerp(smoothstep((r - OCEAN_RADIUS * scale) / (OCEAN_BLEND * scale)), DEEP_OCEAN, vanilla);
     }
 
     /** Radius beyond which {@link #continents} returns the vanilla value. */

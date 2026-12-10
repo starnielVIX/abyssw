@@ -22,7 +22,7 @@ class OrthTownTest {
         AbyssWaterfalls waterfalls = new AbyssWaterfalls(seed, shape);
         return new OrthTown(seed, shape, waterfalls, (x, z) -> {
             double r = Math.hypot(x, z);
-            if (r > shape.islandOuterRadius(x, z) - 30) {
+            if (r > shape.ring().cliff(Math.atan2(z, x)) - 30) {
                 return 46;
             }
             return 1 + (int) Math.round(74 + 7 * Math.sin(x / 53.0) + 6 * Math.cos(z / 41.0));

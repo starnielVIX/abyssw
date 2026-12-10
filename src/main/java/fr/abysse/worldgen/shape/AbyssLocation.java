@@ -8,7 +8,7 @@ package fr.abysse.worldgen.shape;
  */
 public record AbyssLocation(int centerX, int centerZ) {
     /** Default distance between (0, 0) and the centre of the Abyss. */
-    public static final int DEFAULT_DISTANCE = 4000;
+    public static final int DEFAULT_DISTANCE = 6000;
 
     /**
      * Centre placed {@code distance} blocks away from the origin, in a direction drawn from the

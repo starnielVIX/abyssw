@@ -55,7 +55,10 @@ class LayerAmbianceTest {
     @Test
     void biomeFilesMatchTheTable() throws IOException {
         boolean write = Boolean.getBoolean("abysse.writeBiomes");
-        Set<String> expected = LayerAmbiance.bands().stream().map(b -> b.name() + ".json").collect(Collectors.toSet());
+        Set<String> expected = LayerAmbiance.bands().stream().map(b -> b.name() + ".json").collect(Collectors.toCollection(java.util.HashSet::new));
+        // The two biomes of the ring around the hole are written by hand, not generated from the table.
+        expected.add("orth_plateau.json");
+        expected.add("ring_mountain.json");
         if (write) {
             Files.createDirectories(BIOMES);
             try (Stream<Path> files = Files.list(BIOMES)) {

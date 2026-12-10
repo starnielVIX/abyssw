@@ -16,7 +16,7 @@ import java.util.function.IntToDoubleFunction;
  */
 public final class AbyssRoutes {
     public static final int COUNT = RoutePlanner.TRAILHEADS;
-    /** Depth of the feet at the trailheads (above sea level, in the island). */
+    /** Depth of the feet at the trailheads, 11 blocks under the rim of the plateau (a ramp leads down to them). */
     public static final int START_DEPTH = -24;
     /** Depth of the feet at the end of the routes: just above the bottom floor. */
     public static final int END_DEPTH = AbyssShape.FLOOR_TOP - 1;

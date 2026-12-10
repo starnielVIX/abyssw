@@ -12,6 +12,7 @@ import fr.abysse.worldgen.shape.AbyssWaterfalls.Part;
 import fr.abysse.worldgen.shape.AbyssWaterfalls.Waterfall;
 import fr.abysse.worldgen.shape.CaveGrid;
 import fr.abysse.worldgen.shape.OrthTown;
+import fr.abysse.worldgen.shape.RingTerrain;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
@@ -105,7 +106,7 @@ public class AbyssChunkGenerator extends NoiseBasedChunkGenerator {
             AbyssWorld world = AbyssWorld.forWorldSeed(worldSeed, generatorSettings().value().useLegacyRandomSource());
             int dMin = SEGMENT.minDepth();
             int dMax = SEGMENT.maxDepth();
-            current = new Cached(worldSeed, world, world.shape().outerRadius(dMin, dMax));
+            current = new Cached(worldSeed, world, Math.max(world.shape().outerRadius(dMin, dMax), world.shape().ring().reach()));
             cached = current;
         }
         return current;
@@ -147,9 +148,10 @@ public class AbyssChunkGenerator extends NoiseBasedChunkGenerator {
             BiomeResolver resolver = decorateBiomeResolver(blender, chunk,
                     getBiomeSource().createResolverForChunk(sampler, quartMinX, quartFloor, quartMinZ, QuartPos.fromBlock(16), quartHeight, QuartPos.fromBlock(16)));
             BiomeResolver abyss = abyssBiomes.createResolver(sampler);
+            BiomeResolver surface = ringBiomes(cached(randomState.seed()).world().shape(), pos, resolver);
             BiomeResolver clamped = (quartX, quartY, quartZ) -> quartY < quartFloor
                     ? abyss.getNoiseBiome(quartX, quartY, quartZ)
-                    : resolver.getNoiseBiome(quartX, Math.min(quartY, quartTop), quartZ);
+                    : surface.getNoiseBiome(quartX, Math.min(quartY, quartTop), quartZ);
             LevelChunkSection[] sections = chunk.getSections();
             for (int index = 0; index < sections.length; index++) {
                 int sectionY = chunk.getMinSectionY() + index;
@@ -160,7 +162,39 @@ public class AbyssChunkGenerator extends NoiseBasedChunkGenerator {
         }
     }
 
+    /**
+     * The plateau of the town and the ring of mountains have biomes of their own (no monster spawns,
+     * no vanilla features); the sea around them keeps the vanilla deep ocean biomes.
+     */
+    private BiomeResolver ringBiomes(AbyssShape shape, ChunkPos pos, BiomeResolver vanilla) {
+        RingTerrain ring = shape.ring();
+        if (!(abyssBiomes instanceof AbyssDepthBiomeSource depth) || !RingWriter.touches(ring, shape.location(), pos)) {
+            return vanilla;
+        }
+        return (quartX, quartY, quartZ) -> switch (ring.zone(QuartPos.toBlock(quartX) + 2, QuartPos.toBlock(quartZ) + 2)) {
+            case HOLE, PLATEAU -> depth.plateau();
+            case MOUNTAIN -> depth.mountain();
+            case SEA, VANILLA -> vanilla.getNoiseBiome(quartX, quartY, quartZ);
+        };
+    }
+
     // ------------------------------------------------------------------------------ terrain
+
+    /** On the ring, the ground of {@link RingTerrain} (the vanilla noise is written over there). */
+    @Override
+    public int getBaseHeight(int x, int z, Heightmap.Types type, net.minecraft.world.level.LevelHeightAccessor heightAccessor, RandomState randomState) {
+        AbyssShape shape = cached(randomState.seed()).world().shape();
+        RingTerrain ring = shape.ring();
+        double r = shape.location().distance(x + 0.5, z + 0.5);
+        if (r >= ring.reach()) {
+            return super.getBaseHeight(x, z, type, heightAccessor, randomState);
+        }
+        if (r < shape.voidRadius(0) - AbyssShape.WALL_AMPLITUDE) {
+            return heightAccessor.getMinY();
+        }
+        int top = ring.top(x, z, (vx, vz) -> super.getBaseHeight(vx, vz, Heightmap.Types.OCEAN_FLOOR_WG, heightAccessor, randomState) - 1);
+        return RingWriter.height(type, top);
+    }
 
     @Override
     public CompletableFuture<ChunkAccess> buildTerrain(
@@ -181,7 +215,16 @@ public class AbyssChunkGenerator extends NoiseBasedChunkGenerator {
         return super.buildTerrain(chunk, blender, randomState, structureManager, biomeManager, carverBiomeRegion, possibleBiomes)
                 .thenApply(built -> {
                     long start = System.nanoTime();
+                    AbyssShape shape = state.world().shape();
+                    boolean ring = RingWriter.touches(shape.ring(), shape.location(), pos);
+                    if (ring) {
+                        RingWriter.write(built, shape.ring(), shape.location(), vanillaFloor());
+                    }
                     AbyssTerrain.shapeChunk(built, state.world(), SEGMENT, vanillaFloor());
+                    if (ring) {
+                        RingWriter.falls(built, shape);
+                        AbyssTerrain.rebuildHeightmaps(built);
+                    }
                     AbyssGenStats.record(System.nanoTime() - start);
                     return built;
                 });
@@ -250,7 +293,7 @@ public class AbyssChunkGenerator extends NoiseBasedChunkGenerator {
                         if (!AbyssTerrain.nearVoid(shape, x, d, z, r, voidRadius)) {
                             continue;
                         }
-                        if (!waterfalls.intersecting(x, z, x, z, d, d).isEmpty()) {
+                        if (!waterfalls.intersecting(x, z, x, z, d, d).isEmpty() || RingWriter.streamWater(shape, x, z)) {
                             continue;
                         }
                         section.setBlockState(lx, ly, lz, AbyssTerrain.rockAt(d), false);

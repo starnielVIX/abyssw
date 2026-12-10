@@ -190,11 +190,13 @@ fr.abysse
 └── worldgen
     ├── shape/          PURE JAVA terrain function f(seed, x, d, z): unit-tested, no MC classes
     │   ├── AbyssNoise        seeded improved Perlin (SplitMix64 permutation)
-    │   ├── AbyssLocation     centre (seeded direction, 4000 blocks) + distance helpers
+    │   ├── AbyssLocation     centre (seeded direction, 6000 blocks) + distance helpers
     │   ├── AbyssShape        radius profile (200-block moving average), wall noise ±22 (±4.4 near the surface),
     │   │                     400 rock + bedrock shell, caves, bedrock floor d ≥ 19998,
-    │   │                     island/ocean continentalness,
+    │   │                     deep ocean continentalness to 3500 (vanilla from 4500),
     │   │                     classify(box) → ALL_VOID / ALL_ROCK / ALL_OUTSIDE / MIXED (exact)
+    │   ├── RingTerrain       ring around the hole: plateau 500–700, ridge 700–780, outer cliff, sea floor;
+    │   │                     passes, streams, ramps down to the trailheads; top(x, z) per column
     │   ├── AbyssRoutes       route network facade: plan once per world, 16³ spatial index,
     │   │                     at/near/mayTouch/inCamp, points/pointNear for /abysse trail
     │   ├── RoutePlanner      walks the 15 chains (8 → 4 → 2 → 1) passage by passage: sectors,
@@ -224,6 +226,8 @@ fr.abysse
     │   ├── OrthBuildings     templates of the buildings (guild, market, museum, forge, inn, orphanage, house, mill,
     │   │                     harbour) drawn on a lot in local coordinates
     │   └── OrthPart          block vocabulary of the town (code = part, variant, direction)
+    ├── RingWriter            writes RingTerrain over the vanilla rows (rock, sea, air), stream spouts/falls/basins
+    ├── WorldIcon             gives a new Abyss save its icon.png (no client screenshot)
     ├── AbyssDepthBiomeSource abysse:abyss_depth, band biome of LayerAmbiance by d (all segments + overworld below -64)
     ├── Mask                  per-chunk code of every block before dressing (ring around the chunk sampled, cached)
     ├── LayerDressing         wall dressing (faces, cover, plants, hanging/climbing), decorations, route dressing
@@ -244,7 +248,7 @@ data/minecraft/…  overrides: dimension_type/overworld (min_y -2032, height 235
                   worldgen/world_preset/{normal,large_biomes,amplified} → abysse:abyss_noise + 5 segments,
                   worldgen/density_function/{overworld,overworld_large_biomes}/continents → wrapped
 data/abysse/…     dimension_type/segment_1..5 (overworld attributes, own min_y/height, clouds at the
-                  overworld's d), worldgen/biome/the_abyss (no spawns, no features, no precipitation)
+                  overworld's d), worldgen/biome/<layer bands> + orth_plateau, ring_mountain (no spawns, no features)
 ```
 Golden rule: **all gameplay reasons in global depth `d` (0 → 20,000)**, never in raw Y.
 
@@ -346,9 +350,8 @@ also shows the current ascent and turns red.
 - Mod description translated through NeoForge's `neoforge.screen.mods.info.description.abysse` key.
 - Abyss seed: `RandomState` compile context `createRandom("abysse:abyss").nextLong()`; the generator
   rebuilds the same value with `WorldgenRandom.Algorithm.*.newInstance(seed).forkPositional().fromHashOf(id)`.
-- Island ring: outer radius 800 ± 50 (angular noise; was 1300 before the 1 km hole), continentalness
-  0.18–0.5 (always land), coast smoothstep 150 blocks wide, deep ocean (-0.75) to 1700, back to vanilla
-  at 2300. Config `surfaceRadius` (default 500 = `AbyssShape.TOP_RADIUS`) scales every horizontal size (scale = surfaceRadius / 500).
+- (Replaced by the ring mountain of series 2, step 2: the island ring and the forced ocean to 1700 are gone.)
+  Config `surfaceRadius` (default 500 = `AbyssShape.TOP_RADIUS`) scales every horizontal size (scale = surfaceRadius / 500).
   Rivers may cross the island: where they reach the hole the fluid seal turns their end into rock.
 - Wall noise ±22 blocks; rock ring = 400 blocks behind the furthest wall position; shell = bedrock,
   3 blocks + profile slope. Rock below vanilla terrain = deepslate (layer blocks come in phase 5).
@@ -739,6 +742,27 @@ also shows the current ascent and turns red.
   cliff and the hole measures 1,000 ± 10 at d 100 in 8 directions on 3 seeds (test). `/abysse info` shows the radius
   and width at the current depth.
 
+- Ring mountain and open sea (series 2, step 2; user table). `RingTerrain` (pure Java, tested) gives the top block of
+  every column within `reach` (cliff + 36 + sea blend) and `RingWriter` writes it over the vanilla rows before the hole is
+  carved: rock (deepslate below Y 8) up to the top, still water up to the sea (Y 63), air above; vanilla caves, aquifers
+  and lakes vanish inside the ring, so it is watertight. Profile from the centre: hole to 500; rim cliff (the calm wall
+  of step 1); plateau 500–700, Y 99 at the rim (flat 10 blocks) rising to 130 at the foot of the mountain (a gentle
+  swell ±1, slope ≤ 1/4); ridge 700–780 (±4 of angular noise on the outer edge): inner face 1-(1-t)², summits Y 200–240
+  (noise), crest 6 blocks from the outer face, outer cliff falling 8 blocks horizontally to the sea; foot Y 24 for 12
+  blocks (deep at 10 blocks), then down to the vanilla sea floor (at most Y 60) over the sea blend. No land above
+  the sea from the cliff to 3,500 (continentalness forced to -0.75), smooth return to vanilla from 3,500 to 4,500.
+  4 passes (notch down to Y 150, 6 wide, sides 1.6/1) and 8 streams (1 wide, 1 deep, meandering across the plateau)
+  falling into the hole: a stone spout, 36 blocks of falling water down the wall, a mossy basin (static fluids,
+  exempt from the fluid seal). Tunnels through the mountain come with the port of step 3.
+  Biomes: `abysse:orth_plateau` (plateau and above the hole down to the vanilla floor), `abysse:ring_mountain`,
+  vanilla (forced deep ocean) beyond; both without mob spawns or features (the city must have no monsters).
+  Centre at 6,000 blocks from the origin by default (config key renamed `distance` → `centreDistance`, so an old
+  4,000 is dropped like `holeRadius`); the world spawn near the origin stays on vanilla land.
+  Trailheads: still feet Y 88 (d -24: route planning needs that room in the vanilla rows); each gets a stair trench 3
+  wide along the axis closest to the way out, one block per block up to the plateau (≤ 14 blocks).
+  `/abysse survey` checks the plateau (8/8 above the rim) and the ridge (above the passes); seed 42: 7/7, generation
+  9.2 ms extra per chunk on average over 941 chunks.
+
 ## Progress
 | Phase | Status |
 |---|---|
@@ -751,6 +775,7 @@ also shows the current ascent and turns red.
 | 6 Layers 5–7, sea, Ido Front, elevator, city | 🚧 done: Sea of Corpses (still water, rules), Ido Front, white whistle, warning book, elevator (ride checked in game: about 3 min, arrival 13,049.9, no-return death), ruined city of layer 6 (39 terraces, 5 kinds of ways down, camps, relic chests, `/abysse city`; tests: exact classification, a safe way per terrace, walker from the elevator foot to the start of layer 7 on 3 seeds), living city « le Fanal » (10 Narehate dwellers with own models, work/sleep, barter, 30 lines of talk, 6 errands, law; checked in game). Tests: 85. Generation with the city: 110 ms extra per chunk on average (was 80–88 ms before the city). Missing: in-game check by the user |
 | 7 Creatures and bosses | ✅ 7a done: framework (spawner, encounters, renderer, generator) + layer 1 (Hammerbeak, Silkfang, Silkfang Matriarch); 7b: layer 2 (Corpse-Weeper, Inbyo, Weeper Mother); 7c: layer 3 (Madokajack, Neritantan, Amakagame, Crimson Splitjaw); 7d: layer 4 (Shroombear, Amaranthine Deceptor, Kazura Squid, Orb Piercer); 7e: layer 5 (Gravefin, Glimmerbell, Tidebound Sentinel); 7f: layer 6 (Stray Narehate, Prismscale, Turbinid Dragon); 7g: layer 7 (Still Watcher, Hollow Hound, Mirage Weaver, Heart of the Abyss with its nodes, neritantans); all checked in game. Missing: in-game check by the user |
 | 8 Relics, whistles, gear, Orth | ✅ 8a gear (depth meter with ascent, headlamp, ice pick, grappling hook, notebook); 8b 15 relics + caches + boss loot; 8c guild ranks and whistles; 8d Orth (town, 8 citizens, trades, dialogue, rumours, 4 errands, museum, spawnAtOrth). Checked in game (seed 42): town, platform, pier over the sea, footbridges, citizens at work and home at night, registration, blue whistle for 5 relics, directions, trade, rumours, the smith's errand, museum frames, spawn and respawn at Orth. Tests: 90. Missing: in-game check by the user |
+| S2 Series 2 (2026-12-10) | ✅ step 0 world icon, step 1 hole 1 km (config key), step 2 ring mountain + open sea; 🚧 step 3 ring city |
 | 9 Balancing, release | 🚧 release prep done: version 1.0.0, description 1 km, README (install, memory). Balancing waits for the user's playtest feedback |
 
 ## Phase 1 measurements (2026-12-08, cloud container, dedicated server, 8 GB heap)

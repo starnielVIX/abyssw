@@ -138,7 +138,7 @@ public final class OrthTown {
                 terrain[a - 1] = (t + terrain[a - 2]) / 2;
             }
             double r = Math.hypot(x - cx, z - cz);
-            if (a >= 40 && t < SEA - 2 && r >= shape.islandOuterRadius(x, z) - 150.0 * shape.scale() && openWater(ground, x, z)) {
+            if (a >= 40 && t < SEA - 2 && r >= shape.ring().cliff(Math.atan2(z - cz, x - cx)) - 150.0 * shape.scale() && openWater(ground, x, z)) {
                 length = a;
                 break;
             }
