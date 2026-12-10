@@ -39,9 +39,11 @@ public final class AbysseConfig {
             .comment("Z of the centre in FIXED mode.")
             .defineInRange("fixedZ", 0, -29_000_000, 29_000_000);
 
-    public static final ModConfigSpec.IntValue HOLE_RADIUS = BUILDER
-            .comment("Radius of the hole at the surface. Every horizontal size of the Abyss (island, ocean, deeper layers) scales with it.")
-            .defineInRange("holeRadius", 500, 150, 1000);
+    public static final ModConfigSpec.IntValue SURFACE_RADIUS = BUILDER
+            .comment("Radius of the hole at the surface (500 = a hole 1,000 blocks wide). Every horizontal size of the Abyss",
+                    "(mountain ring, ocean, deeper layers) scales with it. Replaces holeRadius of the versions before 1.1.0,",
+                    "whose old default 1000 made a hole 2,000 blocks wide in configs written by those versions.")
+            .defineInRange("surfaceRadius", (int) AbyssShape.TOP_RADIUS, 150, 1000);
 
     static {
         BUILDER.pop();
@@ -121,7 +123,7 @@ public final class AbysseConfig {
     }
 
     public static double scale() {
-        return HOLE_RADIUS.getAsInt() / AbyssShape.TOP_RADIUS;
+        return SURFACE_RADIUS.getAsInt() / AbyssShape.TOP_RADIUS;
     }
 
     /** Pressure recharge (metres per minute) in layer {@code layerNumber} (1 to 7). */

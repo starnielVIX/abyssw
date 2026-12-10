@@ -30,6 +30,35 @@ class AbyssShapeTest {
         }
     }
 
+    /** The hole is 1,000 blocks wide (±10) at d 100, across 8 directions, on 3 seeds. */
+    @Test
+    void holeIsOneKilometreWideNearTheSurface() {
+        assertEquals(500.0, AbyssShape.TOP_RADIUS);
+        int d = 100;
+        for (long seed : SEEDS) {
+            AbyssShape s = shape(seed);
+            AbyssLocation l = s.location();
+            for (int k = 0; k < 8; k++) {
+                double theta = k * Math.PI / 8;
+                double width = edge(s, l, theta, d) + edge(s, l, theta + Math.PI, d);
+                assertEquals(1000.0, width, 10.0, "seed " + seed + ", direction " + k);
+            }
+        }
+    }
+
+    /** Distance from the centre to the first column of the wall (not void) along a direction. */
+    private static double edge(AbyssShape s, AbyssLocation l, double theta, int d) {
+        double ux = Math.cos(theta);
+        double uz = Math.sin(theta);
+        for (double r = s.voidRadius(d) - AbyssShape.WALL_AMPLITUDE; ; r += 0.25) {
+            int x = (int) Math.floor(l.centerX() + ux * r);
+            int z = (int) Math.floor(l.centerZ() + uz * r);
+            if (Math.hypot(x + 0.5 - l.centerX(), z + 0.5 - l.centerZ()) >= s.voidRadius(d) + s.wallOffset(x, d, z)) {
+                return r;
+            }
+        }
+    }
+
     @Test
     void radiusProfileFollowsDesignTable() {
         AbyssShape s = shape(1L);

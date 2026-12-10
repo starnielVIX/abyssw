@@ -21,6 +21,7 @@ public final class AbyssWorld {
     /** Name hashed with the world seed to derive the Abyss seed. */
     public static final Identifier SEED_ID = Identifier.fromNamespaceAndPath(Abysse.MOD_ID, "abyss");
 
+    private static final org.slf4j.Logger LOGGER = com.mojang.logging.LogUtils.getLogger();
     private static final ConcurrentHashMap<Long, AbyssWorld> CACHE = new ConcurrentHashMap<>();
 
     private final long abyssSeed;
@@ -34,6 +35,8 @@ public final class AbyssWorld {
         this.abyssSeed = abyssSeed;
         AbyssLocation location = AbysseConfig.location(abyssSeed);
         this.shape = new AbyssShape(abyssSeed, location, AbysseConfig.scale());
+        LOGGER.info("Abyss at ({}, {}): surface radius {} (hole {} blocks wide)", location.centerX(), location.centerZ(),
+                AbysseConfig.SURFACE_RADIUS.getAsInt(), 2 * AbysseConfig.SURFACE_RADIUS.getAsInt());
         this.waterfalls = new AbyssWaterfalls(abyssSeed, shape);
         this.palette = new LayerPalette(abyssSeed);
         this.decor = new LayerDecor(abyssSeed, shape);

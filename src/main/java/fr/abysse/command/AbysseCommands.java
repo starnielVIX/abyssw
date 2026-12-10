@@ -462,6 +462,13 @@ public final class AbysseCommands {
                 ? "commands.abysse.info.field.dense" : "commands.abysse.info.field.normal");
         source.sendSuccess(() -> Component.translatable("commands.abysse.info",
                 shown, layer.number(), Component.translatable(layer.translationKey()), segment.path(), field), false);
+        AbyssWorld world = abyss(source);
+        if (world != null) {
+            int d = (int) Math.floor(depth);
+            String radius = String.format(Locale.ROOT, "%.0f", world.shape().voidRadius(d));
+            String width = String.format(Locale.ROOT, "%.0f", 2 * world.shape().voidRadius(d));
+            source.sendSuccess(() -> Component.translatable("commands.abysse.info.radius", radius, width), false);
+        }
         if (source.getEntity() instanceof ServerPlayer player) {
             String reserve = String.format(Locale.ROOT, "%.0f", AbyssPressure.of(player).reserve());
             String capacity = String.format(Locale.ROOT, "%.0f", AbyssPressure.capacity());

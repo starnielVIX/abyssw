@@ -87,6 +87,10 @@ public final class AbyssShape {
 
     /** Maximum distance (blocks) the wall noise moves the wall from the profile radius. */
     public static final int WALL_AMPLITUDE = 22;
+    /** Share of the wall amplitude near the surface (see {@link #wallFactor(int)}). */
+    static final double WALL_CALM = 0.2;
+    static final int WALL_CALM_TO = 300;
+    static final int WALL_ROUGH_FROM = 800;
     /** Minimum thickness of rock around the void. */
     public static final int ROCK_THICKNESS = 400;
     /** Thinnest shell; thicker where the profile slopes so that it never has holes. */
@@ -112,7 +116,7 @@ public final class AbyssShape {
     /** Width of the moving average applied to the radius profile. */
     public static final int PROFILE_SMOOTHING = 200;
 
-    /** Radius of the hole at the surface, before scaling. */
+    /** Radius of the hole at the surface, before scaling: the default of the config surfaceRadius (a hole 1,000 blocks wide). */
     public static final double TOP_RADIUS = 500.0;
     /** Island ring: outer radius (before noise and scaling). */
     public static final double ISLAND_OUTER = 800.0;
@@ -250,6 +254,27 @@ public final class AbyssShape {
         return max;
     }
 
+    /**
+     * Share of {@link #WALL_AMPLITUDE} the wall noise uses at depth d: the rim of the hole is a clean,
+     * almost circular cliff (±4.4 blocks down to d {@value #WALL_CALM_TO}), then the wall roughens up to
+     * its full amplitude at d {@value #WALL_ROUGH_FROM}.
+     */
+    public static double wallFactor(int d) {
+        if (d <= WALL_CALM_TO) {
+            return WALL_CALM;
+        }
+        if (d >= WALL_ROUGH_FROM) {
+            return 1.0;
+        }
+        double t = (d - WALL_CALM_TO) / (double) (WALL_ROUGH_FROM - WALL_CALM_TO);
+        return lerp(t * t * (3.0 - 2.0 * t), WALL_CALM, 1.0);
+    }
+
+    /** Where the void ends at this column and depth, relative to {@link #voidRadius(int)}. */
+    public double wallOffset(int x, int d, int z) {
+        return WALL_AMPLITUDE * wallFactor(d) * wallNoise(x, d, z);
+    }
+
     /** Wall displacement in [-1, 1] (multiply by {@link #WALL_AMPLITUDE}). */
     public double wallNoise(int x, int d, int z) {
         double v = 0.7 * wallLarge.sample(x / 90.0, d / 70.0, z / 90.0) + 0.3 * wallSmall.sample(x / 22.0, d / 18.0, z / 22.0);
@@ -298,7 +323,7 @@ public final class AbyssShape {
             return Material.ROCK;
         }
         if (r < voidRadius - WALL_AMPLITUDE
-                || r < voidRadius + WALL_AMPLITUDE && r < voidRadius + WALL_AMPLITUDE * wallNoise(x, d, z)) {
+                || r < voidRadius + WALL_AMPLITUDE && r < voidRadius + wallOffset(x, d, z)) {
             if (d >= AbyssCity.TOP) {
                 CityPart city = routes.city().at(x, d, z);
                 if (city != null) {

@@ -161,7 +161,7 @@ public final class LayerDecor {
         for (int k = 0; k < 2; k++) {
             int x = (int) Math.floor(location.centerX() + ux * r);
             int z = (int) Math.floor(location.centerZ() + uz * r);
-            r = vr + AbyssShape.WALL_AMPLITUDE * shape.wallNoise(x, d, z);
+            r = vr + shape.wallOffset(x, d, z);
         }
         return r;
     }

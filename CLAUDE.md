@@ -191,7 +191,7 @@ fr.abysse
     ├── shape/          PURE JAVA terrain function f(seed, x, d, z): unit-tested, no MC classes
     │   ├── AbyssNoise        seeded improved Perlin (SplitMix64 permutation)
     │   ├── AbyssLocation     centre (seeded direction, 4000 blocks) + distance helpers
-    │   ├── AbyssShape        radius profile (200-block moving average), wall noise ±22,
+    │   ├── AbyssShape        radius profile (200-block moving average), wall noise ±22 (±4.4 near the surface),
     │   │                     400 rock + bedrock shell, caves, bedrock floor d ≥ 19998,
     │   │                     island/ocean continentalness,
     │   │                     classify(box) → ALL_VOID / ALL_ROCK / ALL_OUTSIDE / MIXED (exact)
@@ -348,7 +348,7 @@ also shows the current ascent and turns red.
   rebuilds the same value with `WorldgenRandom.Algorithm.*.newInstance(seed).forkPositional().fromHashOf(id)`.
 - Island ring: outer radius 800 ± 50 (angular noise; was 1300 before the 1 km hole), continentalness
   0.18–0.5 (always land), coast smoothstep 150 blocks wide, deep ocean (-0.75) to 1700, back to vanilla
-  at 2300. Config `holeRadius` (default 500) scales every horizontal size (scale = holeRadius / 500).
+  at 2300. Config `surfaceRadius` (default 500 = `AbyssShape.TOP_RADIUS`) scales every horizontal size (scale = surfaceRadius / 500).
   Rivers may cross the island: where they reach the hole the fluid seal turns their end into rock.
 - Wall noise ±22 blocks; rock ring = 400 blocks behind the furthest wall position; shell = bedrock,
   3 blocks + profile slope. Rock below vanilla terrain = deepslate (layer blocks come in phase 5).
@@ -729,6 +729,15 @@ also shows the current ascent and turns red.
   on ServerStartingEvent (fired after loadLevel, before any client joins) for Abyss worlds without an icon, so
   the screenshot is never taken; an existing icon is never replaced. `-PplayWorld=<save>` / `-PclientXmx` open a
   save of run/saves directly in singleplayer.
+- Hole still 2,000 blocks wide (series 2, step 1). Cause: the radius comes from the STARTUP config, and NeoForge never
+  overwrites a value already in a config file when the default changes: configs written before 2026-12-09 kept
+  `holeRadius = 1000` (the old default), i.e. a hole 2,000 blocks wide (our own run/config had it too). Every other
+  size already derived from it (scale), nothing else was hard-coded. Fix: the key is now `surfaceRadius` (default
+  `AbyssShape.TOP_RADIUS` = 500): NeoForge drops the unknown old key when it corrects the file, so an old 1000 can no
+  longer survive; the log states the radius and width when the Abyss is built. The wall noise is calmed near the
+  surface (`AbyssShape.wallFactor`: 0.2 of ±22 down to d 300, smooth back to full at d 800) so that the rim is a clean
+  cliff and the hole measures 1,000 ± 10 at d 100 in 8 directions on 3 seeds (test). `/abysse info` shows the radius
+  and width at the current depth.
 
 ## Progress
 | Phase | Status |

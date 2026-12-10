@@ -395,7 +395,7 @@ public final class AbyssTerrain {
         if (r >= voidRadius + AbyssShape.WALL_AMPLITUDE + FLUID_SEAL_DISTANCE) {
             return false;
         }
-        return r < voidRadius + AbyssShape.WALL_AMPLITUDE * shape.wallNoise(x, d, z) + FLUID_SEAL_DISTANCE;
+        return r < voidRadius + shape.wallOffset(x, d, z) + FLUID_SEAL_DISTANCE;
     }
 
     /** Recomputes the world-generation heightmaps, skipping empty sections. */
