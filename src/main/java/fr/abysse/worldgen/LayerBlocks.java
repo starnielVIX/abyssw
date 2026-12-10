@@ -110,6 +110,7 @@ final class LayerBlocks {
         decor.put(LayerDecor.Part.HUT_FLOOR, Blocks.SPRUCE_PLANKS.defaultBlockState());
         decor.put(LayerDecor.Part.HUT_WALL, Blocks.DARK_OAK_PLANKS.defaultBlockState());
         decor.put(LayerDecor.Part.HUT_ROOF, Blocks.MOSS_BLOCK.defaultBlockState());
+        decor.put(LayerDecor.Part.CHEST, Blocks.CHEST.defaultBlockState());
 
         route.put(RouteDress.DIRT_PATH, Blocks.DIRT_PATH.defaultBlockState());
         route.put(RouteDress.COARSE_DIRT, Blocks.COARSE_DIRT.defaultBlockState());
@@ -127,6 +128,7 @@ final class LayerBlocks {
         route.put(RouteDress.LOG_Z, log(Blocks.JUNGLE_LOG, Direction.Axis.Z));
         route.put(RouteDress.BURNT_TORCH, AbysseBlocks.BURNT_TORCH.get().defaultBlockState());
         route.put(RouteDress.SKULL, Blocks.SKELETON_SKULL.defaultBlockState());
+        route.put(RouteDress.CACHE, Blocks.CHEST.defaultBlockState());
         route.put(RouteDress.SIGN, Blocks.SPRUCE_WALL_SIGN.defaultBlockState());
         route.put(RouteDress.SEEKERS_SIGN, Blocks.SPRUCE_WALL_SIGN.defaultBlockState());
         route.put(RouteDress.HANGING_ROOTS, Blocks.HANGING_ROOTS.defaultBlockState());

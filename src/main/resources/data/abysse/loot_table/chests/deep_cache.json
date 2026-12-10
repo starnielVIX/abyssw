@@ -1,0 +1,202 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 2,
+        "max": 5
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:bone",
+          "weight": 16,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 4
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:torch",
+          "weight": 10,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 2,
+              "max": 6
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:golden_carrot",
+          "weight": 8,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 3
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:iron_ingot",
+          "weight": 10,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 3
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:amethyst_shard",
+          "weight": 10,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 2,
+              "max": 6
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:gold_ingot",
+          "weight": 6,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 2
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:echo_shard",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:arrow",
+          "weight": 8,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 4,
+              "max": 10
+            }
+          }
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:empty",
+          "weight": 35
+        },
+        {
+          "type": "minecraft:item",
+          "name": "abysse:bone_needle",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "abysse:echo_stone",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "abysse:dewdrop_crystal",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "abysse:ever_full_flask",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "abysse:featherstone",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "abysse:silent_sandals",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "abysse:deepwater_scale",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "abysse:star_compass",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "abysse:sun_sphere",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "abysse:pressure_pearl",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "abysse:ward_lantern",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "abysse:curse_warding_box",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "abysse:thousand_men_pins",
+          "weight": 2,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 2
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "abysse:blaze_reap",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "abysse:aubade_mirror",
+          "weight": 1
+        }
+      ]
+    }
+  ]
+}

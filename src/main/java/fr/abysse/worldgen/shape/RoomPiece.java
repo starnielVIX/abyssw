@@ -1,10 +1,12 @@
 package fr.abysse.worldgen.shape;
 
+import fr.abysse.depth.AbyssDepth;
+
 /**
  * A room carved in the rock with a flat floor: a small cave on the way, or a camp (alcove with
  * lanterns and a workbench against the back wall, the only place where a bed holds the respawn
- * point). Centred on (a, r); {@code halfS} along the wall, {@code halfQ} across it; the back wall
- * is on the far side from the void.
+ * point). A small cave may hold an explorer's cache. Centred on (a, r); {@code halfS} along the
+ * wall, {@code halfQ} across it; the back wall is on the far side from the void.
  */
 final class RoomPiece extends RoutePiece {
     final double a;
@@ -44,11 +46,19 @@ final class RoomPiece extends RoutePiece {
 
     @Override
     RouteDress dress(int x, int d, int z, double br, double ba, Frame frame) {
-        if (!camp || d - feet != -1) {
-            return RouteDress.NONE;
-        }
         double s = (ba - a) * r;
         double q = br - r;
+        if (!camp) {
+            // A cache on the floor against the back wall, in one small cave out of three; never in an
+            // overlap zone (its two copies would hold the loot twice).
+            boolean cache = d == feet && q > halfQ - 1.0 && q <= halfQ && Math.abs(s) <= 0.5
+                    && Math.floorMod(RouteDress.block(Double.doubleToLongBits(a), 0, feet, 0), 3L) == 0
+                    && !AbyssDepth.isInOverlap(feet);
+            return cache ? RouteDress.CACHE : RouteDress.NONE;
+        }
+        if (d - feet != -1) {
+            return RouteDress.NONE;
+        }
         // A sign on the back wall, between the workbench and a lantern.
         boolean sign = q > halfQ - 1.0 && q <= halfQ && Math.abs(s - 2.0) <= 0.5;
         return sign ? (seekers ? RouteDress.SEEKERS_SIGN : RouteDress.SIGN) : RouteDress.NONE;

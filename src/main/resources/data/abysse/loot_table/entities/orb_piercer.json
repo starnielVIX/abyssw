@@ -108,6 +108,49 @@
           }
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "abysse:star_compass",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "abysse:sun_sphere",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "abysse:pressure_pearl",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "abysse:ward_lantern",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "abysse:curse_warding_box",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "abysse:thousand_men_pins",
+          "weight": 1,
+          "modifier": {
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 3
+            },
+            "type": "minecraft:set_count"
+          }
+        }
+      ]
     }
   ]
 }

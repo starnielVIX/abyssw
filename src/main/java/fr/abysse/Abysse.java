@@ -16,6 +16,7 @@ import fr.abysse.gear.ExplorerGear;
 import fr.abysse.item.AbysseItems;
 import fr.abysse.layer.LayerSounds;
 import fr.abysse.layer.LayerTitles;
+import fr.abysse.relic.Relics;
 import fr.abysse.transition.AbyssForceField;
 import fr.abysse.transition.AbyssTransitions;
 import fr.abysse.village.NarehateCity;
@@ -48,6 +49,7 @@ public final class Abysse {
         AbysseBlocks.register(modEventBus);
         AbysseItems.register(modEventBus);
         ExplorerGear.register(modEventBus);
+        Relics.register(modEventBus);
         AbyssElevator.register(modEventBus);
         AbyssCurse.register(modEventBus);
         LayerSounds.register(modEventBus);

@@ -8,12 +8,15 @@ import fr.abysse.depth.AbyssDimensions;
 import fr.abysse.depth.AbyssLayer;
 import fr.abysse.depth.AbyssSegment;
 import fr.abysse.gear.ExplorerGear;
+import fr.abysse.gear.RelicGrade;
 import fr.abysse.item.AbysseItems;
 import java.util.Locale;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.Vec3;
@@ -21,11 +24,13 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /**
  * Client side of the explorer's gear: the depth meter's reading in the corner of the screen, the climb
- * of the ice pick (a player's movement is worked out on its own client) and the hook's renderer.
+ * of the ice pick (a player's movement is worked out on its own client), the hook's renderer and the
+ * grade and use of a relic in its tooltip.
  */
 public final class GearClient {
     private static final int GREY = 0xFFA8A8A8;
@@ -43,6 +48,14 @@ public final class GearClient {
         NeoForge.EVENT_BUS.addListener(PlayerTickEvent.Pre.class, event -> {
             if (event.getEntity() instanceof LocalPlayer player) {
                 climb(player);
+            }
+        });
+        NeoForge.EVENT_BUS.addListener(ItemTooltipEvent.class, event -> {
+            RelicGrade grade = RelicGrade.gradeOf(event.getItemStack().getItem());
+            if (grade != null) {
+                Identifier id = BuiltInRegistries.ITEM.getKey(event.getItemStack().getItem());
+                event.getToolTip().add(1, Component.translatable("abysse.journal.kind.relic." + grade.id()).withStyle(ChatFormatting.GOLD));
+                event.getToolTip().add(2, Component.translatable("abysse.relic.tip." + id.getPath()).withStyle(ChatFormatting.GRAY));
             }
         });
     }

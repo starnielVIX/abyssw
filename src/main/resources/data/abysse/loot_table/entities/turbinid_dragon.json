@@ -125,6 +125,21 @@
           }
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "abysse:blaze_reap",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "abysse:aubade_mirror",
+          "weight": 1
+        }
+      ]
     }
   ]
 }

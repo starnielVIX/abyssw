@@ -328,6 +328,260 @@ def explorer_notebook():
     save(img, 'item/explorer_notebook.png')
 
 
+# ---------------------------------------------------------------------------- relics (phase 8)
+
+def _canvas():
+    img = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+    return img, img.load()
+
+
+def _disc(px, cx, cy, r, colour, rim=None, rim_width=1.0):
+    for y in range(16):
+        for x in range(16):
+            d = ((x + 0.5 - cx) ** 2 + (y + 0.5 - cy) ** 2) ** 0.5
+            if d <= r:
+                px[x, y] = (rim if rim is not None and d > r - rim_width else colour) + (255,)
+
+
+def _line(px, x0, y0, x1, y1, colour):
+    steps = max(abs(x1 - x0), abs(y1 - y0), 1)
+    for i in range(steps + 1):
+        x = round(x0 + (x1 - x0) * i / steps)
+        y = round(y0 + (y1 - y0) * i / steps)
+        if 0 <= x < 16 and 0 <= y < 16:
+            px[x, y] = colour + (255,)
+
+
+def bone_needle():
+    """A long ivory needle laid across, its eye at the top with a loop of dark thread."""
+    img, px = _canvas()
+    _line(px, 3, 13, 12, 4, (226, 218, 196))
+    _line(px, 4, 13, 12, 5, (186, 176, 150))
+    px[12, 3] = (226, 218, 196, 255)
+    px[13, 3] = (226, 218, 196, 255)
+    px[13, 2] = (186, 176, 150, 255)
+    px[12, 4] = (0, 0, 0, 0)                     # the eye
+    for (x, y) in ((14, 4), (14, 5), (13, 6), (12, 7), (13, 8), (14, 8)):
+        px[x, y] = (96, 40, 40, 255)             # thread
+    px[2, 14] = (240, 236, 220, 255)             # the point
+    save(img, 'item/bone_needle.png')
+
+
+def echo_stone():
+    """A dark teal pebble with pale rings around a bright core: the echo held in the stone."""
+    img, px = _canvas()
+    for y in range(16):
+        for x in range(16):
+            d = (((x + 0.5 - 8) / 6.2) ** 2 + ((y + 0.5 - 8.5) / 5.2) ** 2) ** 0.5
+            if d <= 1.0:
+                ring = int(d * 6) % 2 == 0
+                px[x, y] = ((52, 112, 116) if ring else (28, 70, 78)) + (255,)
+    _disc(px, 8, 8.5, 1.3, (170, 240, 230))
+    px[5, 5] = (120, 180, 176, 255)
+    save(img, 'item/echo_stone.png')
+
+
+def dewdrop_crystal():
+    """A clear blue drop of crystal, pointed at the top, a white glint on its side."""
+    img, px = _canvas()
+    for y in range(2, 15):
+        half = 0.0 if y < 4 else min(5.0, (y - 3) * 1.4) if y < 10 else 5.0 - (y - 10) * 1.1
+        for x in range(16):
+            if abs(x + 0.5 - 8) <= half + 0.5:
+                shade = (90, 170, 230) if x < 8 else (50, 110, 190)
+                px[x, y] = shade + (255,)
+    px[8, 2] = (150, 210, 250, 255)
+    px[8, 3] = (120, 190, 245, 255)
+    for (x, y) in ((6, 8), (6, 9), (7, 7)):
+        px[x, y] = (236, 248, 255, 255)
+    save(img, 'item/dewdrop_crystal.png')
+
+
+def ever_full_flask():
+    """A round flask of greenish glass full of water to the brim, a pale cork."""
+    img, px = _canvas()
+    _disc(px, 8, 10, 5.4, (70, 130, 200), rim=(150, 196, 180))
+    for y in range(3, 6):
+        for x in (7, 8):
+            px[x, y] = (150, 196, 180, 255)
+    for x in (7, 8):
+        px[x, 2] = (196, 160, 110, 255)
+        px[x, 1] = (176, 140, 96, 255)
+    px[5, 8] = (220, 240, 255, 255)
+    px[6, 7] = (220, 240, 255, 255)
+    save(img, 'item/ever_full_flask.png')
+
+
+def featherstone():
+    """A flat grey stone with the white print of a feather across it."""
+    img, px = _canvas()
+    for y in range(16):
+        for x in range(16):
+            d = (((x + 0.5 - 8) / 6.5) ** 2 + ((y + 0.5 - 8.5) / 5.0) ** 2) ** 0.5
+            if d <= 1.0:
+                px[x, y] = ((120, 120, 128) if (x + y) % 3 else (104, 104, 112)) + (255,)
+    _line(px, 4, 11, 12, 6, (240, 240, 236))
+    for i in range(5, 12, 2):
+        px[i, 9 - (i - 4) * 5 // 8] = (214, 214, 220, 255)
+        px[i, 11 - (i - 4) * 5 // 8] = (214, 214, 220, 255)
+    save(img, 'item/featherstone.png')
+
+
+def silent_sandals():
+    """A pair of soft grey felt sandals with dark straps, seen from above."""
+    img, px = _canvas()
+    for (x0, y0) in ((2, 3), (9, 4)):
+        for y in range(y0, y0 + 10):
+            for x in range(x0, x0 + 5):
+                if (y == y0 or y == y0 + 9) and x in (x0, x0 + 4):
+                    continue
+                px[x, y] = (150, 146, 140, 255)
+        for x in range(x0, x0 + 5):
+            px[x, y0 + 3] = (60, 54, 58, 255)
+            px[x, y0 + 6] = (60, 54, 58, 255)
+    save(img, 'item/silent_sandals.png')
+
+
+def deepwater_scale():
+    """A great fish scale, blue at the root and shining green at the rim, with growth lines."""
+    img, px = _canvas()
+    for y in range(16):
+        for x in range(16):
+            d = ((x + 0.5 - 8) ** 2 + (y + 0.5 - 4) ** 2) ** 0.5
+            if d <= 10.5 and y >= 3 and abs(x + 0.5 - 8) <= 6.5:
+                t = min(1.0, d / 10.5)
+                colour = (int(30 + 60 * t), int(80 + 140 * t), int(150 + 40 * t))
+                if int(d) % 3 == 0:
+                    colour = (colour[0] + 30, colour[1] + 20, min(255, colour[2] + 40))
+                px[x, y] = colour + (255,)
+    save(img, 'item/deepwater_scale.png')
+
+
+def star_compass():
+    """A dark round case set with eight pale star points; 16 frames of a gold needle turning."""
+    import math
+    for frame in range(16):
+        img, px = _canvas()
+        _disc(px, 8, 8, 7.2, (36, 34, 58), rim=(150, 130, 70))
+        for k in range(8):
+            a = k * math.pi / 4
+            px[round(7.5 + math.sin(a) * 5.4), round(7.5 - math.cos(a) * 5.4)] = (220, 220, 250, 255)
+        a = frame * 2 * math.pi / 16
+        for i in range(-2, 6):
+            x = round(7.5 + math.sin(a) * i * 0.9)
+            y = round(7.5 - math.cos(a) * i * 0.9)
+            px[x, y] = ((250, 210, 90) if i > 0 else (120, 110, 130)) + (255,)
+        px[8, 8] = (250, 250, 230, 255)
+        save(img, f'item/star_compass_{frame:02d}.png')
+
+
+def sun_sphere():
+    """A small sphere of white-gold light in a pale halo."""
+    img, px = _canvas()
+    _disc(px, 8, 8, 7.0, (250, 220, 120))
+    for y in range(16):
+        for x in range(16):
+            d = ((x + 0.5 - 8) ** 2 + (y + 0.5 - 8) ** 2) ** 0.5
+            if 5.2 < d <= 7.0:
+                px[x, y] = (250, 200, 90, 150)
+    _disc(px, 8, 8, 5.2, (255, 236, 150))
+    _disc(px, 7, 7, 2.6, (255, 252, 230))
+    save(img, 'item/sun_sphere.png')
+
+
+def thousand_men_pins():
+    """Three long iron pins with dark red heads, fanned out."""
+    img, px = _canvas()
+    for (x0, y0, x1, y1) in ((3, 2, 6, 14), (8, 1, 8, 14), (13, 2, 10, 14)):
+        _line(px, x0, y0, x1, y1, (176, 180, 190))
+        px[x0, y0] = (150, 30, 40, 255)
+        if 0 <= x0 + 1 < 16:
+            px[min(15, x0 + 1), y0] = (110, 20, 30, 255)
+    save(img, 'item/thousand_men_pins.png')
+
+
+def pressure_pearl():
+    """A pale pearl girdled with a dark blue band, a bright glint."""
+    img, px = _canvas()
+    _disc(px, 8, 8, 6.2, (226, 228, 236), rim=(170, 176, 196))
+    for x in range(2, 15):
+        for y in (8, 9):
+            if px[x, y][3]:
+                px[x, y] = (40, 60, 120, 255)
+    px[6, 5] = (255, 255, 255, 255)
+    px[5, 6] = (246, 248, 255, 255)
+    save(img, 'item/pressure_pearl.png')
+
+
+def ward_lantern():
+    """A small dark iron lantern whose glass glows violet-white."""
+    img, px = _canvas()
+    for y in range(4, 14):
+        for x in range(4, 12):
+            edge = x in (4, 11) or y in (4, 13)
+            px[x, y] = (50, 48, 56, 255) if edge else (210, 190, 250, 255)
+    for x in range(5, 11):
+        px[x, 3] = (50, 48, 56, 255)
+    for (x, y) in ((7, 1), (8, 1), (6, 2), (9, 2)):
+        px[x, y] = (70, 68, 76, 255)
+    for y in range(5, 13):
+        px[8, y] = (250, 244, 255, 255)
+    save(img, 'item/ward_lantern.png')
+
+
+def blaze_reap():
+    """A pickaxe with a curved double head of red-orange metal glowing at the tips, a long brown haft."""
+    img, px = _canvas()
+    _line(px, 2, 14, 9, 7, (126, 84, 50))
+    _line(px, 3, 14, 10, 7, (92, 60, 36))
+    head = ((3, 4), (4, 3), (5, 3), (6, 3), (7, 3), (8, 4), (9, 5), (10, 6), (11, 7), (12, 8), (12, 9), (12, 10), (12, 11))
+    for (x, y) in head:
+        px[x, y] = (196, 58, 30, 255)
+    for (x, y) in ((5, 4), (6, 4), (7, 4), (8, 5), (9, 6), (10, 7), (11, 8), (11, 9)):
+        px[x, y] = (150, 40, 24, 255)
+    for (x, y) in ((4, 2), (5, 2), (6, 2), (7, 2), (13, 9), (13, 10)):
+        px[x, y] = (240, 120, 40, 255)
+    for (x, y) in ((2, 5), (13, 12)):
+        px[x, y] = (255, 210, 100, 255)
+    save(img, 'item/blaze_reap.png')
+
+
+def aubade_mirror():
+    """An oval hand mirror in a silver frame, its glass the pink and gold of dawn."""
+    img, px = _canvas()
+    for y in range(16):
+        for x in range(16):
+            d = (((x + 0.5 - 8) / 4.8) ** 2 + ((y + 0.5 - 6) / 5.6) ** 2) ** 0.5
+            if d <= 1.0:
+                if d > 0.8:
+                    px[x, y] = (200, 204, 214, 255)
+                else:
+                    t = (y - 1) / 10
+                    px[x, y] = (int(250 - 20 * t), int(170 + 60 * t), int(190 - 80 * t), 255)
+    for y in range(12, 16):
+        px[8, y] = (170, 174, 186, 255)
+        px[7, y] = (200, 204, 214, 255)
+    px[6, 4] = (255, 250, 240, 255)
+    save(img, 'item/aubade_mirror.png')
+
+
+def unheard_bell():
+    """A dark bronze bell without a clapper, a pale crack running down its side."""
+    img, px = _canvas()
+    for y in range(3, 14):
+        half = 2.2 + (y - 3) * 0.45
+        for x in range(16):
+            if abs(x + 0.5 - 8) <= half:
+                px[x, y] = ((112, 82, 50) if x < 8 else (84, 60, 38)) + (255,)
+    for x in range(2, 14):
+        px[x, 13] = (64, 46, 30, 255)
+    for (x, y) in ((7, 1), (8, 1), (7, 2), (8, 2)):
+        px[x, y] = (84, 60, 38, 255)
+    for (x, y) in ((9, 5), (9, 6), (10, 7), (10, 8), (9, 9), (10, 10)):
+        px[x, y] = (226, 220, 200, 255)
+    save(img, 'item/unheard_bell.png')
+
+
 if __name__ == '__main__':
     eternal_flower()
     steam_vent()
@@ -344,3 +598,18 @@ if __name__ == '__main__':
     ice_pick()
     grappling_hook()
     explorer_notebook()
+    bone_needle()
+    echo_stone()
+    dewdrop_crystal()
+    ever_full_flask()
+    featherstone()
+    silent_sandals()
+    deepwater_scale()
+    star_compass()
+    sun_sphere()
+    thousand_men_pins()
+    pressure_pearl()
+    ward_lantern()
+    blaze_reap()
+    aubade_mirror()
+    unheard_bell()

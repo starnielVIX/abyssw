@@ -25,7 +25,9 @@ public final class LayerDecor {
         DARK_LOG_X, DARK_LOG_Y, DARK_LOG_Z, AZALEA_LEAVES, FLOWERING_AZALEA_LEAVES,
         CUP_STEM, CUP_BOWL, HOT_WATER, STEAM_VENT,
         RUIN_FLOOR, RUIN_WALL, RUIN_MOSSY, WHEEL,
-        HUT_FLOOR, HUT_WALL, HUT_ROOF;
+        HUT_FLOOR, HUT_WALL, HUT_ROOF,
+        /** Chest left in a mill ruin or a hut (one in two), with explorers' loot. */
+        CHEST;
 
         public boolean solid() {
             return this != NONE && this != HOT_WATER && this != JUNGLE_LEAVES && this != AZALEA_LEAVES && this != FLOWERING_AZALEA_LEAVES;
@@ -329,11 +331,14 @@ public final class LayerDecor {
      */
     private Part ruin(Feature f, int x, int d, int z, double along, double across) {
         int floor = f.dArm;
+        double centre = f.r1 + 3.0;
+        if (chest(f, x, d, z, centre, 0.08)) {
+            return Part.CHEST;
+        }
         if (d == floor && along <= f.r0 && along >= f.r1 - 0.5 && across <= f.armRadius) {
             return noise(f, x, d, z) < 0.08 ? Part.NONE : Part.RUIN_FLOOR;
         }
         // Tower: 5 × 5 walls from the floor up, a door on the wall side.
-        double centre = f.r1 + 3.0;
         double a = Math.abs(along - centre);
         if (d < floor && d >= floor - f.crownA && Math.max(a, across) > 1.5 && Math.max(a, across) <= 2.5) {
             boolean door = along > centre && across <= 0.5 && d >= floor - 2;
@@ -353,16 +358,29 @@ public final class LayerDecor {
     }
 
     /**
+     * Whether the block is the chest left in the middle of a ruin or hut: one block on the floor, at
+     * the centre of the room, in one feature out of two, never over a hole of the floor.
+     */
+    private static boolean chest(Feature f, int x, int d, int z, double centre, double holes) {
+        return d == f.dArm - 1 && unit(f.salt, 9) < 0.5
+                && x == (int) Math.floor(f.armX(centre)) && z == (int) Math.floor(f.armZ(centre))
+                && noise(f, x, f.dArm, z) >= holes;
+    }
+
+    /**
      * Abandoned hut on a plank deck hanging from the wall of the inverted forest: planks missing
      * in the deck, the walls and the roof, a door on the wall side, a post hanging under the void end.
      */
     private Part hut(Feature f, int x, int d, int z, double along, double across) {
         int floor = f.dArm;
+        double centre = f.r1 + 3.5;
+        if (chest(f, x, d, z, centre, 0.12)) {
+            return Part.CHEST;
+        }
         double n = noise(f, x, d, z);
         if (d == floor && along <= f.r0 && along >= f.r1 - 0.5 && across <= f.armRadius) {
             return n < 0.12 ? Part.NONE : Part.HUT_FLOOR;
         }
-        double centre = f.r1 + 3.5;
         double a = Math.abs(along - centre);
         double ring = Math.max(a, across);
         if (d < floor && d >= floor - 3 && ring > 1.5 && ring <= 2.5) {

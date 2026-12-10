@@ -15,6 +15,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.CrossCollisionBlock;
 import net.minecraft.world.level.block.SkullBlock;
 import net.minecraft.world.level.block.WallSignBlock;
@@ -226,6 +227,9 @@ final class LayerDressing {
                             part = LayerDecor.Part.CUP_BOWL;
                         }
                         section.setBlockState(lx, ly, lz, blocks.decor.get(part), false);
+                        if (part == LayerDecor.Part.CHEST) {
+                            chunk.setBlockEntityNbt(cache(new BlockPos(x0 + lx, y, z0 + lz), d));
+                        }
                         written = true;
                     }
                 }
@@ -276,6 +280,8 @@ final class LayerDressing {
                         section.setBlockState(lx, ly, lz, state, false);
                         if (dress == RouteDress.SIGN || dress == RouteDress.SEEKERS_SIGN) {
                             chunk.setBlockEntityNbt(sign(new BlockPos(x, y, z), d, dress == RouteDress.SEEKERS_SIGN));
+                        } else if (dress == RouteDress.CACHE) {
+                            chunk.setBlockEntityNbt(cache(new BlockPos(x, y, z), d));
                         }
                         vanillaChanged |= y >= mask.floor;
                     }
@@ -345,6 +351,11 @@ final class LayerDressing {
                 yield fence;
             }
             case SKULL -> blocks.route.get(RouteDress.SKULL).setValue(SkullBlock.ROTATION, Math.floorMod(x * 7 + z * 13 + d, 16));
+            case CACHE -> {
+                double dx = world.location().centerX() - (x + 0.5);
+                double dz = world.location().centerZ() - (z + 0.5);
+                yield blocks.route.get(RouteDress.CACHE).setValue(ChestBlock.FACING, Direction.getApproximateNearest(dx, 0.0, dz));
+            }
             case SIGN, SEEKERS_SIGN -> {
                 double dx = world.location().centerX() - (x + 0.5);
                 double dz = world.location().centerZ() - (z + 0.5);
@@ -364,6 +375,23 @@ final class LayerDressing {
             case LADDER_WEST -> 1;
             default -> throw new IllegalArgumentException(ladder.name());
         };
+    }
+
+    /** Loot of the explorers' caches and of the chests left in ruins: richer below layer 3. */
+    static final String CACHE_LOOT_TABLE = "abysse:chests/explorer_cache";
+    static final String DEEP_CACHE_LOOT_TABLE = "abysse:chests/deep_cache";
+    static final int DEEP_CACHE = 7000;
+
+    /** Block entity data of an explorer's cache or of a chest left in a ruin: a loot table by depth, seeded by the place. */
+    private static CompoundTag cache(BlockPos pos, int d) {
+        CompoundTag tag = new CompoundTag();
+        tag.putString("id", "minecraft:chest");
+        tag.putInt("x", pos.getX());
+        tag.putInt("y", pos.getY());
+        tag.putInt("z", pos.getZ());
+        tag.putString("LootTable", d < DEEP_CACHE ? CACHE_LOOT_TABLE : DEEP_CACHE_LOOT_TABLE);
+        tag.putLong("LootTableSeed", (pos.getX() * 0x632BE59BD9B4E019L) ^ (pos.getZ() * 0x85157AF5L) ^ ((long) d << 40));
+        return tag;
     }
 
     /** Block entity data of a camp sign: "Camp", the depth, the layer. Waxed, so nobody edits it. */

@@ -1,5 +1,6 @@
 package fr.abysse.creature;
 
+import fr.abysse.relic.Relics;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -58,9 +59,9 @@ public class HollowHound extends AbyssCreature implements Enemy {
         this.goalSelector.addGoal(6, new RandomStrollGoal(this, 0.7, 120));
     }
 
-    /** How far away the player can be heard, by how it moves. */
+    /** How far away the player can be heard, by how it moves (Silent Sandals walk like a crouch). */
     private static double loudness(ServerPlayer player) {
-        if (player.isCrouching()) {
+        if (player.isCrouching() || Relics.silent(player)) {
             return 3.0;
         }
         if (player.isSprinting()) {

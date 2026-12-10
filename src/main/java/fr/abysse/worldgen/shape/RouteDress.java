@@ -4,7 +4,7 @@ package fr.abysse.worldgen.shape;
  * What the dressing of a route puts at one block, on top of its bare structure: path blocks and
  * broken fences on the cliffs, tracks, lying trunks, vines and roots in the jungle, rotten planks
  * on the bridges, explorers' traces in the Great Fault, springy, fragile and hot-water caps in the
- * Goblet of Giants, signs at the camps.
+ * Goblet of Giants, signs at the camps, explorers' caches in the small caves.
  *
  * <p>Each kind names the {@link Target} it may replace: the writer only applies it where the
  * route really put that kind of block, so a dressing never cuts another piece.
@@ -42,6 +42,8 @@ public enum RouteDress {
     SIGN(Target.AIR),
     /** Sign of the Seekers' Camp. */
     SEEKERS_SIGN(Target.AIR),
+    /** Chest an explorer left against the back wall of a small cave (one cave in three). */
+    CACHE(Target.AIR),
     /** Roots hanging under the floor of a route. */
     HANGING_ROOTS(Target.OPEN);
 

@@ -88,6 +88,31 @@
           }
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "abysse:ever_full_flask",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "abysse:featherstone",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "abysse:silent_sandals",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "abysse:deepwater_scale",
+          "weight": 1
+        }
+      ]
     }
   ]
 }

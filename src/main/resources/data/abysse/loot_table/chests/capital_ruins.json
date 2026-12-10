@@ -222,6 +222,98 @@
           "weight": 1
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:empty",
+          "weight": 40
+        },
+        {
+          "type": "minecraft:item",
+          "name": "abysse:bone_needle",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "abysse:echo_stone",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "abysse:dewdrop_crystal",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "abysse:ever_full_flask",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "abysse:featherstone",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "abysse:silent_sandals",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "abysse:deepwater_scale",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "abysse:star_compass",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "abysse:sun_sphere",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "abysse:pressure_pearl",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "abysse:ward_lantern",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "abysse:curse_warding_box",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "abysse:thousand_men_pins",
+          "weight": 2,
+          "modifier": {
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 2
+            },
+            "type": "minecraft:set_count"
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "abysse:blaze_reap",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "abysse:aubade_mirror",
+          "weight": 1
+        }
+      ]
     }
   ],
   "random_sequence": "abysse:chests/capital_ruins"
