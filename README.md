@@ -1,6 +1,6 @@
 # Abysse: test builds
 
-Download `abysse-0.0.1.jar` (button "Download raw file"), put it with GeckoLib (NeoForge, Minecraft 26.3) in the mods folder of NeoForge 26.3.0.119.
+Download `abysse-1.0.0.jar` (button "Download raw file"), put it with GeckoLib (NeoForge, Minecraft 26.3) in the mods folder of NeoForge 26.3.0.119.
 Create a NEW world (old worlds do not get the new terrain, routes and city).
 
 This build: 1 km hole, route network (8 trails merging into 4, 2, then 1), curse of the Abyss (phase 4),
@@ -44,3 +44,6 @@ Phase 8: relics, whistles, gear and the town of Orth.
   whistles), rumours at the inn and errands. `/abysse rank <player> [rank]` sets a rank.
 - Config `spawnAtOrth` (abysse-startup.toml, off by default): new players start on the square of Orth and
   come back there when they die without a bed.
+
+Version 1.0.0: creative tab « Abysse » with every item and spawn eggs for every creature, boss, Narehate dweller and
+citizen of Orth. Memory: at least 8 GB for a dedicated server, 10–12 GB in solo.
