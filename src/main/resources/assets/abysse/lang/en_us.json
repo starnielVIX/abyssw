@@ -542,5 +542,7 @@
   "abysse.relic.thousand_men_pins.driven": "One more pin: strength %1$s / %2$s.",
   "abysse.relic.thousand_men_pins.full": "Your body could not bear another pin.",
   "abysse.relic.unheard_bell.rung": "Time stops: %1$s thing(s) held still.",
-  "abysse.relic.unheard_bell.silent": "The bell has fallen silent. One charge comes back each day."
+  "abysse.relic.unheard_bell.silent": "The bell has fallen silent. One charge comes back each day.",
+  "commands.abysse.cache.count": "%s explorers' caches along the routes. The nearest:",
+  "commands.abysse.cache.entry": "  Cache at %s m: %s"
 }

@@ -75,4 +75,32 @@ class LayerDecorTest {
         }
         assertTrue(reaching > trees * 0.8, reaching + " / " + trees);
     }
+
+    /** About half the mill ruins and huts hold one chest, standing on their floor. */
+    @Test
+    void ruinsAndHutsHoldChests() {
+        int features = 0;
+        int withChest = 0;
+        for (LayerDecor.Feature f : DECOR.features()) {
+            if (f.kind() != LayerDecor.Kind.MILL_RUIN && f.kind() != LayerDecor.Kind.HUT) {
+                continue;
+            }
+            features++;
+            int chests = 0;
+            for (int x = f.x0(); x <= f.x1(); x++) {
+                for (int z = f.z0(); z <= f.z1(); z++) {
+                    for (int d = f.d0(); d <= f.d1(); d++) {
+                        if (DECOR.at(x, d, z) == LayerDecor.Part.CHEST) {
+                            chests++;
+                            LayerDecor.Part below = DECOR.at(x, d + 1, z);
+                            assertTrue(below == LayerDecor.Part.RUIN_FLOOR || below == LayerDecor.Part.HUT_FLOOR, "chest over " + below);
+                        }
+                    }
+                }
+            }
+            assertTrue(chests <= 1, "chests in one feature: " + chests);
+            withChest += chests;
+        }
+        assertTrue(withChest > features / 4 && withChest < features * 3 / 4, withChest + " chests in " + features + " ruins and huts");
+    }
 }

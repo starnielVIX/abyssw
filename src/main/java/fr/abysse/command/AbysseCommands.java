@@ -31,6 +31,7 @@ import fr.abysse.worldgen.shape.IdoFront;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.util.Prediction;
 import java.util.Collection;
+import java.util.Comparator;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.server.level.ServerPlayer;
 import fr.abysse.worldgen.shape.AbyssLocation;
@@ -106,6 +107,7 @@ public final class AbysseCommands {
                         .then(Commands.argument("terrace", IntegerArgumentType.integer(0))
                                 .executes(c -> city(c, IntegerArgumentType.getInteger(c, "terrace")))))
                 .then(Commands.literal("village").executes(AbysseCommands::village))
+                .then(Commands.literal("cache").executes(AbysseCommands::cache))
                 .then(Commands.literal("boss")
                         .then(Commands.literal("reset").executes(c -> {
                             ServerPlayer player = c.getSource().getPlayerOrException();
@@ -595,6 +597,24 @@ public final class AbysseCommands {
     }
 
     /** Takes the player to the square of the living city and lists where each dweller sleeps. */
+    /** Lists the three explorers' caches (chests in the small caves of the routes) nearest to the caller. */
+    private static int cache(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        AbyssWorld world = abyss(source);
+        if (world == null) {
+            return 0;
+        }
+        Vec3 at = source.getPosition();
+        double depth = AbyssZone.depth(source.getLevel(), at.y);
+        List<int[]> caches = new ArrayList<>(world.shape().routes().caches());
+        caches.sort(Comparator.comparingDouble(c -> Math.pow(c[0] + 0.5 - at.x, 2) + Math.pow(c[1] - depth, 2) + Math.pow(c[2] + 0.5 - at.z, 2)));
+        source.sendSuccess(() -> Component.translatable("commands.abysse.cache.count", caches.size()), false);
+        for (int[] c : caches.subList(0, Math.min(3, caches.size()))) {
+            source.sendSuccess(() -> Component.translatable("commands.abysse.cache.entry", c[1], depthLink(c[0], c[1], c[2])), false);
+        }
+        return caches.size();
+    }
+
     private static int village(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         CommandSourceStack source = context.getSource();
         Entity entity = source.getEntityOrException();

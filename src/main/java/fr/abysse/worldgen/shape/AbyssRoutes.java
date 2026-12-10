@@ -301,6 +301,37 @@ public final class AbyssRoutes {
         return city;
     }
 
+    /** Explorers' caches {x, d, z} (chests in the small caves), sorted by depth; worked out on first use. */
+    private volatile List<int[]> caches;
+
+    /** Explorers' caches {x, d, z} of the whole network, sorted by depth (see {@link RouteDress#CACHE}). */
+    public List<int[]> caches() {
+        List<int[]> result = caches;
+        if (result == null) {
+            result = new ArrayList<>();
+            for (RoutePiece piece : pieces) {
+                if (!(piece instanceof RoomPiece room) || room.camp) {
+                    continue;
+                }
+                for (int x = piece.x0; x <= piece.x1; x++) {
+                    for (int z = piece.z0; z <= piece.z1; z++) {
+                        double r = frame.radius(x, z);
+                        for (int d = piece.dLo; d <= piece.dHi; d++) {
+                            if (dressAt(x, d, z, r) == RouteDress.CACHE && at(x, d, z, r) == RoutePart.AIR
+                                    && at(x, d + 1, z, r) == RoutePart.FLOOR) {
+                                result.add(new int[] {x, d, z});
+                            }
+                        }
+                    }
+                }
+            }
+            result.sort((p, q) -> Integer.compare(p[1], q[1]));
+            result = List.copyOf(result);
+            caches = result;
+        }
+        return result;
+    }
+
     /** Planner output, for tests. */
     RoutePlanner planner() {
         return planner;

@@ -542,5 +542,7 @@
   "abysse.relic.thousand_men_pins.driven": "Une aiguille de plus : force %1$s / %2$s.",
   "abysse.relic.thousand_men_pins.full": "Ton corps ne supporterait pas une aiguille de plus.",
   "abysse.relic.unheard_bell.rung": "Le temps s'arrête : %1$s chose(s) figée(s).",
-  "abysse.relic.unheard_bell.silent": "La cloche s'est tue. Une charge reviendra chaque jour."
+  "abysse.relic.unheard_bell.silent": "La cloche s'est tue. Une charge reviendra chaque jour.",
+  "commands.abysse.cache.count": "%s caches d'explorateurs sur les routes. Les plus proches :",
+  "commands.abysse.cache.entry": "  Cache à %s m : %s"
 }

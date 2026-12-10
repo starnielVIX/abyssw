@@ -133,4 +133,21 @@ class RouteDressTest {
         }
         assertTrue(checked > 1000);
     }
+
+    /**
+     * Explorers' caches: in small caves along every stretch of the network, enough in the first two
+     * layers to bring five relics back to the guild, none in an overlap zone.
+     */
+    @Test
+    void cachesAlongTheRoutes() {
+        java.util.List<int[]> caches = SHAPE.routes().caches();
+        long shallow = caches.stream().filter(c -> c[1] < 2600).count();
+        long deep = caches.stream().filter(c -> c[1] >= 12000).count();
+        System.out.println("caches: " + caches.size() + " (layers 1-2: " + shallow + ", below d 12000: " + deep + ")");
+        assertTrue(shallow >= 10, "caches in layers 1-2: " + shallow);
+        assertTrue(deep >= 3, "caches below d 12000: " + deep);
+        for (int[] c : caches) {
+            assertTrue(!fr.abysse.depth.AbyssDepth.isInOverlap(c[1]), "cache in an overlap zone at d " + c[1]);
+        }
+    }
 }
