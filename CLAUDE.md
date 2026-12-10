@@ -70,10 +70,14 @@ fr.abysse
 │   ├── AbyssClientEffects  mist near seams (fog = f(d) only), sky dark disc kept in segments, fog colour
 │   ├── AbyssMistScreen     plain mist-coloured loading screen between consecutive segments
 │   ├── NarehateRenderer    GeckoLib renderer of the dwellers: model/texture/animations per role (DataTicket)
+│   ├── OrthCitizenRenderer GeckoLib renderer of the citizens of Orth (model/texture/animations per role)
+│   ├── GearClient          depth meter HUD (depth, layer, ascent in red near the curse), hook renderer registration
+│   ├── GrappleRenderer     the grappling hook and its rope
 │   └── AbyssCurseClient    black cursed hearts (HUD layer above player_health), heartbeat, veil, red edges,
 │                           sway, false sounds/monsters/void, blackouts + silence, inverted input, FOV warp
 ├── command/AbysseCommands   /abysse locate|survey|map|bench|genstats|tp|info|seams|trail <1-8> [depth]|curse on/off|cure [players]
-│                            |whistle [players]|front|city [terrace]|village|boss <layer>|boss reset (op level 2)
+│                            |whistle [players]|front|city [terrace]|village|boss <layer>|boss reset
+│                            |cache|rank <players> [rank]|orth [square|platform|pier|<role>] (op level 2)
 ├── config/AbysseConfig      STARTUP config: centre mode/distance/fixed X,Z, hole radius, descent, curse
 │   AbysseClientConfig       CLIENT config: reducedCurseVisuals (accessibility)
 ├── curse                (phase 4)
@@ -117,7 +121,30 @@ fr.abysse
 │   ├── StrayNarehate, Prismscale, TurbinidDragon (layer 6)
 │   └── StillWatcher, HollowHound, MirageWeaver, AbyssHeart + AbyssNode (layer 7; neritantans also spawn there)
 ├── client/CreatureRenderer  GeckoLib renderer of a creature (model/texture/animation named after its id)
-├── item/AbysseItems     abysse:curse_warding_box (tools tab; obtainable as a relic in phase 8), abysse:white_whistle
+├── item/AbysseItems     curse_warding_box, white_whistle, depth_meter, headlamp, ice_pick, grappling_hook,
+│                        explorer_notebook
+├── gear                 (phase 8a) explorer's gear
+│   ├── ExplorerGear    hook entity, journal attachment, carried light (invisible light block following the head:
+│   │                   headlamp and shining relics), ice pick grip, "supported" for the deadly shaft
+│   ├── GrappleHook / GrapplingHookItem  thrown hook, rope of fixed length, climbing it
+│   ├── ExplorerNotebookItem / Journal   book written from the creatures met and relics found
+│   └── RelicGrade      grades 4 → 1 + special, price at the relic market, list of every relic
+├── relic                (phase 8b) Relics (15 relics with their powers), RelicItem (rest/recharge components),
+│                        StarCompassItem, BlazeReapItem, UnheardBellItem, TimeStill; loot tables
+│                        abysse:chests/explorer_cache|deep_cache in the caves of the routes, boss loot
+├── guild                (phase 8c) Guild (rank attachment kept on death, whistles red/blue/moon/black, promotions,
+│                        warning past the limit of one's whistle), WhistleRank (limits in metres)
+├── town                 (phase 8d) Orth on the server
+│   ├── Orth            entity type abysse:orth_citizen, attachments orth (player) and orth_frames (overworld);
+│   │                   one citizen per role while its place is loaded, museum relics in fixed frames, welcome,
+│   │                   config spawnAtOrth (first login, respawn without a bed)
+│   ├── OrthCitizen     PathfinderMob + GeoEntity + Merchant: works by day, home at night, waits 30 s when
+│   │                   spoken to, only commands hurt it
+│   ├── OrthRole        the 8 roles; OrthStanding per-player memory (errands, welcomed, arrived)
+│   ├── OrthTalk        clickable dialogue → /orth <entity id> <choice>: register/promote/whistle/way (guild master),
+│   │                   rumours (innkeeper, by whistle), chat, trade, errands; the curator's guide book
+│   ├── OrthTrades      offers in emeralds drawn up per player from their whistle
+│   └── OrthQuests      4 errands (smith, harbour master, matron, curator), gated by whistle
 ├── elevator             (phase 6)
 │   ├── AbyssElevator   lever of the Ido Front: whistle + warning book read to the last page, ride, last-dive mark,
 │   │                   death above d 13,000, respawn at the last L6/L7 camp or the foot, resume at the foot on login
@@ -189,12 +216,18 @@ fr.abysse
     │   │                     homes, stores), dweller spots (bed, work) per NarehateRole
     │   ├── NarehateRole      the 10 dwellers (id, place of work, furniture)
     │   ├── CityLink          ways between terraces: Stairs, Spiral, Sewer, Fallen tower, Collapse
-    │   └── CityPart          what the city puts at a block
+    │   ├── CityPart          what the city puts at a block
+    │   ├── OrthTown          PURE JAVA plan of Orth: angle, tiers, stairs + footbridges, avenue, lots, platform,
+    │   │                     pier, slopes; per-column ground/kind/fill + voxel codes; spots and frames
+    │   ├── OrthBuildings     templates of the buildings (guild, market, museum, forge, inn, orphanage, house, mill,
+    │   │                     harbour) drawn on a lot in local coordinates
+    │   └── OrthPart          block vocabulary of the town (code = part, variant, direction)
     ├── AbyssDepthBiomeSource abysse:abyss_depth, band biome of LayerAmbiance by d (all segments + overworld below -64)
     ├── Mask                  per-chunk code of every block before dressing (ring around the chunk sampled, cached)
     ├── LayerDressing         wall dressing (faces, cover, plants, hanging/climbing), decorations, route dressing
     ├── LayerBlocks           block states of all the dressing
     ├── FrontWriter           block states + block entities (lectern book) of the Ido Front
+    ├── OrthWriter            writes Orth into the chunks (3×3 around each decorated chunk), slopes, fill, states
     ├── CityWriter            block states of the city (4 stone styles by depth) + relic chest NBT (loot table
     │                         abysse:chests/capital_ruins)
     ├── AbyssWorld            per-world bundle (shape + waterfalls), seed = fromHashOf("abysse:abyss")
@@ -659,6 +692,27 @@ also shows the current ascent and turns red.
   immobile) and the curled shroombear never uncurled (its countdown moved to tick()); the weaver's own shards undid
   its copies, and it backed off the edge; the Heart found no place to come out, could not be reached in melee and
   stuck against the wall when flying straight (now along flight paths).
+- Phase 8 (relics, whistles, gear, Orth):
+  - Orth is built by our own generator (OrthTown/OrthBuildings/OrthWriter), not jigsaw structures: a jigsaw piece
+    cannot follow the cliff, the void edge and the tiers, and must never touch a route. The plan is pure Java (tested on
+    3 seeds: every trade has its place, nothing touches a route, everything walkable from the square), worked out once
+    per world from the vanilla ground height (getBaseHeight OCEAN_FLOOR_WG: pure, water counts as free), 0.5–1.6 s.
+  - Placement: on the island against the inner cliff, at the cardinal direction (±20°) farthest from the routes and
+    waterfalls; 4 tiers 18 blocks deep, 5 m apart, stepping up away from the void; stairs between tiers with a plank
+    footbridge over each stair mouth; guild with bell tower facing the void, relic market, museum, forge, inn,
+    orphanage, houses; descent platform over the void with a crane; an avenue to the coast with two windmills and a
+    harbour; the avenue ends only where the whole pier (24 blocks) stands over water.
+  - Writing: decoration only writes its 3×3 chunks, so every decorated chunk rewrites the town in the 3×3 around it;
+    the last one leaves it whole. Columns around the town blend into the terrain (slopes within 20 blocks).
+  - Citizens (8, own models from tools/citizens.py): Halvard guild master, Ysolde appraiser, Bastien curator, Gorran
+    smith, Mira innkeeper, Dame Aurèle matron, Tobin miller, Captain Ferrand harbour master. Spawned by the server when
+    their place is entity-ticking and none of that role is in the town; invulnerable except to commands; one miller
+    for two mills. Trades in emeralds, drawn up per player (never run out); prices of 64 emeralds or more are paid in
+    emerald blocks (price / 9 rounded). Rumours: red 1–2, blue 1–3, moon 1–5, black 1–6, white 1–7.
+  - Museum: one relic per frame (in the order of the relic list), fixed frames hung once per world (flag on the
+    overworld), set fixed through their NBT (no setter).
+  - spawnAtOrth (off by default): first login on the town square; respawn there when the player has no bed/anchor
+    or it is missing (not for players marked by the last dive).
 
 ## Progress
 | Phase | Status |
@@ -671,7 +725,7 @@ also shows the current ascent and turns red.
 | 5 Layers 1–4 | 🚧 done: 45 biome bands (fog, sky, light, particles, sounds fade with d), layer titles, rock per layer + strata, cover, plants, vines, hanging plants, jungle/inverted trees, giant cups of hot water with steam vents, field of eternal flowers (9200–10400), mill ruins, abandoned huts, Seekers' Camp (2450 m), route dressing (L1 path blocks, broken fences, lanterns, camp signs; L2 tracks, lying trunks, vines instead of ladders, roots, rotten-plank bands on long bridges; L3 burnt torches, skulls, chiselled marks in the labyrinths; L4 springy 20 %, fragile 15 %, hot-water 12 % caps). Tests: 71. Generation (fixed set of 289 segment chunks, seed 42): 26 ms extra per chunk against 19–21 ms before phase 5. Missing: in-game check by the user |
 | 6 Layers 5–7, sea, Ido Front, elevator, city | 🚧 done: Sea of Corpses (still water, rules), Ido Front, white whistle, warning book, elevator (ride checked in game: about 3 min, arrival 13,049.9, no-return death), ruined city of layer 6 (39 terraces, 5 kinds of ways down, camps, relic chests, `/abysse city`; tests: exact classification, a safe way per terrace, walker from the elevator foot to the start of layer 7 on 3 seeds), living city « le Fanal » (10 Narehate dwellers with own models, work/sleep, barter, 30 lines of talk, 6 errands, law; checked in game). Tests: 85. Generation with the city: 110 ms extra per chunk on average (was 80–88 ms before the city). Missing: in-game check by the user |
 | 7 Creatures and bosses | ✅ 7a done: framework (spawner, encounters, renderer, generator) + layer 1 (Hammerbeak, Silkfang, Silkfang Matriarch); 7b: layer 2 (Corpse-Weeper, Inbyo, Weeper Mother); 7c: layer 3 (Madokajack, Neritantan, Amakagame, Crimson Splitjaw); 7d: layer 4 (Shroombear, Amaranthine Deceptor, Kazura Squid, Orb Piercer); 7e: layer 5 (Gravefin, Glimmerbell, Tidebound Sentinel); 7f: layer 6 (Stray Narehate, Prismscale, Turbinid Dragon); 7g: layer 7 (Still Watcher, Hollow Hound, Mirage Weaver, Heart of the Abyss with its nodes, neritantans); all checked in game. Missing: in-game check by the user |
-| 8 Relics, whistles, gear, Orth | — |
+| 8 Relics, whistles, gear, Orth | ✅ 8a gear (depth meter with ascent, headlamp, ice pick, grappling hook, notebook); 8b 15 relics + caches + boss loot; 8c guild ranks and whistles; 8d Orth (town, 8 citizens, trades, dialogue, rumours, 4 errands, museum, spawnAtOrth). Checked in game (seed 42): town, platform, pier over the sea, footbridges, citizens at work and home at night, registration, blue whistle for 5 relics, directions, trade, rumours, the smith's errand, museum frames, spawn and respawn at Orth. Tests: 90. Missing: in-game check by the user |
 | 9 Balancing, release | — |
 
 ## Phase 1 measurements (2026-12-08, cloud container, dedicated server, 8 GB heap)
