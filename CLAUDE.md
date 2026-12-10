@@ -114,7 +114,8 @@ fr.abysse
 │   ├── Madokajack (also the shaft predator), Neritantan, Amakagame, CrimsonSplitjaw (layer 3)
 │   ├── Shroombear, AmaranthineDeceptor, KazuraSquid, OrbPiercer (layer 4)
 │   ├── SeaDweller (marker), Gravefin, Glimmerbell, TideboundSentinel (layer 5)
-│   └── StrayNarehate, Prismscale, TurbinidDragon (layer 6)
+│   ├── StrayNarehate, Prismscale, TurbinidDragon (layer 6)
+│   └── StillWatcher, HollowHound, MirageWeaver, AbyssHeart + AbyssNode (layer 7; neritantans also spawn there)
 ├── client/CreatureRenderer  GeckoLib renderer of a creature (model/texture/animation named after its id)
 ├── item/AbysseItems     abysse:curse_warding_box (tools tab; obtainable as a relic in phase 8), abysse:white_whistle
 ├── elevator             (phase 6)
@@ -629,6 +630,35 @@ also shows the current ascent and turns red.
   as a natural encounter; the band of 3 attacking together after one blow, an arrow sent back into its shooter
   (prismscale unhurt), the pull (player dragged 3 blocks) and burst, the charge (5 blocks in 0.3 s) stopped by
   rubble and the stun, the muttering. Fix from the test: the dragon stood 3.9 blocks away without biting (path).
+- Layer 7 (d 15500–20000, the deepest dark; neritantans spawn there too, d 15500–19900): Still Watcher (gaunt grey
+  figure, 2.6 tall, 40 HP, 9 damage): while any player looks at it (within 64 blocks, in sight, facing it) it cannot
+  move, turn or make a sound; unseen it runs at its prey (≈ 8 blocks a second) and strikes every second within 2
+  blocks with 3 s of darkness. Hollow Hound (blind eyeless hound with great ears, packs of 3–4, 22 HP): hunts by ear
+  only: a sprinting player is heard 24 blocks away, a walking or jumping one 14, one who crouches or stands still
+  only within 3; what one hound hears, the pack within 16 blocks runs to; once the sound is lost they cast about the
+  last place heard for 5 s; a blow tells them where the striker is. Mirage Weaver (veiled figure of shimmering
+  cloth, 36 HP): keeps 8–12 blocks away (backs away only to a place it can stand on, never off an edge), throws an
+  echo shard every 2–3 s, weaves two copies of itself around its prey every 12 s (copies strike air, vanish at the
+  first blow from a hand or a shot, after 20 s or when their prey is gone, drop nothing), draws 4 s of darkness
+  over everyone within 16 blocks every 15 s; struck, the true one swaps places with a copy.
+  Heart of the Abyss (final boss, d 18500–19950, 400 HP, armour 10: a floating heart of black flesh and violet
+  crystal in a cage of bone ribs): it comes out of the dark of the shaft beside the way (AIR placement: the
+  ways of layer 7 almost never offer the 4×4 floor a ground boss needs) and hangs in the void. Phase 1: four nodes
+  (40 HP, armour 4, still, tied to it by threads of light, shoot an echo shard every 4 s) rise on the floor 5–9
+  blocks from the prey (hanging beside the Heart where there is no floor); while one stands the Heart cannot be
+  hurt; it beats every 5 s (darkness 3 s within 32 blocks). Phase 2 (nodes broken): flies along paths around the
+  ledges, keeps 6–10 blocks away and 3 above, looses three shards every 4 s then sinks beside its prey for 3 s,
+  spent and within reach of a blade; calls two hounds every 20 s (never more than four around the prey). Phase 3
+  (≤ 35 %): adds a beam every 10 s: 1.5 s of gathering, then 3 s draining 2 every half second (damage type
+  abysse:drained, no knockback) and healing the Heart by as much, broken by cover. Its nodes vanish with it.
+  Checked in game (seed 42, d 17000 platform and the route at d 18995): the watcher frozen when looked at and
+  striking when the back is turned; the pack deaf to a still or crouching player and running together to a
+  walking one; the weaver's shards, copies (up to four), darkness, swap and a copy undone by a blow; the Heart's
+  nodes, invulnerability, the three phases, the drain (+12 to the Heart), the hounds, its defeat and loot.
+  Fixes from the test: an immobile mob runs no AI step, so the watcher froze for good (it no longer reports itself
+  immobile) and the curled shroombear never uncurled (its countdown moved to tick()); the weaver's own shards undid
+  its copies, and it backed off the edge; the Heart found no place to come out, could not be reached in melee and
+  stuck against the wall when flying straight (now along flight paths).
 
 ## Progress
 | Phase | Status |
@@ -640,7 +670,7 @@ also shows the current ascent and turns red.
 | 4 Curse and Narehate | 🚧 done: curse core (10 unit tests), server and client effects, weak fields, Narehate, warding box, commands. Client check (seed 42, survival player swimming up 68 m in L3): 0/1/2/2.5 cursed hearts at 17/35/53/68 m, black hearts drawn after the usable ones, dark frame + sway, `cure` and `curse off` work, no client error. Not seen yet in game: false monsters, L4–L7 symptoms, Narehate (unit-tested only); user check pending |
 | 5 Layers 1–4 | 🚧 done: 45 biome bands (fog, sky, light, particles, sounds fade with d), layer titles, rock per layer + strata, cover, plants, vines, hanging plants, jungle/inverted trees, giant cups of hot water with steam vents, field of eternal flowers (9200–10400), mill ruins, abandoned huts, Seekers' Camp (2450 m), route dressing (L1 path blocks, broken fences, lanterns, camp signs; L2 tracks, lying trunks, vines instead of ladders, roots, rotten-plank bands on long bridges; L3 burnt torches, skulls, chiselled marks in the labyrinths; L4 springy 20 %, fragile 15 %, hot-water 12 % caps). Tests: 71. Generation (fixed set of 289 segment chunks, seed 42): 26 ms extra per chunk against 19–21 ms before phase 5. Missing: in-game check by the user |
 | 6 Layers 5–7, sea, Ido Front, elevator, city | 🚧 done: Sea of Corpses (still water, rules), Ido Front, white whistle, warning book, elevator (ride checked in game: about 3 min, arrival 13,049.9, no-return death), ruined city of layer 6 (39 terraces, 5 kinds of ways down, camps, relic chests, `/abysse city`; tests: exact classification, a safe way per terrace, walker from the elevator foot to the start of layer 7 on 3 seeds), living city « le Fanal » (10 Narehate dwellers with own models, work/sleep, barter, 30 lines of talk, 6 errands, law; checked in game). Tests: 85. Generation with the city: 110 ms extra per chunk on average (was 80–88 ms before the city). Missing: in-game check by the user |
-| 7 Creatures and bosses | 🚧 7a done: framework (spawner, encounters, renderer, generator) + layer 1 (Hammerbeak, Silkfang, Silkfang Matriarch); 7b: layer 2 (Corpse-Weeper, Inbyo, Weeper Mother); 7c: layer 3 (Madokajack, Neritantan, Amakagame, Crimson Splitjaw); 7d: layer 4 (Shroombear, Amaranthine Deceptor, Kazura Squid, Orb Piercer); 7e: layer 5 (Gravefin, Glimmerbell, Tidebound Sentinel); 7f: layer 6 (Stray Narehate, Prismscale, Turbinid Dragon); checked in game. Next: layer 7 |
+| 7 Creatures and bosses | ✅ 7a done: framework (spawner, encounters, renderer, generator) + layer 1 (Hammerbeak, Silkfang, Silkfang Matriarch); 7b: layer 2 (Corpse-Weeper, Inbyo, Weeper Mother); 7c: layer 3 (Madokajack, Neritantan, Amakagame, Crimson Splitjaw); 7d: layer 4 (Shroombear, Amaranthine Deceptor, Kazura Squid, Orb Piercer); 7e: layer 5 (Gravefin, Glimmerbell, Tidebound Sentinel); 7f: layer 6 (Stray Narehate, Prismscale, Turbinid Dragon); 7g: layer 7 (Still Watcher, Hollow Hound, Mirage Weaver, Heart of the Abyss with its nodes, neritantans); all checked in game. Missing: in-game check by the user |
 | 8 Relics, whistles, gear, Orth | — |
 | 9 Balancing, release | — |
 
