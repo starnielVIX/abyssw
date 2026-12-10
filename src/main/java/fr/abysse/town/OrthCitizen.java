@@ -86,6 +86,11 @@ public class OrthCitizen extends PathfinderMob implements GeoEntity, Merchant {
         this.setCustomName(Component.translatable("entity.abysse.orth." + role.id()));
     }
 
+    /** Placed with a spawn egg: no home nor place of work in the town, so it does not stand for its role there. */
+    boolean placed() {
+        return work.equals(BlockPos.ZERO);
+    }
+
     public OrthRole role() {
         return OrthRole.byIndex(this.entityData.get(ROLE));
     }

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "abysse:item/neritantan_spawn_egg"
+  }
+}

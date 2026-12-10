@@ -130,7 +130,9 @@ public final class Orth {
         Set<OrthRole> present = EnumSet.noneOf(OrthRole.class);
         List<OrthCitizen> citizens = level.getEntitiesOfClass(OrthCitizen.class, area);
         for (OrthCitizen citizen : citizens) {
-            present.add(citizen.role());
+            if (!citizen.placed()) {
+                present.add(citizen.role());
+            }
         }
         for (OrthTown.Spot spot : town.spots()) {
             OrthRole role = OrthRole.byId(spot.role());

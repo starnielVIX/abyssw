@@ -10,6 +10,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Enemy;
@@ -29,6 +30,8 @@ import org.jspecify.annotations.Nullable;
 public abstract class AbyssBoss extends AbyssCreature implements Enemy {
     /** Distance beyond which the hunted player has escaped. */
     private static final double ESCAPE = 64.0;
+    /** Distance at which a boss placed with a spawn egg notices a player. */
+    private static final double PLACED_SIGHT = 32.0;
 
     private final ServerBossEvent bar = new ServerBossEvent(UUID.randomUUID(), Component.empty(), BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.NOTCHED_10);
     private @Nullable UUID quarry;
@@ -75,6 +78,14 @@ public abstract class AbyssBoss extends AbyssCreature implements Enemy {
         super.customServerAiStep(level);
         bar.setName(this.getDisplayName());
         bar.setProgress(this.getHealth() / this.getMaxHealth());
+        if (quarry == null) {
+            // Placed with a spawn egg: no encounter behind it, it waits for the first player to come near.
+            Player near = level.getNearestPlayer(this.getX(), this.getY(), this.getZ(), PLACED_SIGHT, EntitySelector.NO_CREATIVE_OR_SPECTATOR);
+            if (near instanceof ServerPlayer found) {
+                hunt(found);
+            }
+            return;
+        }
         ServerPlayer player = quarry();
         if (player == null || !player.isAlive() || player.isSpectator() || player.isCreative() || this.distanceTo(player) > ESCAPE) {
             lost++;

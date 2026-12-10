@@ -135,6 +135,9 @@ public final class NarehateCity {
     }
 
     static void died(ServerLevel level, NarehateDweller dweller) {
+        if (dweller.work().equals(BlockPos.ZERO)) {
+            return;
+        }
         level.getServer().overworld().getData(DEATHS).put(dweller.role().id(), level.getGameTime());
         level.getServer().overworld().setData(DEATHS, level.getServer().overworld().getData(DEATHS));
     }
@@ -158,7 +161,10 @@ public final class NarehateCity {
         }
         Set<NarehateRole> present = EnumSet.noneOf(NarehateRole.class);
         for (NarehateDweller dweller : level.getEntitiesOfClass(NarehateDweller.class, new AABB(square).inflate(reach + 16, 40, reach + 16))) {
-            present.add(dweller.role());
+            if (!dweller.work().equals(BlockPos.ZERO)) {
+                // A dweller placed with a spawn egg has no place in the city and does not stand for its role.
+                present.add(dweller.role());
+            }
         }
         Map<String, Long> deaths = level.getServer().overworld().getData(DEATHS);
         boolean changed = false;

@@ -15,6 +15,7 @@ import fr.abysse.elevator.AbyssElevator;
 import fr.abysse.gear.ExplorerGear;
 import fr.abysse.guild.Guild;
 import fr.abysse.item.AbysseItems;
+import fr.abysse.item.AbysseTab;
 import fr.abysse.layer.LayerSounds;
 import fr.abysse.layer.LayerTitles;
 import fr.abysse.relic.Relics;
@@ -61,6 +62,7 @@ public final class Abysse {
         NarehateCity.register(modEventBus);
         Orth.register(modEventBus);
         AbyssCreatures.register(modEventBus);
+        AbysseTab.register(modEventBus);
         NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, event -> {
             AbysseCommands.register(event.getDispatcher());
             NarehateTalk.register(event.getDispatcher());
