@@ -9,6 +9,8 @@ import fr.abysse.depth.AbyssLayer;
 import fr.abysse.depth.AbyssSegment;
 import fr.abysse.gear.ExplorerGear;
 import fr.abysse.gear.RelicGrade;
+import fr.abysse.guild.Guild;
+import fr.abysse.guild.WhistleRank;
 import fr.abysse.item.AbysseItems;
 import java.util.Locale;
 import net.minecraft.ChatFormatting;
@@ -30,7 +32,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 /**
  * Client side of the explorer's gear: the depth meter's reading in the corner of the screen, the climb
  * of the ice pick (a player's movement is worked out on its own client), the hook's renderer and the
- * grade and use of a relic in its tooltip.
+ * grade and use of a relic and the official limit of a whistle in their tooltips.
  */
 public final class GearClient {
     private static final int GREY = 0xFFA8A8A8;
@@ -56,6 +58,13 @@ public final class GearClient {
                 Identifier id = BuiltInRegistries.ITEM.getKey(event.getItemStack().getItem());
                 event.getToolTip().add(1, Component.translatable("abysse.journal.kind.relic." + grade.id()).withStyle(ChatFormatting.GOLD));
                 event.getToolTip().add(2, Component.translatable("abysse.relic.tip." + id.getPath()).withStyle(ChatFormatting.GRAY));
+            }
+            for (WhistleRank rank : WhistleRank.values()) {
+                if (rank != WhistleRank.NONE && event.getItemStack().is(Guild.whistle(rank))) {
+                    event.getToolTip().add(1, (rank.limit() == Integer.MAX_VALUE
+                            ? Component.translatable("abysse.whistle.no_limit")
+                            : Component.translatable("abysse.whistle.limit", rank.limit())).withStyle(ChatFormatting.GRAY));
+                }
             }
         });
     }

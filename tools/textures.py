@@ -582,6 +582,37 @@ def unheard_bell():
     save(img, 'item/unheard_bell.png')
 
 
+def rank_whistles():
+    """The red, blue, moon and black whistles: the shape of the white whistle in the colour of the rank."""
+    colours = {
+        'red': ([(196, 52, 44), (176, 40, 34), (214, 70, 60)], (130, 30, 26)),
+        'blue': ([(58, 96, 196), (46, 80, 170), (80, 120, 214)], (34, 56, 128)),
+        'moon': ([(214, 206, 150), (196, 188, 130), (232, 226, 176)], (150, 144, 96)),
+        'black': ([(52, 50, 58), (40, 38, 46), (70, 68, 78)], (26, 24, 30)),
+    }
+    for name, (body, shade) in colours.items():
+        img = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+        px = img.load()
+        for i in range(9):
+            x, y = 3 + i, 12 - i
+            for (ox, oy) in ((0, 0), (1, 0), (0, -1), (1, 1), (-1, 0)):
+                px[x + ox, y + oy] = body[(i + ox) % 3] + (255,)
+            px[x + 1, y + 1] = shade + (255,)
+        for (x, y) in ((2, 13), (1, 14), (2, 14), (3, 13)):
+            px[x, y] = shade + (255,)
+        px[7, 8] = (20, 18, 16, 255)
+        px[8, 8] = (40, 36, 32, 255)
+        for (x, y) in ((12, 3), (13, 3), (13, 2), (12, 2)):
+            px[x, y] = (150, 150, 158, 255)
+        px[13, 3] = (0, 0, 0, 0)
+        for (x, y) in ((14, 2), (14, 1), (15, 1), (13, 1)):
+            px[x, y] = (70, 52, 40, 255)
+        if name == 'moon':
+            for (x, y) in ((5, 9), (6, 8)):
+                px[x, y] = (250, 250, 236, 255)
+        save(img, f'item/{name}_whistle.png')
+
+
 if __name__ == '__main__':
     eternal_flower()
     steam_vent()
@@ -613,3 +644,4 @@ if __name__ == '__main__':
     blaze_reap()
     aubade_mirror()
     unheard_bell()
+    rank_whistles()

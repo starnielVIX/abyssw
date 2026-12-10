@@ -13,6 +13,7 @@ import fr.abysse.descent.AbyssShaft;
 import fr.abysse.descent.SeaRules;
 import fr.abysse.elevator.AbyssElevator;
 import fr.abysse.gear.ExplorerGear;
+import fr.abysse.guild.Guild;
 import fr.abysse.item.AbysseItems;
 import fr.abysse.layer.LayerSounds;
 import fr.abysse.layer.LayerTitles;
@@ -50,6 +51,7 @@ public final class Abysse {
         AbysseItems.register(modEventBus);
         ExplorerGear.register(modEventBus);
         Relics.register(modEventBus);
+        Guild.register(modEventBus);
         AbyssElevator.register(modEventBus);
         AbyssCurse.register(modEventBus);
         LayerSounds.register(modEventBus);

@@ -3,6 +3,7 @@ package fr.abysse.command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.context.CommandContext;
 import fr.abysse.Abysse;
@@ -16,6 +17,8 @@ import fr.abysse.worldgen.AbyssGenStats;
 import fr.abysse.worldgen.AbyssWorld;
 import fr.abysse.descent.AbyssPressure;
 import fr.abysse.descent.AbyssZone;
+import fr.abysse.guild.Guild;
+import fr.abysse.guild.WhistleRank;
 import fr.abysse.worldgen.shape.AbyssCity;
 import fr.abysse.worldgen.shape.CityVillage;
 import fr.abysse.worldgen.shape.AbyssRoutes;
@@ -47,6 +50,7 @@ import javax.imageio.ImageIO;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.ClickEvent;
@@ -108,6 +112,14 @@ public final class AbysseCommands {
                                 .executes(c -> city(c, IntegerArgumentType.getInteger(c, "terrace")))))
                 .then(Commands.literal("village").executes(AbysseCommands::village))
                 .then(Commands.literal("cache").executes(AbysseCommands::cache))
+                .then(Commands.literal("rank")
+                        .executes(c -> rankInfo(c, List.of(c.getSource().getPlayerOrException())))
+                        .then(Commands.argument("targets", EntityArgument.players())
+                                .executes(c -> rankInfo(c, EntityArgument.getPlayers(c, "targets")))
+                                .then(Commands.argument("rank", StringArgumentType.word())
+                                        .suggests((c, b) -> SharedSuggestionProvider.suggest(
+                                                java.util.Arrays.stream(WhistleRank.values()).map(WhistleRank::id), b))
+                                        .executes(c -> setRank(c, EntityArgument.getPlayers(c, "targets"), StringArgumentType.getString(c, "rank"))))))
                 .then(Commands.literal("boss")
                         .then(Commands.literal("reset").executes(c -> {
                             ServerPlayer player = c.getSource().getPlayerOrException();
@@ -597,6 +609,37 @@ public final class AbysseCommands {
     }
 
     /** Takes the player to the square of the living city and lists where each dweller sleeps. */
+    /** Tells the whistle rank of players. */
+    private static int rankInfo(CommandContext<CommandSourceStack> context, Collection<ServerPlayer> players) {
+        for (ServerPlayer player : players) {
+            WhistleRank rank = Guild.rank(player);
+            context.getSource().sendSuccess(() -> Component.translatable("commands.abysse.rank.info", player.getDisplayName(),
+                    Component.translatable("abysse.guild.rank." + rank.id())), false);
+        }
+        return players.size();
+    }
+
+    /** Sets the whistle rank of players (and hands them its whistle). */
+    private static int setRank(CommandContext<CommandSourceStack> context, Collection<ServerPlayer> players, String id) {
+        WhistleRank rank = null;
+        for (WhistleRank candidate : WhistleRank.values()) {
+            if (candidate.id().equals(id)) {
+                rank = candidate;
+            }
+        }
+        if (rank == null) {
+            context.getSource().sendFailure(Component.translatable("commands.abysse.rank.unknown", id));
+            return 0;
+        }
+        WhistleRank chosen = rank;
+        for (ServerPlayer player : players) {
+            Guild.setRank(player, chosen);
+            context.getSource().sendSuccess(() -> Component.translatable("commands.abysse.rank.info", player.getDisplayName(),
+                    Component.translatable("abysse.guild.rank." + chosen.id())), true);
+        }
+        return players.size();
+    }
+
     /** Lists the three explorers' caches (chests in the small caves of the routes) nearest to the caller. */
     private static int cache(CommandContext<CommandSourceStack> context) {
         CommandSourceStack source = context.getSource();
