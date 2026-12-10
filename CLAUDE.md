@@ -123,6 +123,8 @@ fr.abysse
 ├── client/CreatureRenderer  GeckoLib renderer of a creature (model/texture/animation named after its id)
 ├── item/AbysseItems     curse_warding_box, white_whistle, depth_meter, headlamp, ice_pick, grappling_hook,
 │                        explorer_notebook
+├── item/AbysseTab       creative tab « Abysse » (every item of the namespace) + spawn eggs (creatures and bosses
+│                        except the node, one per Narehate role, one per Orth role: entity data {role, CustomName})
 ├── gear                 (phase 8a) explorer's gear
 │   ├── ExplorerGear    hook entity, journal attachment, carried light (invisible light block following the head:
 │   │                   headlamp and shining relics), ice pick grip, "supported" for the deadly shaft
@@ -714,6 +716,13 @@ also shows the current ascent and turns red.
   - spawnAtOrth (off by default): first login on the town square; respawn there when the player has no bed/anchor
     or it is missing (not for players marked by the last dive).
 
+- Creative tab and spawn eggs (user request, 2026-12-10): egg textures by `tools/eggs.py` (colours taken from the
+  mob's texture: spots for creatures, a crooked band for dwellers, a straight band for citizens). A boss placed with
+  an egg has no quarry: it hunts the nearest survival/adventure player within 32 blocks instead of vanishing.
+  Dwellers and citizens placed with an egg have no bed/home/work (BlockPos.ZERO): they do not count as present for
+  the town spawners and a placed dweller's death does not delay the newcomer. No egg for the abyss node.
+- Release 1.0.0: README states the install (GeckoLib required) and the memory needs.
+
 ## Progress
 | Phase | Status |
 |---|---|
@@ -726,7 +735,7 @@ also shows the current ascent and turns red.
 | 6 Layers 5–7, sea, Ido Front, elevator, city | 🚧 done: Sea of Corpses (still water, rules), Ido Front, white whistle, warning book, elevator (ride checked in game: about 3 min, arrival 13,049.9, no-return death), ruined city of layer 6 (39 terraces, 5 kinds of ways down, camps, relic chests, `/abysse city`; tests: exact classification, a safe way per terrace, walker from the elevator foot to the start of layer 7 on 3 seeds), living city « le Fanal » (10 Narehate dwellers with own models, work/sleep, barter, 30 lines of talk, 6 errands, law; checked in game). Tests: 85. Generation with the city: 110 ms extra per chunk on average (was 80–88 ms before the city). Missing: in-game check by the user |
 | 7 Creatures and bosses | ✅ 7a done: framework (spawner, encounters, renderer, generator) + layer 1 (Hammerbeak, Silkfang, Silkfang Matriarch); 7b: layer 2 (Corpse-Weeper, Inbyo, Weeper Mother); 7c: layer 3 (Madokajack, Neritantan, Amakagame, Crimson Splitjaw); 7d: layer 4 (Shroombear, Amaranthine Deceptor, Kazura Squid, Orb Piercer); 7e: layer 5 (Gravefin, Glimmerbell, Tidebound Sentinel); 7f: layer 6 (Stray Narehate, Prismscale, Turbinid Dragon); 7g: layer 7 (Still Watcher, Hollow Hound, Mirage Weaver, Heart of the Abyss with its nodes, neritantans); all checked in game. Missing: in-game check by the user |
 | 8 Relics, whistles, gear, Orth | ✅ 8a gear (depth meter with ascent, headlamp, ice pick, grappling hook, notebook); 8b 15 relics + caches + boss loot; 8c guild ranks and whistles; 8d Orth (town, 8 citizens, trades, dialogue, rumours, 4 errands, museum, spawnAtOrth). Checked in game (seed 42): town, platform, pier over the sea, footbridges, citizens at work and home at night, registration, blue whistle for 5 relics, directions, trade, rumours, the smith's errand, museum frames, spawn and respawn at Orth. Tests: 90. Missing: in-game check by the user |
-| 9 Balancing, release | — |
+| 9 Balancing, release | 🚧 release prep done: version 1.0.0, description 1 km, README (install, memory). Balancing waits for the user's playtest feedback |
 
 ## Phase 1 measurements (2026-12-08, cloud container, dedicated server, 8 GB heap)
 Campaign: fresh world per seed, `/abysse locate`, `map`, `bench`, `survey`, `genstats`, then `jmap`.

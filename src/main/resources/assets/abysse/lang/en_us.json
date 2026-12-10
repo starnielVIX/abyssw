@@ -1,5 +1,5 @@
 {
-  "neoforge.screen.mods.info.description.abysse": "A chasm 2,000 blocks wide and 20,000 blocks deep in the middle of the ocean. Going down is free; coming back up is paid for.",
+  "neoforge.screen.mods.info.description.abysse": "A chasm 1,000 blocks wide and 20,000 blocks deep in the middle of the ocean. Going down is free; coming back up is paid for.",
   "commands.abysse.no_abyss": "This world has no Abyss (it was not created with an Abyss world type).",
   "commands.abysse.locate.success": "The centre of the Abyss is at %s (%s blocks away). Island edge: %s",
   "commands.abysse.genstats": "Abyss chunks generated: %s, extra time per chunk: %s ms on average, %s ms at most",

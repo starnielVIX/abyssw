@@ -40,7 +40,7 @@ displayName="${mod_name}" #mandatory
 
 # The description text for the mod (multi line!) (#mandatory)
 description='''
-A chasm 2,000 blocks wide and 20,000 blocks deep in the middle of the ocean. Going down is free; coming back up is paid for.
+A chasm 1,000 blocks wide and 20,000 blocks deep in the middle of the ocean. Going down is free; coming back up is paid for.
 '''
 
 # The [[mixins]] block allows you to declare your mixin config to FML so that it gets loaded.

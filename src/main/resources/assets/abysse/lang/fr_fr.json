@@ -1,5 +1,5 @@
 {
-  "neoforge.screen.mods.info.description.abysse": "Un gouffre de 2 000 blocs de large et 20 000 blocs de profondeur, au milieu de l'océan. Descendre est gratuit ; remonter se paie.",
+  "neoforge.screen.mods.info.description.abysse": "Un gouffre de 1 000 blocs de large et 20 000 blocs de profondeur, au milieu de l'océan. Descendre est gratuit ; remonter se paie.",
   "commands.abysse.no_abyss": "Ce monde n'a pas d'Abysse (il n'a pas été créé avec un type de monde de l'Abysse).",
   "commands.abysse.locate.success": "Le centre de l'Abysse est en %s (à %s blocs). Bord de l'île : %s",
   "commands.abysse.genstats": "Chunks de l'Abysse générés : %s, temps en plus par chunk : %s ms en moyenne, %s ms au maximum",
