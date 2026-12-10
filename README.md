@@ -1,7 +1,13 @@
 # Abysse: test builds
 
-Download `abysse-1.0.0.jar` (button "Download raw file"), put it with GeckoLib (NeoForge, Minecraft 26.3) in the mods folder of NeoForge 26.3.0.119.
-Create a NEW world (old worlds do not get the new terrain, routes and city).
+Download `abysse-1.1.0.jar` (button "Download raw file"), put it with GeckoLib (NeoForge, Minecraft 26.3) in the mods folder of NeoForge 26.3.0.119.
+Create a NEW world (old worlds do not get the new terrain, routes and city). If you kept an old
+`config/abysse-startup.toml`, delete it: the old keys `holeRadius` and `distance` are now ignored.
+
+Version 1.1.0 (series 2): the world gets its icon without the screenshot that crashed with other mods; the
+hole is 1,000 blocks wide whatever an old config says; a ring of mountains in the open sea surrounds it; and
+the town of Orth now runs all round the hole in six quarters (`/abysse ring` lists them, `/abysse ring <quarter>`
+goes there; `/abysse orth <square|platform|tunnel|port|guild|market|museum|forge|inn|orphanage|mill|harbour>`).
 
 This build: 1 km hole, route network (8 trails merging into 4, 2, then 1), curse of the Abyss (phase 4),
 layers 1–4 dressed (phase 5), and phase 6:
