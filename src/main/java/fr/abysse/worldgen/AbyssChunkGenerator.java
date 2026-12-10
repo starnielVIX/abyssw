@@ -11,7 +11,7 @@ import fr.abysse.worldgen.shape.AbyssWaterfalls;
 import fr.abysse.worldgen.shape.AbyssWaterfalls.Part;
 import fr.abysse.worldgen.shape.AbyssWaterfalls.Waterfall;
 import fr.abysse.worldgen.shape.CaveGrid;
-import fr.abysse.worldgen.shape.OrthTown;
+import fr.abysse.worldgen.shape.RingCity;
 import fr.abysse.worldgen.shape.RingTerrain;
 import java.util.EnumSet;
 import java.util.List;
@@ -148,7 +148,7 @@ public class AbyssChunkGenerator extends NoiseBasedChunkGenerator {
             BiomeResolver resolver = decorateBiomeResolver(blender, chunk,
                     getBiomeSource().createResolverForChunk(sampler, quartMinX, quartFloor, quartMinZ, QuartPos.fromBlock(16), quartHeight, QuartPos.fromBlock(16)));
             BiomeResolver abyss = abyssBiomes.createResolver(sampler);
-            BiomeResolver surface = ringBiomes(cached(randomState.seed()).world().shape(), pos, resolver);
+            BiomeResolver surface = ringBiomes(cached(randomState.seed()).world(), pos, resolver);
             BiomeResolver clamped = (quartX, quartY, quartZ) -> quartY < quartFloor
                     ? abyss.getNoiseBiome(quartX, quartY, quartZ)
                     : surface.getNoiseBiome(quartX, Math.min(quartY, quartTop), quartZ);
@@ -164,9 +164,11 @@ public class AbyssChunkGenerator extends NoiseBasedChunkGenerator {
 
     /**
      * The plateau of the town and the ring of mountains have biomes of their own (no monster spawns,
-     * no vanilla features); the sea around them keeps the vanilla deep ocean biomes.
+     * no vanilla features), and so do the quays of the port; the sea around them keeps the vanilla deep
+     * ocean biomes.
      */
-    private BiomeResolver ringBiomes(AbyssShape shape, ChunkPos pos, BiomeResolver vanilla) {
+    private BiomeResolver ringBiomes(AbyssWorld world, ChunkPos pos, BiomeResolver vanilla) {
+        AbyssShape shape = world.shape();
         RingTerrain ring = shape.ring();
         if (!(abyssBiomes instanceof AbyssDepthBiomeSource depth) || !RingWriter.touches(ring, shape.location(), pos)) {
             return vanilla;
@@ -174,7 +176,9 @@ public class AbyssChunkGenerator extends NoiseBasedChunkGenerator {
         return (quartX, quartY, quartZ) -> switch (ring.zone(QuartPos.toBlock(quartX) + 2, QuartPos.toBlock(quartZ) + 2)) {
             case HOLE, PLATEAU -> depth.plateau();
             case MOUNTAIN -> depth.mountain();
-            case SEA, VANILLA -> vanilla.getNoiseBiome(quartX, quartY, quartZ);
+            case SEA -> world.city().quay(QuartPos.toBlock(quartX) + 2, QuartPos.toBlock(quartZ) + 2)
+                    ? depth.mountain() : vanilla.getNoiseBiome(quartX, quartY, quartZ);
+            case VANILLA -> vanilla.getNoiseBiome(quartX, quartY, quartZ);
         };
     }
 
@@ -237,8 +241,6 @@ public class AbyssChunkGenerator extends NoiseBasedChunkGenerator {
         super.applyBiomeDecoration(level, chunk, structureManager);
         Cached state = cached(level.getSeed());
         AbyssShape shape = state.world().shape();
-        OrthTown town = orth(state.world(), level.getLevel());
-        OrthWriter.write(level, chunk, town, shape);
         ChunkPos pos = chunk.getPos();
         int x0 = pos.getMinBlockX();
         int z0 = pos.getMinBlockZ();
@@ -250,16 +252,31 @@ public class AbyssChunkGenerator extends NoiseBasedChunkGenerator {
         }
         AbyssLocation location = shape.location();
         double rMin = location.minDistance(x0 + 0.5, z0 + 0.5, x0 + 15.5, z0 + 15.5);
-        if (rMin >= voidMax + AbyssShape.WALL_AMPLITUDE + AbyssTerrain.FLUID_SEAL_DISTANCE) {
-            return;
+        if (rMin < voidMax + AbyssShape.WALL_AMPLITUDE + AbyssTerrain.FLUID_SEAL_DISTANCE) {
+            sealDecorationFluids(chunk, shape, state.world().waterfalls(), floor);
         }
-        sealDecorationFluids(chunk, shape, state.world().waterfalls(), floor);
+        if (RingWriter.touches(shape.ring(), location, pos)) {
+            town(level, chunk, state.world().city());
+        }
     }
 
-    /** The town of Orth of this world, planned from the height of this generator's ground. */
-    public OrthTown orth(AbyssWorld world, ServerLevel level) {
-        RandomState randomState = level.getChunkSource().randomState();
-        return world.orth((x, z) -> this.getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, level, randomState));
+    /**
+     * The town of Orth in this chunk (written after the vanilla decoration, which has nothing to place on
+     * the ring's own biomes), and the sails of the windmills whose hub is in it.
+     */
+    private static void town(WorldGenLevel level, ChunkAccess chunk, RingCity city) {
+        long start = System.nanoTime();
+        ChunkPos pos = chunk.getPos();
+        RingCity.Plan plan = city.plan(pos.x(), pos.z());
+        if (plan == null) {
+            return;
+        }
+        RingCityWriter.write(chunk, plan);
+        for (int[] hub : city.sails(pos.getMinBlockX(), pos.getMinBlockZ(), pos.getMaxBlockX(), pos.getMaxBlockZ())) {
+            fr.abysse.town.MillSails.place(level, hub);
+        }
+        AbyssTerrain.rebuildHeightmaps(chunk);
+        AbyssGenStats.recordCity(System.nanoTime() - start);
     }
 
     /**

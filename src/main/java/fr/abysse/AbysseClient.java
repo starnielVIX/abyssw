@@ -3,7 +3,9 @@ package fr.abysse;
 import fr.abysse.client.AbyssClientEffects;
 import fr.abysse.client.AbyssCurseClient;
 import fr.abysse.client.NarehateRenderer;
+import fr.abysse.client.MillSailsRenderer;
 import fr.abysse.client.OrthCitizenRenderer;
+import fr.abysse.client.TownsfolkRenderer;
 import fr.abysse.town.Orth;
 import fr.abysse.client.CreatureRenderer;
 import fr.abysse.client.GearClient;
@@ -40,7 +42,11 @@ public final class AbysseClient {
         modEventBus.addListener(EntityRenderersEvent.RegisterRenderers.class,
                 event -> event.registerEntityRenderer(NarehateCity.DWELLER.get(), NarehateRenderer::new));
         modEventBus.addListener(EntityRenderersEvent.RegisterRenderers.class,
-                event -> event.registerEntityRenderer(Orth.CITIZEN.get(), OrthCitizenRenderer::new));
+                event -> {
+                    event.registerEntityRenderer(Orth.CITIZEN.get(), OrthCitizenRenderer::new);
+                    event.registerEntityRenderer(Orth.TOWNSFOLK.get(), TownsfolkRenderer::new);
+                    event.registerEntityRenderer(Orth.SAILS.get(), MillSailsRenderer::new);
+                });
         modEventBus.addListener(EntityRenderersEvent.RegisterRenderers.class, event -> {
             event.registerEntityRenderer(AbyssCreatures.PROJECTILE.get(), ThrownItemRenderer::new);
             for (AbyssCreatures.Kind<?> kind : AbyssCreatures.all()) {

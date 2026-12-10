@@ -127,6 +127,60 @@ CITIZENS = {
 }
 
 
+# The inhabitants of the decorative quarters: two looks per quarter (model townsfolk/<quarter>_<n>).
+RESIDENTS = {
+    # Port: a fisher in oilskin with a knitted cap, a docker with a striped shirt.
+    'port_0': dict(
+        palette=design(2, coat=(196, 160, 52), trousers=(52, 58, 70), hair=(70, 54, 40), wool=(150, 46, 40)),
+        hair='hair', hair_rows=1, brows='hair', trim='trousers',
+        head_extra=[cube(0, 30, 0, 8, 2, 8, 'wool')]),
+    'port_1': dict(
+        palette=design(0, coat=(220, 220, 214), trousers=(44, 54, 84), hair=(40, 30, 24), stripe=(40, 60, 120)),
+        hair='hair', brows='hair', sleeve='skin', chest=[(0, 2, 8, 1, 'stripe'), (0, 5, 8, 1, 'stripe'),
+                                                          (0, 8, 8, 1, 'stripe')]),
+    # Mills: a farmer with a straw hat and a smock, a farm girl with a scarf and a basket apron.
+    'mills_0': dict(
+        palette=design(1, coat=(130, 150, 96), trousers=(110, 90, 60), hair=(150, 120, 70), straw=(214, 184, 92)),
+        hair='hair', spots='trousers',
+        head_extra=[cube(0, 30, 0, 11, 1, 11, 'straw'), cube(0, 31, 0, 7, 2, 7, 'straw')]),
+    'mills_1': dict(
+        palette=design(3, coat=(176, 70, 60), trousers=(176, 70, 60), hair=(200, 160, 90), scarf=(236, 210, 120),
+                       apron=(236, 230, 214)),
+        hair='hair', hair_rows=3, legs='coat',
+        body_extra=[cube(0, 6, -2.5, 6, 10, 1, 'apron')],
+        head_extra=[cube(0, 28, 0.5, 9, 3, 8, 'scarf')]),
+    # Cliffs: a rope-walker with a coil of rope across the chest, a gardener of hanging pots.
+    'cliffs_0': dict(
+        palette=design(2, coat=(90, 84, 70), trousers=(64, 60, 52), hair=(30, 26, 22), rope=(186, 160, 110)),
+        hair='hair', hair_rows=1, chest=[(1, 1, 1, 1, 'rope'), (2, 2, 1, 1, 'rope'), (3, 3, 1, 1, 'rope'),
+                                         (4, 4, 1, 1, 'rope'), (5, 5, 1, 1, 'rope'), (6, 6, 1, 1, 'rope')]),
+    'cliffs_1': dict(
+        palette=design(0, coat=(70, 120, 110), trousers=(60, 70, 60), hair=(120, 60, 40), leaf=(80, 140, 60)),
+        hair='hair', hair_rows=3, brows='hair', cuff='leaf', trim='leaf'),
+    # Towers: a bell-ringer in a long grey coat, a scholar in black with a white collar.
+    'towers_0': dict(
+        palette=design(1, coat=(110, 110, 118), trousers=(110, 110, 118), hair=(200, 200, 196), brass=(210, 170, 70)),
+        hair='hair', hair_rows=1, legs='coat', trim='brass', chest=[(3, 2, 2, 2, 'brass')]),
+    'towers_1': dict(
+        palette=design(3, coat=(36, 34, 40), trousers=(30, 30, 34), hair=(80, 60, 40), collar=(236, 234, 226),
+                       glass=(200, 210, 214)),
+        hair='hair', brows='hair', chest=[(2, 0, 4, 1, 'collar')],
+        head_extra=[cube(0, 25.5, -4.5, 8, 1, 1, 'glass')]),
+    # Faubourg: a washerwoman with rolled sleeves and a headscarf, a tinker with a patched coat.
+    'faubourg_0': dict(
+        palette=design(1, coat=(150, 140, 120), trousers=(150, 140, 120), hair=(70, 50, 36), scarf=(90, 110, 150),
+                       apron=(210, 204, 188)),
+        hair='hair', legs='coat', sleeve='skin',
+        body_extra=[cube(0, 4, -2.5, 6, 12, 1, 'apron')],
+        head_extra=[cube(0, 28, 0.5, 9, 3, 8, 'scarf')]),
+    'faubourg_1': dict(
+        palette=design(2, coat=(96, 74, 56), trousers=(70, 62, 54), hair=(50, 40, 34), patch=(140, 110, 70),
+                       soot=(50, 46, 44)),
+        hair='hair', hair_rows=1, brows='hair', spots='soot',
+        chest=[(1, 6, 2, 2, 'patch'), (5, 2, 2, 2, 'patch')]),
+}
+
+
 def paint(img, c, palette, rng):
     px = img.load()
     w, h, d = (max(1, int(round(s))) for s in c.size)
@@ -166,20 +220,26 @@ def paint(img, c, palette, rng):
                 put(fx + mx + i, fy + my + j, palette[key], 1.0)
 
 
+def write(folder, name, spec):
+    bones = body(spec)
+    cubes = [c for b in bones for c in b.cubes]
+    nh.pack(cubes)
+    img = Image.new('RGBA', (TEX, TEX), (0, 0, 0, 0))
+    rng = random.Random(name)
+    for c in cubes:
+        paint(img, c, spec['palette'], rng)
+    os.makedirs(f'{ASSETS}/textures/entity/{folder}', exist_ok=True)
+    img.save(f'{ASSETS}/textures/entity/{folder}/{name}.png')
+    nh.write_json(f'{ASSETS}/geckolib/models/entity/{folder}/{name}.geo.json', nh.geometry(f'{folder}_{name}', bones))
+    nh.write_json(f'{ASSETS}/geckolib/animations/entity/{folder}/{name}.animation.json', nh.animations(name, bones))
+    print(folder, name, len(bones), 'bones', len(cubes), 'cubes')
+
+
 def main():
     for name, spec in CITIZENS.items():
-        bones = body(spec)
-        cubes = [c for b in bones for c in b.cubes]
-        nh.pack(cubes)
-        img = Image.new('RGBA', (TEX, TEX), (0, 0, 0, 0))
-        rng = random.Random(name)
-        for c in cubes:
-            paint(img, c, spec['palette'], rng)
-        os.makedirs(f'{ASSETS}/textures/entity/orth', exist_ok=True)
-        img.save(f'{ASSETS}/textures/entity/orth/{name}.png')
-        nh.write_json(f'{ASSETS}/geckolib/models/entity/orth/{name}.geo.json', nh.geometry(f'orth_{name}', bones))
-        nh.write_json(f'{ASSETS}/geckolib/animations/entity/orth/{name}.animation.json', nh.animations(name, bones))
-        print(name, len(bones), 'bones', len(cubes), 'cubes')
+        write('orth', name, spec)
+    for name, spec in RESIDENTS.items():
+        write('townsfolk', name, spec)
 
 
 if __name__ == '__main__':

@@ -1,7 +1,7 @@
 package fr.abysse.worldgen.shape;
 
 /**
- * What the town of Orth ({@link OrthTown}) puts at one block. A block of the plan is a code
+ * What the town of Orth ({@link RingCity}) puts at one block. A block of the plan is a code
  * {@code part << 4 | variant << 2 | direction}: the variant picks a colour, a palette or an axis,
  * the direction (0 north, 1 east, 2 south, 3 west) orients stairs, doors, beds and furniture.
  * Code 0 ({@link #NONE}) leaves the block to the terrain.
@@ -83,7 +83,40 @@ public enum OrthPart {
     /** Flowers: variant 0 poppy, 1 dandelion, 2 cornflower, 3 allium. */
     FLOWER,
     BREWING,
-    STONECUTTER;
+    STONECUTTER,
+    QUARTZ_PILLAR,
+    SMOOTH_QUARTZ,
+    /** Waxed copper; variant 0 new, 1 exposed, 2 weathered, 3 oxidized. */
+    COPPER,
+    GOLD,
+    IRON_BARS,
+    MAGMA,
+    LAVA,
+    WATER,
+    /** Concrete of the map of the square: colour = variant * 4 + direction (16 dye colours). */
+    MOSAIC,
+    /** Dirt path of trails and fields. */
+    PATH,
+    FARMLAND,
+    /** Crops: variant 0 wheat, 1 carrots, 2 potatoes, 3 beetroots; direction = stage of growth. */
+    CROP,
+    /** Wall banner (direction = facing); its colours come from the place it hangs in. */
+    BANNER,
+    /** Standing sign; rotation and text come from the plan's extras. */
+    SIGN,
+    /** Hanging sign under a beam (text from the plan's extras). */
+    HANGING_SIGN,
+    SEA_LANTERN,
+    BRICKS,
+    BRICK_WALL,
+    MOSSY_COBBLE,
+    /** Spruce trapdoor, open against the wall it faces (shutters). */
+    TRAPDOOR,
+    /** Stone brick slab in the upper half, waterlogged: a street over a stream. */
+    CULVERT,
+    CAKE,
+    CANDLE,
+    IRON_BLOCK;
 
     private static final OrthPart[] VALUES = values();
 
@@ -111,7 +144,9 @@ public enum OrthPart {
     public boolean full() {
         return switch (this) {
             case STONE, DIRT, GRASS, PAVING, COBBLE, WALL, CHISELED, POLISHED, PLASTER, LOG, PLANKS, FLOOR, DECK, ROOF_FULL, GLASS,
-                    CRAFTING, FURNACE, SMOKER, BLAST_FURNACE, BOOKSHELF, CARTOGRAPHY, LOOM, BARREL, HAY, WOOL, LEAVES, SMITHING -> true;
+                    CRAFTING, FURNACE, SMOKER, BLAST_FURNACE, BOOKSHELF, CARTOGRAPHY, LOOM, BARREL, HAY, WOOL, LEAVES, SMITHING,
+                    QUARTZ_PILLAR, SMOOTH_QUARTZ, COPPER, GOLD, MAGMA, MOSAIC, PATH, FARMLAND, SEA_LANTERN, BRICKS, MOSSY_COBBLE,
+                    IRON_BLOCK -> true;
             default -> false;
         };
     }
@@ -119,7 +154,8 @@ public enum OrthPart {
     /** Whether a person can stand in this block (open air or something walked through). */
     public boolean passable() {
         return switch (this) {
-            case NONE, AIR, CARPET, DOOR_LOWER, DOOR_UPPER, HANGING_LANTERN, CHAIN, FLOWER, LADDER -> true;
+            case NONE, AIR, CARPET, DOOR_LOWER, DOOR_UPPER, HANGING_LANTERN, CHAIN, FLOWER, LADDER, CROP, BANNER, SIGN, HANGING_SIGN,
+                    WATER, TRAPDOOR -> true;
             default -> false;
         };
     }

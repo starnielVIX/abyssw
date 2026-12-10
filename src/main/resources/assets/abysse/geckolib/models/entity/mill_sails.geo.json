@@ -1,0 +1,248 @@
+{
+ "format_version": "1.12.0",
+ "minecraft:geometry": [
+  {
+   "description": {
+    "identifier": "geometry.abysse.mill_sails",
+    "texture_width": 128,
+    "texture_height": 128,
+    "visible_bounds_width": 16,
+    "visible_bounds_height": 16,
+    "visible_bounds_offset": [
+     0,
+     0.5,
+     0
+    ]
+   },
+   "bones": [
+    {
+     "name": "root",
+     "pivot": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "rotor",
+     "parent": "root",
+     "pivot": [
+      0,
+      8,
+      0
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -3,
+        5,
+        -2
+       ],
+       "size": [
+        6,
+        6,
+        4
+       ],
+       "uv": [
+        82,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "arm_0",
+     "parent": "rotor",
+     "pivot": [
+      0,
+      8,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -1,
+        8,
+        -1
+       ],
+       "size": [
+        2,
+        112,
+        2
+       ],
+       "uv": [
+        0,
+        0
+       ]
+      },
+      {
+       "origin": [
+        1,
+        32,
+        -1.5
+       ],
+       "size": [
+        36,
+        88,
+        1
+       ],
+       "uv": [
+        8,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "arm_1",
+     "parent": "rotor",
+     "pivot": [
+      0,
+      8,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      90
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -1,
+        8,
+        -1
+       ],
+       "size": [
+        2,
+        112,
+        2
+       ],
+       "uv": [
+        0,
+        0
+       ]
+      },
+      {
+       "origin": [
+        1,
+        32,
+        -1.5
+       ],
+       "size": [
+        36,
+        88,
+        1
+       ],
+       "uv": [
+        8,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "arm_2",
+     "parent": "rotor",
+     "pivot": [
+      0,
+      8,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      180
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -1,
+        8,
+        -1
+       ],
+       "size": [
+        2,
+        112,
+        2
+       ],
+       "uv": [
+        0,
+        0
+       ]
+      },
+      {
+       "origin": [
+        1,
+        32,
+        -1.5
+       ],
+       "size": [
+        36,
+        88,
+        1
+       ],
+       "uv": [
+        8,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "arm_3",
+     "parent": "rotor",
+     "pivot": [
+      0,
+      8,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      270
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -1,
+        8,
+        -1
+       ],
+       "size": [
+        2,
+        112,
+        2
+       ],
+       "uv": [
+        0,
+        0
+       ]
+      },
+      {
+       "origin": [
+        1,
+        32,
+        -1.5
+       ],
+       "size": [
+        36,
+        88,
+        1
+       ],
+       "uv": [
+        8,
+        0
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -23,7 +23,6 @@ public final class RingTerrain {
     /** Top block of the plateau at the foot of the mountain. */
     public static final int FOOT_TOP = 130;
     /** The plateau is flat this far from the rim (a walk all round the hole). */
-    static final double RIM_FLAT = 10.0;
     /** Outer radius of the plateau (start of the mountain), before scaling. */
     public static final double PLATEAU_OUTER = 700.0;
     /** Outer radius of the mountain (foot of the outer cliff, before its noise), before scaling. */
@@ -60,6 +59,53 @@ public final class RingTerrain {
     static final int RAMP = 14;
     static final double RAMP_HALF = 1.5;
 
+    /** Depth of a terrace of the town, before the count is rounded. */
+    static final double TERRACE = 25.0;
+    /** The road along the rim runs between rim + {@link #ROAD_IN} and rim + {@link #ROAD_OUT}. */
+    public static final int ROAD_IN = 6;
+    public static final int ROAD_OUT = 11;
+    /** Half width of the streets going straight out from the rim to the mountain. */
+    public static final double STREET_HALF = 2.5;
+    /** Spacing of these streets along the rim. */
+    static final double STREET_SPACING = 64.0;
+    /** The square of the centre of Orth: half width, depth, and the grand stair down to the rim road. */
+    public static final int SQUARE_HALF = 52;
+    public static final int SQUARE_DEPTH = 64;
+    public static final int GRAND_OFFSET = -14;
+    public static final int GRAND_HALF = 3;
+    /** The crest trail runs this far inside the foot of the outer cliff (fraction of the ridge width). */
+    static final double TRAIL_IN = 0.375;
+    /** Steepest grade of the crest trail (blocks up per block along it). */
+    static final double TRAIL_GRADE = 0.8;
+    /** Summits: pad radius, and its centre beyond the trail. */
+    public static final double PAD_RADIUS = 6.0;
+    public static final double PAD_OUT = 8.0;
+
+    /** The six quarters of the town, with their width around the ring (degrees). */
+    public enum District {
+        DOWNTOWN("downtown", 70),
+        PORT("port", 50),
+        MILLS("mills", 50),
+        CLIFFS("cliffs", 60),
+        TOWERS("towers", 60),
+        FAUBOURG("faubourg", 70);
+
+        public final String id;
+        public final double width;
+
+        District(String id, double degrees) {
+            this.id = id;
+            this.width = Math.toRadians(degrees);
+        }
+    }
+
+    /** What stands on a summit along the crest trail. */
+    public enum SummitKind { MILL, WATCHTOWER, LIGHTHOUSE }
+
+    /** A summit building: its angle, its kind, the floor of its pad. */
+    public record Summit(double angle, SummitKind kind, int floor) {
+    }
+
     public enum Zone {
         /** The hole (and the air above it). */
         HOLE,
@@ -82,11 +128,27 @@ public final class RingTerrain {
     private final double rim;
     private final AbyssNoise peaks;
     private final AbyssNoise rough;
-    private final AbyssNoise ground;
     private final double[] passes = new double[PASSES];
     private final List<Stream> streams = new ArrayList<>();
     /** Trailheads of the routes: {x, feet Y, z, outward x, outward z} (axis unit vector scaled by 1000). */
     private final List<int[]> ramps = new ArrayList<>();
+    private final long seed;
+    private final int terraces;
+    private final double terraceDepth;
+    // Layout of the town, set once the trailheads are known.
+    private double downtownAngle;
+    private double tunnelAngle;
+    private final District[] order = new District[6];
+    private final double[] sectorStart = new double[6];
+    private double[] streetAngles = new double[0];
+    /** Frame of the square: outward cardinal (0 north, 1 east, 2 south, 3 west), origin (the downtown trailhead). */
+    private int squareFacing;
+    private int squareX;
+    private int squareZ;
+    private int squareFront;
+    private int squareY;
+    private double[] trail = new double[0];
+    private final List<Summit> summits = new ArrayList<>();
 
     RingTerrain(long abyssSeed, AbyssLocation location, double scale, double rim) {
         this.location = location;
@@ -94,7 +156,9 @@ public final class RingTerrain {
         this.rim = rim;
         this.peaks = new AbyssNoise(AbyssNoise.mix(abyssSeed + 31));
         this.rough = new AbyssNoise(AbyssNoise.mix(abyssSeed + 32));
-        this.ground = new AbyssNoise(AbyssNoise.mix(abyssSeed + 33));
+        this.seed = abyssSeed;
+        this.terraces = Math.max(1, (int) Math.round((plateauOuter() - rim) / TERRACE));
+        this.terraceDepth = (plateauOuter() - rim) / terraces;
         long h = AbyssNoise.mix(abyssSeed + 34);
         double start = AbyssNoise.unit(h) * Math.PI * 2.0;
         for (int i = 0; i < PASSES; i++) {
@@ -113,6 +177,11 @@ public final class RingTerrain {
         return scale;
     }
 
+    /** The Abyss seed this ring was drawn from. */
+    public long seed() {
+        return seed;
+    }
+
     /** Cuts a ramp from the plateau down to each trailhead ({x, feet Y, z}). */
     void trailheads(List<int[]> heads) {
         for (int[] head : heads) {
@@ -124,6 +193,358 @@ public final class RingTerrain {
             int uz = alongX ? 0 : (int) Math.signum(dz) * 1000;
             ramps.add(new int[] {head[0], head[1], head[2], ux, uz});
         }
+        layout(heads);
+    }
+
+    /**
+     * The town around the hole: the centre of Orth faces the world origin (where players spawn) at the
+     * trailhead nearest to that direction, the port beside it, the four other quarters in an order drawn
+     * from the seed; streets, the square, the passes, the crest trail and its summits.
+     */
+    private void layout(List<int[]> heads) {
+        double spawn = Math.atan2(-location.centerZ(), -location.centerX());
+        int[] best = heads.get(0);
+        for (int[] head : heads) {
+            if (Math.abs(wrap(angleOf(head) - spawn)) < Math.abs(wrap(angleOf(best) - spawn))) {
+                best = head;
+            }
+        }
+        downtownAngle = angleOf(best);
+        long h = AbyssNoise.mix(seed + 35);
+        int side = (h & 1) == 0 ? 1 : -1;
+        List<District> others = new ArrayList<>(List.of(District.MILLS, District.CLIFFS, District.TOWERS, District.FAUBOURG));
+        for (int i = others.size() - 1; i > 0; i--) {
+            h = AbyssNoise.mix(h);
+            int j = (int) Math.floorMod(h, (long) (i + 1));
+            District t = others.get(i);
+            others.set(i, others.get(j));
+            others.set(j, t);
+        }
+        List<District> ring = new ArrayList<>();
+        ring.add(District.DOWNTOWN);
+        if (side > 0) {
+            ring.add(District.PORT);
+            ring.addAll(others);
+        } else {
+            ring.addAll(others);
+            ring.add(District.PORT);
+        }
+        double a = downtownAngle - District.DOWNTOWN.width / 2.0;
+        for (int i = 0; i < 6; i++) {
+            order[i] = ring.get(i);
+            sectorStart[i] = wrap(a);
+            a += ring.get(i).width;
+        }
+        // The great tunnel from the port comes out in the centre, near the port's side.
+        tunnelAngle = wrap(downtownAngle + side * (District.DOWNTOWN.width / 2.0 - Math.toRadians(5.0)));
+        int count = Math.max(6, (int) Math.round(Math.PI * 2.0 * rim / STREET_SPACING));
+        streetAngles = new double[count];
+        for (int i = 0; i < count; i++) {
+            streetAngles[i] = wrap(tunnelAngle + i * Math.PI * 2.0 / count);
+        }
+        // Passes: one in the middle of the port (its stair down the cliff), the others clear of the tunnel.
+        double port = sectorMiddle(District.PORT);
+        passes[0] = port;
+        for (int i = 1; i < PASSES; i++) {
+            double p = passes[i];
+            for (int tries = 0; tries < 36 && (Math.abs(wrap(p - tunnelAngle)) < Math.toRadians(8.0)
+                    || Math.abs(wrap(p - port)) < Math.toRadians(30.0) || district(p) == District.DOWNTOWN); tries++) {
+                p = wrap(p + Math.toRadians(10.0));
+            }
+            passes[i] = p;
+        }
+        // Streams keep out of the centre (they would cross the square).
+        for (int i = 0; i < streams.size(); i++) {
+            Stream stream = streams.get(i);
+            double sa = stream.angle();
+            while (Math.abs(wrap(sa - downtownAngle)) < Math.toRadians(14.0)) {
+                sa = wrap(sa + Math.toRadians(4.0) * (wrap(sa - downtownAngle) >= 0 ? 1 : -1));
+            }
+            streams.set(i, new Stream(sa, stream.phase()));
+        }
+        square(best);
+        trail();
+        placeSummits();
+    }
+
+    private double angleOf(int[] head) {
+        return Math.atan2(head[2] + 0.5 - location.centerZ(), head[0] + 0.5 - location.centerX());
+    }
+
+    /** Nearest cardinal of an angle (0 north, 1 east, 2 south, 3 west; atan2 angles: 0 east, π/2 south). */
+    public static int cardinal(double angle) {
+        int quarter = (int) Math.floorMod(Math.round(angle / (Math.PI / 2)), 4L);
+        return (quarter + 1) & 3;
+    }
+
+    private static final int[] DX = {0, 1, 0, -1};
+    private static final int[] DZ = {-1, 0, 1, 0};
+
+    /** The square: a flat rectangle facing out from the trailhead, far enough from the rim road. */
+    private void square(int[] head) {
+        squareFacing = cardinal(downtownAngle);
+        squareX = head[0];
+        squareZ = head[2];
+        int front = 4;
+        for (; front < 120; front++) {
+            boolean ok = radius(squarePoint(0, front)) >= rim + 26;
+            for (int a : new int[] {-SQUARE_HALF, SQUARE_HALF}) {
+                ok &= radius(squarePoint(a, front)) >= rim + 14;
+            }
+            if (ok) {
+                break;
+            }
+        }
+        squareFront = front;
+        double[] centre = squarePoint(0, front + SQUARE_DEPTH / 2);
+        squareY = terraceFloor(terraceOf(radius(centre)));
+    }
+
+    /** World point (x, z) at {@code a} across and {@code b} out from the origin of the square. */
+    public double[] squarePoint(double a, double b) {
+        int side = (squareFacing + 1) & 3;
+        return new double[] {squareX + 0.5 + a * DX[side] + b * DX[squareFacing], squareZ + 0.5 + a * DZ[side] + b * DZ[squareFacing]};
+    }
+
+    /** Coordinates (across, out) of a column in the frame of the square. */
+    public int[] squareLocal(int x, int z) {
+        int side = (squareFacing + 1) & 3;
+        int dx = x - squareX;
+        int dz = z - squareZ;
+        return new int[] {dx * DX[side] + dz * DZ[side], dx * DX[squareFacing] + dz * DZ[squareFacing]};
+    }
+
+    private double radius(double[] p) {
+        return location.distance(p[0], p[1]);
+    }
+
+    /** Ground of the square and its grand stair, or {@link Integer#MIN_VALUE}. */
+    public int squareGround(int x, int z) {
+        if (squareY == 0) {
+            return Integer.MIN_VALUE;
+        }
+        int[] l = squareLocal(x, z);
+        if (Math.abs(l[0]) <= SQUARE_HALF && l[1] >= squareFront && l[1] <= squareFront + SQUARE_DEPTH) {
+            return squareY;
+        }
+        if (Math.abs(l[0] - GRAND_OFFSET) <= GRAND_HALF && l[1] < squareFront && l[1] > 0
+                && location.distance(x + 0.5, z + 0.5) >= rim + ROAD_OUT) {
+            return Math.max(RIM_TOP, squareY - (squareFront - l[1]));
+        }
+        return Integer.MIN_VALUE;
+    }
+
+    /** The crest trail: its height every block around the ring, never steeper than {@link #TRAIL_GRADE}. */
+    private void trail() {
+        double r = RIDGE_OUTER * scale - TRAIL_IN * (RIDGE_OUTER - PLATEAU_OUTER) * scale;
+        int n = (int) Math.ceil(Math.PI * 2.0 * r);
+        double[] h = new double[n];
+        double inner = plateauOuter();
+        for (int i = 0; i < n; i++) {
+            double a = wrap(Math.PI * 2.0 * i / n);
+            double width = cliff(a) - inner;
+            double rt = trailRadius(a);
+            double peak = cliff(a) - OUTER_FACE - CREST_TO_FACE;
+            double faceEnd = inner + 0.3 * width;
+            double u = Math.max(0.0, (peak - rt) / Math.max(1.0, peak - faceEnd));
+            double v = crestSmooth(a) - CREST_DIP * u * u;
+            for (double p : passes) {
+                double lateral = Math.abs(wrap(a - p)) * rt;
+                v = Math.min(v, PASS_FLOOR + 0.75 * Math.max(0.0, lateral - PASS_HALF - 1.0));
+            }
+            h[i] = v;
+        }
+        for (int round = 0; round < 3; round++) {
+            for (int i = 0; i < 2 * n; i++) {
+                int a = i % n;
+                int b = (i + 1) % n;
+                h[b] = Math.min(h[b], h[a] + TRAIL_GRADE);
+            }
+            for (int i = 2 * n; i > 0; i--) {
+                int a = i % n;
+                int b = (i - 1) % n;
+                h[b] = Math.min(h[b], h[a] + TRAIL_GRADE);
+            }
+        }
+        trail = h;
+    }
+
+    /** Radius of the crest trail at this angle. */
+    public double trailRadius(double a) {
+        double cliff = cliff(a);
+        return cliff - TRAIL_IN * (cliff - plateauOuter());
+    }
+
+    /** Floor of the crest trail at this angle. */
+    public int trailHeight(double a) {
+        if (trail.length == 0) {
+            return PASS_FLOOR;
+        }
+        double t = (wrap(a) + Math.PI * 2.0) % (Math.PI * 2.0) / (Math.PI * 2.0) * trail.length;
+        int i = (int) Math.floor(t) % trail.length;
+        double f = t - Math.floor(t);
+        return (int) Math.round(trail[i] * (1.0 - f) + trail[(i + 1) % trail.length] * f);
+    }
+
+    /** Height of the crest without its small roughness. */
+    private double crestSmooth(double a) {
+        double c = Math.cos(a);
+        double s = Math.sin(a);
+        double n = 0.6 * peaks.sample(c * 5.0, s * 5.0, 0.5) + 0.4 * peaks.sample(c * 17.0 + 9.0, s * 17.0, 4.5);
+        double p = Math.max(0.0, Math.min(1.0, 0.5 + 0.9 * n));
+        return PEAK_MIN + (PEAK_MAX - PEAK_MIN) * p;
+    }
+
+    /** Windmills all round the crest (twice as many above the mill quarter), watchtowers, the lighthouse over the port. */
+    private void placeSummits() {
+        double rt = RIDGE_OUTER * scale - 30.0;
+        double port = sectorMiddle(District.PORT);
+        double lighthouse = wrap(port + 24.0 / rt);
+        double a = 0.0;
+        int n = 0;
+        while (a < Math.PI * 2.0 - 1e-6) {
+            District d = district(a);
+            double step = Math.toRadians(d == District.MILLS ? 2.5 : 5.0);
+            boolean nearPass = false;
+            for (double p : passes) {
+                nearPass |= Math.abs(wrap(a - p)) * rt < 26.0;
+            }
+            if (!nearPass && Math.abs(wrap(a - lighthouse)) * rt > 30.0 && Math.abs(wrap(a - tunnelAngle)) * rt > 14.0) {
+                SummitKind kind = d != District.MILLS && n % 4 == 3 ? SummitKind.WATCHTOWER : SummitKind.MILL;
+                summits.add(new Summit(wrap(a), kind, trailHeight(a)));
+                n++;
+            }
+            a += step;
+        }
+        summits.add(new Summit(lighthouse, SummitKind.LIGHTHOUSE, trailHeight(lighthouse)));
+        // A watchtower over each pass, on its side.
+        for (double p : passes) {
+            double w = wrap(p + 30.0 / rt);
+            summits.add(new Summit(w, SummitKind.WATCHTOWER, trailHeight(w)));
+        }
+    }
+
+    /** Ground of a summit pad, or {@link Integer#MIN_VALUE}. */
+    private int padGround(int x, int z, double r, double a) {
+        for (Summit summit : summits) {
+            if (Math.abs(wrap(a - summit.angle())) * r > PAD_RADIUS + 2.0) {
+                continue;
+            }
+            double[] c = summitCentre(summit);
+            if (Math.hypot(x + 0.5 - c[0], z + 0.5 - c[1]) <= PAD_RADIUS) {
+                return summit.floor();
+            }
+        }
+        return Integer.MIN_VALUE;
+    }
+
+    /** Centre (x, z) of a summit's pad. */
+    public double[] summitCentre(Summit summit) {
+        double r = trailRadius(summit.angle()) + PAD_OUT;
+        return new double[] {location.centerX() + Math.cos(summit.angle()) * r, location.centerZ() + Math.sin(summit.angle()) * r};
+    }
+
+    public List<Summit> summits() {
+        return List.copyOf(summits);
+    }
+
+    // ------------------------------------------------------------------ quarters, terraces, streets
+
+    public District district(double angle) {
+        double from = wrap(angle - sectorStart[0]);
+        if (from < 0) {
+            from += Math.PI * 2.0;
+        }
+        double acc = 0.0;
+        for (int i = 0; i < 6; i++) {
+            acc += order[i] == null ? Math.PI : order[i].width;
+            if (from < acc) {
+                return order[i] == null ? District.DOWNTOWN : order[i];
+            }
+        }
+        return order[5] == null ? District.DOWNTOWN : order[5];
+    }
+
+    /** Angles (start, end) of a quarter, in the direction of increasing angle. */
+    public double[] sector(District district) {
+        for (int i = 0; i < 6; i++) {
+            if (order[i] == district) {
+                return new double[] {sectorStart[i], wrap(sectorStart[i] + district.width)};
+            }
+        }
+        return new double[] {0.0, 0.0};
+    }
+
+    public double sectorMiddle(District district) {
+        double[] s = sector(district);
+        return wrap(s[0] + district.width / 2.0);
+    }
+
+    public double downtownAngle() {
+        return downtownAngle;
+    }
+
+    public double tunnelAngle() {
+        return tunnelAngle;
+    }
+
+    public int terraces() {
+        return terraces;
+    }
+
+    public double terraceDepth() {
+        return terraceDepth;
+    }
+
+    public int terraceOf(double r) {
+        return Math.max(0, Math.min(terraces - 1, (int) Math.floor((r - rim) / terraceDepth)));
+    }
+
+    /** Radius where terrace k starts (its front edge, on the side of the hole). */
+    public double terraceStart(int k) {
+        return rim + k * terraceDepth;
+    }
+
+    /** Top block of terrace k: from the rim (Y 99) up to the foot of the mountain (Y 130). */
+    public int terraceFloor(int k) {
+        return terraces == 1 ? RIM_TOP : RIM_TOP + (int) Math.round((FOOT_TOP - RIM_TOP) * k / (double) (terraces - 1));
+    }
+
+    public double[] streetAngles() {
+        return streetAngles.clone();
+    }
+
+    /** Index of the street nearest to this angle. */
+    public int nearestStreet(double a) {
+        if (streetAngles.length == 0) {
+            return -1;
+        }
+        double step = Math.PI * 2.0 / streetAngles.length;
+        double from = wrap(a - streetAngles[0]);
+        return (int) Math.floorMod(Math.round(from / step), (long) streetAngles.length);
+    }
+
+    /** Distance (blocks, along the ring) from the axis of the nearest street. */
+    public double streetLateral(double a, double r) {
+        int i = nearestStreet(a);
+        return i < 0 ? Double.MAX_VALUE : Math.abs(wrap(a - streetAngles[i])) * r;
+    }
+
+    public int squareFacing() {
+        return squareFacing;
+    }
+
+    public int squareFront() {
+        return squareFront;
+    }
+
+    public int squareY() {
+        return squareY;
+    }
+
+    /** Origin of the square's frame: the trailhead of the centre. */
+    public int[] squareOrigin() {
+        return new int[] {squareX, squareZ};
     }
 
     /**
@@ -205,12 +626,19 @@ public final class RingTerrain {
         double r = location.distance(x + 0.5, z + 0.5);
         double a = angle(x, z);
         if (r < plateauOuter()) {
-            int ground = plateau(x, z, r);
+            int ground = plateau(x, z, r, a);
             int ramp = rampFloor(x, z, null);
             return ramp == Integer.MIN_VALUE ? ground : Math.min(ground, ramp);
         }
         double cliff = cliff(a);
         if (r < cliff) {
+            int pad = padGround(x, z, r, a);
+            if (pad != Integer.MIN_VALUE) {
+                return pad;
+            }
+            if (trail.length > 0 && Math.abs(r - trailRadius(a)) <= 1.5) {
+                return trailHeight(a);
+            }
             return mountain(x, z, r, a, cliff);
         }
         if (r < cliff + FOOT_FLAT) {
@@ -221,13 +649,26 @@ public final class RingTerrain {
         return (int) Math.round(AbyssShape.lerp(t, CLIFF_FOOT, vanilla));
     }
 
-    /** The gentle slope of the plateau: Y 99 along the rim, up to Y 130 at the foot of the mountain. */
-    private int plateau(int x, int z, double r) {
-        double span = plateauOuter() - rim - RIM_FLAT;
-        double t = Math.max(0.0, Math.min(1.0, (r - rim - RIM_FLAT) / span));
-        // Low, long swells (at most 0.08 blocks per block), none on the flat walk along the rim.
-        double swell = 1.0 * Math.min(1.0, t * 4.0) * ground.sample(x / 80.0, 0.5, z / 80.0);
-        return (int) Math.round(RIM_TOP + (FOOT_TOP - RIM_TOP) * t + swell);
+    /**
+     * The plateau in terraces, Y 99 along the rim up to Y 130 at the foot of the mountain; the streets
+     * going out from the rim climb from one terrace to the next in stairs (one block per block) at the
+     * back of the lower one; the square of the centre and its grand stair.
+     */
+    private int plateau(int x, int z, double r, double a) {
+        int square = squareGround(x, z);
+        if (square != Integer.MIN_VALUE) {
+            return square;
+        }
+        int k = terraceOf(r);
+        int floor = terraceFloor(k);
+        if (k + 1 < terraces && streetLateral(a, r) <= STREET_HALF) {
+            double edge = terraceStart(k + 1);
+            int rise = terraceFloor(k + 1) - floor;
+            if (r >= edge - rise) {
+                return floor + (int) Math.floor(r - (edge - rise)) + 1;
+            }
+        }
+        return floor;
     }
 
     /** Height of the crest at this angle and column (irregular summits between Y 200 and 240). */

@@ -26,6 +26,21 @@ class RingTerrainTest {
         return ring.top(c[0], c[1], LAND);
     }
 
+    private static int terrace(RingTerrain ring, AbyssLocation l, int x, int z) {
+        return ring.terraceOf(l.distance(x + 0.5, z + 0.5));
+    }
+
+    /** The last blocks of a terrace before the next one, where a street rises by stairs. */
+    private static boolean stairs(RingTerrain ring, AbyssLocation l, int x, int z) {
+        double r = l.distance(x + 0.5, z + 0.5);
+        int k = ring.terraceOf(r);
+        if (k + 1 >= ring.terraces()) {
+            return false;
+        }
+        int rise = ring.terraceFloor(k + 1) - ring.terraceFloor(k);
+        return r >= ring.terraceStart(k + 1) - rise - 1.0 && ring.top(x, z, LAND) != ring.terraceFloor(k);
+    }
+
     private static boolean ramp(RingTerrain ring, int x, int z) {
         return ring.rampFloor(x, z, null) != Integer.MIN_VALUE;
     }
@@ -95,7 +110,8 @@ class RingTerrainTest {
                 assertEquals(RingTerrain.RIM_TOP, top(ring, l, a, ring.rim() + 2.0));
                 int foot = top(ring, l, a, ring.plateauOuter() - 1.0);
                 assertTrue(Math.abs(foot - RingTerrain.FOOT_TOP) <= 1, "foot " + foot);
-                // Never more than 1 block of height for 4 blocks, along the slope and across it.
+                // On each terrace of the town, never more than 1 block of height for 4 blocks, along the slope
+                // and across it (the faces between terraces are walls with stairs, not slopes).
                 for (double r = ring.rim(); r + 4.0 < ring.plateauOuter(); r += 1.0) {
                     int[] c = column(l, a, r);
                     int[] out = column(l, a, r + 4.0);
@@ -103,9 +119,23 @@ class RingTerrainTest {
                         // The ramps down to the trailheads are stairs, like the terraces.
                         continue;
                     }
-                    assertTrue(Math.abs(ring.top(out[0], out[1], LAND) - ring.top(c[0], c[1], LAND)) <= 1, "slope at r=" + r);
-                    int across = ring.top(c[0] + 4, c[1], LAND);
-                    assertTrue(Math.abs(across - ring.top(c[0], c[1], LAND)) <= 1, "cross slope at r=" + r);
+                    int terrace = terrace(ring, l, c[0], c[1]);
+                    if (stairs(ring, l, c[0], c[1]) || stairs(ring, l, out[0], out[1]) || stairs(ring, l, c[0] + 4, c[1])) {
+                        // Streets climb the face of the next terrace by stairs, one block per block.
+                        continue;
+                    }
+                    if (ring.squareGround(c[0], c[1]) != ring.squareGround(out[0], out[1])
+                            || ring.squareGround(c[0], c[1]) != ring.squareGround(c[0] + 4, c[1])) {
+                        // The square of the centre and its grand stair are cut into the terraces behind retaining walls.
+                        continue;
+                    }
+                    if (terrace == terrace(ring, l, out[0], out[1])) {
+                        assertTrue(Math.abs(ring.top(out[0], out[1], LAND) - ring.top(c[0], c[1], LAND)) <= 1, "slope at r=" + r + " a=" + a + " tops " + ring.top(c[0], c[1], LAND) + " -> " + ring.top(out[0], out[1], LAND) + " zone " + ring.zone(c[0], c[1]));
+                    }
+                    if (terrace == terrace(ring, l, c[0] + 4, c[1])) {
+                        int across = ring.top(c[0] + 4, c[1], LAND);
+                        assertTrue(Math.abs(across - ring.top(c[0], c[1], LAND)) <= 1, "cross slope at r=" + r + " a=" + a + " tops " + ring.top(c[0], c[1], LAND) + " -> " + across + " floor " + ring.terraceFloor(terrace));
+                    }
                 }
             }
         }

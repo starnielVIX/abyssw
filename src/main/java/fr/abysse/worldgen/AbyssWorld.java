@@ -7,7 +7,7 @@ import fr.abysse.worldgen.shape.AbyssLocation;
 import fr.abysse.worldgen.shape.AbyssShape;
 import fr.abysse.worldgen.shape.AbyssWaterfalls;
 import fr.abysse.worldgen.shape.LayerDecor;
-import fr.abysse.worldgen.shape.OrthTown;
+import fr.abysse.worldgen.shape.RingCity;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
@@ -29,7 +29,7 @@ public final class AbyssWorld {
     private final AbyssWaterfalls waterfalls;
     private final LayerPalette palette;
     private final LayerDecor decor;
-    private volatile OrthTown orth;
+    private volatile RingCity city;
 
     private AbyssWorld(long abyssSeed) {
         this.abyssSeed = abyssSeed;
@@ -79,27 +79,19 @@ public final class AbyssWorld {
         return decor;
     }
 
-    /**
-     * The town of Orth, planned the first time it is needed from the height of the vanilla ground
-     * (only the overworld generator knows it, see {@code AbyssChunkGenerator}).
-     */
-    public OrthTown orth(OrthTown.Ground ground) {
-        OrthTown town = orth;
+    /** The town of Orth all round the hole, planned the first time it is needed (pure, about 0.3 s). */
+    public RingCity city() {
+        RingCity town = city;
         if (town == null) {
             synchronized (this) {
-                town = orth;
+                town = city;
                 if (town == null) {
-                    town = new OrthTown(abyssSeed, shape, waterfalls, ground);
-                    orth = town;
+                    town = new RingCity(shape);
+                    city = town;
                 }
             }
         }
         return town;
-    }
-
-    /** The town of Orth if it was planned already, else null. */
-    public OrthTown orthIfPlanned() {
-        return orth;
     }
 
     public AbyssLocation location() {

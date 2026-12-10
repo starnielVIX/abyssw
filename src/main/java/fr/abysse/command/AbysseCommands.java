@@ -19,7 +19,8 @@ import fr.abysse.descent.AbyssPressure;
 import fr.abysse.descent.AbyssZone;
 import fr.abysse.guild.Guild;
 import fr.abysse.town.Orth;
-import fr.abysse.worldgen.shape.OrthTown;
+import fr.abysse.worldgen.shape.RingCity;
+import fr.abysse.worldgen.shape.RingTerrain;
 import fr.abysse.guild.WhistleRank;
 import fr.abysse.worldgen.shape.AbyssCity;
 import fr.abysse.worldgen.shape.CityVillage;
@@ -119,6 +120,11 @@ public final class AbysseCommands {
                         .then(Commands.argument("place", StringArgumentType.word())
                                 .suggests((c, b) -> SharedSuggestionProvider.suggest(orthPlaces(c.getSource()), b))
                                 .executes(c -> orth(c, StringArgumentType.getString(c, "place")))))
+                .then(Commands.literal("ring").executes(AbysseCommands::ringInfo)
+                        .then(Commands.argument("district", StringArgumentType.word())
+                                .suggests((c, b) -> SharedSuggestionProvider.suggest(
+                                        java.util.Arrays.stream(RingTerrain.District.values()).map(d -> d.id), b))
+                                .executes(c -> ring(c, StringArgumentType.getString(c, "district")))))
                 .then(Commands.literal("rank")
                         .executes(c -> rankInfo(c, List.of(c.getSource().getPlayerOrException())))
                         .then(Commands.argument("targets", EntityArgument.players())
@@ -200,6 +206,12 @@ public final class AbysseCommands {
         String average = String.format(Locale.ROOT, "%.1f", AbyssGenStats.averageMillis());
         String max = String.format(Locale.ROOT, "%.1f", AbyssGenStats.maxMillis());
         context.getSource().sendSuccess(() -> Component.translatable("commands.abysse.genstats", chunks, average, max), false);
+        long cityChunks = AbyssGenStats.cityChunks();
+        if (cityChunks > 0) {
+            String cityAverage = String.format(Locale.ROOT, "%.2f", AbyssGenStats.cityAverageMillis());
+            String cityMax = String.format(Locale.ROOT, "%.1f", AbyssGenStats.cityMaxMillis());
+            context.getSource().sendSuccess(() -> Component.translatable("commands.abysse.genstats.city", cityChunks, cityAverage, cityMax), false);
+        }
         return (int) chunks;
     }
 
@@ -680,39 +692,113 @@ public final class AbysseCommands {
     }
 
     private static List<String> orthPlaces(CommandSourceStack source) {
-        List<String> places = new ArrayList<>(List.of("square", "platform", "pier"));
-        OrthTown town = Orth.town(source.getServer());
+        List<String> places = new ArrayList<>(List.of("square", "platform", "tunnel", "port"));
+        RingCity town = Orth.town(source.getServer());
         if (town != null) {
-            for (OrthTown.Spot spot : town.spots()) {
+            for (RingCity.Place place : town.places()) {
+                if (!places.contains(place.id())) {
+                    places.add(place.id());
+                }
+            }
+            for (RingCity.Spot spot : town.spots()) {
                 places.add(spot.role());
             }
         }
         return places;
     }
 
-    /** Goes to the square of Orth, the end of its platform or pier, or the place of one of its citizens. */
+    /**
+     * Goes to the square of Orth, the end of its descent platform, the top (tunnel) or the quay end (port) of the
+     * tunnel to the port, the door of a building of the centre, or the place of work of one of its citizens.
+     */
     private static int orth(CommandContext<CommandSourceStack> context, String place) throws CommandSyntaxException {
         CommandSourceStack source = context.getSource();
         Entity entity = source.getEntityOrException();
-        OrthTown town = Orth.town(source.getServer());
+        RingCity town = Orth.town(source.getServer());
         if (town == null) {
             source.sendFailure(Component.translatable("commands.abysse.no_abyss"));
             return 0;
         }
-        int[] at = switch (place) {
-            case "square" -> town.plaza();
-            case "platform" -> town.platformEnd();
-            case "pier" -> town.pierEnd();
-            default -> town.spots().stream().filter(s -> s.role().equals(place)).map(OrthTown.Spot::work).findFirst().orElse(null);
-        };
-        if (at == null) {
-            source.sendFailure(Component.translatable("commands.abysse.orth.unknown", place));
+        float yaw = entity.getYRot();
+        int[] at;
+        Component name;
+        switch (place) {
+            case "square" -> {
+                at = town.squareFeet();
+                yaw = town.squareYaw();
+                name = Component.translatable("abysse.place.square");
+            }
+            case "platform" -> {
+                at = town.platformEnd();
+                name = Component.translatable("abysse.place.platform");
+            }
+            case "tunnel" -> {
+                at = town.tunnelInner();
+                name = Component.translatable("abysse.place.tunnel");
+            }
+            case "port" -> {
+                at = town.tunnelOuter();
+                name = Component.translatable("abysse.district.port");
+            }
+            default -> {
+                RingCity.Place building = town.places().stream().filter(p -> p.id().equals(place)).findFirst().orElse(null);
+                RingCity.Spot spot = town.spots().stream().filter(s -> s.role().equals(place)).findFirst().orElse(null);
+                if (building != null) {
+                    at = building.entry();
+                    name = Component.translatable("abysse.place." + place);
+                } else if (spot != null) {
+                    at = spot.work();
+                    name = Component.translatable("entity.abysse.orth." + place);
+                } else {
+                    source.sendFailure(Component.translatable("commands.abysse.orth.unknown", place));
+                    return 0;
+                }
+            }
+        }
+        int[] feet = at;
+        entity.teleport(new TeleportTransition(source.getServer().overworld(), new Vec3(feet[0] + 0.5, feet[1], feet[2] + 0.5),
+                Vec3.ZERO, yaw, 0.0F, TeleportTransition.DO_NOTHING));
+        source.sendSuccess(() -> Component.translatable("commands.abysse.orth.success", name, feet[0], feet[1], feet[2]), true);
+        return 1;
+    }
+
+    /** Lists the six quarters of the ring city with their width and clickable positions on the rim road. */
+    private static int ringInfo(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        RingCity town = Orth.town(source.getServer());
+        if (town == null) {
+            source.sendFailure(Component.translatable("commands.abysse.no_abyss"));
             return 0;
         }
+        for (RingTerrain.District district : RingTerrain.District.values()) {
+            int[] at = town.districtFeet(district);
+            source.sendSuccess(() -> Component.translatable("commands.abysse.ring.entry",
+                    Component.translatable("abysse.district." + district.id), Math.round(Math.toDegrees(district.width)),
+                    at[0], at[1], at[2], district.id), false);
+        }
+        return RingTerrain.District.values().length;
+    }
+
+    /** Goes to the rim road in the middle of a quarter of the ring city. */
+    private static int ring(CommandContext<CommandSourceStack> context, String id) throws CommandSyntaxException {
+        CommandSourceStack source = context.getSource();
+        Entity entity = source.getEntityOrException();
+        RingCity town = Orth.town(source.getServer());
+        if (town == null) {
+            source.sendFailure(Component.translatable("commands.abysse.no_abyss"));
+            return 0;
+        }
+        RingTerrain.District district = java.util.Arrays.stream(RingTerrain.District.values())
+                .filter(d -> d.id.equals(id)).findFirst().orElse(null);
+        if (district == null) {
+            source.sendFailure(Component.translatable("commands.abysse.ring.unknown", id));
+            return 0;
+        }
+        int[] at = town.districtFeet(district);
         entity.teleport(new TeleportTransition(source.getServer().overworld(), new Vec3(at[0] + 0.5, at[1], at[2] + 0.5),
                 Vec3.ZERO, entity.getYRot(), 0.0F, TeleportTransition.DO_NOTHING));
-        source.sendSuccess(() -> Component.translatable("commands.abysse.orth.success", Component.translatable("abysse.orth.place." + place),
-                at[0], at[1], at[2]), true);
+        source.sendSuccess(() -> Component.translatable("commands.abysse.orth.success",
+                Component.translatable("abysse.district." + district.id), at[0], at[1], at[2]), true);
         return 1;
     }
 
