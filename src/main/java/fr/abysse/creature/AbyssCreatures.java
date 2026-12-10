@@ -137,7 +137,7 @@ public final class AbyssCreatures {
         CreatureSpawner.add(new CreatureSpawner.Spawn(STILL_WATCHER, 15500, 19990, 3, CreatureSpawner.Placement.GROUND, 1, 3, 1, 1));
         CreatureSpawner.add(new CreatureSpawner.Spawn(HOLLOW_HOUND, 15500, 19990, 6, CreatureSpawner.Placement.GROUND, 1, 1, 3, 4));
         CreatureSpawner.add(new CreatureSpawner.Spawn(MIRAGE_WEAVER, 16000, 19990, 4, CreatureSpawner.Placement.GROUND, 1, 3, 1, 1));
-        BossEncounters.lair(new BossEncounters.Lair(7, ABYSS_HEART, 18500, 19950, CreatureSpawner.Placement.GROUND, 4, 4));
+        BossEncounters.lair(new BossEncounters.Lair(7, ABYSS_HEART, 18500, 19950, CreatureSpawner.Placement.AIR, 4, 4));
     }
 
     private AbyssCreatures() {
