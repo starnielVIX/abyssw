@@ -203,6 +203,7 @@ public final class OrthTown {
             frames.addAll(lot.frames);
         }
         gardens(canvas);
+        footbridges(canvas);
         faces(canvas);
         platform(canvas);
         lamps(canvas);
@@ -452,6 +453,37 @@ public final class OrthTown {
                     int i = index(x, z);
                     if (i >= 0 && kind[i] == TOWN && ground[i] == s[3] + a - 1) {
                         canvas.put(x, ground[i], z, OrthPart.STAIR.code(0, dir));
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * A plank footbridge over the mouth of each stair, at the level of the tier above: the street along the
+     * front of that tier crosses the stair on it, and the stair passes under it (two blocks of headroom or more).
+     */
+    private void footbridges(Canvas canvas) {
+        for (int[] s : stairs) {
+            int dir = s[2];
+            int side = (dir + 1) & 3;
+            int deck = s[3] + RISE;
+            for (int a = 1; a <= 3; a++) {
+                for (int l = -2; l <= 2; l++) {
+                    int x = s[0] + a * DX[dir] + l * DX[side];
+                    int z = s[1] + a * DZ[dir] + l * DZ[side];
+                    int i = index(x, z);
+                    if (i < 0 || kind[i] != TOWN) {
+                        continue;
+                    }
+                    if (Math.abs(l) <= 1 && ground[i] < deck) {
+                        canvas.put(x, deck, z, OrthPart.DECK.code());
+                        if (a != 2) {
+                            canvas.put(x, deck + 1, z, OrthPart.FENCE.code());
+                        }
+                    } else if (Math.abs(l) == 2 && a == 2 && ground[i] == deck) {
+                        // The ends of the bridge stay open (no parapet).
+                        canvas.put(x, deck + 1, z, OrthPart.AIR.code());
                     }
                 }
             }
