@@ -71,13 +71,16 @@ fr.abysse
 │   ├── AbyssMistScreen     plain mist-coloured loading screen between consecutive segments
 │   ├── NarehateRenderer    GeckoLib renderer of the dwellers: model/texture/animations per role (DataTicket)
 │   ├── OrthCitizenRenderer GeckoLib renderer of the citizens of Orth (model/texture/animations per role)
+│   ├── TownsfolkRenderer   GeckoLib renderer of the inhabitants (look per quarter)
+│   ├── MillSailsRenderer   GeckoLib renderer of the sails (culling box inflated to the sweep of the arms)
 │   ├── GearClient          depth meter HUD (depth, layer, ascent in red near the curse), hook renderer registration
 │   ├── GrappleRenderer     the grappling hook and its rope
 │   └── AbyssCurseClient    black cursed hearts (HUD layer above player_health), heartbeat, veil, red edges,
 │                           sway, false sounds/monsters/void, blackouts + silence, inverted input, FOV warp
 ├── command/AbysseCommands   /abysse locate|survey|map|bench|genstats|tp|info|seams|trail <1-8> [depth]|curse on/off|cure [players]
 │                            |whistle [players]|front|city [terrace]|village|boss <layer>|boss reset
-│                            |cache|rank <players> [rank]|orth [square|platform|pier|<role>] (op level 2)
+│                            |cache|rank <players> [rank]|orth [square|platform|tunnel|port|<building>|<role>]
+                            |ring [<quarter>] (op level 2)
 ├── config/AbysseConfig      STARTUP config: centre mode/distance/fixed X,Z, hole radius, descent, curse
 │   AbysseClientConfig       CLIENT config: reducedCurseVisuals (accessibility)
 ├── curse                (phase 4)
@@ -136,10 +139,14 @@ fr.abysse
 │                        abysse:chests/explorer_cache|deep_cache in the caves of the routes, boss loot
 ├── guild                (phase 8c) Guild (rank attachment kept on death, whistles red/blue/moon/black, promotions,
 │                        warning past the limit of one's whistle), WhistleRank (limits in metres)
-├── town                 (phase 8d) Orth on the server
-│   ├── Orth            entity type abysse:orth_citizen, attachments orth (player) and orth_frames (overworld);
-│   │                   one citizen per role while its place is loaded, museum relics in fixed frames, welcome,
-│   │                   config spawnAtOrth (first login, respawn without a bed)
+├── town                 (phase 8d, ring city of series 2) Orth on the server
+│   ├── Orth            entity types abysse:orth_citizen, townsfolk, mill_sails; attachments orth (player) and
+│   │                   orth_frames (overworld); one citizen per role while its place is loaded, inhabitants on the
+│   │                   doorsteps near players, museum relics in fixed frames, welcome + titles of quarters and
+│   │                   buildings on first entry, no natural monster spawn in the town, config spawnAtOrth
+│   ├── Townsfolk       PathfinderMob + GeoEntity: inhabitant of a decorative quarter (2 looks per quarter), strolls
+│   │                   8 blocks around its doorstep, mutters a line of its quarter, despawns beyond 96 blocks
+│   ├── MillSails       non-living GeoEntity: the turning sails of a windmill, placed at generation
 │   ├── OrthCitizen     PathfinderMob + GeoEntity + Merchant: works by day, home at night, waits 30 s when
 │   │                   spoken to, only commands hurt it
 │   ├── OrthRole        the 8 roles; OrthStanding per-player memory (errands, welcomed, arrived)
@@ -221,10 +228,14 @@ fr.abysse
     │   ├── NarehateRole      the 10 dwellers (id, place of work, furniture)
     │   ├── CityLink          ways between terraces: Stairs, Spiral, Sewer, Fallen tower, Collapse
     │   ├── CityPart          what the city puts at a block
-    │   ├── OrthTown          PURE JAVA plan of Orth: angle, tiers, stairs + footbridges, avenue, lots, platform,
-    │   │                     pier, slopes; per-column ground/kind/fill + voxel codes; spots and frames
-    │   ├── OrthBuildings     templates of the buildings (guild, market, museum, forge, inn, orphanage, house, mill,
-    │   │                     harbour) drawn on a lot in local coordinates
+    │   ├── RingCity          PURE JAVA plan of the ring city of Orth: centre (square, map, buildings, platform,
+    │   │                     signs), summits, port (quays on stilts, jetties, boats, warehouses, tunnel), houses
+    │   │                     clinging to the wall, lots along the terraced streets per quarter, tower bridges,
+    │   │                     road signs; plan(chunkX, chunkZ) → voxel codes + sign/banner extras; spots, frames,
+    │   │                     sails, residents, places
+    │   ├── OrthBuildings     templates of the buildings (guild, market, museum, forge, inn, orphanage, mill,
+    │   │                     harbour, houses of each quarter, towers, windmills, watchtower, lighthouse, wall
+    │   │                     houses…) drawn on a lot in local coordinates
     │   └── OrthPart          block vocabulary of the town (code = part, variant, direction)
     ├── RingWriter            writes RingTerrain over the vanilla rows (rock, sea, air), stream spouts/falls/basins
     ├── WorldIcon             gives a new Abyss save its icon.png (no client screenshot)
@@ -233,7 +244,7 @@ fr.abysse
     ├── LayerDressing         wall dressing (faces, cover, plants, hanging/climbing), decorations, route dressing
     ├── LayerBlocks           block states of all the dressing
     ├── FrontWriter           block states + block entities (lectern book) of the Ido Front
-    ├── OrthWriter            writes Orth into the chunks (3×3 around each decorated chunk), slopes, fill, states
+    ├── RingCityWriter        writes the plan of a chunk of the ring city (states, signs, banners) at decoration
     ├── CityWriter            block states of the city (4 stone styles by depth) + relic chest NBT (loot table
     │                         abysse:chests/capital_ruins)
     ├── AbyssWorld            per-world bundle (shape + waterfalls), seed = fromHashOf("abysse:abyss")
@@ -763,6 +774,30 @@ also shows the current ascent and turns red.
   `/abysse survey` checks the plateau (8/8 above the rim) and the ridge (above the passes); seed 42: 7/7, generation
   9.2 ms extra per chunk on average over 941 chunks.
 
+- Ring city of Orth (series 2, step 3; user table, replaces the town of phase 8d). Pure plan `RingCity` (0.3 s per
+  world) + `RingCityWriter` at decoration, chunk by chunk (each chunk only writes its own columns). The plateau is cut
+  into 8 terraces 25 deep (Y 99 → 130) with streets climbing by stairs, retaining walls and parapets; the rim road
+  (rim + 6 … 11) runs all round behind a parapet (decks over the trailhead trenches, culverts over the streams).
+  Quarters by angle (`RingTerrain.District`): the centre (70°) faces the spawn, fixed and hand-placed around the
+  great square (map engraved in coloured concrete, true bearings, "you are here" in gold); guild (tallest tower with
+  a giant whistle), relic market (glass roof, coloured stalls), forge (chimneys, smoke, lava glow), inn (tankard sign,
+  terrace), orphanage (court, laundry, toys, bell), museum (copper dome, columns, relics in frames), mill, harbour
+  office; each with its banner design and name board; the descent platform over the void (crane, pulleys) starts
+  the layer 1 route. Decorative quarters vary with the seed: port (quays on stilts at the foot of the outer cliff,
+  jetties, boats, warehouses dug in the rock, tunnel 5 wide through the mountain to the top terrace of the centre),
+  mills (windmills, terraced fields, barns), cliffs (houses stacked on the wall 6–10 storeys with walkways), towers
+  (narrow towers, bells, plank bridges between them), faubourg (shacks, alleys, workshops, laundry). Wall houses
+  hang over the rim in every quarter (2–3 storeys, every 160 blocks; never within 40 blocks of a trailhead).
+  Summits: windmills, watchtowers, the lighthouse above the port, on pads along the crest trail.
+  Decorative buildings are furnished and lit, with no trade, errand or loot chest. Citizens (useful NPCs) only in
+  the centre; inhabitants (townsfolk, one per 4 lots) only elsewhere, spawned by the server within 64 blocks of a
+  player and gone beyond 96. Monsters: the town's biomes have no spawns, and `FinalizeSpawnEvent` cancels natural,
+  patrol, reinforcement, structure and event spawns of `Enemy` mobs in `RingCity.inCity` (eggs, commands and
+  spawners still work). Titles: the name of a quarter or a building of the centre the first time a player enters it
+  (OrthStanding.seen). Mill sails: a GeckoLib entity (one turn every 12 s, client-side animation only).
+  The old OrthTown/OrthWriter are gone. Known limit: the decorative quarters fill one row of lots per terrace (a
+  second row did not fit between the rotated lots of the first).
+
 ## Progress
 | Phase | Status |
 |---|---|
@@ -775,7 +810,7 @@ also shows the current ascent and turns red.
 | 6 Layers 5–7, sea, Ido Front, elevator, city | 🚧 done: Sea of Corpses (still water, rules), Ido Front, white whistle, warning book, elevator (ride checked in game: about 3 min, arrival 13,049.9, no-return death), ruined city of layer 6 (39 terraces, 5 kinds of ways down, camps, relic chests, `/abysse city`; tests: exact classification, a safe way per terrace, walker from the elevator foot to the start of layer 7 on 3 seeds), living city « le Fanal » (10 Narehate dwellers with own models, work/sleep, barter, 30 lines of talk, 6 errands, law; checked in game). Tests: 85. Generation with the city: 110 ms extra per chunk on average (was 80–88 ms before the city). Missing: in-game check by the user |
 | 7 Creatures and bosses | ✅ 7a done: framework (spawner, encounters, renderer, generator) + layer 1 (Hammerbeak, Silkfang, Silkfang Matriarch); 7b: layer 2 (Corpse-Weeper, Inbyo, Weeper Mother); 7c: layer 3 (Madokajack, Neritantan, Amakagame, Crimson Splitjaw); 7d: layer 4 (Shroombear, Amaranthine Deceptor, Kazura Squid, Orb Piercer); 7e: layer 5 (Gravefin, Glimmerbell, Tidebound Sentinel); 7f: layer 6 (Stray Narehate, Prismscale, Turbinid Dragon); 7g: layer 7 (Still Watcher, Hollow Hound, Mirage Weaver, Heart of the Abyss with its nodes, neritantans); all checked in game. Missing: in-game check by the user |
 | 8 Relics, whistles, gear, Orth | ✅ 8a gear (depth meter with ascent, headlamp, ice pick, grappling hook, notebook); 8b 15 relics + caches + boss loot; 8c guild ranks and whistles; 8d Orth (town, 8 citizens, trades, dialogue, rumours, 4 errands, museum, spawnAtOrth). Checked in game (seed 42): town, platform, pier over the sea, footbridges, citizens at work and home at night, registration, blue whistle for 5 relics, directions, trade, rumours, the smith's errand, museum frames, spawn and respawn at Orth. Tests: 90. Missing: in-game check by the user |
-| S2 Series 2 (2026-12-10) | ✅ step 0 world icon, step 1 hole 1 km (config key), step 2 ring mountain + open sea; 🚧 step 3 ring city |
+| S2 Series 2 (2026-12-10) | ✅ step 0 world icon, step 1 hole 1 km (config key), step 2 ring mountain + open sea, step 3 ring city (6 tests; checked in game seed 42: square, buildings, map, signs, tunnel, mill sails, 8 citizens, 16 relic frames, inhabitants, no monster at night; city chunk 1.35 ms avg / 19 ms max on the server, plan 0.35 ms avg in the test). Tests: 99 |
 | 9 Balancing, release | 🚧 release prep done: version 1.0.0, description 1 km, README (install, memory). Balancing waits for the user's playtest feedback |
 
 ## Phase 1 measurements (2026-12-08, cloud container, dedicated server, 8 GB heap)
