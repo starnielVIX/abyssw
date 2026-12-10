@@ -722,6 +722,13 @@ also shows the current ascent and turns red.
   Dwellers and citizens placed with an egg have no bed/home/work (BlockPos.ZERO): they do not count as present for
   the town spawners and a placed dweller's death does not delay the newcomer. No egg for the abyss node.
 - Release 1.0.0: README states the install (GeckoLib required) and the memory needs.
+- World icon (series 2, step 0): the user's game crashed when the client took the automatic icon screenshot of a
+  singleplayer world (GameRenderer#tryTakeScreenshotIfNeeded, only while the save has no icon.png). It did not
+  crash here (llvmpipe, the screenshot was written); the user says the cause is another mod of theirs. Fix:
+  `WorldIcon` copies `assets/abysse/world_icon.png` (64×64, `tools/icon.py`) to `server.getWorldScreenshotFile()`
+  on ServerStartingEvent (fired after loadLevel, before any client joins) for Abyss worlds without an icon, so
+  the screenshot is never taken; an existing icon is never replaced. `-PplayWorld=<save>` / `-PclientXmx` open a
+  save of run/saves directly in singleplayer.
 
 ## Progress
 | Phase | Status |

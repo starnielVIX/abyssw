@@ -26,6 +26,7 @@ import fr.abysse.transition.AbyssTransitions;
 import fr.abysse.village.NarehateCity;
 import fr.abysse.village.NarehateTalk;
 import fr.abysse.worldgen.AbysseWorldgen;
+import fr.abysse.worldgen.WorldIcon;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
@@ -43,6 +44,7 @@ public final class Abysse {
     public Abysse(IEventBus modEventBus, ModContainer modContainer) {
         modContainer.registerConfig(ModConfig.Type.STARTUP, AbysseConfig.SPEC);
         AbysseWorldgen.register(modEventBus);
+        WorldIcon.register();
         AbyssTransitions.register(modEventBus);
         AbyssForceField.register();
         AbyssFlight.register();
