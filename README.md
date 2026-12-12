@@ -1,8 +1,10 @@
 # Abysse: test builds
 
-Download `abysse-1.1.1.jar` (button "Download raw file"), put it with GeckoLib (NeoForge, Minecraft 26.3) in the mods folder of NeoForge 26.3.0.119.
+Download `abysse-1.1.2.jar` (button "Download raw file"), put it with GeckoLib (NeoForge, Minecraft 26.3) in the mods folder of NeoForge 26.3.0.119.
 Create a NEW world (old worlds do not get the new terrain, routes and city). If you kept an old
 `config/abysse-startup.toml`, delete it: the old keys `holeRadius` and `distance` are now ignored.
+
+Version 1.1.2: every creature has its own sounds (calls, hurt, death, attack, special), made with ElevenLabs.
 
 Version 1.1.1: new textures for the items, relics, whistles, blocks and spawn eggs (drawn with PixelLab);
 the creatures are unchanged.
