@@ -42,3 +42,7 @@ rank <players> [rank] | curse on|off`, plus `info`, `seams`, `survey`, `map`, `f
 ```bash
 ./gradlew build    # jar in build/libs, unit tests
 ```
+
+## Credits
+- Creature sounds: generated with ElevenLabs (elevenlabs.io), `tools/elevenlabs.py`.
+- Item, block and spawn egg textures: drawn with PixelLab (pixellab.ai), `tools/pixellab.py`.

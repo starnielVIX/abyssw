@@ -385,16 +385,7 @@
   "entity.hammerbeak.ambient": {
     "sounds": [
       {
-        "name": "minecraft:entity.parrot.ambient",
-        "type": "event",
-        "pitch": 0.55,
-        "volume": 1.0
-      },
-      {
-        "name": "minecraft:entity.phantom.ambient",
-        "type": "event",
-        "pitch": 1.6,
-        "volume": 0.4
+        "name": "abysse:entity/hammerbeak/ambient"
       }
     ],
     "subtitle": "subtitles.abysse.entity.hammerbeak.ambient"
@@ -402,10 +393,7 @@
   "entity.hammerbeak.hurt": {
     "sounds": [
       {
-        "name": "minecraft:entity.parrot.hurt",
-        "type": "event",
-        "pitch": 0.6,
-        "volume": 1.0
+        "name": "abysse:entity/hammerbeak/hurt"
       }
     ],
     "subtitle": "subtitles.abysse.entity.hammerbeak.hurt"
@@ -413,10 +401,7 @@
   "entity.hammerbeak.death": {
     "sounds": [
       {
-        "name": "minecraft:entity.parrot.death",
-        "type": "event",
-        "pitch": 0.5,
-        "volume": 1.0
+        "name": "abysse:entity/hammerbeak/death"
       }
     ],
     "subtitle": "subtitles.abysse.entity.hammerbeak.death"
@@ -424,10 +409,7 @@
   "entity.hammerbeak.attack": {
     "sounds": [
       {
-        "name": "minecraft:entity.phantom.bite",
-        "type": "event",
-        "pitch": 1.3,
-        "volume": 1.0
+        "name": "abysse:entity/hammerbeak/attack"
       }
     ],
     "subtitle": "subtitles.abysse.entity.hammerbeak.attack"
@@ -435,10 +417,7 @@
   "entity.hammerbeak.special": {
     "sounds": [
       {
-        "name": "minecraft:entity.phantom.swoop",
-        "type": "event",
-        "pitch": 1.4,
-        "volume": 1.0
+        "name": "abysse:entity/hammerbeak/special"
       }
     ],
     "subtitle": "subtitles.abysse.entity.hammerbeak.special"
@@ -446,10 +425,7 @@
   "entity.silkfang.ambient": {
     "sounds": [
       {
-        "name": "minecraft:entity.spider.ambient",
-        "type": "event",
-        "pitch": 1.35,
-        "volume": 0.8
+        "name": "abysse:entity/silkfang/ambient"
       }
     ],
     "subtitle": "subtitles.abysse.entity.silkfang.ambient"
@@ -457,10 +433,7 @@
   "entity.silkfang.hurt": {
     "sounds": [
       {
-        "name": "minecraft:entity.spider.hurt",
-        "type": "event",
-        "pitch": 1.3,
-        "volume": 1.0
+        "name": "abysse:entity/silkfang/hurt"
       }
     ],
     "subtitle": "subtitles.abysse.entity.silkfang.hurt"
@@ -468,10 +441,7 @@
   "entity.silkfang.death": {
     "sounds": [
       {
-        "name": "minecraft:entity.spider.death",
-        "type": "event",
-        "pitch": 1.3,
-        "volume": 1.0
+        "name": "abysse:entity/silkfang/death"
       }
     ],
     "subtitle": "subtitles.abysse.entity.silkfang.death"
@@ -479,10 +449,7 @@
   "entity.silkfang.attack": {
     "sounds": [
       {
-        "name": "minecraft:entity.spider.ambient",
-        "type": "event",
-        "pitch": 1.8,
-        "volume": 1.0
+        "name": "abysse:entity/silkfang/attack"
       }
     ],
     "subtitle": "subtitles.abysse.entity.silkfang.attack"
@@ -490,10 +457,7 @@
   "entity.silkfang.special": {
     "sounds": [
       {
-        "name": "minecraft:entity.llama.spit",
-        "type": "event",
-        "pitch": 0.7,
-        "volume": 1.0
+        "name": "abysse:entity/silkfang/special"
       }
     ],
     "subtitle": "subtitles.abysse.entity.silkfang.special"
@@ -501,16 +465,7 @@
   "entity.silkfang_matriarch.ambient": {
     "sounds": [
       {
-        "name": "minecraft:entity.spider.ambient",
-        "type": "event",
-        "pitch": 0.5,
-        "volume": 1.0
-      },
-      {
-        "name": "minecraft:entity.warden.ambient",
-        "type": "event",
-        "pitch": 1.6,
-        "volume": 0.5
+        "name": "abysse:entity/silkfang_matriarch/ambient"
       }
     ],
     "subtitle": "subtitles.abysse.entity.silkfang_matriarch.ambient"
@@ -518,10 +473,7 @@
   "entity.silkfang_matriarch.hurt": {
     "sounds": [
       {
-        "name": "minecraft:entity.spider.hurt",
-        "type": "event",
-        "pitch": 0.5,
-        "volume": 1.0
+        "name": "abysse:entity/silkfang_matriarch/hurt"
       }
     ],
     "subtitle": "subtitles.abysse.entity.silkfang_matriarch.hurt"
@@ -529,16 +481,7 @@
   "entity.silkfang_matriarch.death": {
     "sounds": [
       {
-        "name": "minecraft:entity.spider.death",
-        "type": "event",
-        "pitch": 0.45,
-        "volume": 1.0
-      },
-      {
-        "name": "minecraft:entity.ravager.death",
-        "type": "event",
-        "pitch": 1.4,
-        "volume": 0.6
+        "name": "abysse:entity/silkfang_matriarch/death"
       }
     ],
     "subtitle": "subtitles.abysse.entity.silkfang_matriarch.death"
@@ -546,10 +489,7 @@
   "entity.silkfang_matriarch.attack": {
     "sounds": [
       {
-        "name": "minecraft:entity.ravager.attack",
-        "type": "event",
-        "pitch": 1.3,
-        "volume": 1.0
+        "name": "abysse:entity/silkfang_matriarch/attack"
       }
     ],
     "subtitle": "subtitles.abysse.entity.silkfang_matriarch.attack"
@@ -557,16 +497,7 @@
   "entity.silkfang_matriarch.special": {
     "sounds": [
       {
-        "name": "minecraft:entity.llama.spit",
-        "type": "event",
-        "pitch": 0.4,
-        "volume": 1.0
-      },
-      {
-        "name": "minecraft:entity.warden.roar",
-        "type": "event",
-        "pitch": 1.7,
-        "volume": 0.6
+        "name": "abysse:entity/silkfang_matriarch/special"
       }
     ],
     "subtitle": "subtitles.abysse.entity.silkfang_matriarch.special"
@@ -574,16 +505,7 @@
   "entity.corpse_weeper.ambient": {
     "sounds": [
       {
-        "name": "minecraft:entity.ghast.ambient",
-        "type": "event",
-        "pitch": 1.6,
-        "volume": 0.35
-      },
-      {
-        "name": "minecraft:entity.ghast.ambient",
-        "type": "event",
-        "pitch": 1.8,
-        "volume": 0.3
+        "name": "abysse:entity/corpse_weeper/ambient"
       }
     ],
     "subtitle": "subtitles.abysse.entity.corpse_weeper.ambient"
@@ -591,10 +513,7 @@
   "entity.corpse_weeper.hurt": {
     "sounds": [
       {
-        "name": "minecraft:entity.parrot.hurt",
-        "type": "event",
-        "pitch": 0.7,
-        "volume": 1.0
+        "name": "abysse:entity/corpse_weeper/hurt"
       }
     ],
     "subtitle": "subtitles.abysse.entity.corpse_weeper.hurt"
@@ -602,10 +521,7 @@
   "entity.corpse_weeper.death": {
     "sounds": [
       {
-        "name": "minecraft:entity.ghast.death",
-        "type": "event",
-        "pitch": 1.8,
-        "volume": 0.6
+        "name": "abysse:entity/corpse_weeper/death"
       }
     ],
     "subtitle": "subtitles.abysse.entity.corpse_weeper.death"
@@ -613,10 +529,7 @@
   "entity.corpse_weeper.attack": {
     "sounds": [
       {
-        "name": "minecraft:entity.phantom.bite",
-        "type": "event",
-        "pitch": 1.6,
-        "volume": 1.0
+        "name": "abysse:entity/corpse_weeper/attack"
       }
     ],
     "subtitle": "subtitles.abysse.entity.corpse_weeper.attack"
@@ -624,22 +537,7 @@
   "entity.corpse_weeper.special": {
     "sounds": [
       {
-        "name": "minecraft:entity.villager.ambient",
-        "type": "event",
-        "pitch": 0.85,
-        "volume": 1.0
-      },
-      {
-        "name": "minecraft:entity.player.hurt",
-        "type": "event",
-        "pitch": 1.0,
-        "volume": 1.0
-      },
-      {
-        "name": "minecraft:entity.wandering_trader.ambient",
-        "type": "event",
-        "pitch": 0.9,
-        "volume": 1.0
+        "name": "abysse:entity/corpse_weeper/special"
       }
     ],
     "subtitle": "subtitles.abysse.entity.corpse_weeper.special"
@@ -647,10 +545,7 @@
   "entity.weeper_alpha.ambient": {
     "sounds": [
       {
-        "name": "minecraft:entity.ghast.ambient",
-        "type": "event",
-        "pitch": 1.1,
-        "volume": 0.8
+        "name": "abysse:entity/weeper_alpha/ambient"
       }
     ],
     "subtitle": "subtitles.abysse.entity.weeper_alpha.ambient"
@@ -658,10 +553,7 @@
   "entity.weeper_alpha.hurt": {
     "sounds": [
       {
-        "name": "minecraft:entity.ghast.hurt",
-        "type": "event",
-        "pitch": 1.3,
-        "volume": 1.0
+        "name": "abysse:entity/weeper_alpha/hurt"
       }
     ],
     "subtitle": "subtitles.abysse.entity.weeper_alpha.hurt"
@@ -669,10 +561,7 @@
   "entity.weeper_alpha.death": {
     "sounds": [
       {
-        "name": "minecraft:entity.ghast.death",
-        "type": "event",
-        "pitch": 1.0,
-        "volume": 1.0
+        "name": "abysse:entity/weeper_alpha/death"
       }
     ],
     "subtitle": "subtitles.abysse.entity.weeper_alpha.death"
@@ -680,10 +569,7 @@
   "entity.weeper_alpha.attack": {
     "sounds": [
       {
-        "name": "minecraft:entity.phantom.bite",
-        "type": "event",
-        "pitch": 1.0,
-        "volume": 1.0
+        "name": "abysse:entity/weeper_alpha/attack"
       }
     ],
     "subtitle": "subtitles.abysse.entity.weeper_alpha.attack"
@@ -691,16 +577,7 @@
   "entity.weeper_alpha.special": {
     "sounds": [
       {
-        "name": "minecraft:entity.ghast.scream",
-        "type": "event",
-        "pitch": 1.2,
-        "volume": 1.0
-      },
-      {
-        "name": "minecraft:entity.ghast.scream",
-        "type": "event",
-        "pitch": 0.9,
-        "volume": 1.0
+        "name": "abysse:entity/weeper_alpha/special"
       }
     ],
     "subtitle": "subtitles.abysse.entity.weeper_alpha.special"
@@ -708,10 +585,7 @@
   "entity.inbyo.ambient": {
     "sounds": [
       {
-        "name": "minecraft:entity.polar_bear.ambient",
-        "type": "event",
-        "pitch": 0.7,
-        "volume": 1.0
+        "name": "abysse:entity/inbyo/ambient"
       }
     ],
     "subtitle": "subtitles.abysse.entity.inbyo.ambient"
@@ -719,10 +593,7 @@
   "entity.inbyo.hurt": {
     "sounds": [
       {
-        "name": "minecraft:entity.polar_bear.hurt",
-        "type": "event",
-        "pitch": 0.8,
-        "volume": 1.0
+        "name": "abysse:entity/inbyo/hurt"
       }
     ],
     "subtitle": "subtitles.abysse.entity.inbyo.hurt"
@@ -730,10 +601,7 @@
   "entity.inbyo.death": {
     "sounds": [
       {
-        "name": "minecraft:entity.polar_bear.death",
-        "type": "event",
-        "pitch": 0.7,
-        "volume": 1.0
+        "name": "abysse:entity/inbyo/death"
       }
     ],
     "subtitle": "subtitles.abysse.entity.inbyo.death"
@@ -741,10 +609,7 @@
   "entity.inbyo.attack": {
     "sounds": [
       {
-        "name": "minecraft:entity.ravager.attack",
-        "type": "event",
-        "pitch": 1.2,
-        "volume": 1.0
+        "name": "abysse:entity/inbyo/attack"
       }
     ],
     "subtitle": "subtitles.abysse.entity.inbyo.attack"
@@ -752,10 +617,7 @@
   "entity.inbyo.special": {
     "sounds": [
       {
-        "name": "minecraft:entity.ravager.roar",
-        "type": "event",
-        "pitch": 1.3,
-        "volume": 1.0
+        "name": "abysse:entity/inbyo/special"
       }
     ],
     "subtitle": "subtitles.abysse.entity.inbyo.special"
@@ -763,16 +625,7 @@
   "entity.madokajack.ambient": {
     "sounds": [
       {
-        "name": "minecraft:entity.phantom.ambient",
-        "type": "event",
-        "pitch": 0.5,
-        "volume": 1.0
-      },
-      {
-        "name": "minecraft:entity.ender_dragon.growl",
-        "type": "event",
-        "pitch": 1.8,
-        "volume": 0.3
+        "name": "abysse:entity/madokajack/ambient"
       }
     ],
     "subtitle": "subtitles.abysse.entity.madokajack.ambient"
@@ -780,10 +633,7 @@
   "entity.madokajack.hurt": {
     "sounds": [
       {
-        "name": "minecraft:entity.phantom.hurt",
-        "type": "event",
-        "pitch": 0.6,
-        "volume": 1.0
+        "name": "abysse:entity/madokajack/hurt"
       }
     ],
     "subtitle": "subtitles.abysse.entity.madokajack.hurt"
@@ -791,10 +641,7 @@
   "entity.madokajack.death": {
     "sounds": [
       {
-        "name": "minecraft:entity.phantom.death",
-        "type": "event",
-        "pitch": 0.45,
-        "volume": 1.0
+        "name": "abysse:entity/madokajack/death"
       }
     ],
     "subtitle": "subtitles.abysse.entity.madokajack.death"
@@ -802,10 +649,7 @@
   "entity.madokajack.attack": {
     "sounds": [
       {
-        "name": "minecraft:entity.phantom.bite",
-        "type": "event",
-        "pitch": 0.7,
-        "volume": 1.0
+        "name": "abysse:entity/madokajack/attack"
       }
     ],
     "subtitle": "subtitles.abysse.entity.madokajack.attack"
@@ -813,16 +657,7 @@
   "entity.madokajack.special": {
     "sounds": [
       {
-        "name": "minecraft:entity.ender_dragon.flap",
-        "type": "event",
-        "pitch": 0.8,
-        "volume": 1.0
-      },
-      {
-        "name": "minecraft:entity.phantom.swoop",
-        "type": "event",
-        "pitch": 0.6,
-        "volume": 1.0
+        "name": "abysse:entity/madokajack/special"
       }
     ],
     "subtitle": "subtitles.abysse.entity.madokajack.special"
@@ -830,16 +665,7 @@
   "entity.neritantan.ambient": {
     "sounds": [
       {
-        "name": "minecraft:entity.rabbit.ambient",
-        "type": "event",
-        "pitch": 1.0,
-        "volume": 1.0
-      },
-      {
-        "name": "minecraft:entity.fox.ambient",
-        "type": "event",
-        "pitch": 1.6,
-        "volume": 0.5
+        "name": "abysse:entity/neritantan/ambient"
       }
     ],
     "subtitle": "subtitles.abysse.entity.neritantan.ambient"
@@ -847,10 +673,7 @@
   "entity.neritantan.hurt": {
     "sounds": [
       {
-        "name": "minecraft:entity.rabbit.hurt",
-        "type": "event",
-        "pitch": 1.3,
-        "volume": 1.0
+        "name": "abysse:entity/neritantan/hurt"
       }
     ],
     "subtitle": "subtitles.abysse.entity.neritantan.hurt"
@@ -858,10 +681,7 @@
   "entity.neritantan.death": {
     "sounds": [
       {
-        "name": "minecraft:entity.rabbit.death",
-        "type": "event",
-        "pitch": 1.2,
-        "volume": 1.0
+        "name": "abysse:entity/neritantan/death"
       }
     ],
     "subtitle": "subtitles.abysse.entity.neritantan.death"
@@ -869,10 +689,7 @@
   "entity.neritantan.attack": {
     "sounds": [
       {
-        "name": "minecraft:entity.rabbit.attack",
-        "type": "event",
-        "pitch": 1.3,
-        "volume": 1.0
+        "name": "abysse:entity/neritantan/attack"
       }
     ],
     "subtitle": "subtitles.abysse.entity.neritantan.attack"
@@ -880,16 +697,7 @@
   "entity.neritantan.special": {
     "sounds": [
       {
-        "name": "minecraft:entity.fox.screech",
-        "type": "event",
-        "pitch": 1.8,
-        "volume": 1.0
-      },
-      {
-        "name": "minecraft:entity.bat.ambient",
-        "type": "event",
-        "pitch": 0.8,
-        "volume": 1.0
+        "name": "abysse:entity/neritantan/special"
       }
     ],
     "subtitle": "subtitles.abysse.entity.neritantan.special"
@@ -897,10 +705,7 @@
   "entity.amakagame.ambient": {
     "sounds": [
       {
-        "name": "minecraft:entity.generic.eat",
-        "type": "event",
-        "pitch": 0.6,
-        "volume": 0.6
+        "name": "abysse:entity/amakagame/ambient"
       }
     ],
     "subtitle": "subtitles.abysse.entity.amakagame.ambient"
@@ -908,16 +713,7 @@
   "entity.amakagame.hurt": {
     "sounds": [
       {
-        "name": "minecraft:block.azalea_leaves.break",
-        "type": "event",
-        "pitch": 0.8,
-        "volume": 1.0
-      },
-      {
-        "name": "minecraft:entity.slime.hurt",
-        "type": "event",
-        "pitch": 0.6,
-        "volume": 0.5
+        "name": "abysse:entity/amakagame/hurt"
       }
     ],
     "subtitle": "subtitles.abysse.entity.amakagame.hurt"
@@ -925,10 +721,7 @@
   "entity.amakagame.death": {
     "sounds": [
       {
-        "name": "minecraft:block.big_dripleaf.break",
-        "type": "event",
-        "pitch": 0.6,
-        "volume": 1.0
+        "name": "abysse:entity/amakagame/death"
       }
     ],
     "subtitle": "subtitles.abysse.entity.amakagame.death"
@@ -936,10 +729,7 @@
   "entity.amakagame.attack": {
     "sounds": [
       {
-        "name": "minecraft:entity.evoker_fangs.attack",
-        "type": "event",
-        "pitch": 0.9,
-        "volume": 1.0
+        "name": "abysse:entity/amakagame/attack"
       }
     ],
     "subtitle": "subtitles.abysse.entity.amakagame.attack"
@@ -947,16 +737,7 @@
   "entity.amakagame.special": {
     "sounds": [
       {
-        "name": "minecraft:entity.evoker_fangs.attack",
-        "type": "event",
-        "pitch": 0.6,
-        "volume": 1.0
-      },
-      {
-        "name": "minecraft:block.big_dripleaf.tilt_down",
-        "type": "event",
-        "pitch": 0.6,
-        "volume": 1.0
+        "name": "abysse:entity/amakagame/special"
       }
     ],
     "subtitle": "subtitles.abysse.entity.amakagame.special"
@@ -964,10 +745,7 @@
   "entity.crimson_splitjaw.ambient": {
     "sounds": [
       {
-        "name": "minecraft:entity.ender_dragon.growl",
-        "type": "event",
-        "pitch": 1.5,
-        "volume": 0.5
+        "name": "abysse:entity/crimson_splitjaw/ambient"
       }
     ],
     "subtitle": "subtitles.abysse.entity.crimson_splitjaw.ambient"
@@ -975,10 +753,7 @@
   "entity.crimson_splitjaw.hurt": {
     "sounds": [
       {
-        "name": "minecraft:entity.ender_dragon.hurt",
-        "type": "event",
-        "pitch": 1.4,
-        "volume": 1.0
+        "name": "abysse:entity/crimson_splitjaw/hurt"
       }
     ],
     "subtitle": "subtitles.abysse.entity.crimson_splitjaw.hurt"
@@ -986,10 +761,7 @@
   "entity.crimson_splitjaw.death": {
     "sounds": [
       {
-        "name": "minecraft:entity.ender_dragon.death",
-        "type": "event",
-        "pitch": 1.7,
-        "volume": 0.5
+        "name": "abysse:entity/crimson_splitjaw/death"
       }
     ],
     "subtitle": "subtitles.abysse.entity.crimson_splitjaw.death"
@@ -997,16 +769,7 @@
   "entity.crimson_splitjaw.attack": {
     "sounds": [
       {
-        "name": "minecraft:entity.evoker_fangs.attack",
-        "type": "event",
-        "pitch": 0.7,
-        "volume": 1.0
-      },
-      {
-        "name": "minecraft:entity.phantom.bite",
-        "type": "event",
-        "pitch": 0.6,
-        "volume": 1.0
+        "name": "abysse:entity/crimson_splitjaw/attack"
       }
     ],
     "subtitle": "subtitles.abysse.entity.crimson_splitjaw.attack"
@@ -1014,16 +777,7 @@
   "entity.crimson_splitjaw.special": {
     "sounds": [
       {
-        "name": "minecraft:entity.ravager.roar",
-        "type": "event",
-        "pitch": 1.5,
-        "volume": 1.0
-      },
-      {
-        "name": "minecraft:entity.warden.dig",
-        "type": "event",
-        "pitch": 1.0,
-        "volume": 1.0
+        "name": "abysse:entity/crimson_splitjaw/special"
       }
     ],
     "subtitle": "subtitles.abysse.entity.crimson_splitjaw.special"
@@ -1031,16 +785,7 @@
   "entity.shroombear.ambient": {
     "sounds": [
       {
-        "name": "minecraft:entity.polar_bear.ambient",
-        "type": "event",
-        "pitch": 0.55,
-        "volume": 1.0
-      },
-      {
-        "name": "minecraft:entity.hoglin.ambient",
-        "type": "event",
-        "pitch": 0.6,
-        "volume": 0.6
+        "name": "abysse:entity/shroombear/ambient"
       }
     ],
     "subtitle": "subtitles.abysse.entity.shroombear.ambient"
@@ -1048,16 +793,7 @@
   "entity.shroombear.hurt": {
     "sounds": [
       {
-        "name": "minecraft:entity.polar_bear.hurt",
-        "type": "event",
-        "pitch": 0.6,
-        "volume": 1.0
-      },
-      {
-        "name": "minecraft:block.fungus.break",
-        "type": "event",
-        "pitch": 0.7,
-        "volume": 0.6
+        "name": "abysse:entity/shroombear/hurt"
       }
     ],
     "subtitle": "subtitles.abysse.entity.shroombear.hurt"
@@ -1065,10 +801,7 @@
   "entity.shroombear.death": {
     "sounds": [
       {
-        "name": "minecraft:entity.polar_bear.death",
-        "type": "event",
-        "pitch": 0.5,
-        "volume": 1.0
+        "name": "abysse:entity/shroombear/death"
       }
     ],
     "subtitle": "subtitles.abysse.entity.shroombear.death"
@@ -1076,10 +809,7 @@
   "entity.shroombear.attack": {
     "sounds": [
       {
-        "name": "minecraft:entity.hoglin.attack",
-        "type": "event",
-        "pitch": 0.7,
-        "volume": 1.0
+        "name": "abysse:entity/shroombear/attack"
       }
     ],
     "subtitle": "subtitles.abysse.entity.shroombear.attack"
@@ -1087,16 +817,7 @@
   "entity.shroombear.special": {
     "sounds": [
       {
-        "name": "minecraft:entity.polar_bear.warning",
-        "type": "event",
-        "pitch": 0.6,
-        "volume": 1.0
-      },
-      {
-        "name": "minecraft:block.shroomlight.place",
-        "type": "event",
-        "pitch": 0.5,
-        "volume": 1.0
+        "name": "abysse:entity/shroombear/special"
       }
     ],
     "subtitle": "subtitles.abysse.entity.shroombear.special"
@@ -1104,16 +825,7 @@
   "entity.amaranthine_deceptor.ambient": {
     "sounds": [
       {
-        "name": "minecraft:block.flowering_azalea.step",
-        "type": "event",
-        "pitch": 0.6,
-        "volume": 0.4
-      },
-      {
-        "name": "minecraft:entity.silverfish.ambient",
-        "type": "event",
-        "pitch": 1.9,
-        "volume": 0.25
+        "name": "abysse:entity/amaranthine_deceptor/ambient"
       }
     ],
     "subtitle": "subtitles.abysse.entity.amaranthine_deceptor.ambient"
@@ -1121,10 +833,7 @@
   "entity.amaranthine_deceptor.hurt": {
     "sounds": [
       {
-        "name": "minecraft:entity.silverfish.hurt",
-        "type": "event",
-        "pitch": 1.6,
-        "volume": 1.0
+        "name": "abysse:entity/amaranthine_deceptor/hurt"
       }
     ],
     "subtitle": "subtitles.abysse.entity.amaranthine_deceptor.hurt"
@@ -1132,16 +841,7 @@
   "entity.amaranthine_deceptor.death": {
     "sounds": [
       {
-        "name": "minecraft:entity.silverfish.death",
-        "type": "event",
-        "pitch": 1.5,
-        "volume": 1.0
-      },
-      {
-        "name": "minecraft:block.flowering_azalea.break",
-        "type": "event",
-        "pitch": 0.8,
-        "volume": 1.0
+        "name": "abysse:entity/amaranthine_deceptor/death"
       }
     ],
     "subtitle": "subtitles.abysse.entity.amaranthine_deceptor.death"
@@ -1149,10 +849,7 @@
   "entity.amaranthine_deceptor.attack": {
     "sounds": [
       {
-        "name": "minecraft:entity.silverfish.ambient",
-        "type": "event",
-        "pitch": 2.0,
-        "volume": 0.6
+        "name": "abysse:entity/amaranthine_deceptor/attack"
       }
     ],
     "subtitle": "subtitles.abysse.entity.amaranthine_deceptor.attack"
@@ -1160,16 +857,7 @@
   "entity.amaranthine_deceptor.special": {
     "sounds": [
       {
-        "name": "minecraft:entity.bee.loop_aggressive",
-        "type": "event",
-        "pitch": 0.6,
-        "volume": 1.0
-      },
-      {
-        "name": "minecraft:block.flowering_azalea.break",
-        "type": "event",
-        "pitch": 0.6,
-        "volume": 1.0
+        "name": "abysse:entity/amaranthine_deceptor/special"
       }
     ],
     "subtitle": "subtitles.abysse.entity.amaranthine_deceptor.special"
@@ -1177,16 +865,7 @@
   "entity.kazura_squid.ambient": {
     "sounds": [
       {
-        "name": "minecraft:entity.squid.ambient",
-        "type": "event",
-        "pitch": 0.7,
-        "volume": 1.0
-      },
-      {
-        "name": "minecraft:entity.glow_squid.ambient",
-        "type": "event",
-        "pitch": 0.6,
-        "volume": 0.6
+        "name": "abysse:entity/kazura_squid/ambient"
       }
     ],
     "subtitle": "subtitles.abysse.entity.kazura_squid.ambient"
@@ -1194,10 +873,7 @@
   "entity.kazura_squid.hurt": {
     "sounds": [
       {
-        "name": "minecraft:entity.squid.hurt",
-        "type": "event",
-        "pitch": 0.7,
-        "volume": 1.0
+        "name": "abysse:entity/kazura_squid/hurt"
       }
     ],
     "subtitle": "subtitles.abysse.entity.kazura_squid.hurt"
@@ -1205,10 +881,7 @@
   "entity.kazura_squid.death": {
     "sounds": [
       {
-        "name": "minecraft:entity.squid.death",
-        "type": "event",
-        "pitch": 0.6,
-        "volume": 1.0
+        "name": "abysse:entity/kazura_squid/death"
       }
     ],
     "subtitle": "subtitles.abysse.entity.kazura_squid.death"
@@ -1216,10 +889,7 @@
   "entity.kazura_squid.attack": {
     "sounds": [
       {
-        "name": "minecraft:entity.guardian.attack",
-        "type": "event",
-        "pitch": 1.6,
-        "volume": 0.6
+        "name": "abysse:entity/kazura_squid/attack"
       }
     ],
     "subtitle": "subtitles.abysse.entity.kazura_squid.attack"
@@ -1227,16 +897,7 @@
   "entity.kazura_squid.special": {
     "sounds": [
       {
-        "name": "minecraft:entity.squid.squirt",
-        "type": "event",
-        "pitch": 0.6,
-        "volume": 1.0
-      },
-      {
-        "name": "minecraft:entity.glow_squid.squirt",
-        "type": "event",
-        "pitch": 0.7,
-        "volume": 1.0
+        "name": "abysse:entity/kazura_squid/special"
       }
     ],
     "subtitle": "subtitles.abysse.entity.kazura_squid.special"
@@ -1244,16 +905,7 @@
   "entity.orb_piercer.ambient": {
     "sounds": [
       {
-        "name": "minecraft:entity.elder_guardian.ambient_land",
-        "type": "event",
-        "pitch": 1.3,
-        "volume": 0.7
-      },
-      {
-        "name": "minecraft:entity.shulker.ambient",
-        "type": "event",
-        "pitch": 0.6,
-        "volume": 1.0
+        "name": "abysse:entity/orb_piercer/ambient"
       }
     ],
     "subtitle": "subtitles.abysse.entity.orb_piercer.ambient"
@@ -1261,16 +913,7 @@
   "entity.orb_piercer.hurt": {
     "sounds": [
       {
-        "name": "minecraft:entity.shulker.hurt_closed",
-        "type": "event",
-        "pitch": 0.7,
-        "volume": 1.0
-      },
-      {
-        "name": "minecraft:entity.elder_guardian.hurt_land",
-        "type": "event",
-        "pitch": 1.2,
-        "volume": 0.6
+        "name": "abysse:entity/orb_piercer/hurt"
       }
     ],
     "subtitle": "subtitles.abysse.entity.orb_piercer.hurt"
@@ -1278,10 +921,7 @@
   "entity.orb_piercer.death": {
     "sounds": [
       {
-        "name": "minecraft:entity.elder_guardian.death",
-        "type": "event",
-        "pitch": 1.3,
-        "volume": 1.0
+        "name": "abysse:entity/orb_piercer/death"
       }
     ],
     "subtitle": "subtitles.abysse.entity.orb_piercer.death"
@@ -1289,16 +929,7 @@
   "entity.orb_piercer.attack": {
     "sounds": [
       {
-        "name": "minecraft:entity.shulker.shoot",
-        "type": "event",
-        "pitch": 0.8,
-        "volume": 1.0
-      },
-      {
-        "name": "minecraft:entity.puffer_fish.sting",
-        "type": "event",
-        "pitch": 0.8,
-        "volume": 1.0
+        "name": "abysse:entity/orb_piercer/attack"
       }
     ],
     "subtitle": "subtitles.abysse.entity.orb_piercer.attack"
@@ -1306,16 +937,7 @@
   "entity.orb_piercer.special": {
     "sounds": [
       {
-        "name": "minecraft:entity.puffer_fish.blow_up",
-        "type": "event",
-        "pitch": 0.5,
-        "volume": 1.0
-      },
-      {
-        "name": "minecraft:entity.shulker.open",
-        "type": "event",
-        "pitch": 0.6,
-        "volume": 1.0
+        "name": "abysse:entity/orb_piercer/special"
       }
     ],
     "subtitle": "subtitles.abysse.entity.orb_piercer.special"
@@ -1323,10 +945,7 @@
   "entity.gravefin.ambient": {
     "sounds": [
       {
-        "name": "minecraft:entity.guardian.ambient",
-        "type": "event",
-        "pitch": 0.6,
-        "volume": 0.5
+        "name": "abysse:entity/gravefin/ambient"
       }
     ],
     "subtitle": "subtitles.abysse.entity.gravefin.ambient"
@@ -1334,10 +953,7 @@
   "entity.gravefin.hurt": {
     "sounds": [
       {
-        "name": "minecraft:entity.guardian.hurt",
-        "type": "event",
-        "pitch": 0.7,
-        "volume": 1.0
+        "name": "abysse:entity/gravefin/hurt"
       }
     ],
     "subtitle": "subtitles.abysse.entity.gravefin.hurt"
@@ -1345,10 +961,7 @@
   "entity.gravefin.death": {
     "sounds": [
       {
-        "name": "minecraft:entity.guardian.death",
-        "type": "event",
-        "pitch": 0.6,
-        "volume": 1.0
+        "name": "abysse:entity/gravefin/death"
       }
     ],
     "subtitle": "subtitles.abysse.entity.gravefin.death"
@@ -1356,16 +969,7 @@
   "entity.gravefin.attack": {
     "sounds": [
       {
-        "name": "minecraft:entity.phantom.bite",
-        "type": "event",
-        "pitch": 0.8,
-        "volume": 1.0
-      },
-      {
-        "name": "minecraft:entity.guardian.attack",
-        "type": "event",
-        "pitch": 1.4,
-        "volume": 0.6
+        "name": "abysse:entity/gravefin/attack"
       }
     ],
     "subtitle": "subtitles.abysse.entity.gravefin.attack"
@@ -1373,16 +977,7 @@
   "entity.gravefin.special": {
     "sounds": [
       {
-        "name": "minecraft:entity.generic.splash",
-        "type": "event",
-        "pitch": 0.7,
-        "volume": 1.0
-      },
-      {
-        "name": "minecraft:entity.guardian.ambient_land",
-        "type": "event",
-        "pitch": 0.6,
-        "volume": 1.0
+        "name": "abysse:entity/gravefin/special"
       }
     ],
     "subtitle": "subtitles.abysse.entity.gravefin.special"
@@ -1390,16 +985,7 @@
   "entity.glimmerbell.ambient": {
     "sounds": [
       {
-        "name": "minecraft:block.amethyst_block.chime",
-        "type": "event",
-        "pitch": 0.6,
-        "volume": 1.0
-      },
-      {
-        "name": "minecraft:block.amethyst_cluster.step",
-        "type": "event",
-        "pitch": 0.5,
-        "volume": 0.6
+        "name": "abysse:entity/glimmerbell/ambient"
       }
     ],
     "subtitle": "subtitles.abysse.entity.glimmerbell.ambient"
@@ -1407,10 +993,7 @@
   "entity.glimmerbell.hurt": {
     "sounds": [
       {
-        "name": "minecraft:block.amethyst_block.hit",
-        "type": "event",
-        "pitch": 0.7,
-        "volume": 1.0
+        "name": "abysse:entity/glimmerbell/hurt"
       }
     ],
     "subtitle": "subtitles.abysse.entity.glimmerbell.hurt"
@@ -1418,10 +1001,7 @@
   "entity.glimmerbell.death": {
     "sounds": [
       {
-        "name": "minecraft:block.amethyst_cluster.break",
-        "type": "event",
-        "pitch": 0.6,
-        "volume": 1.0
+        "name": "abysse:entity/glimmerbell/death"
       }
     ],
     "subtitle": "subtitles.abysse.entity.glimmerbell.death"
@@ -1429,10 +1009,7 @@
   "entity.glimmerbell.attack": {
     "sounds": [
       {
-        "name": "minecraft:block.amethyst_block.chime",
-        "type": "event",
-        "pitch": 1.2,
-        "volume": 1.0
+        "name": "abysse:entity/glimmerbell/attack"
       }
     ],
     "subtitle": "subtitles.abysse.entity.glimmerbell.attack"
@@ -1440,16 +1017,7 @@
   "entity.glimmerbell.special": {
     "sounds": [
       {
-        "name": "minecraft:block.bell.resonate",
-        "type": "event",
-        "pitch": 1.6,
-        "volume": 1.0
-      },
-      {
-        "name": "minecraft:entity.allay.ambient_without_item",
-        "type": "event",
-        "pitch": 0.5,
-        "volume": 1.0
+        "name": "abysse:entity/glimmerbell/special"
       }
     ],
     "subtitle": "subtitles.abysse.entity.glimmerbell.special"
@@ -1457,16 +1025,7 @@
   "entity.tidebound_sentinel.ambient": {
     "sounds": [
       {
-        "name": "minecraft:entity.elder_guardian.ambient",
-        "type": "event",
-        "pitch": 0.6,
-        "volume": 0.8
-      },
-      {
-        "name": "minecraft:entity.creaking.ambient",
-        "type": "event",
-        "pitch": 0.5,
-        "volume": 0.6
+        "name": "abysse:entity/tidebound_sentinel/ambient"
       }
     ],
     "subtitle": "subtitles.abysse.entity.tidebound_sentinel.ambient"
@@ -1474,16 +1033,7 @@
   "entity.tidebound_sentinel.hurt": {
     "sounds": [
       {
-        "name": "minecraft:entity.iron_golem.hurt",
-        "type": "event",
-        "pitch": 0.6,
-        "volume": 1.0
-      },
-      {
-        "name": "minecraft:block.wood.hit",
-        "type": "event",
-        "pitch": 0.5,
-        "volume": 1.0
+        "name": "abysse:entity/tidebound_sentinel/hurt"
       }
     ],
     "subtitle": "subtitles.abysse.entity.tidebound_sentinel.hurt"
@@ -1491,10 +1041,7 @@
   "entity.tidebound_sentinel.death": {
     "sounds": [
       {
-        "name": "minecraft:entity.elder_guardian.death",
-        "type": "event",
-        "pitch": 0.6,
-        "volume": 1.0
+        "name": "abysse:entity/tidebound_sentinel/death"
       }
     ],
     "subtitle": "subtitles.abysse.entity.tidebound_sentinel.death"
@@ -1502,16 +1049,7 @@
   "entity.tidebound_sentinel.attack": {
     "sounds": [
       {
-        "name": "minecraft:entity.iron_golem.attack",
-        "type": "event",
-        "pitch": 0.6,
-        "volume": 1.0
-      },
-      {
-        "name": "minecraft:entity.generic.explode",
-        "type": "event",
-        "pitch": 1.6,
-        "volume": 0.5
+        "name": "abysse:entity/tidebound_sentinel/attack"
       }
     ],
     "subtitle": "subtitles.abysse.entity.tidebound_sentinel.attack"
@@ -1519,16 +1057,7 @@
   "entity.tidebound_sentinel.special": {
     "sounds": [
       {
-        "name": "minecraft:entity.ravager.roar",
-        "type": "event",
-        "pitch": 0.8,
-        "volume": 1.0
-      },
-      {
-        "name": "minecraft:entity.elder_guardian.curse",
-        "type": "event",
-        "pitch": 0.6,
-        "volume": 0.6
+        "name": "abysse:entity/tidebound_sentinel/special"
       }
     ],
     "subtitle": "subtitles.abysse.entity.tidebound_sentinel.special"
@@ -1536,16 +1065,7 @@
   "entity.stray_narehate.ambient": {
     "sounds": [
       {
-        "name": "minecraft:entity.allay.ambient_without_item",
-        "type": "event",
-        "pitch": 0.45,
-        "volume": 0.6
-      },
-      {
-        "name": "minecraft:entity.zombie_villager.ambient",
-        "type": "event",
-        "pitch": 1.3,
-        "volume": 0.5
+        "name": "abysse:entity/stray_narehate/ambient"
       }
     ],
     "subtitle": "subtitles.abysse.entity.stray_narehate.ambient"
@@ -1553,10 +1073,7 @@
   "entity.stray_narehate.hurt": {
     "sounds": [
       {
-        "name": "minecraft:entity.zombie_villager.hurt",
-        "type": "event",
-        "pitch": 1.2,
-        "volume": 1.0
+        "name": "abysse:entity/stray_narehate/hurt"
       }
     ],
     "subtitle": "subtitles.abysse.entity.stray_narehate.hurt"
@@ -1564,16 +1081,7 @@
   "entity.stray_narehate.death": {
     "sounds": [
       {
-        "name": "minecraft:entity.zombie_villager.death",
-        "type": "event",
-        "pitch": 1.1,
-        "volume": 1.0
-      },
-      {
-        "name": "minecraft:entity.allay.death",
-        "type": "event",
-        "pitch": 0.5,
-        "volume": 0.6
+        "name": "abysse:entity/stray_narehate/death"
       }
     ],
     "subtitle": "subtitles.abysse.entity.stray_narehate.death"
@@ -1581,10 +1089,7 @@
   "entity.stray_narehate.attack": {
     "sounds": [
       {
-        "name": "minecraft:entity.zombie.attack_wooden_door",
-        "type": "event",
-        "pitch": 1.5,
-        "volume": 0.5
+        "name": "abysse:entity/stray_narehate/attack"
       }
     ],
     "subtitle": "subtitles.abysse.entity.stray_narehate.attack"
@@ -1592,16 +1097,7 @@
   "entity.stray_narehate.special": {
     "sounds": [
       {
-        "name": "minecraft:entity.ghast.scream",
-        "type": "event",
-        "pitch": 1.9,
-        "volume": 0.6
-      },
-      {
-        "name": "minecraft:entity.allay.hurt",
-        "type": "event",
-        "pitch": 0.5,
-        "volume": 1.0
+        "name": "abysse:entity/stray_narehate/special"
       }
     ],
     "subtitle": "subtitles.abysse.entity.stray_narehate.special"
@@ -1609,16 +1105,7 @@
   "entity.prismscale.ambient": {
     "sounds": [
       {
-        "name": "minecraft:block.amethyst_cluster.step",
-        "type": "event",
-        "pitch": 0.8,
-        "volume": 1.0
-      },
-      {
-        "name": "minecraft:entity.silverfish.ambient",
-        "type": "event",
-        "pitch": 0.6,
-        "volume": 0.4
+        "name": "abysse:entity/prismscale/ambient"
       }
     ],
     "subtitle": "subtitles.abysse.entity.prismscale.ambient"
@@ -1626,16 +1113,7 @@
   "entity.prismscale.hurt": {
     "sounds": [
       {
-        "name": "minecraft:block.amethyst_block.hit",
-        "type": "event",
-        "pitch": 0.6,
-        "volume": 1.0
-      },
-      {
-        "name": "minecraft:entity.silverfish.hurt",
-        "type": "event",
-        "pitch": 0.7,
-        "volume": 0.6
+        "name": "abysse:entity/prismscale/hurt"
       }
     ],
     "subtitle": "subtitles.abysse.entity.prismscale.hurt"
@@ -1643,16 +1121,7 @@
   "entity.prismscale.death": {
     "sounds": [
       {
-        "name": "minecraft:block.amethyst_cluster.break",
-        "type": "event",
-        "pitch": 0.5,
-        "volume": 1.0
-      },
-      {
-        "name": "minecraft:block.glass.break",
-        "type": "event",
-        "pitch": 0.7,
-        "volume": 0.6
+        "name": "abysse:entity/prismscale/death"
       }
     ],
     "subtitle": "subtitles.abysse.entity.prismscale.death"
@@ -1660,10 +1129,7 @@
   "entity.prismscale.attack": {
     "sounds": [
       {
-        "name": "minecraft:entity.evoker_fangs.attack",
-        "type": "event",
-        "pitch": 1.4,
-        "volume": 0.7
+        "name": "abysse:entity/prismscale/attack"
       }
     ],
     "subtitle": "subtitles.abysse.entity.prismscale.attack"
@@ -1671,16 +1137,7 @@
   "entity.prismscale.special": {
     "sounds": [
       {
-        "name": "minecraft:block.amethyst_block.resonate",
-        "type": "event",
-        "pitch": 0.6,
-        "volume": 1.0
-      },
-      {
-        "name": "minecraft:block.amethyst_cluster.place",
-        "type": "event",
-        "pitch": 0.7,
-        "volume": 1.0
+        "name": "abysse:entity/prismscale/special"
       }
     ],
     "subtitle": "subtitles.abysse.entity.prismscale.special"
@@ -1688,16 +1145,7 @@
   "entity.turbinid_dragon.ambient": {
     "sounds": [
       {
-        "name": "minecraft:entity.ender_dragon.growl",
-        "type": "event",
-        "pitch": 0.9,
-        "volume": 0.6
-      },
-      {
-        "name": "minecraft:entity.breeze.idle_ground",
-        "type": "event",
-        "pitch": 0.6,
-        "volume": 0.6
+        "name": "abysse:entity/turbinid_dragon/ambient"
       }
     ],
     "subtitle": "subtitles.abysse.entity.turbinid_dragon.ambient"
@@ -1705,10 +1153,7 @@
   "entity.turbinid_dragon.hurt": {
     "sounds": [
       {
-        "name": "minecraft:entity.ender_dragon.hurt",
-        "type": "event",
-        "pitch": 0.8,
-        "volume": 1.0
+        "name": "abysse:entity/turbinid_dragon/hurt"
       }
     ],
     "subtitle": "subtitles.abysse.entity.turbinid_dragon.hurt"
@@ -1716,10 +1161,7 @@
   "entity.turbinid_dragon.death": {
     "sounds": [
       {
-        "name": "minecraft:entity.ender_dragon.death",
-        "type": "event",
-        "pitch": 1.2,
-        "volume": 0.6
+        "name": "abysse:entity/turbinid_dragon/death"
       }
     ],
     "subtitle": "subtitles.abysse.entity.turbinid_dragon.death"
@@ -1727,16 +1169,7 @@
   "entity.turbinid_dragon.attack": {
     "sounds": [
       {
-        "name": "minecraft:entity.breeze.wind_burst",
-        "type": "event",
-        "pitch": 0.7,
-        "volume": 1.0
-      },
-      {
-        "name": "minecraft:entity.ravager.attack",
-        "type": "event",
-        "pitch": 0.9,
-        "volume": 0.7
+        "name": "abysse:entity/turbinid_dragon/attack"
       }
     ],
     "subtitle": "subtitles.abysse.entity.turbinid_dragon.attack"
@@ -1744,16 +1177,7 @@
   "entity.turbinid_dragon.special": {
     "sounds": [
       {
-        "name": "minecraft:entity.breeze.inhale",
-        "type": "event",
-        "pitch": 0.5,
-        "volume": 1.0
-      },
-      {
-        "name": "minecraft:entity.ravager.roar",
-        "type": "event",
-        "pitch": 1.1,
-        "volume": 0.7
+        "name": "abysse:entity/turbinid_dragon/special"
       }
     ],
     "subtitle": "subtitles.abysse.entity.turbinid_dragon.special"
@@ -1761,16 +1185,7 @@
   "entity.still_watcher.ambient": {
     "sounds": [
       {
-        "name": "minecraft:entity.skeleton.ambient",
-        "type": "event",
-        "pitch": 0.4,
-        "volume": 0.5
-      },
-      {
-        "name": "minecraft:block.bone_block.step",
-        "type": "event",
-        "pitch": 0.6,
-        "volume": 0.6
+        "name": "abysse:entity/still_watcher/ambient"
       }
     ],
     "subtitle": "subtitles.abysse.entity.still_watcher.ambient"
@@ -1778,10 +1193,7 @@
   "entity.still_watcher.hurt": {
     "sounds": [
       {
-        "name": "minecraft:entity.skeleton.hurt",
-        "type": "event",
-        "pitch": 0.5,
-        "volume": 1.0
+        "name": "abysse:entity/still_watcher/hurt"
       }
     ],
     "subtitle": "subtitles.abysse.entity.still_watcher.hurt"
@@ -1789,16 +1201,7 @@
   "entity.still_watcher.death": {
     "sounds": [
       {
-        "name": "minecraft:entity.skeleton.death",
-        "type": "event",
-        "pitch": 0.4,
-        "volume": 1.0
-      },
-      {
-        "name": "minecraft:block.bone_block.break",
-        "type": "event",
-        "pitch": 0.5,
-        "volume": 1.0
+        "name": "abysse:entity/still_watcher/death"
       }
     ],
     "subtitle": "subtitles.abysse.entity.still_watcher.death"
@@ -1806,10 +1209,7 @@
   "entity.still_watcher.attack": {
     "sounds": [
       {
-        "name": "minecraft:entity.warden.attack_impact",
-        "type": "event",
-        "pitch": 1.4,
-        "volume": 0.7
+        "name": "abysse:entity/still_watcher/attack"
       }
     ],
     "subtitle": "subtitles.abysse.entity.still_watcher.attack"
@@ -1817,10 +1217,7 @@
   "entity.still_watcher.special": {
     "sounds": [
       {
-        "name": "minecraft:block.bone_block.place",
-        "type": "event",
-        "pitch": 0.5,
-        "volume": 1.0
+        "name": "abysse:entity/still_watcher/special"
       }
     ],
     "subtitle": "subtitles.abysse.entity.still_watcher.special"
@@ -1828,16 +1225,7 @@
   "entity.hollow_hound.ambient": {
     "sounds": [
       {
-        "name": "minecraft:entity.wolf.pant",
-        "type": "event",
-        "pitch": 0.6,
-        "volume": 1.0
-      },
-      {
-        "name": "minecraft:entity.warden.sniff",
-        "type": "event",
-        "pitch": 1.6,
-        "volume": 0.5
+        "name": "abysse:entity/hollow_hound/ambient"
       }
     ],
     "subtitle": "subtitles.abysse.entity.hollow_hound.ambient"
@@ -1845,10 +1233,7 @@
   "entity.hollow_hound.hurt": {
     "sounds": [
       {
-        "name": "minecraft:entity.wolf.hurt",
-        "type": "event",
-        "pitch": 0.6,
-        "volume": 1.0
+        "name": "abysse:entity/hollow_hound/hurt"
       }
     ],
     "subtitle": "subtitles.abysse.entity.hollow_hound.hurt"
@@ -1856,10 +1241,7 @@
   "entity.hollow_hound.death": {
     "sounds": [
       {
-        "name": "minecraft:entity.wolf.death",
-        "type": "event",
-        "pitch": 0.5,
-        "volume": 1.0
+        "name": "abysse:entity/hollow_hound/death"
       }
     ],
     "subtitle": "subtitles.abysse.entity.hollow_hound.death"
@@ -1867,16 +1249,7 @@
   "entity.hollow_hound.attack": {
     "sounds": [
       {
-        "name": "minecraft:entity.wolf.growl",
-        "type": "event",
-        "pitch": 0.7,
-        "volume": 1.0
-      },
-      {
-        "name": "minecraft:entity.phantom.bite",
-        "type": "event",
-        "pitch": 0.8,
-        "volume": 0.7
+        "name": "abysse:entity/hollow_hound/attack"
       }
     ],
     "subtitle": "subtitles.abysse.entity.hollow_hound.attack"
@@ -1884,16 +1257,7 @@
   "entity.hollow_hound.special": {
     "sounds": [
       {
-        "name": "minecraft:entity.warden.listening",
-        "type": "event",
-        "pitch": 1.5,
-        "volume": 1.0
-      },
-      {
-        "name": "minecraft:entity.wolf.growl",
-        "type": "event",
-        "pitch": 0.5,
-        "volume": 0.6
+        "name": "abysse:entity/hollow_hound/special"
       }
     ],
     "subtitle": "subtitles.abysse.entity.hollow_hound.special"
@@ -1901,16 +1265,7 @@
   "entity.mirage_weaver.ambient": {
     "sounds": [
       {
-        "name": "minecraft:entity.illusioner.ambient",
-        "type": "event",
-        "pitch": 0.7,
-        "volume": 0.6
-      },
-      {
-        "name": "minecraft:entity.allay.ambient_without_item",
-        "type": "event",
-        "pitch": 0.4,
-        "volume": 0.5
+        "name": "abysse:entity/mirage_weaver/ambient"
       }
     ],
     "subtitle": "subtitles.abysse.entity.mirage_weaver.ambient"
@@ -1918,10 +1273,7 @@
   "entity.mirage_weaver.hurt": {
     "sounds": [
       {
-        "name": "minecraft:entity.illusioner.hurt",
-        "type": "event",
-        "pitch": 0.8,
-        "volume": 1.0
+        "name": "abysse:entity/mirage_weaver/hurt"
       }
     ],
     "subtitle": "subtitles.abysse.entity.mirage_weaver.hurt"
@@ -1929,10 +1281,7 @@
   "entity.mirage_weaver.death": {
     "sounds": [
       {
-        "name": "minecraft:entity.illusioner.death",
-        "type": "event",
-        "pitch": 0.7,
-        "volume": 1.0
+        "name": "abysse:entity/mirage_weaver/death"
       }
     ],
     "subtitle": "subtitles.abysse.entity.mirage_weaver.death"
@@ -1940,10 +1289,7 @@
   "entity.mirage_weaver.attack": {
     "sounds": [
       {
-        "name": "minecraft:entity.illusioner.cast_spell",
-        "type": "event",
-        "pitch": 1.2,
-        "volume": 0.8
+        "name": "abysse:entity/mirage_weaver/attack"
       }
     ],
     "subtitle": "subtitles.abysse.entity.mirage_weaver.attack"
@@ -1951,16 +1297,7 @@
   "entity.mirage_weaver.special": {
     "sounds": [
       {
-        "name": "minecraft:entity.illusioner.prepare_mirror",
-        "type": "event",
-        "pitch": 0.8,
-        "volume": 1.0
-      },
-      {
-        "name": "minecraft:entity.illusioner.prepare_blindness",
-        "type": "event",
-        "pitch": 0.7,
-        "volume": 1.0
+        "name": "abysse:entity/mirage_weaver/special"
       }
     ],
     "subtitle": "subtitles.abysse.entity.mirage_weaver.special"
@@ -1968,16 +1305,7 @@
   "entity.abyss_node.ambient": {
     "sounds": [
       {
-        "name": "minecraft:block.amethyst_block.resonate",
-        "type": "event",
-        "pitch": 0.4,
-        "volume": 0.5
-      },
-      {
-        "name": "minecraft:block.sculk.spread",
-        "type": "event",
-        "pitch": 0.6,
-        "volume": 0.5
+        "name": "abysse:entity/abyss_node/ambient"
       }
     ],
     "subtitle": "subtitles.abysse.entity.abyss_node.ambient"
@@ -1985,16 +1313,7 @@
   "entity.abyss_node.hurt": {
     "sounds": [
       {
-        "name": "minecraft:block.amethyst_block.hit",
-        "type": "event",
-        "pitch": 0.5,
-        "volume": 1.0
-      },
-      {
-        "name": "minecraft:block.sculk_shrieker.break",
-        "type": "event",
-        "pitch": 0.8,
-        "volume": 0.6
+        "name": "abysse:entity/abyss_node/hurt"
       }
     ],
     "subtitle": "subtitles.abysse.entity.abyss_node.hurt"
@@ -2002,16 +1321,7 @@
   "entity.abyss_node.death": {
     "sounds": [
       {
-        "name": "minecraft:block.amethyst_cluster.break",
-        "type": "event",
-        "pitch": 0.4,
-        "volume": 1.0
-      },
-      {
-        "name": "minecraft:block.sculk_shrieker.break",
-        "type": "event",
-        "pitch": 0.5,
-        "volume": 1.0
+        "name": "abysse:entity/abyss_node/death"
       }
     ],
     "subtitle": "subtitles.abysse.entity.abyss_node.death"
@@ -2019,10 +1329,7 @@
   "entity.abyss_node.attack": {
     "sounds": [
       {
-        "name": "minecraft:entity.shulker.shoot",
-        "type": "event",
-        "pitch": 0.6,
-        "volume": 1.0
+        "name": "abysse:entity/abyss_node/attack"
       }
     ],
     "subtitle": "subtitles.abysse.entity.abyss_node.attack"
@@ -2030,10 +1337,7 @@
   "entity.abyss_node.special": {
     "sounds": [
       {
-        "name": "minecraft:block.beacon.ambient",
-        "type": "event",
-        "pitch": 0.6,
-        "volume": 1.0
+        "name": "abysse:entity/abyss_node/special"
       }
     ],
     "subtitle": "subtitles.abysse.entity.abyss_node.special"
@@ -2041,16 +1345,7 @@
   "entity.abyss_heart.ambient": {
     "sounds": [
       {
-        "name": "minecraft:entity.warden.heartbeat",
-        "type": "event",
-        "pitch": 0.5,
-        "volume": 1.0
-      },
-      {
-        "name": "minecraft:entity.warden.heartbeat",
-        "type": "event",
-        "pitch": 0.6,
-        "volume": 1.0
+        "name": "abysse:entity/abyss_heart/ambient"
       }
     ],
     "subtitle": "subtitles.abysse.entity.abyss_heart.ambient"
@@ -2058,16 +1353,7 @@
   "entity.abyss_heart.hurt": {
     "sounds": [
       {
-        "name": "minecraft:entity.warden.hurt",
-        "type": "event",
-        "pitch": 0.5,
-        "volume": 1.0
-      },
-      {
-        "name": "minecraft:block.amethyst_block.hit",
-        "type": "event",
-        "pitch": 0.4,
-        "volume": 0.6
+        "name": "abysse:entity/abyss_heart/hurt"
       }
     ],
     "subtitle": "subtitles.abysse.entity.abyss_heart.hurt"
@@ -2075,16 +1361,7 @@
   "entity.abyss_heart.death": {
     "sounds": [
       {
-        "name": "minecraft:entity.wither.death",
-        "type": "event",
-        "pitch": 0.6,
-        "volume": 1.0
-      },
-      {
-        "name": "minecraft:entity.warden.death",
-        "type": "event",
-        "pitch": 0.5,
-        "volume": 1.0
+        "name": "abysse:entity/abyss_heart/death"
       }
     ],
     "subtitle": "subtitles.abysse.entity.abyss_heart.death"
@@ -2092,16 +1369,7 @@
   "entity.abyss_heart.attack": {
     "sounds": [
       {
-        "name": "minecraft:entity.shulker.shoot",
-        "type": "event",
-        "pitch": 0.5,
-        "volume": 1.0
-      },
-      {
-        "name": "minecraft:entity.warden.sonic_charge",
-        "type": "event",
-        "pitch": 1.6,
-        "volume": 0.5
+        "name": "abysse:entity/abyss_heart/attack"
       }
     ],
     "subtitle": "subtitles.abysse.entity.abyss_heart.attack"
@@ -2109,16 +1377,7 @@
   "entity.abyss_heart.special": {
     "sounds": [
       {
-        "name": "minecraft:entity.warden.roar",
-        "type": "event",
-        "pitch": 0.6,
-        "volume": 1.0
-      },
-      {
-        "name": "minecraft:entity.warden.sonic_charge",
-        "type": "event",
-        "pitch": 0.7,
-        "volume": 1.0
+        "name": "abysse:entity/abyss_heart/special"
       }
     ],
     "subtitle": "subtitles.abysse.entity.abyss_heart.special"

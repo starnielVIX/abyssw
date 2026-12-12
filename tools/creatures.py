@@ -5,7 +5,7 @@ Every creature is an original design built from boxes with the helpers of nareha
 box-UV packing, painting). Animations: idle and move (loops), attack and special (played once).
 The front of a model is its north face (-Z). A positive X rotation tips the front down (checked on
 the bent elder of the living city). Mirrored bones (left/right) get opposite Y and Z rotations.
-Sounds are vanilla sound events played at another pitch ("type": "event").
+Sounds are vanilla sound events played at another pitch ("type": "event"), unless tools/elevenlabs.py made one.
 """
 import json
 import math
@@ -1467,6 +1467,9 @@ def write_sounds():
     for creature, kinds in SOUNDS.items():
         for kind, sounds in kinds.items():
             key = f'entity.{creature}.{kind}'
+            # A sound made by tools/elevenlabs.py replaces the vanilla mix.
+            if os.path.exists(f'{ASSETS}/sounds/entity/{creature}/{kind}.ogg'):
+                sounds = [{'name': f'abysse:entity/{creature}/{kind}'}]
             data[key] = {'sounds': sounds, 'subtitle': f'subtitles.abysse.{key}'}
     with open(path, 'w') as f:
         json.dump(data, f, indent=2, ensure_ascii=False)
