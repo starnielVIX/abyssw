@@ -15,6 +15,7 @@ import random
 from PIL import Image
 
 import narehates as nh
+import refpaint
 from narehates import Bone, box, centred
 
 ASSETS = nh.ASSETS
@@ -24,24 +25,64 @@ TEX = nh.TEX
 # ---------------------------------------------------------------------------------- designs
 
 def hammerbeak():
-    """A cliff bird with a hammer-headed beak: slate body, broad ragged wings, a fan tail."""
+    """A cliff bird with a hammer-headed beak, modelled and painted after the PixelLab reference sprites of
+    tools/pixellab/creatures/hammerbeak (side, front, top): a hunched slate body, a grey crest, a tan skull plate
+    round red eyes, a bone beak swelling into a hooked hammer head, broad ragged wings and a fan tail."""
+    def r(cube, marks=(), **faces):
+        return refpaint.ref(cube, marks, **faces)
+    eye = (205, 40, 40)
+    wing = (62, 60, 122, 100)          # the right wing of the top view, straightened (root left, leading edge up)
+    shear = (56, 0.45)
+    beak_side = ('side', (104, 12, 114, 28), 'o')
+    hammer_side = ('side', (111, 14, 121, 41), 'o')
     return dict(
         palette=dict(base=(78, 88, 108), shade=(56, 62, 80), light=(120, 130, 150), accent=(222, 210, 180), eye=(230, 60, 40)),
+        refs='hammerbeak',
         bones=[
             Bone('root', [0, 0, 0]),
-            Bone('body', [0, 6, 0], 'root', cubes=[centred(0, 3, 0, 7, 6, 11)]),
-            Bone('neck', [0, 7, -5], 'body', cubes=[box(-2, 5, -8, 4, 4, 4, paint='light')]),
-            Bone('head', [0, 8, -8], 'neck', cubes=[
-                box(-2.5, 6, -12, 5, 5, 5, eyes=[(0, 1, 1, 1), (4, 1, 1, 1)]),
-                box(-1, 7, -17, 2, 2, 5, paint='accent'),
-                box(-3, 6, -19, 6, 4, 2, paint='accent')]),
-            Bone('wing_l', [3.5, 8, 0], 'body', cubes=[box(3.5, 7.5, -4, 12, 1, 9, paint='plates'),
-                                                       box(15.5, 7.5, -2, 4, 1, 6, paint='shade')]),
-            Bone('wing_r', [-3.5, 8, 0], 'body', cubes=[box(-15.5, 7.5, -4, 12, 1, 9, paint='plates'),
-                                                        box(-19.5, 7.5, -2, 4, 1, 6, paint='shade')]),
-            Bone('tail', [0, 6, 5], 'body', cubes=[box(-3.5, 5.5, 5, 7, 1, 7, paint='shade')]),
-            Bone('leg_l', [2, 3, 1], 'body', cubes=[box(1.5, 0, 0.5, 1, 3, 1, paint='accent')]),
-            Bone('leg_r', [-2, 3, 1], 'body', cubes=[box(-2.5, 0, 0.5, 1, 3, 1, paint='accent')]),
+            Bone('body', [0, 6, 0], 'root', cubes=[r(
+                centred(0, 4, 1, 8, 7, 12),
+                left=('side', (44, 13, 92, 47), 'ho'), right=('side', (44, 13, 92, 47), 'o'),
+                top=('side', (56, 16, 92, 40), 'ro'), bottom=('side', (52, 38, 84, 48), 'do'),
+                front=('front', (46, 62, 82, 80), 'o'), back=('side', (40, 22, 56, 40), 'o'))]),
+            Bone('neck', [0, 10, -5], 'body', cubes=[r(
+                centred(0, 7.5, -6.5, 6, 5, 3),
+                left=('side', (84, 14, 96, 34), 'ho'), right=('side', (84, 14, 96, 34), 'o'),
+                top=('side', (84, 10, 96, 20), 'ro'), front=('front', (50, 56, 78, 68), 'o'),
+                star=('side', (60, 40, 80, 48), 'do'))]),
+            Bone('head', [0, 11, -8], 'neck', cubes=[
+                r(centred(0, 9, -10.5, 6, 6, 5),
+                  marks=[('left', 1, 2, eye), ('right', 3, 2, eye), ('front', 0, 2, eye), ('front', 5, 2, eye)],
+                  left=('side', (92, 9, 106, 31), 'ho'), right=('side', (92, 9, 106, 31), 'o'),
+                  front=('front', (50, 42, 78, 60), 'o'), top=('side', (88, 8, 100, 16), 'ro'),
+                  bottom=('side', (96, 26, 104, 32), 'o'), back=('side', (84, 14, 92, 30), 'o')),
+                r(centred(0, 14.5, -9, 4, 2, 5), star=('front', (52, 38, 76, 46), 'o'), top=('side', (88, 8, 100, 16), 'ro')),
+                # The ragged crest: a thin plane whose sides carry the drawn spikes (cut out).
+                r(centred(0, 16.5, -8.5, 1, 4, 6), left=('side', (84, 2, 102, 13), 'h'), right=('side', (84, 2, 102, 13)),
+                  star=None),
+                r(centred(0, 9.5, -15, 3, 4, 4),
+                  left=beak_side[:2] + ('ho',), right=beak_side, front=('front', (60, 40, 69, 74), 'o'),
+                  star=('side', (104, 12, 114, 18), 'ro')),
+                r(centred(0, 6.5, -18.5, 5, 7, 3),
+                  left=hammer_side[:2] + ('ho',), right=hammer_side, front=('front', (60, 46, 69, 74), 'o'),
+                  star=('side', (112, 16, 121, 30), 'o'))]),
+            Bone('wing_l', [4, 10, 0], 'body', cubes=[
+                r(box(3.5, 8.5, -4, 4, 2, 7), star=('top', (62, 62, 84, 80), 'o', shear)),
+                r(box(4, 9.5, -4, 20, 1, 12), top=('top', wing, 'v', shear), bottom=('top', wing, 'vd', shear),
+                  front=('top', (62, 62, 122, 66), 'o', shear), star=None)]),
+            Bone('wing_r', [-4, 10, 0], 'body', cubes=[
+                r(box(-7.5, 8.5, -4, 4, 2, 7), star=('top', (62, 62, 84, 80), 'o', shear)),
+                r(box(-24, 9.5, -4, 20, 1, 12), top=('top', wing, 'R', shear), bottom=('top', wing, 'Rd', shear),
+                  front=('top', (62, 62, 122, 66), 'ho', shear), star=None)]),
+            Bone('tail', [0, 8, 6], 'body', cubes=[r(
+                box(-5, 7.5, 6, 10, 1, 10), top=('side', (6, 16, 40, 52), 'r'), bottom=('side', (6, 16, 40, 52), 'rd'),
+                star=None)]),
+            Bone('leg_l', [2, 4, 1], 'body', cubes=[
+                r(box(1, 1, 0, 2, 3, 2), star=('side', (64, 50, 70, 57), 'o')),
+                r(box(0.5, 0, -1.5, 3, 1, 4), star=('side', (60, 54, 78, 58), 'o'))]),
+            Bone('leg_r', [-2, 4, 1], 'body', cubes=[
+                r(box(-3, 1, 0, 2, 3, 2), star=('side', (64, 50, 70, 57), 'o')),
+                r(box(-3.5, 0, -1.5, 3, 1, 4), star=('side', (60, 54, 78, 58), 'o'))]),
         ])
 
 
@@ -1488,8 +1529,12 @@ def main():
         nh.pack(cubes)
         img = Image.new('RGBA', (nh.TEX, nh.TEX), (0, 0, 0, 0))
         rng = random.Random(name)
+        refs = refpaint.Refs(f'tools/pixellab/creatures/{spec["refs"]}') if 'refs' in spec else None
         for cube in cubes:
-            nh.paint(img, cube, spec['palette'], rng)
+            if hasattr(cube, 'ref'):
+                refpaint.paint(img, cube, refs)
+            else:
+                nh.paint(img, cube, spec['palette'], rng)
         os.makedirs(f'{ASSETS}/textures/entity/creature', exist_ok=True)
         img.save(f'{ASSETS}/textures/entity/creature/{name}.png')
         geo = nh.geometry(name, bones)
