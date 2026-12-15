@@ -80,6 +80,7 @@ fr.abysse
 │   ├── MillSailsRenderer   GeckoLib renderer of the sails (culling box inflated to the sweep of the arms)
 │   ├── GearClient          depth meter HUD (depth, layer, ascent in red near the curse), hook renderer registration
 │   ├── GrappleRenderer     the grappling hook and its rope
+│   ├── compat/DistantHorizonsCompat (+ Bridge)  pauses Distant Horizons inside the segments (optional, API 7.3)
 │   └── AbyssCurseClient    black cursed hearts (HUD layer above player_health), heartbeat, veil, red edges,
 │                           sway, false sounds/monsters/void, blackouts + silence, inverted input, FOV warp
 ├── command/AbysseCommands   /abysse locate|survey|map|bench|genstats|tp|info|seams|trail <1-8> [depth]|curse on/off|cure [players]
@@ -778,6 +779,14 @@ also shows the current ascent and turns red.
   on both sides; our handler refused the dismount on the client too, where the cabin is still on its way and not
   releasing, so the client kept the rider seated (the server's passengers packet ends in `removeVehicle`, which asks
   the event) and the rider was carried back up with the empty cabin. The handler now only acts on the server.
+- Distant Horizons (user, 2026-12-15: « ça prend tout mon processeur » with DH, RAM and chunk loading, crashes while
+  loading). The segments are hidden in haze beyond ~350 blocks, yet DH generated and drew their far terrain: chunks
+  4,064 blocks tall with the heaviest generation of the mod (up to ~110 ms each in the city), thousands of them, for
+  nothing visible. Optional compat (DH API 7.3.0, `compileOnly maven.modrinth:distanthorizonsapi`, DH 3.4.1 for 26.3,
+  mod id `distanthorizons`): while the client is in a segment, `GeneratorPlan` = DISABLED and `renderingEnabled` =
+  false as API values (never written to the player's config), cleared as soon as the player is elsewhere; the overworld
+  (and the top of the hole) keeps DH. Only the bridge class names DH, loaded only when DH is present; another API
+  version disables the compat with a warning. Solo and the player's own client; a DH server plugin is not touched.
 - Phase 8 (relics, whistles, gear, Orth):
   - Orth is built by our own generator (OrthTown/OrthBuildings/OrthWriter), not jigsaw structures: a jigsaw piece
     cannot follow the cliff, the void edge and the tiers, and must never touch a route. The plan is pure Java (tested on
