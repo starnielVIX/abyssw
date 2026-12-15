@@ -153,14 +153,14 @@ public final class NarehateCity {
             return;
         }
         BlockPos square = pos(segment, city.villageSquare());
-        int reach = (CityVillage.HALF + 1) * 20;
+        int reach = CityVillage.REACH;
         for (int[] corner : new int[][] {{-1, -1}, {-1, 1}, {1, -1}, {1, 1}}) {
             if (!level.isPositionEntityTicking(square.offset(corner[0] * reach, 0, corner[1] * reach))) {
                 return;
             }
         }
         Set<NarehateRole> present = EnumSet.noneOf(NarehateRole.class);
-        for (NarehateDweller dweller : level.getEntitiesOfClass(NarehateDweller.class, new AABB(square).inflate(reach + 16, 40, reach + 16))) {
+        for (NarehateDweller dweller : level.getEntitiesOfClass(NarehateDweller.class, new AABB(square).inflate(reach + 16, CityVillage.HEIGHT, reach + 16))) {
             if (!dweller.work().equals(BlockPos.ZERO)) {
                 // A dweller placed with a spawn egg has no place in the city and does not stand for its role.
                 present.add(dweller.role());

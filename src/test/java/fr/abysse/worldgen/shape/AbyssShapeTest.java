@@ -68,8 +68,12 @@ class AbyssShapeTest {
         assertEquals(350, s.voidRadius(5000), 0.01);
         assertEquals(425, s.voidRadius(9500), 0.5);
         assertEquals(1000, s.voidRadius(12500), 0.01);
-        assertEquals(600, s.voidRadius(14000), 0.01);
-        assertEquals(337.5, s.voidRadius(17750), 0.5);
+        // Layer 6: the funnel of the spiral city, 2 km wide under the sea down to 600 m at layer 7.
+        assertEquals(1000, s.voidRadius(12900), 1.0);
+        assertEquals(AbyssCity.edgeRadius(14000) + AbyssCity.MARGIN, s.voidRadius(14000), 0.5);
+        assertTrue(s.voidRadius(13600) > s.voidRadius(14400) + 100);
+        assertEquals(300, s.voidRadius(15700), 25);
+        assertEquals(187.5, s.voidRadius(17750), 0.5);
         // Fully closed below the bottom.
         assertEquals(0, s.voidRadius(20200), 0.01);
     }

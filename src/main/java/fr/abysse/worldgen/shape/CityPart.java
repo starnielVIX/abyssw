@@ -82,11 +82,36 @@ public enum CityPart {
     AWNING,
     /** Moss carpet of the gardens. */
     MOSS,
-    FLOWER;
+    FLOWER,
+    /** Bare ground of the streets of the spiral: coarse soil, packed mud, moss. */
+    SOIL,
+    MUD,
+    MOSS_BLOCK,
+    /** Leafy tufts on moss and on the cap of the great mushroom. */
+    AZALEA,
+    /** The golden stone of the megastructures: walls, ochre bands, carved rings, glowing hearts. */
+    GOLD_WALL,
+    GOLD_BAND,
+    GOLD_CARVING,
+    GOLD_LIGHT,
+    /** Rims of the hot springs (travertine). */
+    TRAVERTINE,
+    STEAM_VENT,
+    /** The great mushroom of the living city: its trunk (two kinds of wood), its cap and its glowing spots. */
+    TRUNK,
+    TRUNK_ALT,
+    CAP,
+    SHROOMLIGHT,
+    /** Glow berries hanging from the roof of the cave of the mushroom, and their tips. */
+    GLOW_VINE,
+    GLOW_VINE_TIP,
+    /** Glowing lichen lying on the ground. */
+    FLOOR_LICHEN;
 
     /** Whether a player can stand in this block (air, carpets, flowers and ladders). */
     public boolean passable() {
         return this == AIR || this == GLOW_LICHEN || this == MOSS || this == FLOWER
+                || this == GLOW_VINE || this == GLOW_VINE_TIP || this == FLOOR_LICHEN
                 || ordinal() >= LADDER_NORTH.ordinal() && ordinal() <= LADDER_EAST.ordinal();
     }
 

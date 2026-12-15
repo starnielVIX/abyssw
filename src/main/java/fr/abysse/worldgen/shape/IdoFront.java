@@ -10,10 +10,11 @@ import java.util.function.IntToDoubleFunction;
  * <p>Layout. The routes of layer 5 end at the landing J5 (relative angle 0, d 12,390, against
  * the wall). From there a plank walkway on piles, 5 wide with rails, runs 9 blocks above the
  * water in two straight legs (along the block axes) to the gate of the Front. The Front stands
- * at angle 0, {@link #FRONT_INSET} blocks inside the void of layer 6, so that the glass tube of
- * the elevator, under the tower, goes straight down through the sea and the rock floor of the
- * sea into layer 6, where it ends on a small platform (the foot of the elevator) linked to the
- * wall by a short walkway, at the start S6 of the route of layers 6–7.
+ * at angle 0, {@link #FRONT_INSET} blocks inside the wall of the sea, so that the glass tube of the
+ * elevator, under the tower, goes straight down through the sea and the rock floor of the sea into
+ * layer 6, where it ends on a small platform (the foot of the elevator) hanging under the floor of
+ * the sea at the very top of the funnel of the city, with a short walkway to S6 on the highest
+ * street of the city ({@link AbyssCity}).
  *
  * <p>Local coordinates: {@code u} along the axis from the centre of the Front towards the
  * walkway (the gate side), {@code v} across it, {@code h} metres above the deck floor.
@@ -77,8 +78,10 @@ public final class IdoFront {
     /** Floor of the foot of the elevator. */
     public static final int FOOT = FOOT_FEET + 1;
 
-    /** Blocks between the wall of layer 6 (mean) and the centre of the Front. */
-    static final double FRONT_INSET = 40.0;
+    /** Blocks between the wall of the sea (mean, at its surface) and the centre of the Front. */
+    static final double FRONT_INSET = 60.0;
+    /** Length of the walkway from the foot platform to S6, on the highest street of the city. */
+    static final double FOOT_WALK = 6.0;
     /** Radius of the platform; the outer wall is its last 1.5 blocks. */
     static final double RADIUS = 30.0;
     static final double WALL_INNER = 28.5;
@@ -157,13 +160,12 @@ public final class IdoFront {
     }
 
     IdoFront(Frame frame, IntToDoubleFunction voidRadius) {
-        double footRadius = voidRadius.applyAsDouble(FOOT_FEET);
-        double r = footRadius - FRONT_INSET;
+        double r = voidRadius.applyAsDouble(SEA_SURFACE) - FRONT_INSET;
         this.fx = frame.blockX(0.0, r);
         this.fz = frame.blockZ(0.0, r);
         double rj = voidRadius.applyAsDouble(DECK_FEET) + 2.0;
         this.j5 = new int[] {frame.blockX(0.0, rj), DECK_FEET, frame.blockZ(0.0, rj)};
-        double rs = footRadius + 2.0;
+        double rs = r + FOOT_RADIUS + FOOT_WALK;
         this.s6 = new int[] {frame.blockX(0.0, rs), FOOT_FEET, frame.blockZ(0.0, rs)};
 
         // Walkway J5 -> corner -> gate: of the two corners, the one that gives the longer last leg.

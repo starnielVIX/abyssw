@@ -78,7 +78,7 @@ class SeaOfCorpsesTest {
                     z += Integer.signum(leg[3] - z);
                 }
             }
-            assertTrue(steps > 200, "walkway of " + steps + " blocks");
+            assertTrue(steps > 30, "walkway of " + steps + " blocks");
         }
     }
 

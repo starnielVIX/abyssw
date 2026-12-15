@@ -296,7 +296,7 @@ public final class AbyssRoutes {
         return front;
     }
 
-    /** The ruined city that fills layer 6 (its terraces carry the way from the elevator foot to layer 7). */
+    /** The spiral city that fills layer 6 (its street carries the way from the elevator foot to layer 7). */
     public AbyssCity city() {
         return city;
     }

@@ -217,16 +217,25 @@ public final class AbyssShape {
             return lerp((d - 7000) / 5000.0, 350, 500);
         } else if (d < 12150) {
             return lerp((d - 12000) / 150.0, 500, 1000);
-        } else if (d < 12850) {
-            return 1000;
         } else if (d < 13000) {
-            return lerp((d - 12850) / 150.0, 1000, 600);
-        } else if (d < 15500) {
-            return 600;
+            // The Sea of Corpses keeps its width down to its floor.
+            return 1000;
+        } else if (d < AbyssCity.LAST_FEET) {
+            // Layer 6: the funnel of the city, plus the room its streets and cliff houses need.
+            return funnel(d) + AbyssCity.MARGIN;
         } else if (d <= 20000) {
-            return lerp((d - 15500) / 4500.0, 600, 75);
+            return lerp((d - AbyssCity.LAST_FEET) / 4500.0, AbyssCity.SHAFT, 75);
         }
         return 0;
+    }
+
+    /**
+     * Unscaled radius of the funnel of layer 6 at depth d: the outer edge of the spiral of the city
+     * ({@link AbyssCity#edgeRadius}), from the width of the sea under its floor to the 600 m shaft
+     * of layer 7.
+     */
+    public static double funnel(double d) {
+        return AbyssCity.edgeRadius(d);
     }
 
     private static int profileIndex(int d) {

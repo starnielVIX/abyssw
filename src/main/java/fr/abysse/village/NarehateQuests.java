@@ -31,8 +31,9 @@ final class NarehateQuests {
     static final int ACCEPTED = 1;
     static final int DONE = 2;
 
-    /** Terraces below the city described in Orrin's book. */
-    private static final int MAP_TERRACES = 6;
+    /** Turns of the spiral below the city described in Orrin's book. */
+    private static final int MAP_TURNS = 6;
+    private static final int WAYS_PER_PAGE = 3;
     private static final String BOOK_TITLE = "Les voies d'en bas";
 
     record Quest(String id, NarehateRole role, Item wanted, int count, Function<ServerPlayer, List<ItemStack>> reward) {
@@ -125,7 +126,7 @@ final class NarehateQuests {
         player.level().playSound(null, dweller.blockPosition(), SoundEvents.ALLAY_ITEM_GIVEN, SoundSource.NEUTRAL, 1.0F, dweller.getVoicePitch());
     }
 
-    /** Orrin's book: the ways down of the terraces below the city, with their coordinates. */
+    /** Orrin's book: the ways down of the turns of the spiral below the city, with their coordinates. */
     private static ItemStack waysBook(ServerPlayer player) {
         ItemStack book = new ItemStack(Items.WRITTEN_BOOK);
         List<Filterable<Component>> pages = new ArrayList<>();
@@ -133,14 +134,18 @@ final class NarehateQuests {
         AbyssCity city = NarehateCity.city(player.level().getServer());
         AbyssSegment segment = NarehateCity.segment(player.level().getServer());
         if (city != null && segment != null) {
-            int last = Math.min(city.villageLevel() + MAP_TERRACES, city.levels() - 1);
+            int last = Math.min(city.villageLevel() + MAP_TURNS, city.levels() - 1);
             for (int k = city.villageLevel(); k <= last; k++) {
-                MutableComponent page = Component.translatable("abysse.quest.paper.book.terrace", k, city.feetBase(k));
-                for (int[] way : city.ways(k)) {
-                    page.append("\n\n").append(Component.translatable("abysse.quest.paper.book.way",
-                            Component.translatable("abysse.city.way." + AbyssCity.wayName(way[0])), way[1], way[3]));
+                // A long turn has many ways: three to a page, so none runs off the page.
+                List<int[]> ways = city.ways(k);
+                for (int first = 0; first < Math.max(1, ways.size()); first += WAYS_PER_PAGE) {
+                    MutableComponent page = Component.translatable("abysse.quest.paper.book.terrace", k, city.feetBase(k));
+                    for (int[] way : ways.subList(Math.min(first, ways.size()), Math.min(first + WAYS_PER_PAGE, ways.size()))) {
+                        page.append("\n\n").append(Component.translatable("abysse.quest.paper.book.way",
+                                Component.translatable("abysse.city.way." + AbyssCity.wayName(way[0])), way[1], way[3]));
+                    }
+                    pages.add(Filterable.passThrough(page));
                 }
-                pages.add(Filterable.passThrough(page));
             }
         }
         book.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(Filterable.passThrough(BOOK_TITLE), "Orrin", 0, pages, true));

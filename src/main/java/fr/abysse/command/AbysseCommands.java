@@ -112,8 +112,8 @@ public final class AbysseCommands {
                 .then(Commands.literal("front").executes(AbysseCommands::front))
                 .then(Commands.literal("city")
                         .executes(AbysseCommands::cityInfo)
-                        .then(Commands.argument("terrace", IntegerArgumentType.integer(0))
-                                .executes(c -> city(c, IntegerArgumentType.getInteger(c, "terrace")))))
+                        .then(Commands.argument("turn", IntegerArgumentType.integer(0))
+                                .executes(c -> city(c, IntegerArgumentType.getInteger(c, "turn")))))
                 .then(Commands.literal("village").executes(AbysseCommands::village))
                 .then(Commands.literal("cache").executes(AbysseCommands::cache))
                 .then(Commands.literal("orth").executes(c -> orth(c, "square"))
@@ -577,7 +577,7 @@ public final class AbysseCommands {
                         .withHoverEvent(new HoverEvent.ShowText(Component.translatable("chat.coordinates.tooltip"))));
     }
 
-    /** Lists the terraces of the ruined city of layer 6. */
+    /** Lists the turns of the spiral city of layer 6. */
     private static int cityInfo(CommandContext<CommandSourceStack> context) {
         AbyssWorld world = abyss(context.getSource());
         if (world == null) {
@@ -591,8 +591,8 @@ public final class AbysseCommands {
         return city.levels();
     }
 
-    /** Teleports to the first way down of a terrace and lists its ways and its camp. */
-    private static int city(CommandContext<CommandSourceStack> context, int terrace) throws CommandSyntaxException {
+    /** Teleports to the first way down of a turn and lists its ways and its camp. */
+    private static int city(CommandContext<CommandSourceStack> context, int turn) throws CommandSyntaxException {
         CommandSourceStack source = context.getSource();
         Entity entity = source.getEntityOrException();
         AbyssWorld world = abyss(source);
@@ -600,12 +600,12 @@ public final class AbysseCommands {
             return 0;
         }
         AbyssCity city = world.shape().routes().city();
-        if (terrace >= city.levels()) {
+        if (turn >= city.levels()) {
             source.sendFailure(Component.translatable("commands.abysse.city.range", city.levels() - 1));
             return 0;
         }
-        List<int[]> ways = city.ways(terrace);
-        int[] camp = city.camp(terrace);
+        List<int[]> ways = city.ways(turn);
+        int[] camp = city.camp(turn);
         int[] target = ways.isEmpty() ? city.routeStart() : new int[] {ways.get(0)[1], ways.get(0)[2], ways.get(0)[3]};
         AbyssSegment segment = AbyssDepth.canonicalSegment(target[1]);
         ServerLevel level = source.getServer().getLevel(AbyssDimensions.key(segment));
@@ -614,7 +614,7 @@ public final class AbysseCommands {
         }
         entity.teleport(new TeleportTransition(level, new Vec3(target[0] + 0.5, segment.toY(target[1]), target[2] + 0.5),
                 Vec3.ZERO, entity.getYRot(), 0.0F, TeleportTransition.DO_NOTHING));
-        source.sendSuccess(() -> Component.translatable("commands.abysse.city.success", terrace, city.feetBase(terrace)), true);
+        source.sendSuccess(() -> Component.translatable("commands.abysse.city.success", turn, city.feetBase(turn)), true);
         for (int[] way : ways) {
             source.sendSuccess(() -> Component.translatable("commands.abysse.city.way",
                     Component.translatable("abysse.city.way." + AbyssCity.wayName(way[0])),
@@ -626,7 +626,7 @@ public final class AbysseCommands {
         long[] nearest = null;
         long bestDistance = Long.MAX_VALUE;
         for (long[] chest : city.chests(target[0] - 96, target[2] - 96, target[0] + 96, target[2] + 96,
-                city.ceiling(terrace), city.under(terrace))) {
+                target[1] - 60, target[1] + 40)) {
             long distance = (chest[0] - target[0]) * (chest[0] - target[0]) + (chest[2] - target[2]) * (chest[2] - target[2]);
             if (distance < bestDistance) {
                 bestDistance = distance;

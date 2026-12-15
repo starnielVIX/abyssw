@@ -5,18 +5,25 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * The living city of the Narehates, at the heart of the ruins: a block of 5 × 5 lots on the middle
- * terrace that time spared and its dwellers keep up. A square with a fountain and the bell in the
- * middle, the tavern, two market lots, a garden, ten homes (one per dweller: bed, chest, the
- * furniture of its trade) and storehouses; lanterns on posts at every crossing. The whole block is
- * a camp (rest, spawn point), and no way down ends in it.
+ * The living city of the Narehates, « le Fanal », inside the hollow trunk of the giant mushroom of
+ * {@link CityMushroom}: five storeys, each a cross of five lots (the middle one and one on each
+ * side). On the ground floor the square with a fountain and the bell, the tavern, two market lots
+ * and a garden; above them ten homes (one per dweller: bed, chest, the furniture of its trade) and
+ * storehouses. The whole trunk is a camp (rest, spawn point).
  *
  * <p>Coordinates of a lot as in {@link CityLots}: u along X, v along Z (0..15), h rows above the
- * feet row of the lot.
+ * feet row of the lot. A lot is a slot: storey {@code slot / ARMS}, arm {@code slot % ARMS}
+ * (0 middle, 1 east, 2 west, 3 south, 4 north).
  */
 public final class CityVillage {
-    /** Lots from the centre to the edge of the block. */
-    public static final int HALF = 2;
+    /** Lots of a storey: the middle one and one on each side. */
+    public static final int ARMS = 5;
+    public static final int STOREYS = 5;
+    /** Horizontal reach of the living city from the middle of its square, and its height above it. */
+    public static final int REACH = 40;
+    public static final int HEIGHT = 64;
+    /** Offsets {di, dj} in cells of the arms. */
+    static final int[][] ARM = {{0, 0}, {1, 0}, {-1, 0}, {0, 1}, {0, -1}};
 
     /** What a lot of the living city is. */
     enum Use {
@@ -33,65 +40,51 @@ public final class CityVillage {
     private static final int HW = 9;
     private static final int HL = 8;
 
-    final int level;
-    final int ci;
-    final int cj;
-    /** Use of each lot, [i + HALF][j + HALF]. */
-    private final Use[][] uses = new Use[2 * HALF + 1][2 * HALF + 1];
-    /** Role living on each lot, or -1. */
-    private final int[][] homes = new int[2 * HALF + 1][2 * HALF + 1];
+    /** Use of each slot. */
+    private final Use[] uses = new Use[ARMS * STOREYS];
+    /** Role living in each slot, or -1. */
+    private final int[] homes = new int[ARMS * STOREYS];
 
-    CityVillage(int level, int ci, int cj, long hash) {
-        this.level = level;
-        this.ci = ci;
-        this.cj = cj;
-        List<int[]> free = new ArrayList<>();
-        for (int i = -HALF; i <= HALF; i++) {
-            for (int j = -HALF; j <= HALF; j++) {
-                homes[i + HALF][j + HALF] = -1;
-                Use use = i == 0 && j == 0 ? Use.SQUARE
-                        : i == 1 && j == 0 ? Use.TAVERN
-                        : i == -1 && j == 0 || i == 0 && j == 1 ? Use.MARKET
-                        : i == 0 && j == -1 ? Use.GARDEN : null;
-                uses[i + HALF][j + HALF] = use;
-                if (use == null) {
-                    free.add(new int[] {i, j});
-                }
+    CityVillage(long hash) {
+        List<Integer> free = new ArrayList<>();
+        for (int slot = 0; slot < uses.length; slot++) {
+            homes[slot] = -1;
+            Use use = switch (slot) {
+                case 0 -> Use.SQUARE;
+                case 1 -> Use.TAVERN;
+                case 2, 3 -> Use.MARKET;
+                case 4 -> Use.GARDEN;
+                default -> null;
+            };
+            uses[slot] = use;
+            if (use == null) {
+                free.add(slot);
             }
         }
-        free.sort(Comparator.comparingLong(c -> AbyssNoise.mix(hash ^ c[0] * 0x9E3779B97F4A7C15L ^ c[1] * 0xC2B2AE3D27D4EB4FL)));
+        free.sort(Comparator.comparingLong(c -> AbyssNoise.mix(hash ^ c * 0x9E3779B97F4A7C15L)));
         NarehateRole[] roles = NarehateRole.values();
         for (int n = 0; n < free.size(); n++) {
-            int[] c = free.get(n);
+            int slot = free.get(n);
             boolean home = n < roles.length;
-            uses[c[0] + HALF][c[1] + HALF] = home ? Use.HOME : Use.STORE;
+            uses[slot] = home ? Use.HOME : Use.STORE;
             if (home) {
-                homes[c[0] + HALF][c[1] + HALF] = n;
+                homes[slot] = n;
             }
         }
     }
 
-    boolean contains(int ci, int cj) {
-        return Math.abs(ci - this.ci) <= HALF && Math.abs(cj - this.cj) <= HALF;
+    Use use(int slot) {
+        return uses[slot];
     }
 
-    /** Whether a lot of this terrace belongs to the living city. */
-    boolean contains(int k, int ci, int cj) {
-        return k == level && contains(ci, cj);
+    /** Role living in the slot, or -1. */
+    int home(int slot) {
+        return homes[slot];
     }
 
-    Use use(int ci, int cj) {
-        return uses[ci - this.ci + HALF][cj - this.cj + HALF];
-    }
-
-    /** Role living on the lot, or -1. */
-    int home(int ci, int cj) {
-        return homes[ci - this.ci + HALF][cj - this.cj + HALF];
-    }
-
-    /** Lot of the living city at cell (ci, cj); {@code hash} as for the ruins. */
-    CityLots.Lot lot(int ci, int cj, long hash) {
-        Use use = use(ci, cj);
+    /** Lot of a slot; {@code hash} as for the ruins. */
+    CityLots.Lot lot(int slot, long hash) {
+        Use use = use(slot);
         int top = switch (use) {
             case SQUARE -> 3;
             case TAVERN -> 6;
@@ -100,15 +93,15 @@ public final class CityVillage {
             case HOME, STORE -> 4;
         };
         return new CityLots.Lot(CityLots.Kind.VILLAGE, 0, 0, CityLots.SIZE, CityLots.SIZE, 1, 0, false, top, 0, false,
-                0, 0, 0, 0, 0, false, top, hash, use.ordinal() * 16 + home(ci, cj) + 1);
+                0, 0, 0, 0, 0, false, top, hash, use.ordinal() * 32 + home(slot) + 1);
     }
 
     static Use use(CityLots.Lot lot) {
-        return Use.values()[lot.village() / 16];
+        return Use.values()[lot.village() / 32];
     }
 
     static int role(CityLots.Lot lot) {
-        return lot.village() % 16 - 1;
+        return lot.village() % 32 - 1;
     }
 
     // ------------------------------------------------------------------------------- parts
@@ -294,34 +287,31 @@ public final class CityVillage {
 
     // ------------------------------------------------------------------------------- dwellers
 
-    /** The dwellers, in role order, in local coordinates {u + cell origin, feet, v + cell origin} via {@code at}. */
+    /** The dwellers, in role order, through {@code at} (slot and spot of its lot to world coordinates). */
     List<Dweller> dwellers(Locator at) {
         List<Dweller> out = new ArrayList<>();
         for (NarehateRole role : NarehateRole.values()) {
-            int[] home = null;
-            for (int i = -HALF; i <= HALF && home == null; i++) {
-                for (int j = -HALF; j <= HALF; j++) {
-                    if (homes[i + HALF][j + HALF] == role.ordinal()) {
-                        home = new int[] {ci + i, cj + j};
-                        break;
-                    }
+            int home = -1;
+            for (int slot = 0; slot < homes.length; slot++) {
+                if (homes[slot] == role.ordinal()) {
+                    home = slot;
                 }
             }
-            int[] bed = at.locate(home[0], home[1], HX + HW - 2, HZ + HL - 2);
+            int[] bed = at.locate(home, HX + HW - 2, HZ + HL - 2);
             int[] work = switch (role.work()) {
-                case HOME -> at.locate(home[0], home[1], HX + HW / 2, HZ - 2);
-                case MARKET -> at.locate(ci - 1, cj, 8, 8);
-                case TAVERN -> at.locate(ci + 1, cj, 7, 6);
-                case GARDEN -> at.locate(ci, cj - 1, 7, 3);
-                case SQUARE -> at.locate(ci, cj, role == NarehateRole.FERROW ? 12 : 4, role == NarehateRole.FERROW ? 3 : 10);
+                case HOME -> at.locate(home, HX + HW / 2, HZ - 2);
+                case MARKET -> at.locate(2, 8, 8);
+                case TAVERN -> at.locate(1, 7, 6);
+                case GARDEN -> at.locate(4, 7, 3);
+                case SQUARE -> at.locate(0, role == NarehateRole.FERROW ? 12 : 4, role == NarehateRole.FERROW ? 3 : 10);
             };
             out.add(new Dweller(role, bed, work));
         }
         return out;
     }
 
-    /** World position {x, feet d, z} of a spot (u, v) of the lot of cell (ci, cj). */
+    /** World position {x, feet d, z} of a spot (u, v) of the lot of a slot. */
     interface Locator {
-        int[] locate(int ci, int cj, int u, int v);
+        int[] locate(int slot, int u, int v);
     }
 }

@@ -1,5 +1,6 @@
 package fr.abysse.worldgen;
 
+import fr.abysse.block.AbysseBlocks;
 import fr.abysse.depth.AbyssSegment;
 import fr.abysse.worldgen.shape.AbyssCity;
 import fr.abysse.worldgen.shape.CityPart;
@@ -15,6 +16,8 @@ import net.minecraft.world.level.block.AbstractFurnaceBlock;
 import net.minecraft.world.level.block.AnvilBlock;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.CandleBlock;
+import net.minecraft.world.level.block.CaveVines;
+import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.GrindstoneBlock;
 import net.minecraft.world.level.block.LayeredCauldronBlock;
@@ -29,9 +32,10 @@ import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.chunk.ChunkAccess;
 
 /**
- * Block states of the ruined city of layer 6 ({@link AbyssCity}). Each group of three terraces
- * is built in one stone (tuff, deepslate, blackstone or stone bricks); the rest (wood, crystals,
- * lights, traces) is shared. Chests of relics get their loot table with the chunk.
+ * Block states of the ruined city of layer 6 ({@link AbyssCity}). Each district is built in one of
+ * four stones (golden sandstone, ochre terracotta, mud brick, pale sandstone); the megastructures in
+ * golden stone with ochre bands, carved rings and glowing hearts; the rest (moss, wood, crystals,
+ * lights, the great mushroom) is shared. Chests of relics get their loot table with the chunk.
  */
 public final class CityWriter {
     public static final String LOOT_TABLE = "abysse:chests/capital_ruins";
@@ -42,14 +46,15 @@ public final class CityWriter {
     }
 
     private static final Style[] STYLES = {
-            new Style(Blocks.TUFF_BRICKS, Blocks.POLISHED_TUFF, Blocks.CHISELED_TUFF, Blocks.DEEPSLATE_TILES,
-                    Blocks.POLISHED_TUFF, Blocks.TUFF, Blocks.TUFF_BRICK_STAIRS),
-            new Style(Blocks.DEEPSLATE_BRICKS, Blocks.CRACKED_DEEPSLATE_BRICKS, Blocks.POLISHED_DEEPSLATE, Blocks.DEEPSLATE_TILES,
-                    Blocks.POLISHED_DEEPSLATE, Blocks.COBBLED_DEEPSLATE, Blocks.DEEPSLATE_BRICK_STAIRS),
-            new Style(Blocks.POLISHED_BLACKSTONE_BRICKS, Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS, Blocks.CHISELED_POLISHED_BLACKSTONE,
-                    Blocks.BLACKSTONE, Blocks.POLISHED_BLACKSTONE, Blocks.BLACKSTONE, Blocks.POLISHED_BLACKSTONE_BRICK_STAIRS),
-            new Style(Blocks.STONE_BRICKS, Blocks.CRACKED_STONE_BRICKS, Blocks.CHISELED_STONE_BRICKS, Blocks.DEEPSLATE_TILES,
-                    Blocks.POLISHED_ANDESITE, Blocks.COBBLESTONE, Blocks.STONE_BRICK_STAIRS),
+            // Golden sandstone, ochre terracotta, mud brick, pale stone: the colours of the ruins.
+            new Style(Blocks.CUT_SANDSTONE, Blocks.SANDSTONE, Blocks.CHISELED_SANDSTONE, Blocks.DYED_TERRACOTTA.pick(DyeColor.ORANGE),
+                    Blocks.SMOOTH_SANDSTONE, Blocks.SANDSTONE, Blocks.SANDSTONE_STAIRS),
+            new Style(Blocks.DYED_TERRACOTTA.pick(DyeColor.YELLOW), Blocks.TERRACOTTA, Blocks.CUT_SANDSTONE, Blocks.DYED_TERRACOTTA.pick(DyeColor.BROWN),
+                    Blocks.PACKED_MUD, Blocks.PACKED_MUD, Blocks.MUD_BRICK_STAIRS),
+            new Style(Blocks.MUD_BRICKS, Blocks.PACKED_MUD, Blocks.CHISELED_SANDSTONE, Blocks.DRIPSTONE_BLOCK,
+                    Blocks.SMOOTH_SANDSTONE, Blocks.MUD_BRICKS, Blocks.MUD_BRICK_STAIRS),
+            new Style(Blocks.SMOOTH_SANDSTONE, Blocks.SANDSTONE, Blocks.CHISELED_SANDSTONE, Blocks.DYED_TERRACOTTA.pick(DyeColor.YELLOW),
+                    Blocks.CUT_SANDSTONE, Blocks.SMOOTH_SANDSTONE, Blocks.SMOOTH_SANDSTONE_STAIRS),
     };
 
     private static final Map<CityPart, BlockState> SHARED = new EnumMap<>(CityPart.class);
@@ -58,7 +63,7 @@ public final class CityWriter {
         SHARED.put(CityPart.AIR, Blocks.AIR.defaultBlockState());
         SHARED.put(CityPart.WOOD, Blocks.DARK_OAK_PLANKS.defaultBlockState());
         SHARED.put(CityPart.POST, Blocks.STRIPPED_DARK_OAK_LOG.defaultBlockState());
-        SHARED.put(CityPart.RUBBLE, Blocks.COBBLED_DEEPSLATE.defaultBlockState());
+        SHARED.put(CityPart.RUBBLE, Blocks.SANDSTONE.defaultBlockState());
         SHARED.put(CityPart.CRYSTAL_BLOCK, Blocks.AMETHYST_BLOCK.defaultBlockState());
         SHARED.put(CityPart.CRYSTAL, Blocks.AMETHYST_CLUSTER.defaultBlockState());
         SHARED.put(CityPart.CRYSTAL_LIGHT, Blocks.PEARLESCENT_FROGLIGHT.defaultBlockState());
@@ -102,6 +107,21 @@ public final class CityWriter {
         SHARED.put(CityPart.BELL, Blocks.BELL.defaultBlockState());
         SHARED.put(CityPart.AWNING, Blocks.WOOL.pick(DyeColor.PURPLE).defaultBlockState());
         SHARED.put(CityPart.MOSS, Blocks.MOSS_CARPET.defaultBlockState());
+        // The spiral and its megastructures.
+        SHARED.put(CityPart.SOIL, Blocks.COARSE_DIRT.defaultBlockState());
+        SHARED.put(CityPart.MUD, Blocks.PACKED_MUD.defaultBlockState());
+        SHARED.put(CityPart.MOSS_BLOCK, Blocks.MOSS_BLOCK.defaultBlockState());
+        SHARED.put(CityPart.GOLD_BAND, Blocks.DYED_TERRACOTTA.pick(DyeColor.YELLOW).defaultBlockState());
+        SHARED.put(CityPart.GOLD_CARVING, Blocks.CHISELED_SANDSTONE.defaultBlockState());
+        SHARED.put(CityPart.GOLD_LIGHT, Blocks.OCHRE_FROGLIGHT.defaultBlockState());
+        SHARED.put(CityPart.TRAVERTINE, Blocks.CALCITE.defaultBlockState());
+        SHARED.put(CityPart.TRUNK, Blocks.PALE_OAK_WOOD.defaultBlockState());
+        SHARED.put(CityPart.TRUNK_ALT, Blocks.MUSHROOM_STEM.defaultBlockState());
+        SHARED.put(CityPart.CAP, Blocks.BROWN_MUSHROOM_BLOCK.defaultBlockState());
+        SHARED.put(CityPart.SHROOMLIGHT, Blocks.SHROOMLIGHT.defaultBlockState());
+        SHARED.put(CityPart.GLOW_VINE, Blocks.CAVE_VINES_PLANT.defaultBlockState().setValue(CaveVines.BERRIES, true));
+        SHARED.put(CityPart.GLOW_VINE_TIP, Blocks.CAVE_VINES.defaultBlockState().setValue(CaveVines.BERRIES, true));
+        SHARED.put(CityPart.FLOOR_LICHEN, Blocks.GLOW_LICHEN.defaultBlockState().setValue(MultifaceBlock.getFaceProperty(Direction.DOWN), true));
     }
 
     /** Flowers of the gardens of the living city. */
@@ -113,16 +133,11 @@ public final class CityWriter {
     }
 
     private static BlockState rubble(Direction high) {
-        return Blocks.COBBLED_DEEPSLATE_STAIRS.defaultBlockState().setValue(StairBlock.FACING, high);
+        return Blocks.SANDSTONE_STAIRS.defaultBlockState().setValue(StairBlock.FACING, high);
     }
 
     private static BlockState ladder(Direction facing) {
         return Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, facing);
-    }
-
-    /** Stone of terrace k: one style for three terraces in a row. */
-    private static Style style(int level) {
-        return STYLES[Math.floorMod(level / 3 * 7 + 1, STYLES.length)];
     }
 
     /** Block of the city at (x, d, z) (the part is neither {@link CityPart#AIR} nor {@link CityPart#ROCK}). */
@@ -135,7 +150,17 @@ public final class CityWriter {
         if (part == CityPart.FLOWER) {
             return FLOWERS[Math.floorMod(x * 7 + z * 13, FLOWERS.length)];
         }
-        Style style = style(city.level(d));
+        int pick = Math.floorMod(x * 31 + d * 17 + z * 13, 11);
+        if (part == CityPart.GOLD_WALL) {
+            return (pick < 8 ? Blocks.SMOOTH_SANDSTONE : pick < 10 ? Blocks.CUT_SANDSTONE : Blocks.SANDSTONE).defaultBlockState();
+        }
+        if (part == CityPart.AZALEA) {
+            return (pick < 6 ? Blocks.FLOWERING_AZALEA_LEAVES : Blocks.AZALEA_LEAVES).defaultBlockState().setValue(LeavesBlock.PERSISTENT, true);
+        }
+        if (part == CityPart.STEAM_VENT) {
+            return AbysseBlocks.STEAM_VENT.get().defaultBlockState();
+        }
+        Style style = STYLES[city.style(x, z)];
         return switch (part) {
             case PAVING -> style.paving().defaultBlockState();
             case FLOOR -> style.floor().defaultBlockState();

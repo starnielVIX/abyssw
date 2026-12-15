@@ -14,8 +14,8 @@ import java.util.function.IntToDoubleFunction;
  *
  * <p>Network. {@link #TRAILHEADS} trails start on the island; going down they merge: 8 in layer 1,
  * 4 in layers 2–3, 2 in layers 4–5, which all end at one landing at d 12,390 (the future edge of
- * the sea and Ido Front), and one route from the last terrace of the city of layer 6 (d 15,500,
- * see {@link AbyssCity}) to the bottom: between the elevator foot and that terrace the ruins of
+ * the sea and Ido Front), and one route from the bottom ring of the spiral city of layer 6 (d 15,500,
+ * see {@link AbyssCity}) to the bottom: between the elevator foot and that ring the ruins of
  * the city are the way down. Each route of a layer owns an angular sector of the wall (the sectors of the routes that
  * merge are the halves of the sector of the route they merge into, and they meet on its middle),
  * so routes never cross.
@@ -124,7 +124,7 @@ final class RoutePlanner {
     /** Pieces that end on a merge point, which the routes leaving it may touch. */
     private final Map<Node, List<Integer>> atJunction = new HashMap<>();
     final List<Chain> chains = new ArrayList<>();
-    /** Start of the last route, on the last terrace of the city. */
+    /** Start of the last route, on the bottom ring of the city. */
     private Node cityGate;
     /** For each trailhead, the chains it follows down to the bottom. */
     final int[][] routeChains = new int[TRAILHEADS][];
@@ -148,7 +148,7 @@ final class RoutePlanner {
             j4[k] = snap(-Math.PI + (k + 0.5) * width2 / 2, 7000, 2.0);
         }
         Node j5 = snap(0.0, L5_END, 2.0);
-        // The city of layer 6 is the way from the elevator foot to its last terrace: the last route
+        // The city of layer 6 is the way from the elevator foot to its bottom ring: the last route
         // starts there, against the wall under the Front (the city keeps that spot free).
         Node s7 = snap(0.0, AbyssCity.LAST_FEET, 2.0);
         cityGate = s7;
@@ -303,7 +303,7 @@ final class RoutePlanner {
             commit(w, down);
         }
         if (start.equals(cityGate)) {
-            // The wall noise may stand between the terrace and the start: a short gate cut straight
+            // The wall noise may stand between the ring and the start: a short gate cut straight
             // in from where the void is sure to be open.
             Passage gate = new Passage(Type.TUNNEL);
             double r0 = voidRadius.applyAsDouble(start.d()) - AbyssShape.WALL_AMPLITUDE - 2.0;

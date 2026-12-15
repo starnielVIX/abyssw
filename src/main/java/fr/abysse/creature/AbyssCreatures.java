@@ -126,8 +126,8 @@ public final class AbyssCreatures {
         CreatureSpawner.add(new CreatureSpawner.Spawn(GRAVEFIN, 12200, 12990, 8, CreatureSpawner.Placement.WATER, 1, 1, 1, 2));
         CreatureSpawner.add(new CreatureSpawner.Spawn(GLIMMERBELL, 12100, 12400, 5, CreatureSpawner.Placement.AIR, 1, 2, 1, 1));
         BossEncounters.lair(new BossEncounters.Lair(5, TIDEBOUND_SENTINEL, 12150, 12395, CreatureSpawner.Placement.GROUND, 3, 3));
-        // Layer 6: bands of stray narehates wander the ruined city, prismscales sleep among its crystals; the turbinid
-        // dragon prowls the streets and squares of the terraces.
+        // Layer 6: bands of stray narehates wander the spiral city, prismscales sleep among its crystals; the turbinid
+        // dragon prowls its streets.
         CreatureSpawner.add(new CreatureSpawner.Spawn(STRAY_NAREHATE, 13050, 15500, 8, CreatureSpawner.Placement.GROUND, 1, 2, 2, 3));
         CreatureSpawner.add(new CreatureSpawner.Spawn(PRISMSCALE, 13050, 15500, 5, CreatureSpawner.Placement.GROUND, 2, 1, 1, 1));
         BossEncounters.lair(new BossEncounters.Lair(6, TURBINID_DRAGON, 13100, 15450, CreatureSpawner.Placement.GROUND, 3, 3));

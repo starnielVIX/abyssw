@@ -16,58 +16,73 @@ import java.util.Random;
 import org.junit.jupiter.api.Test;
 
 /**
- * The ruined city of layer 6 on the real terrain function: exact classification, a safe way down
- * from every terrace, chests only where the city put them, and a walker (no jump higher than one
+ * The spiral city of layer 6 on the real terrain function: exact classification, ways down on
+ * every turn, chests only where the city put them, camps, and a walker (no jump higher than one
  * block, no drop deeper than three, ladders) that goes from the elevator foot down the first
- * terraces, down a terrace in the middle and from the last way down to the start of layer 7.
+ * turns, down a turn in the middle and along the last turn to the start of layer 7.
  */
 class CityTest {
     private static final long[] SEEDS = {42L, -987654321L, 123456789L};
     private static final int MAX_DROP = 3;
-    private static final int SEARCH_LIMIT = 600_000;
+    private static final int SEARCH_LIMIT = 1_500_000;
 
     private static AbyssShape shape(long seed) {
         return new AbyssShape(seed, new AbyssLocation(0, 0), 1.0);
     }
 
-    private static boolean safe(int type) {
-        String name = AbyssCity.wayName(type);
-        return name.equals("stairs") || name.equals("spiral") || name.equals("sewer");
+    /** The way of turn k whose entry is nearest to a point. */
+    private static int[] nearestWay(AbyssCity city, int k, int[] from) {
+        int[] best = null;
+        long bestD = Long.MAX_VALUE;
+        for (int[] way : city.ways(k)) {
+            long dx = way[1] - from[0];
+            long dz = way[3] - from[2];
+            if (dx * dx + dz * dz < bestD) {
+                bestD = dx * dx + dz * dz;
+                best = way;
+            }
+        }
+        assertNotNull(best, "no way down from turn " + k);
+        return best;
     }
 
     @Test
-    void terracesSpanTheLayer() {
+    void spiralSpansTheLayer() {
         for (long seed : SEEDS) {
             AbyssCity city = shape(seed).routes().city();
             assertEquals(AbyssCity.FIRST_FEET, city.feetBase(0));
             assertEquals(AbyssCity.LAST_FEET, city.feetBase(city.levels() - 1));
             for (int k = 1; k < city.levels(); k++) {
                 int gap = city.feetBase(k) - city.feetBase(k - 1);
-                assertTrue(gap >= 50 && gap <= 80, "seed " + seed + " gap " + gap + " above terrace " + k);
-                // Room under a terrace for two stories even on its highest band.
-                assertTrue(city.feetBase(k) - 2 * AbyssCity.STEP - city.ceiling(k) >= 30, "seed " + seed + " terrace " + k);
+                assertTrue(gap >= 120 && gap <= 230, "seed " + seed + " gap " + gap + " above turn " + k);
             }
-            int[] start = city.routeStart();
-            assertEquals(AbyssCity.LAST_FEET, start[1]);
+            assertEquals(AbyssCity.LAST_FEET, city.routeStart()[1]);
+            // The funnel narrows from the sea to the shaft of layer 7.
+            assertTrue(AbyssCity.edgeRadius(13000) > 990);
+            assertTrue(Math.abs(AbyssCity.edgeRadius(AbyssCity.LAST_FEET) - 300 - (996 - 300) / 15.0) < 1);
         }
     }
 
     @Test
-    void everyTerraceHasASafeWayDown() {
+    void everyTurnHasWaysDown() {
         for (long seed : SEEDS) {
-            AbyssCity city = shape(seed).routes().city();
+            AbyssShape shape = shape(seed);
+            AbyssCity city = shape.routes().city();
+            Walker walker = new Walker(shape);
             int total = 0;
             for (int k = 0; k < city.levels() - 1; k++) {
                 List<int[]> ways = city.ways(k);
-                assertFalse(ways.isEmpty(), "seed " + seed + " terrace " + k + " has no way down");
-                assertTrue(safe(ways.get(0)[0]), "seed " + seed + " terrace " + k + " first way is " + AbyssCity.wayName(ways.get(0)[0]));
+                assertFalse(ways.isEmpty(), "seed " + seed + " turn " + k + " has no way down");
                 for (int[] way : ways) {
-                    assertEquals(k, city.level(way[2]), "entry on terrace " + k);
-                    assertEquals(k + 1, city.level(way[5]), "exit on terrace " + (k + 1));
+                    String label = "seed " + seed + " turn " + k + " " + AbyssCity.wayName(way[0]);
+                    assertEquals(k, city.band(way[1], way[3]), label + " entry on its turn");
+                    assertTrue(way[5] > way[2] + (k == city.levels() - 2 ? 10 : 100), label + " goes down a turn");
+                    walker.settle(new int[] {way[1], way[2], way[3]}, label + " entry");
+                    walker.settle(new int[] {way[4], way[5], way[6]}, label + " exit");
                 }
                 total += ways.size();
             }
-            assertTrue(total >= 2 * (city.levels() - 1) * 8 / 10, "seed " + seed + " only " + total + " ways");
+            assertTrue(total >= 3 * (city.levels() - 1), "seed " + seed + " only " + total + " ways");
             assertTrue(city.ways(city.levels() - 1).isEmpty());
         }
     }
@@ -79,14 +94,21 @@ class CityTest {
         for (long seed : SEEDS) {
             AbyssShape shape = shape(seed);
             AbyssCity city = shape.routes().city();
-            for (int i = 0; i < 400; i++) {
-                int k = random.nextInt(city.levels());
-                double r = random.nextDouble() * 560;
+            for (int i = 0; i < 500; i++) {
+                double r = 250 + random.nextDouble() * 820;
                 double a = random.nextDouble() * Math.PI * 2;
                 int size = i % 2 == 0 ? 4 : 16;
                 int x0 = Math.floorDiv((int) (Math.cos(a) * r), size) * size;
                 int z0 = Math.floorDiv((int) (Math.sin(a) * r), size) * size;
-                int d0 = city.ceiling(k) + random.nextInt(Math.max(1, city.under(k) - city.ceiling(k) - size + 2));
+                int d0;
+                if (i % 3 == 0) {
+                    d0 = AbyssCity.TOP + random.nextInt(city.bottom() - AbyssCity.TOP - size);
+                } else {
+                    // Near the ground, where the city is.
+                    int band = city.band(x0, z0);
+                    int feet = band >= 0 ? city.feetAt(x0, z0) : AbyssCity.FIRST_FEET + random.nextInt(2400);
+                    d0 = Math.max(AbyssCity.TOP, Math.min(city.bottom() - size, feet - 40 + random.nextInt(60)));
+                }
                 int d1 = d0 + size - 1;
                 CaveGrid grid = shape.caveGrid(x0, z0, d0, d1);
                 Region region = shape.classify(x0, z0, x0 + size - 1, z0 + size - 1, d0, d1, grid);
@@ -94,7 +116,12 @@ class CityTest {
                 if (region == Region.MIXED) {
                     continue;
                 }
-                Material expected = region == Region.ALL_VOID ? Material.VOID : region == Region.ALL_ROCK ? Material.ROCK : null;
+                Material expected = switch (region) {
+                    case ALL_VOID -> Material.VOID;
+                    case ALL_ROCK -> Material.ROCK;
+                    case ALL_OUTSIDE -> Material.OUTSIDE;
+                    default -> null;
+                };
                 assertNotNull(expected, "seed " + seed + " unexpected " + region);
                 for (int x = x0; x < x0 + size; x++) {
                     for (int z = z0; z < z0 + size; z++) {
@@ -108,6 +135,7 @@ class CityTest {
         // The fast paths must be used.
         assertTrue(counts.getOrDefault(Region.ALL_VOID, 0) > 20, counts.toString());
         assertTrue(counts.getOrDefault(Region.ALL_ROCK, 0) > 20, counts.toString());
+        assertTrue(counts.getOrDefault(Region.MIXED, 0) > 20, counts.toString());
     }
 
     @Test
@@ -115,16 +143,20 @@ class CityTest {
         for (long seed : SEEDS) {
             AbyssShape shape = shape(seed);
             AbyssCity city = shape.routes().city();
-            int found = 0;
-            for (int k = 0; k < city.levels(); k += 5) {
-                List<long[]> chests = city.chests(-160, -160, 160, 160, city.ceiling(k), city.under(k));
-                for (long[] chest : chests) {
-                    assertEquals(chest[4] == 1 ? CityPart.VILLAGE_CHEST : CityPart.CHEST, city.at((int) chest[0], (int) chest[1], (int) chest[2]));
-                    assertEquals(Material.CITY, shape.sample((int) chest[0], (int) chest[1], (int) chest[2]));
+            List<long[]> chests = city.chests(-1100, -1100, 1100, 1100, AbyssCity.TOP, city.bottom());
+            int relics = 0;
+            int village = 0;
+            for (long[] chest : chests) {
+                assertEquals(chest[4] == 1 ? CityPart.VILLAGE_CHEST : CityPart.CHEST, city.at((int) chest[0], (int) chest[1], (int) chest[2]));
+                assertEquals(Material.CITY, shape.sample((int) chest[0], (int) chest[1], (int) chest[2]));
+                if (chest[4] == 1) {
+                    village++;
+                } else {
+                    relics++;
                 }
-                found += chests.size();
             }
-            assertTrue(found > 10, "seed " + seed + " only " + found + " chests");
+            assertTrue(relics > 40, "seed " + seed + " only " + relics + " relic chests");
+            assertTrue(village >= NarehateRole.values().length, "seed " + seed + " only " + village + " dweller chests");
         }
     }
 
@@ -144,7 +176,7 @@ class CityTest {
                 for (int dz = 1; dz <= 3 && !inside; dz++) {
                     inside = city.inCamp(camp[0], camp[1], camp[2] + dz);
                 }
-                assertTrue(inside, "seed " + seed + " camp of terrace " + k + " at " + camp[0] + "," + camp[1] + "," + camp[2]);
+                assertTrue(inside, "seed " + seed + " camp of turn " + k + " at " + camp[0] + "," + camp[1] + "," + camp[2]);
             }
             assertTrue(camps >= 8, "seed " + seed + " only " + camps + " camps");
         }
@@ -161,30 +193,30 @@ class CityTest {
             int[] from = shape.routes().front().routeStart();
             for (int k : new int[] {0, 1, 2, middle, last - 1}) {
                 if (k == middle || k == last - 1) {
-                    // Start on that terrace where the previous way down arrives.
+                    // Start on that turn where a way down from the turn above arrives.
                     int[] prev = city.ways(k - 1).get(0);
                     from = new int[] {prev[4], prev[5], prev[6]};
                 }
-                int[] way = city.ways(k).get(0);
-                String label = "seed " + seed + " terrace " + k + " " + AbyssCity.wayName(way[0]);
+                int[] way = nearestWay(city, k, from);
+                String label = "seed " + seed + " turn " + k + " " + AbyssCity.wayName(way[0]);
                 walker.walk(from, new int[] {way[1], way[2], way[3]}, -1, label + " to its entry");
                 walker.walk(new int[] {way[1], way[2], way[3]}, new int[] {way[4], way[5], way[6]}, k + 1, label + " down");
                 from = new int[] {way[4], way[5], way[6]};
             }
-            walker.walk(from, city.routeStart(), -1, "seed " + seed + " last terrace to the start of layer 7");
+            walker.walk(from, city.routeStart(), -1, "seed " + seed + " last turn to the start of layer 7");
         }
     }
 
     @Test
-    void everyWayOfSomeTerracesCanBeWalked() {
+    void everyWayOfSomeTurnsCanBeWalked() {
         for (long seed : SEEDS) {
             AbyssShape shape = shape(seed);
             AbyssCity city = shape.routes().city();
             Walker walker = new Walker(shape);
-            for (int k = 3; k < city.levels() - 1; k += 9) {
+            for (int k = 3; k < city.levels() - 1; k += 5) {
                 for (int[] way : city.ways(k)) {
                     walker.walk(new int[] {way[1], way[2], way[3]}, new int[] {way[4], way[5], way[6]}, k + 1,
-                            "seed " + seed + " terrace " + k + " " + AbyssCity.wayName(way[0]));
+                            "seed " + seed + " turn " + k + " " + AbyssCity.wayName(way[0]));
                 }
             }
         }
@@ -198,7 +230,6 @@ class CityTest {
             Walker walker = new Walker(shape);
             int k = city.villageLevel();
             int[] square = city.villageSquare();
-            assertEquals(k, city.level(square[1]));
             assertTrue(city.inVillage(square[0], square[1], square[2]));
             assertTrue(city.inCamp(square[0], square[1], square[2]), "the living city is a camp");
             List<CityVillage.Dweller> dwellers = city.dwellers();
@@ -214,23 +245,16 @@ class CityTest {
                 walker.walk(new int[] {bed[0] - 1, bed[1], bed[2]}, dweller.work(), -1, label + " to work");
                 walker.walk(dweller.work(), square, -1, label + " to the square");
             }
-            // The chests of the dwellers are where the city put them.
-            int chests = 0;
-            for (long[] chest : city.chests(square[0] - 60, square[2] - 60, square[0] + 60, square[2] + 60, city.ceiling(k), city.under(k))) {
-                if (chest[4] == 1) {
-                    chests++;
-                    assertTrue(city.inVillage((int) chest[0], (int) chest[1], (int) chest[2]));
-                }
-            }
-            assertTrue(chests >= NarehateRole.values().length, "seed " + seed + " only " + chests + " dweller chests");
-            // No way down ends in the living city, and its terrace can be left from the square.
-            for (int t : new int[] {k - 1, k}) {
+            // No way down ends in the living city.
+            for (int t = 0; t < city.levels() - 1; t++) {
                 for (int[] way : city.ways(t)) {
                     assertFalse(city.inVillage(way[1], way[2], way[3]), "seed " + seed + " way entry in the city");
                     assertFalse(city.inVillage(way[4], way[5], way[6]), "seed " + seed + " way exit in the city");
                 }
             }
-            int[] way = city.ways(k).get(0);
+            // From the elevator foot to the square, and from the square on to a way down.
+            walker.walk(shape.routes().front().routeStart(), square, -1, "seed " + seed + " foot to the square");
+            int[] way = nearestWay(city, k, square);
             walker.walk(square, new int[] {way[1], way[2], way[3]}, -1, "seed " + seed + " square to the way down");
         }
     }
@@ -303,7 +327,7 @@ class CityTest {
                     bestAt = new int[] {x, d, z};
                 }
                 if (Math.abs(x - to[0]) <= 2 && Math.abs(z - to[2]) <= 2 && Math.abs(d - to[1]) <= 2
-                        || terrace >= 0 && city.level(d) == terrace && Math.abs(x - to[0]) + Math.abs(z - to[2]) <= 6) {
+                        || terrace >= 0 && city.band(x, z) == terrace && Math.abs(x - to[0]) + Math.abs(z - to[2]) <= 6) {
                     return;
                 }
                 if (++expanded > SEARCH_LIMIT) {
@@ -328,7 +352,7 @@ class CityTest {
         }
 
         /** The standing place at or just below a point (a target may be given at feet or floor level). */
-        private int[] settle(int[] p, String label) {
+        int[] settle(int[] p, String label) {
             for (int dd = -2; dd <= 3; dd++) {
                 if (stands(p[0], p[1] + dd, p[2])) {
                     return new int[] {p[0], p[1] + dd, p[2]};
