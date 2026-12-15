@@ -1,8 +1,10 @@
 # Abysse: test builds
 
-Download `abysse-1.2.0.jar` (button "Download raw file"), put it with GeckoLib (NeoForge, Minecraft 26.3) in the mods folder of NeoForge 26.3.0.119.
+Download `abysse-1.2.1.jar` (button "Download raw file"), put it with GeckoLib (NeoForge, Minecraft 26.3) in the mods folder of NeoForge 26.3.0.119.
 Create a NEW world (old worlds do not get the new terrain, routes and city). If you kept an old
 `config/abysse-startup.toml`, delete it: the old keys `holeRadius` and `distance` are now ignored.
+
+Version 1.2.1: lighter haze in layer 6 (the city is seen about twice as far, the Fanal is no longer foggy).
 
 Version 1.2.0: layer 6 rebuilt. Under the Sea of Corpses (now 2 km wide down to its floor) the layer is a
 funnel narrowing from 2 km to 600 m, covered by one immense ruined city: a spiral street of 14 turns with
