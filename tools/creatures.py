@@ -551,7 +551,7 @@ def turbinid_dragon():
     """A peaceful giant of layer 6, about 35 m tall once the renderer scales it (DRAGON_SCALE in the Java renderer):
     six very long thin cream legs with small dark red hooves, a small high body with flames of orange plumage edged
     in dark brown on the shoulders and rump, red streaks hanging under the belly, a very long neck rising almost
-    straight up (cream throat, orange mane, small crimson spines), a small head raised to the sky with a crest of
+    straight up (cream throat, orange mane, small crimson spines), a small head looking straight ahead with a crest of
     orange plumes, two wings raised on the back (a pale feathered fan and long orange flight feathers), and the tail
     rolled up into a great flat cream spiral with a dark spiral line, bristling with red spikes. Painted by
     dragon_paint."""
@@ -605,8 +605,8 @@ def turbinid_dragon():
                 box(-2, 31, -53, 4, 3.5, 44, paint='cream'), box(-2.5, 34.5, -53, 5, 2, 44, paint='plume'),
                 box(-0.5, 36.5, -46, 1, 2, 2, paint='spine'), box(-0.5, 36.5, -38, 1, 2, 2, paint='spine'),
                 box(-0.5, 36.5, -30, 1, 2, 2, paint='spine'), box(-0.5, 36.5, -22, 1, 2, 2, paint='spine')]),
-            # The small head looks up and ahead, the long thin snout curving forward.
-            Bone('head', [0, 33, -53], 'neck', rotation=[45, 0, 0], cubes=[
+            # The small head looks straight ahead, the long thin snout forward.
+            Bone('head', [0, 33, -53], 'neck', rotation=[80, 0, 0], cubes=[
                 box(-2, 31, -59, 4, 4, 7, paint='face', eyes=[(0, 1, 1, 1), (3, 1, 1, 1)]),
                 box(-1.25, 31.5, -65, 2.5, 2, 6, paint='cream')]),
             Bone('jaw', [0, 31.5, -58], 'head', cubes=[box(-1, 30.2, -64, 2, 1.3, 6, paint='spine')]),
