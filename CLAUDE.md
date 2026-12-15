@@ -1,7 +1,8 @@
 # Abysse: NeoForge mod
 
 A chasm 1,000 blocks wide (since 2026-12-09) and 20,000 blocks deep, in the middle of the ocean, inspired by the world of *Made in Abyss*.
-Original designs only: no character, image or sound from the series.
+Closely inspired by the series (since 2026-12-14 the user reproduces it in Minecraft: creatures and places follow
+the anime closely), but every model, texture and sound is our own: no asset of the series is copied.
 
 ## Working rules (from the user)
 - Work **phase by phase** (see Progress). After each step: `./gradlew build`, all tests, commit, push.
@@ -82,7 +83,7 @@ fr.abysse
 │   └── AbyssCurseClient    black cursed hearts (HUD layer above player_health), heartbeat, veil, red edges,
 │                           sway, false sounds/monsters/void, blackouts + silence, inverted input, FOV warp
 ├── command/AbysseCommands   /abysse locate|survey|map|bench|genstats|tp|info|seams|trail <1-8> [depth]|curse on/off|cure [players]
-│                            |whistle [players]|front|city [terrace]|village|boss <layer>|boss reset
+│                            |whistle [players]|front|city [turn]|village|boss <layer>|boss reset
 │                            |cache|rank <players> [rank]|orth [square|platform|tunnel|port|<building>|<role>]
                             |ring [<quarter>] (op level 2)
 ├── config/AbysseConfig      STARTUP config: centre mode/distance/fixed X,Z, hole radius, descent, curse
@@ -223,14 +224,18 @@ fr.abysse
     │   │                     mill ruins (L1), abandoned huts (L2), kept 3 blocks from every route
     │   ├── RouteDress        what the route dressing puts at a block and which route block it may replace
     │   ├── IdoFront          the Ido Front: walkway from J5, platform, hall, tower, lectern, glass shaft, foot
-    │   ├── AbyssCity         layer 6 city: 39 terraces (d 13,030–15,500+), stepped bands, street grid, plan of
-    │   │                     the ways down and camps, at(x,d,z) → CityPart, exact classify, chests, ways(k)
+    │   ├── AbyssCity         layer 6 city: one spiral street of 14 turns down the funnel (d 13,030–15,500),
+    │   │                     stretches + ramps, lots on the 20-block grid, cliff dwellings, camps, edgeRadius(d)
+    │   │                     (the funnel of AbyssShape), at(x,d,z) → CityPart, exact classify, chests, ways(k)
+    │   ├── CityPiece         ways down (cliff stairwell, stair tower) and megastructures (tilted towers, arches,
+    │   │                     domes, hanging ruins, fallen towers)
+    │   ├── CityMushroom      « le Fanal »: cave on turn 1 near the elevator, giant mushroom (hollow trunk with the
+    │   │                     living city), hot springs, glowing plants
     │   ├── CityLots          one building per lot (houses, temples, palaces, markets, gardens, towers, rubble
     │   │                     fields, camps), districts, decay and crystals
-    │   ├── CityVillage       the living city: 5×5 cells on the middle terrace (square, tavern, markets, garden,
+    │   ├── CityVillage       the living city: 5 storeys inside the trunk (square, tavern, markets, garden,
     │   │                     homes, stores), dweller spots (bed, work) per NarehateRole
     │   ├── NarehateRole      the 10 dwellers (id, place of work, furniture)
-    │   ├── CityLink          ways between terraces: Stairs, Spiral, Sewer, Fallen tower, Collapse
     │   ├── CityPart          what the city puts at a block
     │   ├── RingCity          PURE JAVA plan of the ring city of Orth: centre (square, map, buildings, platform,
     │   │                     signs), summits, port (quays on stilts, jetties, boats, warehouses, tunnel), houses
@@ -505,7 +510,7 @@ also shows the current ascent and turns red.
 - The dev run config (run/config/abysse-startup.toml, not in git) still had holeRadius 1000 from before the
   1 km hole: set back to 500. Measurements and screenshots of phase 5 before this were taken with 1000.
 
-- Phase 6 city (layer 6): 39 terraces from feet 13,050 (the elevator foot) to 15,500 (start of layer 7),
+- (Replaced by the layer 6 redesign of 2026-12-14, below.) Phase 6 city (layer 6): 39 terraces from feet 13,050 (the elevator foot) to 15,500 (start of layer 7),
   38 gaps of 56–72 m scaled to fit. A terrace = a slab of rock (8 m under its lowest band, 12 m for the
   flat first and last terraces) carrying a grid of 20-block cells, streets 4 wide on their north and west
   sides, one 16×16 lot per cell. Middle terraces step 4 m every 8 cells (±2 bands) along a direction
@@ -527,9 +532,9 @@ also shows the current ascent and turns red.
   the wall noise can stand between the terrace and the start.
   `/abysse city` lists the terraces; `/abysse city <n>` goes to the first way down of terrace n and lists its
   ways, camp and nearest relic chest. City creatures come with phase 7, traces/relics of lore with phase 8.
-- Living city « le Fanal » (6e, replaces the Narehate village; original name, no place of the series): on the
-  middle terrace (19 of 39), 5×5 cells at 0.3 × the void radius from the axis at a seeded angle, ways down keep
-  clear of it. Square with fountain, bell and lantern posts; tavern « la Lanterne »; two market cells with
+- Living city « le Fanal » (6e, replaces the Narehate village; original name, no place of the series): (place and
+  layout replaced by the giant mushroom of the 2026-12-14 redesign below; the dwellers, trades, errands and law
+  stay as described here). Square with fountain, bell and lantern posts; tavern « la Lanterne »; two market cells with
   awnings; a moss garden; 10 homes (bed, chest, lantern, the role's furniture); stores. Lit everywhere, no
   monsters (the abyss biome has no spawns), camp spawn allowed in its cells.
   10 dwellers, one per role, each with its own GeckoLib model generated by `tools/narehates.py` (original
@@ -672,7 +677,7 @@ also shows the current ascent and turns red.
   crystals, no shadow, 40 HP, armour 10): curled up among the crystals of the ruins it is still and silent; wakes
   when a player comes within 4 blocks (2 crouching) or strikes it, first bite from hiding ×1.5; projectiles glance
   off and fly back at their shooter (Entity#deflection, aimed at the owner's eyes); struck in melee, splinters hit
-  everyone within 2.5 blocks (2, once a second); curls up again after 15 s alone. Turbinid Dragon (boss, d
+  everyone within 2.5 blocks (2, once a second); curls up again after 15 s alone. (Replaced by the peaceful giant of the 2026-12-14 redesign below.) Turbinid Dragon (boss, d
   13100–15450, 300 HP, armour 10: four-legged long-necked dragon carrying a spiral shell): blows from behind do
   35 % (it must be faced); every 15 s the shell spins: 3 s of wind dragging everyone within 14 blocks towards it
   (0.09 a tick: a sprint gets away), then a burst (9 abysse:crushed + Slowness II 3 s within 5 blocks); every 8 s a
@@ -712,6 +717,43 @@ also shows the current ascent and turns red.
   immobile) and the curled shroombear never uncurled (its countdown moved to tick()); the weaver's own shards undid
   its copies, and it backed off the edge; the Heart found no place to come out, could not be reached in melee and
   stuck against the wall when flying straight (now along flight paths).
+- Layer 6 redesign (user, 2026-12-14, with reference pictures; replaces the 39 terraces):
+  - Profile: the Sea of Corpses keeps its 2 km width down to its floor (d 13,000); layer 6 is a funnel from 2 km
+    to 600 m (d 13,030 → 15,500) whose wall is the outer edge of the city plus a margin of 60; layer 7 is a shaft
+    from 600 m narrowing to 150 m at the bottom (radius 300 → 75). The Ido Front stands 60 blocks inside the wall of
+    the sea (FRONT_INSET), so the elevator lands near the top of the funnel, not in its middle.
+  - One spiral city (user choice « pente + mégastructures »): a street about 46 m wide turning 14 times down the
+    funnel (175 m a turn), flat stretches of 45–115 m joined by ramps of steps (0.75 a block), a parapet strip on
+    the inner edge and a cliff under it to the next turn, pierced with rows of cave dwellings. Lots of the 20-block
+    grid hold the buildings of CityLots wherever a lot fits on one stretch. Ways down, never marked, every 300–500 m:
+    a spiral stairwell cut in the cliff under a pavilion, or a round stair tower standing at the foot of the cliff.
+    Megastructures of golden stone: towers up to 250 m, some tilted over the void, giant arches, mossy domes, towers
+    lying in the streets, ruins hanging under the floor of the sea, boulders of pale green moss. An explorers' camp
+    on every turn but the first. The route of layer 7 starts on the flat ring at the bottom, under the Front.
+    Tests: exact classification, every turn has ways down, a walker from the elevator foot reaches layer 7 (3 seeds).
+  - « Le Fanal » (user: the city inside a mushroom-shaped structure, ≈ 150 m, near the elevator arrival, against the
+    wall): a cave cut into the cliff of turn 1 a short walk from the elevator foot, a giant mushroom about 160 m tall
+    with a cap 160 m wide; the living city fills its hollow trunk (5 storeys, stairs in the corners, four doors,
+    windows, lanterns); hot springs with travertine rims and glowing plants around the trunk.
+  - Palette (user: pale yellow, gold and ochre; dark brown and grey-beige ground; pale green): base rock dripstone,
+    faces of dripstone, brown terracotta, packed mud and terracotta; moss and coarse dirt cover, moss carpets,
+    azalea, short grass, cave vines and pointed dripstone hanging; warm golden haze (fog 0xc2a46a at d 13,000 to
+    0x9a7a4a at 15,000, fog end 224 → 176 blocks). Known effect: in this haze the city is seen only ≈ 150 blocks
+    around, never the whole funnel at once.
+  - Turbinid dragons (user: « géants paisibles seuls », 30–40 m, closely after the anime and a reference picture):
+    model of tools/creatures.py drawn at 6× (≈ 35 m to the crest): six very long thin cream legs with dark red
+    hooves (a Greek war horse, tripod gait), small high body with orange flame plumage, a shorter neck with a cream
+    throat and orange mane, a small head looking straight ahead with an orange plume crest, pale feathered wings
+    with long orange feathers, the tail rolled into a big flat cream spiral disc with a dark spiral line and 16 red
+    spikes; no spines on the back. Animations idle, move, attack (stamp), special (the gale: wings beat, coil spins),
+    graze. No longer a boss (the layer 6 lair is gone; the guild needs the bosses of layers 2, 4, 5 only): a rare
+    solitary spawn (weight 1, d 13,100–15,450, 48–96 blocks from the player, never two within 256 blocks), tracked
+    and seen from 256 blocks (culling box widened). It wanders and grazes, never starts a fight; hurt, it turns on
+    the attacker: stamp (16), the gale every 14 s (pull within 24 blocks, then a blast within 8), blows from behind
+    35 %; it calms 30 s after the last blow or when its foe is 64 blocks away, then mends. Hitbox 4.5 × 19.7 for the
+    legs and body, plus multipart hitboxes (NeoForge PartEntity) for the chest, rump, three neck pieces, head and
+    coil. Checked in game (seed 42, turn 2): size and look, wandering, a head hit with a sword through its part,
+    a player killed by its stamps after one blow.
 - Phase 8 (relics, whistles, gear, Orth):
   - Orth is built by our own generator (OrthTown/OrthBuildings/OrthWriter), not jigsaw structures: a jigsaw piece
     cannot follow the cliff, the void edge and the tiers, and must never touch a route. The plan is pure Java (tested on
@@ -840,7 +882,7 @@ also shows the current ascent and turns red.
 | 3 Routes, camps, deadly shaft, flight blocked, pressure | 🚧 done: 1 km hole, flight blocked, deadly shaft, pressure, route network 8→4→2→1 with varied passages + camps (8 route tests OK on 3 seeds: 0 faults, every node and stretch standable, rules, lengths 0.8–1.3, camps). Missing: in-game check by the user. Server (seed 42, new network): `/abysse trail` points standable at d -24, 1204, 2449, 5997, 10001, 12299, 15001, 19959; genstats +15.9 ms avg. Test jar: branch `builds` (releases are not allowed from cloud sessions) |
 | 4 Curse and Narehate | 🚧 done: curse core (10 unit tests), server and client effects, weak fields, Narehate, warding box, commands. Client check (seed 42, survival player swimming up 68 m in L3): 0/1/2/2.5 cursed hearts at 17/35/53/68 m, black hearts drawn after the usable ones, dark frame + sway, `cure` and `curse off` work, no client error. Not seen yet in game: false monsters, L4–L7 symptoms, Narehate (unit-tested only); user check pending |
 | 5 Layers 1–4 | 🚧 done: 45 biome bands (fog, sky, light, particles, sounds fade with d), layer titles, rock per layer + strata, cover, plants, vines, hanging plants, jungle/inverted trees, giant cups of hot water with steam vents, field of eternal flowers (9200–10400), mill ruins, abandoned huts, Seekers' Camp (2450 m), route dressing (L1 path blocks, broken fences, lanterns, camp signs; L2 tracks, lying trunks, vines instead of ladders, roots, rotten-plank bands on long bridges; L3 burnt torches, skulls, chiselled marks in the labyrinths; L4 springy 20 %, fragile 15 %, hot-water 12 % caps). Tests: 71. Generation (fixed set of 289 segment chunks, seed 42): 26 ms extra per chunk against 19–21 ms before phase 5. Missing: in-game check by the user |
-| 6 Layers 5–7, sea, Ido Front, elevator, city | 🚧 done: Sea of Corpses (still water, rules), Ido Front, white whistle, warning book, elevator (ride checked in game: about 3 min, arrival 13,049.9, no-return death), ruined city of layer 6 (39 terraces, 5 kinds of ways down, camps, relic chests, `/abysse city`; tests: exact classification, a safe way per terrace, walker from the elevator foot to the start of layer 7 on 3 seeds), living city « le Fanal » (10 Narehate dwellers with own models, work/sleep, barter, 30 lines of talk, 6 errands, law; checked in game). Tests: 85. Generation with the city: 110 ms extra per chunk on average (was 80–88 ms before the city). Missing: in-game check by the user |
+| 6 Layers 5–7, sea, Ido Front, elevator, city | 🚧 layer 6 redesigned on 2026-12-14 (spiral city in a 2 km → 600 m funnel, Fanal in a giant mushroom, golden palette, peaceful giant turbinid dragons; tests: 99). Before: Sea of Corpses (still water, rules), Ido Front, white whistle, warning book, elevator (ride checked in game: about 3 min, arrival 13,049.9, no-return death), ruined city of layer 6 (39 terraces, 5 kinds of ways down, camps, relic chests, `/abysse city`; tests: exact classification, a safe way per terrace, walker from the elevator foot to the start of layer 7 on 3 seeds), living city « le Fanal » (10 Narehate dwellers with own models, work/sleep, barter, 30 lines of talk, 6 errands, law; checked in game). Tests: 85. Generation with the city: 110 ms extra per chunk on average (was 80–88 ms before the city). Missing: in-game check by the user |
 | 7 Creatures and bosses | ✅ 7a done: framework (spawner, encounters, renderer, generator) + layer 1 (Hammerbeak, Silkfang, Silkfang Matriarch); 7b: layer 2 (Corpse-Weeper, Inbyo, Weeper Mother); 7c: layer 3 (Madokajack, Neritantan, Amakagame, Crimson Splitjaw); 7d: layer 4 (Shroombear, Amaranthine Deceptor, Kazura Squid, Orb Piercer); 7e: layer 5 (Gravefin, Glimmerbell, Tidebound Sentinel); 7f: layer 6 (Stray Narehate, Prismscale, Turbinid Dragon); 7g: layer 7 (Still Watcher, Hollow Hound, Mirage Weaver, Heart of the Abyss with its nodes, neritantans); all checked in game. Missing: in-game check by the user |
 | 8 Relics, whistles, gear, Orth | ✅ 8a gear (depth meter with ascent, headlamp, ice pick, grappling hook, notebook); 8b 15 relics + caches + boss loot; 8c guild ranks and whistles; 8d Orth (town, 8 citizens, trades, dialogue, rumours, 4 errands, museum, spawnAtOrth). Checked in game (seed 42): town, platform, pier over the sea, footbridges, citizens at work and home at night, registration, blue whistle for 5 relics, directions, trade, rumours, the smith's errand, museum frames, spawn and respawn at Orth. Tests: 90. Missing: in-game check by the user |
 | S2 Series 2 (2026-12-10) | ✅ ElevenLabs creature sounds (1.1.2); PixelLab textures for items, blocks, eggs (1.1.1); step 0 world icon, step 1 hole 1 km (config key), step 2 ring mountain + open sea, step 3 ring city (6 tests; checked in game seed 42: square, buildings, map, signs, tunnel, mill sails, 8 citizens, 16 relic frames, inhabitants, no monster at night; city chunk 1.35 ms avg / 19 ms max on the server, plan 0.35 ms avg in the test). Tests: 99 |
