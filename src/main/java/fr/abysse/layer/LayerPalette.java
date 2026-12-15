@@ -22,7 +22,7 @@ public final class LayerPalette {
     public static final int FLOWER_FIELD_TOP = 9200;
     public static final int FLOWER_FIELD_BOTTOM = 10400;
 
-    public enum Rock { STONE, ANDESITE, DIORITE, TUFF, DEEPSLATE, SMOOTH_BASALT, CALCITE, DRIPSTONE, BLACKSTONE, BASALT }
+    public enum Rock { STONE, ANDESITE, DIORITE, TUFF, DEEPSLATE, SMOOTH_BASALT, CALCITE, DRIPSTONE, BLACKSTONE, BASALT, PACKED_MUD, BROWN_TERRACOTTA, TERRACOTTA }
 
     /** What covers the top of a rock face open to the sky. */
     public enum Cover { NONE, GRASS_BLOCK, MOSS_BLOCK, ROOTED_DIRT, COARSE_DIRT, GRAVEL, COBBLED_DEEPSLATE, MUD, BONE_BLOCK, SOUL_SOIL;
@@ -84,7 +84,7 @@ public final class LayerPalette {
             case INVERTED_FOREST -> Rock.TUFF;
             case GREAT_FAULT, SEA -> Rock.DEEPSLATE;
             case GOBLET -> Rock.CALCITE;
-            case CAPITAL -> Rock.TUFF;
+            case CAPITAL -> Rock.DRIPSTONE;
             case MAELSTROM -> Rock.BLACKSTONE;
         };
     }
@@ -100,7 +100,8 @@ public final class LayerPalette {
             case GREAT_FAULT -> u < 0.6 ? Rock.DEEPSLATE : u < 0.8 ? Rock.TUFF : Rock.SMOOTH_BASALT;
             case GOBLET -> u < 0.5 ? Rock.CALCITE : u < 0.8 ? Rock.DIORITE : Rock.DRIPSTONE;
             case SEA -> u < 0.6 ? Rock.DEEPSLATE : u < 0.85 ? Rock.TUFF : Rock.SMOOTH_BASALT;
-            case CAPITAL -> u < 0.5 ? Rock.TUFF : u < 0.8 ? Rock.DEEPSLATE : Rock.CALCITE;
+            // Layer 6: dark brown and grey-beige rock with warm ochre bands.
+            case CAPITAL -> u < 0.4 ? Rock.DRIPSTONE : u < 0.65 ? Rock.BROWN_TERRACOTTA : u < 0.85 ? Rock.PACKED_MUD : Rock.TERRACOTTA;
             case MAELSTROM -> u < 0.5 ? Rock.BLACKSTONE : u < 0.8 ? Rock.BASALT : Rock.DEEPSLATE;
         };
     }
@@ -117,7 +118,7 @@ public final class LayerPalette {
             case GREAT_FAULT -> u < 0.25 ? Cover.GRAVEL : u < 0.45 ? Cover.COBBLED_DEEPSLATE : Cover.NONE;
             case GOBLET -> u < 0.5 ? Cover.MOSS_BLOCK : u < 0.7 ? Cover.GRASS_BLOCK : Cover.NONE;
             case SEA -> u < 0.3 ? Cover.COBBLED_DEEPSLATE : u < 0.4 ? Cover.MOSS_BLOCK : Cover.NONE;
-            case CAPITAL -> u < 0.2 ? Cover.GRAVEL : u < 0.3 ? Cover.MOSS_BLOCK : Cover.NONE;
+            case CAPITAL -> u < 0.3 ? Cover.MOSS_BLOCK : u < 0.55 ? Cover.COARSE_DIRT : Cover.NONE;
             case MAELSTROM -> u < 0.3 ? Cover.SOUL_SOIL : u < 0.45 ? Cover.GRAVEL : Cover.NONE;
         };
     }
@@ -158,7 +159,9 @@ public final class LayerPalette {
                     : (u < 0.04 ? Plant.LILY_OF_THE_VALLEY : u < 0.24 ? Plant.SHORT_GRASS : u < 0.29 ? Plant.MOSS_CARPET
                     : u < 0.30 ? Plant.ETERNAL_FLOWER : Plant.NONE);
             case SEA -> below == Cover.MOSS_BLOCK && u < 0.3 ? Plant.MOSS_CARPET : Plant.NONE;
-            case GREAT_FAULT, CAPITAL, MAELSTROM -> Plant.NONE;
+            case CAPITAL -> below == Cover.MOSS_BLOCK ? (u < 0.3 ? Plant.MOSS_CARPET : u < 0.36 ? Plant.AZALEA : Plant.NONE)
+                    : u < 0.15 ? Plant.SHORT_GRASS : Plant.NONE;
+            case GREAT_FAULT, MAELSTROM -> Plant.NONE;
         };
     }
 
@@ -180,7 +183,7 @@ public final class LayerPalette {
             case GREAT_FAULT -> u < 0.04 ? new Hanger(Hang.DRIPSTONE, 1 + length % 2) : Hanger.NONE;
             case GOBLET -> u < 0.05 ? new Hanger(Hang.HANGING_ROOTS, 1) : Hanger.NONE;
             case SEA -> u < 0.06 ? new Hanger(Hang.HANGING_ROOTS, 1) : Hanger.NONE;
-            case CAPITAL -> u < 0.05 ? new Hanger(Hang.DRIPSTONE, 1 + length % 2) : Hanger.NONE;
+            case CAPITAL -> u < 0.08 ? new Hanger(Hang.CAVE_VINES, length) : u < 0.11 ? new Hanger(Hang.DRIPSTONE, 1 + length % 2) : Hanger.NONE;
             case MAELSTROM -> u < 0.08 ? new Hanger(Hang.DRIPSTONE, 1 + length % 3) : Hanger.NONE;
         };
     }
@@ -202,7 +205,8 @@ public final class LayerPalette {
             case INVERTED_FOREST -> 0.30;
             case GOBLET -> 0.10;
             case SEA -> 0.06;
-            case GREAT_FAULT, CAPITAL, MAELSTROM -> 0.0;
+            case CAPITAL -> 0.12;
+            case GREAT_FAULT, MAELSTROM -> 0.0;
         };
         int maxRun = zone == Zone.JUNGLE ? 14 : 10;
         int bucket = Math.floorDiv(d, 16);
@@ -223,7 +227,7 @@ public final class LayerPalette {
             default -> 0.0;
         };
         double crystal = switch (zone) {
-            case CAPITAL -> 0.03;
+            case CAPITAL -> 0.012;
             case MAELSTROM -> 0.012;
             default -> 0.0;
         };

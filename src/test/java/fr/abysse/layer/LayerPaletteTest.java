@@ -28,7 +28,7 @@ class LayerPaletteTest {
         assertEquals(LayerPalette.Rock.DEEPSLATE, palette.baseRock(4000));
         assertEquals(LayerPalette.Rock.CALCITE, palette.baseRock(9000));
         assertEquals(LayerPalette.Rock.DEEPSLATE, palette.baseRock(12500));
-        assertEquals(LayerPalette.Rock.TUFF, palette.baseRock(14000));
+        assertEquals(LayerPalette.Rock.DRIPSTONE, palette.baseRock(14000));
         assertEquals(LayerPalette.Rock.BLACKSTONE, palette.baseRock(18000));
     }
 
@@ -64,21 +64,21 @@ class LayerPaletteTest {
     }
 
     @Test
-    void nothingGrowsInTheFaultAndBelowTheSea() {
+    void nothingGrowsInTheFaultAndTheDeepButTheCapitalIsGreen() {
         int crystals = 0;
+        int vines = 0;
         for (int x = 0; x < 300; x++) {
             assertEquals(LayerPalette.Plant.NONE, palette.plant(x, 4000, 1));
-            assertEquals(LayerPalette.Plant.NONE, palette.plant(x, 14000, 1));
             assertEquals(LayerPalette.Plant.NONE, palette.plant(x, 18000, 1));
-            LayerPalette.Hang hang = palette.hanger(x, 14000, 1).kind();
-            assertTrue(hang == LayerPalette.Hang.NONE || hang == LayerPalette.Hang.DRIPSTONE, hang.toString());
+            vines += palette.hanger(x, 14000, 1).kind() == LayerPalette.Hang.CAVE_VINES ? 1 : 0;
             for (int side = 0; side < 4; side++) {
                 crystals += palette.side(x, 14000, 1, side) == LayerPalette.Side.CRYSTAL ? 1 : 0;
                 assertNotEquals(LayerPalette.Side.CRYSTAL, palette.side(x, 9000, 1, side));
             }
             assertEquals(LayerPalette.Side.NONE, palette.side(x, 3000, 1, 0) == LayerPalette.Side.VINE ? LayerPalette.Side.VINE : LayerPalette.Side.NONE);
         }
-        assertTrue(crystals > 10, "crystals in the capital: " + crystals);
+        assertTrue(crystals > 5, "crystals in the capital: " + crystals);
+        assertTrue(vines > 10, "glowing vines in the capital: " + vines);
     }
 
     @Test

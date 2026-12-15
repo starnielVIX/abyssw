@@ -32,8 +32,8 @@ public final class LayerAmbiance {
         GOBLET("goblet", 7000, 12000, 0xa8c890, 0x9ac080, 0x5fc8b8, "minecraft:white_ash", 0.006F, 0.0111),
         /** Layer 5: grey mist over still, dark water. */
         SEA("sea_of_corpses", 12000, 13000, 0x6a7468, 0x56645a, 0x1c2c38, "minecraft:white_ash", 0.002F, 0.0090),
-        /** Layer 6: the ruined capital, blue-violet light of the crystals. */
-        CAPITAL("capital", 13000, 15500, 0x5e6a78, 0x4c5868, 0x262a48, "minecraft:warped_spore", 0.003F, 0.0080),
+        /** Layer 6: the ruined capital in a warm golden haze, pale green moss, green hot springs. */
+        CAPITAL("capital", 13000, 15500, 0xa8b468, 0x98aa5c, 0x3f9a8a, "minecraft:white_ash", 0.003F, 0.0080),
         /** Layer 7: red darkness down to the bottom. */
         MAELSTROM("maelstrom", 15500, Integer.MAX_VALUE, 0x5a4a44, 0x4a3a34, 0x301818, "minecraft:ash", 0.006F, 0.0070);
 
@@ -102,7 +102,7 @@ public final class LayerAmbiance {
     /**
      * Keyframes. Daylight reaches layers 1 and 2 (the inverted forest already shades it), then
      * weakens through the Great Fault; the Goblet of Giants is lighter, white with steam. Below, grey mist
-     * over the sea, violet gloom in the capital, red darkness in the last layer.
+     * over the sea, a warm golden haze in the capital, red darkness in the last layer.
      */
     private static final Key[] KEYS = {
             new Key(0, new Look(0xc0d8ff, 0x78a7ff, 1.00F, 0x0a0a0a, 1024.0F)),
@@ -114,7 +114,8 @@ public final class LayerAmbiance {
             new Key(7300, new Look(0x8a8478, 0x5c5850, 0.45F, 0x26221c, 160.0F)),
             new Key(12000, new Look(0x5c5850, 0x3a3630, 0.32F, 0x202018, 160.0F)),
             new Key(12400, new Look(0x4e5a60, 0x2e383e, 0.22F, 0x181c20, 128.0F)),
-            new Key(13000, new Look(0x2c2a3c, 0x1c1a2a, 0.14F, 0x1c1828, 160.0F)),
+            new Key(13000, new Look(0xc2a46a, 0x8c7448, 0.34F, 0x2c2418, 224.0F)),
+            new Key(15000, new Look(0x9a7a4a, 0x645030, 0.22F, 0x261e14, 176.0F)),
             new Key(15500, new Look(0x241618, 0x120a0c, 0.07F, 0x201010, 112.0F)),
             new Key(20000, new Look(0x140808, 0x080404, 0.02F, 0x180808, 64.0F)),
     };

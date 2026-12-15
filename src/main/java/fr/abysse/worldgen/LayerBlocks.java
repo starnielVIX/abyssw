@@ -9,6 +9,7 @@ import java.util.Map;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.AmethystClusterBlock;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.GrowingPlantHeadBlock;
 import net.minecraft.world.level.block.LeavesBlock;
@@ -57,6 +58,9 @@ final class LayerBlocks {
         rock.put(LayerPalette.Rock.DRIPSTONE, Blocks.DRIPSTONE_BLOCK.defaultBlockState());
         rock.put(LayerPalette.Rock.BLACKSTONE, Blocks.BLACKSTONE.defaultBlockState());
         rock.put(LayerPalette.Rock.BASALT, Blocks.BASALT.defaultBlockState());
+        rock.put(LayerPalette.Rock.PACKED_MUD, Blocks.PACKED_MUD.defaultBlockState());
+        rock.put(LayerPalette.Rock.BROWN_TERRACOTTA, Blocks.DYED_TERRACOTTA.pick(DyeColor.BROWN).defaultBlockState());
+        rock.put(LayerPalette.Rock.TERRACOTTA, Blocks.TERRACOTTA.defaultBlockState());
 
         cover.put(LayerPalette.Cover.GRASS_BLOCK, Blocks.GRASS_BLOCK.defaultBlockState());
         cover.put(LayerPalette.Cover.MOSS_BLOCK, Blocks.MOSS_BLOCK.defaultBlockState());
