@@ -19,18 +19,20 @@ import net.neoforged.neoforge.common.NeoForge;
  * Client-side camouflage of the seams between segments.
  *
  * <ul>
- *   <li>Mist: inside an overlap zone visibility drops to {@link #SEAM_FOG_END} blocks, so the
- *       top or bottom edge of the dimension (always at least 95 blocks away there) is never
- *       seen, and the sky itself disappears in it. It thins out over {@link #SEAM_FOG_RAMP}
- *       blocks. The mist depends on the depth alone, so it is the same on both sides of a
- *       passage.</li>
+ *   <li>Mist: near a seam the fog ends {@link #EDGE_MARGIN} blocks before the nearest top or
+ *       bottom edge of the dimension ({@link AbyssDepth#edgeRoom}, at least 95 blocks), never
+ *       closer than {@link #SEAM_FOG_END}, so the edge is never seen; the sky melts into the fog
+ *       inside an overlap zone and comes back over {@link #SEAM_FOG_RAMP} blocks. The mist
+ *       depends on the depth alone, so it is the same on both sides of a passage.</li>
  *   <li>Sky: the overworld darkens the lower half of the sky below sea level. Every segment is
  *       below sea level, so the segments always do the same (vanilla decides from the raw Y).</li>
  * </ul>
  */
 public final class AbyssClientEffects {
-    /** Visibility (blocks) inside an overlap zone. */
+    /** Least visibility (blocks) near a seam. */
     public static final float SEAM_FOG_END = 64.0F;
+    /** Blocks of full fog kept before the edge of the dimension. */
+    public static final double EDGE_MARGIN = 8.0;
     /**
      * Sky fog distance inside an overlap zone. The sky dome is drawn 16 blocks above the camera,
      * so anything larger leaves the zenith visible above the mist, and with it the place where
@@ -75,18 +77,22 @@ public final class AbyssClientEffects {
         if (segment == null) {
             return;
         }
-        double clearness = seamClearness(segment.toDepth(event.getCamera().position().y));
-        if (clearness >= 1.0) {
-            return;
-        }
+        double d = segment.toDepth(event.getCamera().position().y);
         FogData fog = event.getFogData();
-        float end = (float) (SEAM_FOG_END + clearness * (fog.environmentalEnd - SEAM_FOG_END));
-        float start = (float) (end * 0.1F + clearness * (fog.environmentalStart - end * 0.1F));
-        fog.environmentalStart = Math.min(fog.environmentalStart, start);
-        fog.environmentalEnd = Math.min(fog.environmentalEnd, end);
-        float skyEnd = (float) (SEAM_SKY_END + clearness * (fog.skyEnd - SEAM_SKY_END));
-        fog.skyEnd = Math.min(fog.skyEnd, skyEnd);
-        fog.cloudEnd = Math.min(fog.cloudEnd, skyEnd);
+        // The world is hidden just before the nearest edge of the dimension: the mist is only as thick as it must be.
+        float end = (float) Math.max(SEAM_FOG_END, AbyssDepth.edgeRoom(d) - EDGE_MARGIN);
+        if (end < fog.environmentalEnd) {
+            fog.environmentalStart = Math.min(fog.environmentalStart, fog.environmentalStart * end / fog.environmentalEnd);
+            fog.environmentalEnd = end;
+        }
+        // The sky dome sits right above the camera: near a seam it melts into the fog, so the place where the
+        // terrain of the dimension stops never shows against it.
+        double clearness = seamClearness(d);
+        if (clearness < 1.0) {
+            float skyEnd = (float) (SEAM_SKY_END + clearness * (fog.skyEnd - SEAM_SKY_END));
+            fog.skyEnd = Math.min(fog.skyEnd, skyEnd);
+            fog.cloudEnd = Math.min(fog.cloudEnd, skyEnd);
+        }
     }
 
     private static void onFogColor(ViewportEvent.ComputeFogColor event) {

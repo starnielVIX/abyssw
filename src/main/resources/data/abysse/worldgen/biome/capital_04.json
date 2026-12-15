@@ -42,7 +42,7 @@
       "modifier": "append"
     },
     "minecraft:visual/fog_color": "#9f7f4e",
-    "minecraft:visual/fog_end_distance": 182.0,
+    "minecraft:visual/fog_end_distance": 328.0,
     "minecraft:visual/sky_color": "#695533",
     "minecraft:visual/sky_light_factor": 0.235
   },

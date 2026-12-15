@@ -114,8 +114,8 @@ public final class LayerAmbiance {
             new Key(7300, new Look(0x8a8478, 0x5c5850, 0.45F, 0x26221c, 160.0F)),
             new Key(12000, new Look(0x5c5850, 0x3a3630, 0.32F, 0x202018, 160.0F)),
             new Key(12400, new Look(0x4e5a60, 0x2e383e, 0.22F, 0x181c20, 128.0F)),
-            new Key(13000, new Look(0xc2a46a, 0x8c7448, 0.34F, 0x2c2418, 224.0F)),
-            new Key(15000, new Look(0x9a7a4a, 0x645030, 0.22F, 0x261e14, 176.0F)),
+            new Key(13000, new Look(0xc2a46a, 0x8c7448, 0.34F, 0x2c2418, 384.0F)),
+            new Key(15000, new Look(0x9a7a4a, 0x645030, 0.22F, 0x261e14, 320.0F)),
             new Key(15500, new Look(0x241618, 0x120a0c, 0.07F, 0x201010, 112.0F)),
             new Key(20000, new Look(0x140808, 0x080404, 0.02F, 0x180808, 64.0F)),
     };

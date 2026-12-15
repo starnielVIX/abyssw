@@ -149,6 +149,30 @@ class AbyssDepthTest {
     }
 
     @Test
+    void edgeRoomNeverReachesTheEdgeOfTheDimension() {
+        for (AbyssSegment segment : AbyssSegment.values()) {
+            for (int d = Math.max(0, segment.minDepth()); d <= segment.maxDepth(); d++) {
+                // Where a player can stand in this segment: between its ascend and descend thresholds.
+                boolean reachable = (segment.above() == null || d > segment.ascendThreshold())
+                        && (segment.below() == null || d < segment.descendThreshold());
+                if (!reachable) {
+                    continue;
+                }
+                double room = AbyssDepth.edgeRoom(d);
+                if (segment.above() != null) {
+                    assertTrue(room <= d - segment.minDepth(), segment + " top at " + d);
+                }
+                if (segment.below() != null) {
+                    assertTrue(room <= segment.maxDepth() - d, segment + " bottom at " + d);
+                }
+            }
+        }
+        assertEquals(95, AbyssDepth.edgeRoom(13400), 1e-9);
+        assertEquals(95 + 122, AbyssDepth.edgeRoom(13238), 1e-9);
+        assertTrue(Math.abs(AbyssDepth.edgeRoom(13359.9) - AbyssDepth.edgeRoom(13360.1)) < 1);
+    }
+
+    @Test
     void distanceToOverlapIsZeroInsideAndGrowsOutside() {
         assertEquals(0, AbyssDepth.distanceToOverlap(1841));
         assertEquals(0, AbyssDepth.distanceToOverlap(2000));

@@ -63,6 +63,26 @@ public final class AbyssDepth {
     }
 
     /**
+     * The least vertical room between depth {@code d} and the top or bottom edge of whichever
+     * dimension a player at {@code d} can be in. Near a seam a player is in the upper segment up to
+     * its descend threshold and in the lower one from its ascend threshold, so each edge is at
+     * least its room at the thresholds plus the distance from {@code d} to the band between them.
+     * A function of {@code d} alone, so the same on both sides of a seam.
+     */
+    public static double edgeRoom(double d) {
+        double best = Double.MAX_VALUE;
+        for (AbyssSegment segment = AbyssSegment.OVERWORLD; segment.below() != null; segment = segment.below()) {
+            AbyssSegment next = segment.below();
+            double from = next.ascendThreshold();
+            double to = segment.descendThreshold();
+            double room = Math.min(segment.maxDepth() - to, from - next.minDepth());
+            double away = d < from ? from - d : d > to ? d - to : 0;
+            best = Math.min(best, room + away);
+        }
+        return best;
+    }
+
+    /**
      * Vertical distance from depth {@code d} to the nearest overlap zone (0 inside one). Players
      * always change segment inside an overlap zone, at least 95 blocks from the edge of the
      * dimension, so a function of this distance alone looks the same on both sides of a seam.
