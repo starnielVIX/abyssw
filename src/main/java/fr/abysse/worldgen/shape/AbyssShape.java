@@ -320,7 +320,7 @@ public final class AbyssShape {
         if (part != RoutePart.NONE) {
             return Material.of(part);
         }
-        if (d >= SEA_SURFACE - IdoFront.ROOF_TOP && d <= SEA_FLOOR_BOTTOM + 30) {
+        if (d >= IdoFront.DECK - IdoFront.ROOF_TOP && d <= SEA_FLOOR_BOTTOM + 30) {
             IdoFront.Part front = routes.front().at(x, d, z);
             if (front == IdoFront.Part.AIR) {
                 return Material.PATH;

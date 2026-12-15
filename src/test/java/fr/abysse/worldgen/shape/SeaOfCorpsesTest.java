@@ -197,4 +197,78 @@ class SeaOfCorpsesTest {
         assertTrue(counts.getOrDefault(Region.ALL_WATER, 0) > 50, counts.toString());
         assertNotEquals(0, (int) counts.getOrDefault(Region.ALL_ROCK, 0), counts.toString());
     }
+
+    @Test
+    void frontIsALowWalkableCityAroundTheBeacon() {
+        for (long seed : SEEDS) {
+            IdoFront front = shape(seed).routes().front();
+            int[] c = front.centre();
+            int[] g = front.gateAxis();
+            int radius = (int) IdoFront.RADIUS;
+            // The beacon stands over the shaft with nothing of the Front above it.
+            int[] beacon = front.beacon();
+            assertEquals(Part.BEACON, front.at(beacon[0], beacon[1], beacon[2]));
+            for (int d = IdoFront.DECK - IdoFront.ROOF_TOP - 4; d < beacon[1]; d++) {
+                Part above = front.at(beacon[0], d, beacon[2]);
+                assertTrue(above == Part.AIR || above == Part.NONE, "seed " + seed + " above the beacon at d " + d + ": " + above);
+            }
+            // Buildings: never more than a ground floor and one level.
+            for (int x = c[0] - radius; x <= c[0] + radius; x++) {
+                for (int z = c[1] - radius; z <= c[1] + radius; z++) {
+                    for (int h = IdoFront.HIGH_ROOF + 1; h <= IdoFront.ROOF_TOP + 2; h++) {
+                        Part part = front.at(x, IdoFront.DECK - h, z);
+                        assertTrue(part == Part.AIR || part == Part.NONE || part == Part.BEACON,
+                                "seed " + seed + " " + part + " at " + x + "," + z + " h " + h);
+                    }
+                }
+            }
+            // Walk the streets from the gate: the cabin, the lectern and most houses are reachable.
+            java.util.ArrayDeque<int[]> queue = new java.util.ArrayDeque<>();
+            java.util.Set<Long> seen = new java.util.HashSet<>();
+            int[] gate = {c[0] + g[0] * (radius - 1), c[1] + g[1] * (radius - 1)};
+            queue.add(gate);
+            seen.add(key(gate[0], gate[1]));
+            int covered = 0;
+            while (!queue.isEmpty()) {
+                int[] at = queue.poll();
+                if (front.at(at[0], IdoFront.DECK - IdoFront.LOW_ROOF, at[1]) == Part.HOUSE_ROOF) {
+                    covered++;
+                }
+                for (int[] step : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                    int x = at[0] + step[0];
+                    int z = at[1] + step[1];
+                    if (Math.hypot(x - c[0], z - c[1]) <= radius && walkable(front, x, z) && seen.add(key(x, z))) {
+                        queue.add(new int[] {x, z});
+                    }
+                }
+            }
+            assertTrue(seen.contains(key(c[0], c[1])), "seed " + seed + " cabin out of reach");
+            int[] lectern = front.lectern();
+            boolean besideLectern = false;
+            for (int[] step : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                besideLectern |= seen.contains(key(lectern[0] + step[0], lectern[2] + step[1]));
+            }
+            assertTrue(besideLectern, "seed " + seed + " lectern out of reach");
+            // About 50 houses of 4x4 rooms: most of their floor can be walked into.
+            assertTrue(covered > 40 * 16, "seed " + seed + " only " + covered + " house floor blocks reached");
+        }
+    }
+
+    private static long key(int x, int z) {
+        return (long) x << 32 | (z & 0xffffffffL);
+    }
+
+    private static boolean walkable(IdoFront front, int x, int z) {
+        Part floor = front.at(x, IdoFront.DECK, z);
+        if (floor != Part.FLOOR && floor != Part.LIGHT && floor != Part.PLAZA_RING && floor != Part.CABIN_FLOOR && floor != Part.FRAME) {
+            return false;
+        }
+        for (int h = 1; h <= 2; h++) {
+            Part air = front.at(x, IdoFront.DECK - h, z);
+            if (air != Part.AIR && air != Part.CARPET && air != Part.LADDER) {
+                return false;
+            }
+        }
+        return true;
+    }
 }

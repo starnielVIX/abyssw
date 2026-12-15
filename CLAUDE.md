@@ -165,7 +165,9 @@ fr.abysse
 │   ├── ElevatorCabin   invisible vehicle (never saved: shouldBeSaved false) carrying riders + block displays
 │   └── LastDive        PURE JAVA per-player record (book read, marked, ride under way), attachment kept on death
 ├── block                (phase 5)
-│   ├── AbysseBlocks    eternal_flower, steam_vent, rotten_planks, fragile_cap, bouncy_cap, burnt_torch (+ items)
+│   ├── AbysseBlocks    eternal_flower, steam_vent, rotten_planks, fragile_cap, bouncy_cap, burnt_torch (+ items),
+│   │                   front_beacon (no item) + its block entity type
+│   ├── FrontBeaconBlock / FrontBeaconBlockEntity  purple beam always on (BeaconBeamOwner, vanilla BeaconRenderer)
 │   ├── SteamVentBlock  bubbles in the water above, cloud at the surface
 │   ├── CrumblingBlock  creaks when stepped on, falls (neighbours cascade), invisible + no shape, grows back
 │   ├── BouncyCapBlock  NeoForge getBounceRestitution capped to an exit speed of 0.8 (≈ 4 blocks), no fall damage
@@ -223,7 +225,8 @@ fr.abysse
     │   ├── LayerDecor        large wall decorations planned once: jungle trees, inverted trees, giant cups,
     │   │                     mill ruins (L1), abandoned huts (L2), kept 3 blocks from every route
     │   ├── RouteDress        what the route dressing puts at a block and which route block it may replace
-    │   ├── IdoFront          the Ido Front: walkway from J5, platform, hall, tower, lectern, glass shaft, foot
+    │   ├── IdoFront          the Ido Front: walkway from J5, walled city on a drum (houses, halls, alleys), elevator
+    │   │                     house with the beacon, lectern, glass shaft, foot
     │   ├── AbyssCity         layer 6 city: one spiral street of 14 turns down the funnel (d 13,030–15,500),
     │   │                     stretches + ramps, lots on the 20-block grid, cliff dwellings, camps, edgeRadius(d)
     │   │                     (the funnel of AbyssShape), at(x,d,z) → CityPart, exact classify, chests, ways(k)
@@ -252,7 +255,7 @@ fr.abysse
     ├── Mask                  per-chunk code of every block before dressing (ring around the chunk sampled, cached)
     ├── LayerDressing         wall dressing (faces, cover, plants, hanging/climbing), decorations, route dressing
     ├── LayerBlocks           block states of all the dressing
-    ├── FrontWriter           block states + block entities (lectern book) of the Ido Front
+    ├── FrontWriter           block states + block entities (lectern book, beacon) of the Ido Front
     ├── RingCityWriter        writes the plan of a chunk of the ring city (states, signs, banners) at decoration
     ├── CityWriter            block states of the city (4 stone styles by depth) + relic chest NBT (loot table
     │                         abysse:chests/capital_ruins)
@@ -758,6 +761,23 @@ also shows the current ascent and turns red.
     legs and body, plus multipart hitboxes (NeoForge PartEntity) for the chest, rump, three neck pieces, head and
     coil. Checked in game (seed 42, turn 2): size and look, wandering, a head hit with a sword through its part,
     a player killed by its stamps after one blow.
+- Ido Front city (user, 2026-12-15, with two pictures of the series; replaces the platform, hall and tower): a round
+  walled city on a stone drum standing in the sea, radius 52, its centre 84 blocks inside the wall of the sea (so the
+  two legs of the walkway from J5 stay outside it). Deck 9 blocks above the water, a drum down into the sea and 12
+  columns to the sea floor, slits in its face; a low rampart (2 rows) with soul lanterns, the gate where the walkway
+  comes in. Two avenues 5 wide cross at the centre; square houses of calcite (6×6, roofs of smooth stone) on a pitch of
+  8 leave narrow alleys of 2 (user: « assez carré, des chemins étroits »); 30 % have one upper level reached by a ladder,
+  none higher (user: « pas plus haut que 1 étage »); doors on one side, purple windows, lanterns, some carpets; four
+  great halls (14×14, one tall level, quartz pillars) as the big flat buildings of the pictures. Central square (purpur
+  ring, lights) with the elevator house (a camp: workbench, lectern, lever in the cabin) whose roof carries the purple
+  beacon on amethyst. The beacon is our own block `abysse:front_beacon` drawn by the vanilla BeaconRenderer: a vanilla
+  beacon clears its beam under any opaque block, and the rock overhangs the Front. Unbreakable, no item.
+  Test: beacon clear above, nothing above the upper level, cabin, lectern and the houses reachable on foot from the
+  gate (3 seeds). The foot walkway is 30 blocks long, to reach the first street of the city.
+- Elevator fix (user, 2026-12-15: « quand on arrive à la fin il remonte et tu ne peux sortir »): `EntityMountEvent` fires
+  on both sides; our handler refused the dismount on the client too, where the cabin is still on its way and not
+  releasing, so the client kept the rider seated (the server's passengers packet ends in `removeVehicle`, which asks
+  the event) and the rider was carried back up with the empty cabin. The handler now only acts on the server.
 - Phase 8 (relics, whistles, gear, Orth):
   - Orth is built by our own generator (OrthTown/OrthBuildings/OrthWriter), not jigsaw structures: a jigsaw piece
     cannot follow the cliff, the void edge and the tiers, and must never touch a route. The plan is pure Java (tested on
@@ -886,7 +906,7 @@ also shows the current ascent and turns red.
 | 3 Routes, camps, deadly shaft, flight blocked, pressure | 🚧 done: 1 km hole, flight blocked, deadly shaft, pressure, route network 8→4→2→1 with varied passages + camps (8 route tests OK on 3 seeds: 0 faults, every node and stretch standable, rules, lengths 0.8–1.3, camps). Missing: in-game check by the user. Server (seed 42, new network): `/abysse trail` points standable at d -24, 1204, 2449, 5997, 10001, 12299, 15001, 19959; genstats +15.9 ms avg. Test jar: branch `builds` (releases are not allowed from cloud sessions) |
 | 4 Curse and Narehate | 🚧 done: curse core (10 unit tests), server and client effects, weak fields, Narehate, warding box, commands. Client check (seed 42, survival player swimming up 68 m in L3): 0/1/2/2.5 cursed hearts at 17/35/53/68 m, black hearts drawn after the usable ones, dark frame + sway, `cure` and `curse off` work, no client error. Not seen yet in game: false monsters, L4–L7 symptoms, Narehate (unit-tested only); user check pending |
 | 5 Layers 1–4 | 🚧 done: 45 biome bands (fog, sky, light, particles, sounds fade with d), layer titles, rock per layer + strata, cover, plants, vines, hanging plants, jungle/inverted trees, giant cups of hot water with steam vents, field of eternal flowers (9200–10400), mill ruins, abandoned huts, Seekers' Camp (2450 m), route dressing (L1 path blocks, broken fences, lanterns, camp signs; L2 tracks, lying trunks, vines instead of ladders, roots, rotten-plank bands on long bridges; L3 burnt torches, skulls, chiselled marks in the labyrinths; L4 springy 20 %, fragile 15 %, hot-water 12 % caps). Tests: 71. Generation (fixed set of 289 segment chunks, seed 42): 26 ms extra per chunk against 19–21 ms before phase 5. Missing: in-game check by the user |
-| 6 Layers 5–7, sea, Ido Front, elevator, city | 🚧 layer 6 redesigned on 2026-12-14 (spiral city in a 2 km → 600 m funnel, Fanal in a giant mushroom, golden palette, lighter haze, peaceful giant turbinid dragons; tests: 100). In-game checks of the redesign: the user does them (2026-12-15). Before: Sea of Corpses (still water, rules), Ido Front, white whistle, warning book, elevator (ride checked in game: about 3 min, arrival 13,049.9, no-return death), ruined city of layer 6 (39 terraces, 5 kinds of ways down, camps, relic chests, `/abysse city`; tests: exact classification, a safe way per terrace, walker from the elevator foot to the start of layer 7 on 3 seeds), living city « le Fanal » (10 Narehate dwellers with own models, work/sleep, barter, 30 lines of talk, 6 errands, law; checked in game). Tests: 85. Generation with the city: 110 ms extra per chunk on average (was 80–88 ms before the city). Missing: in-game check by the user |
+| 6 Layers 5–7, sea, Ido Front, elevator, city | 🚧 layer 6 redesigned on 2026-12-14 (spiral city in a 2 km → 600 m funnel, Fanal in a giant mushroom, golden palette, lighter haze, peaceful giant turbinid dragons; tests: 100). In-game checks of the redesign: the user does them (2026-12-15). Ido Front rebuilt as a walled city with a purple beacon, elevator exit fixed (1.2.2). Before: Sea of Corpses (still water, rules), Ido Front, white whistle, warning book, elevator (ride checked in game: about 3 min, arrival 13,049.9, no-return death), ruined city of layer 6 (39 terraces, 5 kinds of ways down, camps, relic chests, `/abysse city`; tests: exact classification, a safe way per terrace, walker from the elevator foot to the start of layer 7 on 3 seeds), living city « le Fanal » (10 Narehate dwellers with own models, work/sleep, barter, 30 lines of talk, 6 errands, law; checked in game). Tests: 85. Generation with the city: 110 ms extra per chunk on average (was 80–88 ms before the city). Missing: in-game check by the user |
 | 7 Creatures and bosses | ✅ 7a done: framework (spawner, encounters, renderer, generator) + layer 1 (Hammerbeak, Silkfang, Silkfang Matriarch); 7b: layer 2 (Corpse-Weeper, Inbyo, Weeper Mother); 7c: layer 3 (Madokajack, Neritantan, Amakagame, Crimson Splitjaw); 7d: layer 4 (Shroombear, Amaranthine Deceptor, Kazura Squid, Orb Piercer); 7e: layer 5 (Gravefin, Glimmerbell, Tidebound Sentinel); 7f: layer 6 (Stray Narehate, Prismscale, Turbinid Dragon); 7g: layer 7 (Still Watcher, Hollow Hound, Mirage Weaver, Heart of the Abyss with its nodes, neritantans); all checked in game. Missing: in-game check by the user |
 | 8 Relics, whistles, gear, Orth | ✅ 8a gear (depth meter with ascent, headlamp, ice pick, grappling hook, notebook); 8b 15 relics + caches + boss loot; 8c guild ranks and whistles; 8d Orth (town, 8 citizens, trades, dialogue, rumours, 4 errands, museum, spawnAtOrth). Checked in game (seed 42): town, platform, pier over the sea, footbridges, citizens at work and home at night, registration, blue whistle for 5 relics, directions, trade, rumours, the smith's errand, museum frames, spawn and respawn at Orth. Tests: 90. Missing: in-game check by the user |
 | S2 Series 2 (2026-12-10) | ✅ ElevenLabs creature sounds (1.1.2); PixelLab textures for items, blocks, eggs (1.1.1); step 0 world icon, step 1 hole 1 km (config key), step 2 ring mountain + open sea, step 3 ring city (6 tests; checked in game seed 42: square, buildings, map, signs, tunnel, mill sails, 8 citizens, 16 relic frames, inhabitants, no monster at night; city chunk 1.35 ms avg / 19 ms max on the server, plan 0.35 ms avg in the test). Tests: 99 |

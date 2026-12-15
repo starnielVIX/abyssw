@@ -542,7 +542,7 @@ public final class AbysseCommands {
         return players.size();
     }
 
-    /** Teleports to the deck of the Ido Front, in front of the tower. */
+    /** Teleports to the square of the Ido Front, facing the elevator house. */
     private static int front(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         Entity entity = context.getSource().getEntityOrException();
         AbyssWorld world = abyss(context.getSource());

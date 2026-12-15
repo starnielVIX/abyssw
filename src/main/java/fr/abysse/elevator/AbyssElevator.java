@@ -300,6 +300,11 @@ public final class AbyssElevator {
     }
 
     private static void onMount(EntityMountEvent event) {
+        // Server only: the client must follow the server's word (a client that refused the dismount at the
+        // arrival kept its player in the cabin, and took them back up with it).
+        if (event.getLevel().isClientSide()) {
+            return;
+        }
         if (event.isDismounting() && event.getEntityBeingMounted() instanceof ElevatorCabin cabin
                 && cabin.motion() == ElevatorCabin.Motion.DOWN && !cabin.releasing
                 && event.getEntityMounting().isAlive() && !event.getEntityMounting().isRemoved()) {

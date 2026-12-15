@@ -3,18 +3,20 @@ package fr.abysse.worldgen.shape;
 import java.util.function.IntToDoubleFunction;
 
 /**
- * The Ido Front: the only dry place of the Sea of Corpses, a walled platform on eight columns
- * standing in the sea, with a tower over the elevator shaft. Pure Java, a function of the frame
- * of the routes and of the void radius, like the routes themselves.
+ * The Ido Front: the only dry place of the Sea of Corpses, a walled city on a round stone drum
+ * standing in the sea, with the elevator shaft at its centre under a purple beacon. Pure Java, a
+ * function of the frame of the routes and of the void radius, like the routes themselves.
  *
  * <p>Layout. The routes of layer 5 end at the landing J5 (relative angle 0, d 12,390, against
  * the wall). From there a plank walkway on piles, 5 wide with rails, runs 9 blocks above the
  * water in two straight legs (along the block axes) to the gate of the Front. The Front stands
- * at angle 0, {@link #FRONT_INSET} blocks inside the wall of the sea, so that the glass tube of the
- * elevator, under the tower, goes straight down through the sea and the rock floor of the sea into
- * layer 6, where it ends on a small platform (the foot of the elevator) hanging under the floor of
- * the sea at the very top of the funnel of the city, with a short walkway to S6 on the highest
- * street of the city ({@link AbyssCity}).
+ * at angle 0, {@link #FRONT_INSET} blocks inside the wall of the sea. On its drum: a low rampart,
+ * two avenues crossing at the centre, narrow alleys between square houses of one or two levels
+ * (never higher), four great halls, and the central square with the elevator house, a camp, whose
+ * roof carries the beacon. The glass tube of the elevator goes straight down through the sea and the
+ * rock floor of the sea into layer 6, where it ends on a small platform (the foot of the elevator)
+ * hanging under the floor of the sea at the very top of the funnel of the city, with a walkway to
+ * S6 on the highest street of the city ({@link AbyssCity}).
  *
  * <p>Local coordinates: {@code u} along the axis from the centre of the Front towards the
  * walkway (the gate side), {@code v} across it, {@code h} metres above the deck floor.
@@ -23,33 +25,49 @@ public final class IdoFront {
     /** What the Front puts at a block. */
     public enum Part {
         NONE,
-        /** Open air carved by the Front (headroom, hall, doorways, cabin space). */
+        /** Open air carved by the Front (streets, interiors, doorways, cabin space). */
         AIR,
         /** Planks of the walkways. */
         DECK,
-        /** Rails of the walkways (fences). */
+        /** Rails of the walkways and posts of the street lamps (fences). */
         RAIL,
-        /** Lantern standing on a rail post. */
+        /** Lantern standing on a post or on the rampart. */
         POST_LANTERN,
         /** Piles under the walkway (logs, going down into the water). */
         PILE,
-        /** Platform of the Front and of the foot of the elevator. */
+        /** The drum of the Front, its streets and the platform at the foot of the elevator. */
         FLOOR,
-        /** Outer wall and tower. */
+        /** Rampart and walls of the elevator house. */
         WALL,
-        /** Columns holding the platform, down to the sea floor. */
+        /** Slits in the face of the drum. */
+        SLIT,
+        /** Columns holding the drum, down to the sea floor. */
         COLUMN,
-        /** Tower above the hall. */
-        TOWER,
-        /** Lit windows of the tower. */
-        WINDOW,
-        /** Roof of the tower. */
+        /** Walls, roofs and upper floors of the houses. */
+        HOUSE_WALL,
+        HOUSE_ROOF,
+        HOUSE_FLOOR,
+        /** Walls and pillars of the great halls. */
+        HALL_WALL,
+        HALL_PILLAR,
+        /** Roof of the halls and of the elevator house. */
         ROOF,
-        /** Lights set in the platform. */
+        /** Windows of the houses, the halls and the elevator house. */
+        WINDOW,
+        /** Ladder up to the upper floor of a house (it leans on a wall). */
+        LADDER,
+        /** Carpet on the floor of some houses. */
+        CARPET,
+        /** Ring of the central square. */
+        PLAZA_RING,
+        /** Base of the beacon on the roof of the elevator house, and the beacon itself. */
+        BEACON_BASE,
+        BEACON,
+        /** Lights set in the streets and the square. */
         LIGHT,
-        /** Lantern hanging from the ceiling of the hall. */
+        /** Lantern hanging from a ceiling. */
         HANGING_LANTERN,
-        /** Workbench of the hall (the Front is a camp). */
+        /** Workbench of the elevator house (the Front is a camp). */
         WORKBENCH,
         /** Lectern with the warning book, facing the gate. */
         LECTERN,
@@ -79,25 +97,42 @@ public final class IdoFront {
     public static final int FOOT = FOOT_FEET + 1;
 
     /** Blocks between the wall of the sea (mean, at its surface) and the centre of the Front. */
-    static final double FRONT_INSET = 60.0;
+    static final double FRONT_INSET = 84.0;
     /** Length of the walkway from the foot platform to S6, on the highest street of the city. */
-    static final double FOOT_WALK = 6.0;
-    /** Radius of the platform; the outer wall is its last 1.5 blocks. */
-    static final double RADIUS = 30.0;
-    static final double WALL_INNER = 28.5;
-    static final int WALL_HEIGHT = 5;
-    /** Tower: walls between these radii, hall under its ceiling, top of the walls, top of the roof. */
-    static final double TOWER_INNER = 6.5;
-    static final double TOWER_OUTER = 8.0;
-    static final int HALL_CEILING = 8;
-    static final int TOWER_TOP = 44;
-    static final int ROOF_TOP = 52;
-    /** Platform rows under the deck floor. */
-    static final int PLATFORM_ROWS = 4;
+    static final double FOOT_WALK = 30.0;
+    /** Radius of the drum; the rampart stands on its last 1.5 blocks. */
+    static final double RADIUS = 52.0;
+    static final double WALL_INNER = 50.5;
+    /** Rows of the rampart above the deck (its lanterns stand on the next one). */
+    static final int RAMPART = 2;
+    /** Highest row the Front clears above the deck (the beacon stands at {@link #BEACON_ROW}). */
+    static final int ROOF_TOP = 14;
+    /** Rows of the drum under the deck floor, down into the sea; columns below. */
+    static final int DRUM_ROWS = SEA_SURFACE + 3 - DECK;
     /** Columns: count, distance from the centre, radius. */
-    static final int COLUMNS = 8;
-    static final double COLUMN_RING = 22.0;
-    static final double COLUMN_RADIUS = 2.5;
+    static final int COLUMNS = 12;
+    static final double COLUMN_RING = 34.0;
+    static final double COLUMN_RADIUS = 3.0;
+    /** Central square: its radius and the half-width of the elevator house in its middle. */
+    static final double PLAZA = 13.0;
+    static final int HOUSE_OF_THE_ELEVATOR = 6;
+    /** Rows of the elevator house: walls up to the ceiling row, roof, beacon. */
+    static final int HALL_CEILING = 5;
+    static final int BEACON_ROW = HALL_CEILING + 1;
+    /** Avenues: half-width; lots: pitch, size of a house (the rest is the alley), last radius a lot may reach. */
+    static final int AVENUE = 2;
+    static final int PITCH = 8;
+    static final int HOUSE = 6;
+    static final double LOT_LIMIT = RADIUS - 4.0;
+    /** Great halls: lots 2–3 of each quadrant along both axes, with the alley between them. */
+    static final int HALL_FROM = 2 * PITCH;
+    static final int HALL_SIZE = PITCH + HOUSE;
+    /** Roof row of a house of one level and of two. */
+    static final int LOW_ROOF = 5;
+    static final int HIGH_ROOF = 9;
+    /** Street lamps along the avenues and lights in their middle. */
+    static final int LAMP_SPACING = 12;
+    static final int LIGHT_SPACING = 6;
     /** Half-width of the walkways (deck from -2 to 2, rails at ±2). */
     static final int HALF = 2;
     static final int PILE_SPACING = 12;
@@ -253,10 +288,15 @@ public final class IdoFront {
         return Math.abs(x - fx) < SHAFT && Math.abs(z - fz) < SHAFT && d >= DECK - CABIN_HEIGHT && d < DECK;
     }
 
-    /** Whether the block lies in the hall at the foot of the tower (a camp: spawn points hold there). */
+    /** Whether the block lies in the elevator house (a camp: spawn points hold there). */
     public boolean inHall(int x, int d, int z) {
-        double rho = rho(x, z);
-        return rho < TOWER_INNER && d < DECK && d >= DECK - HALL_CEILING + 1 && !inShaftColumn(x, z);
+        int k = HOUSE_OF_THE_ELEVATOR - 1;
+        return Math.abs(x - fx) <= k && Math.abs(z - fz) <= k && d < DECK && d >= DECK - (HALL_CEILING - 1) && !inShaftColumn(x, z);
+    }
+
+    /** The beacon on the roof of the elevator house {x, d, z}. */
+    public int[] beacon() {
+        return new int[] {fx, DECK - BEACON_ROW, fz};
     }
 
     /** Whether the block is a solid part of the Front, its walkways, its columns or its shaft (unbreakable). */
@@ -380,7 +420,7 @@ public final class IdoFront {
         if (!ring) {
             return Part.AIR;
         }
-        if (corner || d <= DECK + PLATFORM_ROWS - 1) {
+        if (corner || d <= DECK + DRUM_ROWS) {
             return Part.FRAME;
         }
         if (d >= FOOT - CABIN_HEIGHT) {
@@ -391,7 +431,7 @@ public final class IdoFront {
         return Part.GLASS;
     }
 
-    /** Platform, wall, tower, columns. */
+    /** The drum, its columns, the rampart, the streets, the houses and halls, the elevator house. */
     private Part front(int x, int d, int z) {
         double rho = rho(x, z);
         if (rho > RADIUS + 0.5) {
@@ -402,80 +442,237 @@ public final class IdoFront {
         int dz = z - fz;
         int u = dx * gx + dz * gz;
         int v = -dx * gz + dz * gx;
-        if (h <= 0 && h > -PLATFORM_ROWS) {
-            if (h == 0 && rho > 25.5 && rho < 26.5 && Math.floorMod(Math.round(Math.toDegrees(Math.atan2(dz, dx))), 30) < 4) {
+        if (h <= 0) {
+            return drum(dx, dz, u, v, h, rho);
+        }
+        if (h > ROOF_TOP || inShaftColumn(x, z) && h <= CABIN_HEIGHT + 1) {
+            return Part.NONE;
+        }
+        if (rho >= WALL_INNER) {
+            return rampart(dx, dz, u, v, h);
+        }
+        if (Math.abs(u) <= HOUSE_OF_THE_ELEVATOR && Math.abs(v) <= HOUSE_OF_THE_ELEVATOR) {
+            return elevatorHouse(u, v, h);
+        }
+        if (rho > PLAZA) {
+            Part lot = lot(u, v, h);
+            if (lot != Part.NONE) {
+                return lot;
+            }
+            Part lamp = lamp(u, v, h, rho);
+            if (lamp != Part.NONE) {
+                return lamp;
+            }
+        }
+        return Part.AIR;
+    }
+
+    /** The deck floor with its lights, the drum under it with slits in its face, the columns below. */
+    private Part drum(int dx, int dz, int u, int v, int h, double rho) {
+        if (h == 0) {
+            if (rho > PLAZA - 3.5 && rho < PLAZA - 2.5 && (u == 0 || v == 0 || Math.abs(u) == Math.abs(v))) {
+                return Part.LIGHT;
+            }
+            if (rho > PLAZA - 3.5 && rho < PLAZA - 1.5) {
+                return Part.PLAZA_RING;
+            }
+            if ((u == 0 || v == 0) && rho > PLAZA + 1 && rho < LOT_LIMIT && Math.floorMod(u + v, LIGHT_SPACING) == 0) {
                 return Part.LIGHT;
             }
             return Part.FLOOR;
         }
-        if (h <= -PLATFORM_ROWS) {
-            for (int k = 0; k < COLUMNS; k++) {
-                double angle = Math.PI * 2.0 * k / COLUMNS + Math.PI / COLUMNS;
-                double cx = COLUMN_RING * Math.cos(angle);
-                double cz = COLUMN_RING * Math.sin(angle);
-                double ex = dx - cx;
-                double ez = dz - cz;
-                if (ex * ex + ez * ez <= COLUMN_RADIUS * COLUMN_RADIUS) {
-                    return Part.COLUMN;
-                }
+        if (h >= -DRUM_ROWS) {
+            if (rho > RADIUS - 1.0 && (h == -3 || h == -4)
+                    && Math.floorMod(Math.round(Math.toDegrees(Math.atan2(dz, dx)) * 2.0), 15) == 0) {
+                return Part.SLIT;
             }
-            return Part.NONE;
+            return Part.FLOOR;
         }
-        // Above the deck.
-        if (rho >= WALL_INNER) {
-            if (u > 0 && Math.abs(v) <= HALF && h <= 4) {
-                // Gate, where the walkway comes in.
-                return Part.AIR;
+        for (int k = 0; k < COLUMNS; k++) {
+            double angle = Math.PI * 2.0 * k / COLUMNS + Math.PI / COLUMNS;
+            double ex = dx - COLUMN_RING * Math.cos(angle);
+            double ez = dz - COLUMN_RING * Math.sin(angle);
+            if (ex * ex + ez * ez <= COLUMN_RADIUS * COLUMN_RADIUS) {
+                return Part.COLUMN;
             }
-            if (h <= WALL_HEIGHT - 1) {
-                return Part.WALL;
-            }
-            if (h == WALL_HEIGHT) {
-                long slot = Math.round(Math.toDegrees(Math.atan2(dz, dx)) / 6.0);
-                return (slot & 1) == 0 ? Part.WALL : Part.NONE;
-            }
-            return Part.NONE;
-        }
-        if (rho < TOWER_OUTER) {
-            if (inShaftColumn(x, z) && h <= CABIN_HEIGHT + 1) {
-                return Part.NONE;
-            }
-            if (h < HALL_CEILING) {
-                if (rho >= TOWER_INNER) {
-                    // Tower door towards the gate.
-                    return u > 0 && Math.abs(v) <= 1 && h <= 3 ? Part.AIR : Part.WALL;
-                }
-                return hall(u, v, h);
-            }
-            if (h == HALL_CEILING) {
-                return Part.WALL;
-            }
-            if (h <= TOWER_TOP) {
-                if (rho >= TOWER_INNER && Math.floorMod(h, 11) >= 5 && Math.floorMod(h, 11) <= 6) {
-                    long slot = Math.round(Math.toDegrees(Math.atan2(dz, dx)) / 15.0);
-                    if ((slot & 3) == 0) {
-                        return Part.WINDOW;
-                    }
-                }
-                return Part.TOWER;
-            }
-            return rho <= TOWER_OUTER - (h - TOWER_TOP) ? Part.ROOF : Part.NONE;
         }
         return Part.NONE;
     }
 
-    /** Inside the hall of the tower (around the shaft), rows h = 1..7. */
-    private Part hall(int u, int v, int h) {
+    /** The low rampart round the edge, its lanterns and the gate where the walkway comes in. */
+    private Part rampart(int dx, int dz, int u, int v, int h) {
+        if (u > 0 && Math.abs(v) <= HALF && h <= 4) {
+            return Part.AIR;
+        }
+        if (h <= RAMPART) {
+            return Part.WALL;
+        }
+        if (h == RAMPART + 1 && Math.floorMod(Math.round(Math.toDegrees(Math.atan2(dz, dx))), 12) == 0
+                && rho(fx + dx, fz + dz) < RADIUS - 0.5) {
+            return Part.POST_LANTERN;
+        }
+        return Part.AIR;
+    }
+
+    /** The elevator house in the middle of the square: a camp around the shaft, the beacon on its roof. */
+    private Part elevatorHouse(int u, int v, int h) {
+        int k = HOUSE_OF_THE_ELEVATOR;
+        if (h == BEACON_ROW) {
+            return u == 0 && v == 0 ? Part.BEACON : Part.AIR;
+        }
+        if (h > HALL_CEILING) {
+            return Part.AIR;
+        }
+        if (h == HALL_CEILING) {
+            return Math.abs(u) <= 1 && Math.abs(v) <= 1 ? Part.BEACON_BASE : Part.ROOF;
+        }
+        if (Math.abs(u) == k || Math.abs(v) == k) {
+            boolean door = (Math.abs(u) == k && Math.abs(v) <= 1 || Math.abs(v) == k && Math.abs(u) <= 1) && h <= 3;
+            if (door) {
+                return Part.AIR;
+            }
+            boolean window = h == 2 && (Math.abs(u) == k && Math.abs(v) == 4 || Math.abs(v) == k && Math.abs(u) == 4);
+            return window ? Part.WINDOW : Part.WALL;
+        }
         if (h == 1 && u == 4 && v == 3) {
             return Part.LECTERN;
         }
         if (h == 1 && u == -4 && v == 2) {
             return Part.WORKBENCH;
         }
-        if (h == HALL_CEILING - 1 && ((u == 0 && Math.abs(v) == 4) || (v == 0 && u == -4))) {
+        if (h == HALL_CEILING - 1 && ((u == 0 && Math.abs(v) == 4) || (v == 0 && u == -4) || (Math.abs(u) == 4 && Math.abs(v) == 4))) {
             return Part.HANGING_LANTERN;
         }
         return Part.AIR;
+    }
+
+    /** Offset of a coordinate from the edge of the avenue, or -1 on the avenue. */
+    private static int offset(int c) {
+        return Math.abs(c) - AVENUE - 1;
+    }
+
+    /**
+     * A house or a great hall, if (u, v) lies in one: square lots of {@link #HOUSE} blocks on a
+     * pitch of {@link #PITCH} (alleys of 2) on both sides of the avenues, wholly between the square
+     * and {@link #LOT_LIMIT}.
+     */
+    private Part lot(int u, int v, int h) {
+        int ou = offset(u);
+        int ov = offset(v);
+        if (ou < 0 || ov < 0) {
+            return Part.NONE;
+        }
+        if (ou >= HALL_FROM && ou < HALL_FROM + HALL_SIZE && ov >= HALL_FROM && ov < HALL_FROM + HALL_SIZE) {
+            return greatHall(ou - HALL_FROM, ov - HALL_FROM, h);
+        }
+        int a = ou / PITCH;
+        int b = ov / PITCH;
+        int lu = ou % PITCH;
+        int lv = ov % PITCH;
+        if (lu >= HOUSE || lv >= HOUSE) {
+            return Part.NONE;
+        }
+        double near = Math.hypot(AVENUE + 1 + PITCH * a, AVENUE + 1 + PITCH * b);
+        double far = Math.hypot(AVENUE + PITCH * a + HOUSE, AVENUE + PITCH * b + HOUSE);
+        if (near < PLAZA + 1 || far > LOT_LIMIT) {
+            return Part.NONE;
+        }
+        long hash = mix(fx * 31L + fz, (long) Integer.signum(u) * 7 + a, (long) Integer.signum(v) * 7 + b);
+        return house(hash, lu, lv, h);
+    }
+
+    /** A square house of one level or two, its door on one side, windows on the others. */
+    private static Part house(long hash, int lu, int lv, int h) {
+        boolean high = Math.floorMod(hash, 10) < 3;
+        int roof = high ? HIGH_ROOF : LOW_ROOF;
+        if (h > roof) {
+            return Part.AIR;
+        }
+        if (h == roof) {
+            return Part.HOUSE_ROOF;
+        }
+        int last = HOUSE - 1;
+        boolean wall = lu == 0 || lu == last || lv == 0 || lv == last;
+        if (wall) {
+            if ((lu == 0 || lu == last) && (lv == 0 || lv == last)) {
+                return Part.HOUSE_WALL;
+            }
+            int side = lu == 0 ? 0 : lu == last ? 1 : lv == 0 ? 2 : 3;
+            int along = side < 2 ? lv : lu;
+            int door = (int) Math.floorMod(hash >> 8, 4);
+            if (side == door && along == 2 && h <= 2) {
+                return Part.AIR;
+            }
+            int storey = h < LOW_ROOF ? 0 : 1;
+            if (side != door && (along == 2 || along == 3) && h == 2 + storey * 4) {
+                return Part.WINDOW;
+            }
+            return Part.HOUSE_WALL;
+        }
+        if (high && lu == 1 && lv == 1 && h <= LOW_ROOF) {
+            return Part.LADDER;
+        }
+        if (high && h == LOW_ROOF) {
+            return Part.HOUSE_FLOOR;
+        }
+        if (lu == 3 && lv == 3 && (h == LOW_ROOF - 1 || high && h == HIGH_ROOF - 1)) {
+            return Part.HANGING_LANTERN;
+        }
+        if (h == 1 && lv == 3 && (lu == 2 || lu == 3) && (hash >> 16 & 1) == 0) {
+            return Part.CARPET;
+        }
+        return Part.AIR;
+    }
+
+    /** A great hall of one tall level over two lots: doors on its four sides, pillars, lanterns. */
+    private static Part greatHall(int hu, int hv, int h) {
+        int roof = LOW_ROOF + 1;
+        if (h > roof) {
+            return Part.AIR;
+        }
+        if (h == roof) {
+            return Part.ROOF;
+        }
+        int last = HALL_SIZE - 1;
+        if (hu == 0 || hu == last || hv == 0 || hv == last) {
+            int along = hu == 0 || hu == last ? hv : hu;
+            if ((along == last / 2 || along == last / 2 + 1) && h <= 3 && along > 0 && along < last) {
+                return Part.AIR;
+            }
+            if (h == 3 && along % 3 == 2 && along > 0 && along < last) {
+                return Part.WINDOW;
+            }
+            return Part.HALL_WALL;
+        }
+        if ((hu == 4 || hu == last - 4) && (hv == 4 || hv == last - 4)) {
+            return Part.HALL_PILLAR;
+        }
+        if (h == roof - 1 && (hu == 2 || hu == last - 2 || hu == last / 2) && (hv == 2 || hv == last - 2 || hv == last / 2)) {
+            return Part.HANGING_LANTERN;
+        }
+        return Part.AIR;
+    }
+
+    /** Street lamps along the edges of the avenues. */
+    private static Part lamp(int u, int v, int h, double rho) {
+        boolean alongU = Math.abs(v) == AVENUE && Math.floorMod(u, LAMP_SPACING) == 0;
+        boolean alongV = Math.abs(u) == AVENUE && Math.floorMod(v, LAMP_SPACING) == 0;
+        if ((alongU || alongV) && rho < LOT_LIMIT) {
+            if (h == 1) {
+                return Part.RAIL;
+            }
+            if (h == 2) {
+                return Part.POST_LANTERN;
+            }
+        }
+        return Part.NONE;
+    }
+
+    private static long mix(long a, long b, long c) {
+        long z = a * 0x9E3779B97F4A7C15L + b * 0xC2B2AE3D27D4EB4FL + c * 0x165667B19E3779F9L;
+        z = (z ^ (z >>> 30)) * 0xBF58476D1CE4E5B9L;
+        z = (z ^ (z >>> 27)) * 0x94D049BB133111EBL;
+        return z ^ (z >>> 31);
     }
 
     /** Platform at the foot of the shaft. */

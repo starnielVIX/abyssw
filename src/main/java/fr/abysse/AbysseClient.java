@@ -13,7 +13,9 @@ import fr.abysse.creature.AbyssCreatures;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import fr.abysse.village.NarehateCity;
 import fr.abysse.config.AbysseClientConfig;
+import fr.abysse.block.AbysseBlocks;
 import fr.abysse.elevator.AbyssElevator;
+import net.minecraft.client.renderer.blockentity.BeaconRenderer;
 import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.fml.config.ModConfig;
@@ -39,6 +41,9 @@ public final class AbysseClient {
         // The cabin itself is invisible: its floor and glass are block displays riding it.
         modEventBus.addListener(EntityRenderersEvent.RegisterRenderers.class,
                 event -> event.registerEntityRenderer(AbyssElevator.CABIN.get(), NoopRenderer::new));
+        // The beacon of the Ido Front draws its beam like a vanilla beacon.
+        modEventBus.addListener(EntityRenderersEvent.RegisterRenderers.class,
+                event -> event.registerBlockEntityRenderer(AbysseBlocks.FRONT_BEACON_ENTITY.get(), context -> new BeaconRenderer<>()));
         modEventBus.addListener(EntityRenderersEvent.RegisterRenderers.class,
                 event -> event.registerEntityRenderer(NarehateCity.DWELLER.get(), NarehateRenderer::new));
         modEventBus.addListener(EntityRenderersEvent.RegisterRenderers.class,

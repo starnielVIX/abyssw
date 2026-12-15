@@ -1,6 +1,7 @@
 package fr.abysse.block;
 
 import fr.abysse.Abysse;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.BlockItem;
@@ -8,12 +9,14 @@ import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.FlowerBlock;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.material.MapColor;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -21,6 +24,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public final class AbysseBlocks {
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(Abysse.MOD_ID);
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(Abysse.MOD_ID);
+    private static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, Abysse.MOD_ID);
 
     /** White flower of the Goblet of Giants that never wilts; it glows faintly. */
     public static final DeferredBlock<FlowerBlock> ETERNAL_FLOWER = BLOCKS.registerBlock("eternal_flower",
@@ -60,6 +64,14 @@ public final class AbysseBlocks {
             p -> p.mapColor(MapColor.WOOL).sound(SoundType.COBWEB).forceSolidOn().noCollision().strength(1.0F).noLootTable()
                     .pushReaction(net.minecraft.world.level.material.PushReaction.POPPED));
 
+    /** The purple beacon on the elevator house of the Ido Front (placed by the generator only, unbreakable). */
+    public static final DeferredBlock<FrontBeaconBlock> FRONT_BEACON = BLOCKS.registerBlock("front_beacon",
+            FrontBeaconBlock::new,
+            p -> p.mapColor(MapColor.COLOR_PURPLE).strength(-1.0F, 3600000.0F).noLootTable().noOcclusion()
+                    .lightLevel(state -> 15).sound(SoundType.GLASS).isValidSpawn((state, level, pos, type) -> false));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FrontBeaconBlockEntity>> FRONT_BEACON_ENTITY =
+            BLOCK_ENTITIES.register("front_beacon", () -> new BlockEntityType<>(FrontBeaconBlockEntity::new, FRONT_BEACON.get()));
+
     public static final DeferredItem<BlockItem> ETERNAL_FLOWER_ITEM = ITEMS.registerSimpleBlockItem(ETERNAL_FLOWER);
     public static final DeferredItem<BlockItem> STEAM_VENT_ITEM = ITEMS.registerSimpleBlockItem(STEAM_VENT);
     public static final DeferredItem<BlockItem> ROTTEN_PLANKS_ITEM = ITEMS.registerSimpleBlockItem(ROTTEN_PLANKS);
@@ -73,6 +85,7 @@ public final class AbysseBlocks {
     public static void register(IEventBus modEventBus) {
         BLOCKS.register(modEventBus);
         ITEMS.register(modEventBus);
+        BLOCK_ENTITIES.register(modEventBus);
         modEventBus.addListener(BuildCreativeModeTabContentsEvent.class, event -> {
             if (event.getTabKey() == CreativeModeTabs.NATURAL_BLOCKS) {
                 event.accept(ETERNAL_FLOWER_ITEM);
