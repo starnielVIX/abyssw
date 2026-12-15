@@ -9,7 +9,6 @@ import fr.abysse.worldgen.shape.AbyssShape.Material;
 import fr.abysse.worldgen.shape.AbyssShape.Region;
 import fr.abysse.worldgen.shape.AbyssWaterfalls.Part;
 import fr.abysse.worldgen.shape.AbyssWaterfalls.Waterfall;
-import fr.abysse.worldgen.shape.CaveGrid;
 import java.util.EnumSet;
 import java.util.List;
 import net.minecraft.core.Direction;
@@ -91,7 +90,7 @@ public final class AbyssTerrain {
             case LADDER_EAST -> LADDER_EAST;
             case WATER -> WATER_SOURCE;
             case FRONT, CITY -> FRONT;
-            case VOID, CAVE, OUTSIDE, PATH -> AIR;
+            case VOID, OUTSIDE, PATH -> AIR;
         };
     }
 
@@ -115,10 +114,7 @@ public final class AbyssTerrain {
         int minY = chunk.getMinY();
         int maxY = chunk.getMaxY();
         int floor = vanillaFloor;
-        // One block of margin around the chunk (and a few rows above and below) for the dressing.
-        CaveGrid grid = shape.caveGrid(x0 - 1, z0 - 1, x0 + 16, z0 + 16,
-                segment.toDepth(maxY) - LayerPalette.MAX_HANG - 2, segment.toDepth(minY) + LayerPalette.MAX_HANG + 2);
-        Mask mask = new Mask(chunk, world, segment, grid, floor);
+        Mask mask = new Mask(chunk, world, segment, floor);
         double[] distance = new double[256];
         for (int lz = 0; lz < 16; lz++) {
             for (int lx = 0; lx < 16; lx++) {
@@ -134,7 +130,7 @@ public final class AbyssTerrain {
             int dTop = segment.toDepth(sectionMaxY);
             int dBottom = segment.toDepth(sectionMinY);
             List<Waterfall> waterfalls = world.waterfalls().intersecting(x0 - 2, z0 - 2, x0 + 17, z0 + 17, dTop - 2, dBottom + 2);
-            Region region = waterfalls.isEmpty() ? shape.classify(x0, z0, x0 + 15, z0 + 15, dTop, dBottom, grid) : Region.MIXED;
+            Region region = waterfalls.isEmpty() ? shape.classify(x0, z0, x0 + 15, z0 + 15, dTop, dBottom) : Region.MIXED;
             boolean vanilla = sectionMinY >= floor;
             boolean bedrockRows = vanilla && sectionMinY < floor + BEDROCK_ROWS;
             LevelChunkSection section = sections[index];
@@ -170,7 +166,7 @@ public final class AbyssTerrain {
                 case MIXED -> {
                     byte[] codes = vanilla ? null : new byte[16 * 16 * 16];
                     mask.sections[index] = codes;
-                    changedSurface |= shapeSection(section, shape, palette, grid, waterfalls, distance, segment, x0, z0, sectionMinY, vanilla, floor, codes);
+                    changedSurface |= shapeSection(section, shape, palette, waterfalls, distance, segment, x0, z0, sectionMinY, vanilla, floor, codes);
                 }
             }
         }
@@ -237,7 +233,6 @@ public final class AbyssTerrain {
             LevelChunkSection section,
             AbyssShape shape,
             LayerPalette palette,
-            CaveGrid grid,
             List<Waterfall> waterfalls,
             double[] distance,
             AbyssSegment segment,
@@ -254,7 +249,7 @@ public final class AbyssTerrain {
             for (int bz = 0; bz < 16; bz += SUB_BOX) {
                 for (int bx = 0; bx < 16; bx += SUB_BOX) {
                     Region region = waterfalls.isEmpty()
-                            ? shape.classify(x0 + bx, z0 + bz, x0 + bx + SUB_BOX - 1, z0 + bz + SUB_BOX - 1, dTop, dBottom, grid)
+                            ? shape.classify(x0 + bx, z0 + bz, x0 + bx + SUB_BOX - 1, z0 + bz + SUB_BOX - 1, dTop, dBottom)
                             : Region.MIXED;
                     if (!vanilla && region != Region.MIXED) {
                         // Below the floor the section starts empty: only rock has to be written.
@@ -282,7 +277,7 @@ public final class AbyssTerrain {
                     for (int ly = by; ly < by + SUB_BOX; ly++) {
                         for (int lz = bz; lz < bz + SUB_BOX; lz++) {
                             for (int lx = bx; lx < bx + SUB_BOX; lx++) {
-                                removed |= shapeBlock(section, shape, palette, grid, waterfalls, distance[lz * 16 + lx],
+                                removed |= shapeBlock(section, shape, palette, waterfalls, distance[lz * 16 + lx],
                                         segment, x0, z0, sectionMinY, lx, ly, lz, vanilla, floor, codes);
                             }
                         }
@@ -306,7 +301,6 @@ public final class AbyssTerrain {
             LevelChunkSection section,
             AbyssShape shape,
             LayerPalette palette,
-            CaveGrid grid,
             List<Waterfall> waterfalls,
             double r,
             AbyssSegment segment,
@@ -354,7 +348,7 @@ public final class AbyssTerrain {
             return false;
         }
 
-        Material material = shape.sample(x, d, z, r, grid);
+        Material material = shape.sample(x, d, z, r);
         if (codes != null) {
             codes[Mask.index(lx, ly, lz)] = Mask.code(material);
         }
@@ -372,7 +366,7 @@ public final class AbyssTerrain {
                     return true;
                 }
             } else if (y < floor + BEDROCK_ROWS && current.is(Blocks.BEDROCK)
-                    && (material == Material.ROCK || material == Material.CAVE)) {
+                    && material == Material.ROCK) {
                 section.setBlockState(lx, ly, lz, DEEP_ROCK, false);
             } else if (!current.getFluidState().isEmpty()
                     && (nearWaterfall || nearVoid(shape, x, d, z, r, shape.voidRadius(d)) || shape.routes().near(x, d, z))) {

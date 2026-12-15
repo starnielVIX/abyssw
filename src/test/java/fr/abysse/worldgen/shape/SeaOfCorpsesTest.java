@@ -26,7 +26,7 @@ class SeaOfCorpsesTest {
     }
 
     private static boolean passable(Material m) {
-        return m == Material.VOID || m == Material.PATH || m == Material.CAVE;
+        return m == Material.VOID || m == Material.PATH;
     }
 
     @Test
@@ -171,8 +171,7 @@ class SeaOfCorpsesTest {
                 }
                 int d0 = 12340 + random.nextInt(760);
                 int d1 = d0 + 15;
-                CaveGrid grid = s.caveGrid(x0, z0, d0, d1);
-                Region region = s.classify(x0, z0, x0 + 15, z0 + 15, d0, d1, grid);
+                Region region = s.classify(x0, z0, x0 + 15, z0 + 15, d0, d1);
                 counts.merge(region, 1, Integer::sum);
                 if (region == Region.MIXED) {
                     continue;
@@ -188,7 +187,7 @@ class SeaOfCorpsesTest {
                     for (int z = z0; z < z0 + 16; z++) {
                         double rr = s.location().distance(x + 0.5, z + 0.5);
                         for (int d = d0; d <= d1; d++) {
-                            assertEquals(expected, s.sample(x, d, z, rr, grid), "seed " + seed + " at " + x + "," + d + "," + z);
+                            assertEquals(expected, s.sample(x, d, z, rr), "seed " + seed + " at " + x + "," + d + "," + z);
                         }
                     }
                 }

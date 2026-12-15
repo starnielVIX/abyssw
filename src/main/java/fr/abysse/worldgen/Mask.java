@@ -4,7 +4,6 @@ import fr.abysse.depth.AbyssSegment;
 import fr.abysse.worldgen.shape.AbyssShape;
 import fr.abysse.worldgen.shape.AbyssShape.Material;
 import fr.abysse.worldgen.shape.AbyssWaterfalls;
-import fr.abysse.worldgen.shape.CaveGrid;
 import java.util.Arrays;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
@@ -32,7 +31,6 @@ final class Mask {
     private final ChunkAccess chunk;
     private final AbyssWorld world;
     private final AbyssSegment segment;
-    private final CaveGrid grid;
     private final int x0;
     private final int z0;
     private final int minY;
@@ -45,11 +43,10 @@ final class Mask {
     /** Sampled codes of the ring of blocks around the chunk, by section index, filled on demand (-1: not yet). */
     private final byte[][] margin;
 
-    Mask(ChunkAccess chunk, AbyssWorld world, AbyssSegment segment, CaveGrid grid, int floor) {
+    Mask(ChunkAccess chunk, AbyssWorld world, AbyssSegment segment, int floor) {
         this.chunk = chunk;
         this.world = world;
         this.segment = segment;
-        this.grid = grid;
         this.x0 = chunk.getPos().getMinBlockX();
         this.z0 = chunk.getPos().getMinBlockZ();
         this.minY = chunk.getMinY();
@@ -66,7 +63,7 @@ final class Mask {
 
     static byte code(Material material) {
         return switch (material) {
-            case VOID, CAVE -> AIR;
+            case VOID -> AIR;
             case WATER -> WATER;
             case ROCK -> SOLID;
             case SHELL, OUTSIDE -> OTHER;
@@ -144,6 +141,6 @@ final class Mask {
             }
         }
         AbyssShape shape = world.shape();
-        return code(shape.sample(x, d, z, shape.location().distance(x + 0.5, z + 0.5), grid));
+        return code(shape.sample(x, d, z, shape.location().distance(x + 0.5, z + 0.5)));
     }
 }

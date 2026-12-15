@@ -34,7 +34,7 @@ class AbyssRoutesTest {
     }
 
     private static boolean passable(Material m) {
-        return m == Material.VOID || m == Material.CAVE || m == Material.PATH || ladder(m);
+        return m == Material.VOID || m == Material.PATH || ladder(m);
     }
 
     private static boolean standable(Material m) {
@@ -280,8 +280,7 @@ class AbyssRoutesTest {
                     int x0 = Math.floorDiv(bx, 4) * 4;
                     int z0 = Math.floorDiv(bz, 4) * 4;
                     int d0 = Math.floorDiv(p[1] - 2, 4) * 4;
-                    CaveGrid grid = shape.caveGrid(Math.floorDiv(x0, 16) * 16, Math.floorDiv(z0, 16) * 16, d0, d0 + 3);
-                    Region region = shape.classify(x0, z0, x0 + 3, z0 + 3, d0, d0 + 3, grid);
+                    Region region = shape.classify(x0, z0, x0 + 3, z0 + 3, d0, d0 + 3);
                     if (region == Region.MIXED) {
                         continue;
                     }
@@ -294,7 +293,7 @@ class AbyssRoutesTest {
                     for (int x = x0; x < x0 + 4; x++) {
                         for (int z = z0; z < z0 + 4; z++) {
                             for (int dd = d0; dd < d0 + 4; dd++) {
-                                assertEquals(expected, shape.sample(x, dd, z, shape.location().distance(x + 0.5, z + 0.5), grid));
+                                assertEquals(expected, shape.sample(x, dd, z, shape.location().distance(x + 0.5, z + 0.5)));
                                 checked++;
                             }
                         }
@@ -330,5 +329,20 @@ class AbyssRoutesTest {
             }
         }
         return false;
+    }
+
+    @Test
+    void routesStayInTheRockInFrontOfTheShell() {
+        for (long seed : new long[] {42L, -987654321L, 123456789L}) {
+            AbyssShape shape = new AbyssShape(seed, new AbyssLocation(0, 0), 1.0);
+            double worst = Double.MAX_VALUE;
+            for (RoutePiece piece : shape.routes().pieces()) {
+                for (int d = Math.max(0, piece.dLo); d <= piece.dHi; d += 4) {
+                    double room = shape.shellRadius(d) - AbyssShape.SHELL_FRINGE - piece.rHi;
+                    worst = Math.min(worst, room);
+                }
+            }
+            assertTrue(worst > 0, "seed " + seed + ": a route piece reaches " + (-worst) + " blocks into the shell fringe");
+        }
     }
 }

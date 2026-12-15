@@ -207,7 +207,7 @@ fr.abysse
     │   ├── AbyssNoise        seeded improved Perlin (SplitMix64 permutation)
     │   ├── AbyssLocation     centre (seeded direction, 6000 blocks) + distance helpers
     │   ├── AbyssShape        radius profile (200-block moving average), wall noise ±22 (±4.4 near the surface),
-    │   │                     400 rock + bedrock shell, caves, bedrock floor d ≥ 19998,
+    │   │                     64 rock + ragged bedrock fringe + bedrock shell (no caves), bedrock floor d ≥ 19998,
     │   │                     deep ocean continentalness to 3500 (vanilla from 4500),
     │   │                     classify(box) → ALL_VOID / ALL_ROCK / ALL_OUTSIDE / MIXED (exact)
     │   ├── RingTerrain       ring around the hole: plateau 500–700, ridge 700–780, outer cliff, sea floor;
@@ -221,7 +221,6 @@ fr.abysse
     │   │                     (caves, camps), DiscPiece (caps, platforms), HollowStemPiece, MazePiece
     │   ├── RoutePart         what a piece puts at a block (priority: ladders > openings > stems > air > floors)
     │   ├── Frame             polar frame (centre, θ0) ↔ block coordinates
-    │   ├── CaveGrid          cave density on an 8-block grid aligned on global d (trilinear ⇒ exact min per box)
     │   ├── AbyssWaterfalls   10 closed waterfalls (alcove spring → falling column → basin)
     │   ├── LayerDecor        large wall decorations planned once: jungle trees, inverted trees, giant cups,
     │   │                     mill ruins (L1), abandoned huts (L2), kept 3 blocks from every route
@@ -379,7 +378,7 @@ also shows the current ascent and turns red.
   Rivers may cross the island: where they reach the hole the fluid seal turns their end into rock.
 - Wall noise ±22 blocks; rock ring = 400 blocks behind the furthest wall position; shell = bedrock,
   3 blocks + profile slope. Rock below vanilla terrain = deepslate (layer blocks come in phase 5).
-- Caves: cheese caves, threshold -0.34 on an 8-block trilinear grid, none within 8 blocks of the shell.
+- (Removed 2026-12-15, see « Thinner rock, no caves ».) Caves: cheese caves, threshold -0.34 on an 8-block trilinear grid.
 - Fluids within 4 blocks of the void (aquifers, springs from decoration) become rock: the ocean and
   rivers can never pour into the hole.
 - Waterfalls: 10, springing from alcoves 8–20 m below sea level in the inner cliff, falling 45–95 m into
@@ -787,6 +786,13 @@ also shows the current ascent and turns red.
   false as API values (never written to the player's config), cleared as soon as the player is elsewhere; the overworld
   (and the top of the hole) keeps DH. Only the bridge class names DH, loaded only when DH is present; another API
   version disables the compat with a warning. Solo and the player's own client; a DH server plugin is not touched.
+- Thinner rock, no caves (user, 2026-12-15, for performance; replaces the 400-block rock ring and the cheese caves):
+  64 blocks of rock behind the furthest wall position (room for tunnels, camps, labyrinths; a test checks that no
+  route piece reaches the fringe), then a fringe of 5 rows where bedrock grows in like the roof of the nether
+  (probability rising from 0 to 1 across it, hashed per block), then the shell, always whole (user: « un peu
+  aléatoire, mais pas de trou »; test: ragged fringe, unbroken shell). Beyond: nothing. The random caves are gone
+  (CaveGrid removed): they were rarely seen and made most rock sections MIXED (per-block work, meshes of hidden
+  faces). Shell radius at the sea 1,422 → 1,086 (−45 % of the area of chunks with content), at layer 3 772 → 436.
 - Phase 8 (relics, whistles, gear, Orth):
   - Orth is built by our own generator (OrthTown/OrthBuildings/OrthWriter), not jigsaw structures: a jigsaw piece
     cannot follow the cliff, the void edge and the tiers, and must never touch a route. The plan is pure Java (tested on

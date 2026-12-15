@@ -110,8 +110,7 @@ class CityTest {
                     d0 = Math.max(AbyssCity.TOP, Math.min(city.bottom() - size, feet - 40 + random.nextInt(60)));
                 }
                 int d1 = d0 + size - 1;
-                CaveGrid grid = shape.caveGrid(x0, z0, d0, d1);
-                Region region = shape.classify(x0, z0, x0 + size - 1, z0 + size - 1, d0, d1, grid);
+                Region region = shape.classify(x0, z0, x0 + size - 1, z0 + size - 1, d0, d1);
                 counts.merge(region, 1, Integer::sum);
                 if (region == Region.MIXED) {
                     continue;
@@ -281,7 +280,7 @@ class CityTest {
             return cache.computeIfAbsent(key(x, d, z), k -> {
                 Material m = shape.sample(x, d, z);
                 return switch (m) {
-                    case VOID, PATH, CAVE -> 1;
+                    case VOID, PATH -> 1;
                     case LADDER_NORTH, LADDER_SOUTH, LADDER_WEST, LADDER_EAST -> 2;
                     case CITY -> {
                         CityPart part = city.at(x, d, z);

@@ -6,7 +6,6 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import fr.abysse.depth.AbyssSegment;
 import fr.abysse.worldgen.shape.AbyssShape;
-import fr.abysse.worldgen.shape.CaveGrid;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
@@ -119,13 +118,11 @@ public class AbyssSegmentGenerator extends ChunkGenerator {
         AbyssShape shape = cached(randomState.seed()).world().shape();
         int minY = heightAccessor.getMinY();
         int height = heightAccessor.getHeight();
-        CaveGrid grid = shape.caveGrid(Math.floorDiv(x, 16) * 16, Math.floorDiv(z, 16) * 16,
-                segment.toDepth(minY + height - 1), segment.toDepth(minY));
         double r = shape.location().distance(x + 0.5, z + 0.5);
         BlockState[] states = new BlockState[height];
         for (int i = 0; i < height; i++) {
             int d = segment.toDepth(minY + i);
-            states[i] = AbyssTerrain.deepBlock(shape.sample(x, d, z, r, grid));
+            states[i] = AbyssTerrain.deepBlock(shape.sample(x, d, z, r));
         }
         return states;
     }

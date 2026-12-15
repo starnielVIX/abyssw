@@ -94,7 +94,7 @@ class AbyssShapeTest {
         assertEquals(250, half.voidRadius(100), 0.01);
         assertEquals(Material.VOID, half.sample(0, 100, 200));
         Material wall = half.sample(0, 100, 310);
-        assertTrue(wall == Material.ROCK || wall == Material.CAVE || wall == Material.PATH || wall == Material.PATH_FLOOR, wall.toString());
+        assertTrue(wall == Material.ROCK || wall == Material.PATH || wall == Material.PATH_FLOOR, wall.toString());
         assertEquals(Material.OUTSIDE, half.sample(0, 100, 710));
     }
 
@@ -124,11 +124,11 @@ class AbyssShapeTest {
                     int vx = l.centerX() + (int) (c * 400);
                     int vz = l.centerZ() + (int) (n * 400);
                     assertEquals(Material.VOID, s.sample(vx, d, vz), "void at d=" + d);
-                    double rock = s.voidRadius(d) + 200;
+                    double rock = s.voidRadius(d) + AbyssShape.WALL_AMPLITUDE + AbyssShape.ROCK_THICKNESS / 2.0;
                     int rx = l.centerX() + (int) (c * rock);
                     int rz = l.centerZ() + (int) (n * rock);
                     Material deep = s.sample(rx, d, rz);
-                    assertTrue(deep == Material.ROCK || deep == Material.SHELL || deep == Material.CAVE || deep == Material.PATH || deep == Material.PATH_FLOOR, "rock at d=" + d + " got " + deep);
+                    assertTrue(deep == Material.ROCK || deep == Material.SHELL || deep == Material.PATH || deep == Material.PATH_FLOOR, "rock at d=" + d + " got " + deep);
                     int ox = l.centerX() + (int) (c * 1000);
                     int oz = l.centerZ() + (int) (n * 1000);
                     assertEquals(Material.OUTSIDE, s.sample(ox, d, oz));
@@ -157,8 +157,7 @@ class AbyssShapeTest {
                 int z0 = Math.floorDiv(l.centerZ() + (int) (Math.sin(a) * r), 16) * 16;
                 int d0 = random.nextInt(2400) - 100;
                 int d1 = d0 + 15;
-                CaveGrid grid = s.caveGrid(x0, z0, d0, d1);
-                Region region = s.classify(x0, z0, x0 + 15, z0 + 15, d0, d1, grid);
+                Region region = s.classify(x0, z0, x0 + 15, z0 + 15, d0, d1);
                 counts.merge(region, 1, Integer::sum);
                 if (region == Region.MIXED) {
                     continue;
@@ -174,7 +173,7 @@ class AbyssShapeTest {
                     for (int z = z0; z < z0 + 16; z++) {
                         double rr = l.distance(x + 0.5, z + 0.5);
                         for (int d = d0; d <= d1; d++) {
-                            assertEquals(expected, s.sample(x, d, z, rr, grid), "seed " + seed + " at " + x + "," + d + "," + z);
+                            assertEquals(expected, s.sample(x, d, z, rr), "seed " + seed + " at " + x + "," + d + "," + z);
                         }
                     }
                 }
@@ -187,26 +186,48 @@ class AbyssShapeTest {
     }
 
     @Test
-    void cavesHollowAReasonableShareOfTheRock() {
-        AbyssShape s = shape(5L);
-        AbyssLocation l = s.location();
-        Random random = new Random(5);
-        int rock = 0;
-        int cave = 0;
-        for (int i = 0; i < 60_000; i++) {
-            double a = random.nextDouble() * Math.PI * 2;
-            double r = 560 + random.nextDouble() * 330;
-            int x = l.centerX() + (int) (Math.cos(a) * r);
-            int z = l.centerZ() + (int) (Math.sin(a) * r);
-            Material m = s.sample(x, random.nextInt(2000), z);
-            if (m == Material.CAVE) {
-                cave++;
-            } else if (m == Material.ROCK) {
-                rock++;
+    void shellIsRaggedInFrontButNeverOpen() {
+        for (long seed : SEEDS) {
+            AbyssShape s = shape(seed);
+            AbyssLocation l = s.location();
+            Random random = new Random(seed);
+            int fringeShell = 0;
+            int fringeRock = 0;
+            for (int i = 0; i < 400; i++) {
+                double a = random.nextDouble() * Math.PI * 2;
+                int d = 100 + random.nextInt(19000);
+                if (d >= AbyssShape.SEA_FLOOR - 40 && d < AbyssShape.SEA_FLOOR_BOTTOM + 40) {
+                    continue;
+                }
+                double shell = s.shellRadius(d);
+                // Walk outwards through the fringe and the shell: bedrock and rock mixed in front, then an
+                // unbroken run of bedrock at least MIN_SHELL thick before the outside.
+                int run = 0;
+                for (double r = shell - AbyssShape.SHELL_FRINGE - 1; r < shell + s.shellThickness(d) + 3; r += 0.5) {
+                    int x = (int) Math.floor(l.centerX() + Math.cos(a) * r);
+                    int z = (int) Math.floor(l.centerZ() + Math.sin(a) * r);
+                    double rr = l.distance(x + 0.5, z + 0.5);
+                    Material m = s.sample(x, d, z);
+                    if (m == Material.OUTSIDE) {
+                        assertTrue(run >= 2 * AbyssShape.MIN_SHELL - 1, "seed " + seed + " hole in the shell at d " + d);
+                        break;
+                    }
+                    if (m == Material.SHELL) {
+                        run++;
+                    } else {
+                        run = 0;
+                    }
+                    if (rr > shell - AbyssShape.SHELL_FRINGE && rr < shell - 1) {
+                        if (m == Material.SHELL) {
+                            fringeShell++;
+                        } else if (m == Material.ROCK) {
+                            fringeRock++;
+                        }
+                    }
+                }
             }
+            assertTrue(fringeShell > 50 && fringeRock > 50, "fringe " + fringeShell + " bedrock / " + fringeRock + " rock");
         }
-        double share = cave / (double) (cave + rock);
-        assertTrue(share > 0.02 && share < 0.25, "cave share " + share);
     }
 
     @Test

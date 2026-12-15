@@ -21,7 +21,6 @@ public final class AbyssShape {
         /** Rock around the void. */
         ROCK,
         /** Air pocket inside the rock. */
-        CAVE,
         /** Still water of the Sea of Corpses (void and caves between its surface and its floor). */
         WATER,
         /** Unbreakable wall closing the rock ring. */
@@ -94,16 +93,18 @@ public final class AbyssShape {
     static final double WALL_CALM = 0.2;
     static final int WALL_CALM_TO = 300;
     static final int WALL_ROUGH_FROM = 800;
-    /** Minimum thickness of rock around the void. */
-    public static final int ROCK_THICKNESS = 400;
+    /**
+     * Thickness of rock behind the furthest wall position: room for the tunnels, camps and labyrinths
+     * of the routes, no more (beyond it nobody goes, and every block of it costs generation time).
+     */
+    public static final int ROCK_THICKNESS = 64;
+    /**
+     * Rows of rock in front of the shell where bedrock grows in like the roof of the nether: the
+     * deeper into them, the likelier bedrock; the shell behind them is always whole.
+     */
+    public static final int SHELL_FRINGE = 5;
     /** Thinnest shell; thicker where the profile slopes so that it never has holes. */
     public static final int MIN_SHELL = 3;
-    /** No caves this close to the shell, so the outer rock stays closed. */
-    public static final int CAVE_FREE_NEAR_SHELL = 8;
-    /** Size of a cave grid cell: cave density is trilinear inside each cell. */
-    public static final int CAVE_CELL = 8;
-    /** A cell is a cave where the interpolated cave density is below this value. */
-    public static final double CAVE_THRESHOLD = -0.34;
     /**
      * Top of the floor that closes the bottom of the Abyss: from this depth down to
      * {@link AbyssDepth#MAX_DEPTH} (the lowest row of the last segment) everything inside the
@@ -136,9 +137,9 @@ public final class AbyssShape {
     private final float[] radius;
     private final byte[] shell;
     private final AbyssNoise wallLarge;
+    /** Salt of the bedrock fringe. */
+    private final long seedSalt;
     private final AbyssNoise wallSmall;
-    private final AbyssNoise caveLarge;
-    private final AbyssNoise caveSmall;
     private final AbyssRoutes routes;
     private final RingTerrain ring;
 
@@ -152,8 +153,7 @@ public final class AbyssShape {
         this.scale = scale;
         this.wallLarge = new AbyssNoise(AbyssNoise.mix(abyssSeed + 1));
         this.wallSmall = new AbyssNoise(AbyssNoise.mix(abyssSeed + 2));
-        this.caveLarge = new AbyssNoise(AbyssNoise.mix(abyssSeed + 3));
-        this.caveSmall = new AbyssNoise(AbyssNoise.mix(abyssSeed + 4));
+        this.seedSalt = AbyssNoise.mix(abyssSeed + 3);
 
         int size = PROFILE_MAX - PROFILE_MIN + 1;
         double[] prefix = new double[size + 1];
@@ -292,26 +292,8 @@ public final class AbyssShape {
         return Math.max(-1.0, Math.min(1.0, v));
     }
 
-    /** Raw cave density at a grid node. Caves where the interpolated value is below {@link #CAVE_THRESHOLD}. */
-    public double caveDensity(int x, int d, int z) {
-        return 0.65 * caveLarge.sample(x / 56.0, d / 36.0, z / 56.0) + 0.35 * caveSmall.sample(x / 20.0, d / 14.0, z / 20.0);
-    }
-
-    /** Cave density nodes covering a 16-wide chunk column between depths d0 and d1. */
-    public CaveGrid caveGrid(int chunkMinX, int chunkMinZ, int d0, int d1) {
-        return new CaveGrid(this, chunkMinX, chunkMinZ, d0, d1);
-    }
-
-    /**
-     * Cave density nodes covering the blocks [x0, x1] × [z0, z1] between depths d0 and d1 (a
-     * chunk with a margin, for the neighbours of its edge blocks).
-     */
-    public CaveGrid caveGrid(int x0, int z0, int x1, int z1, int d0, int d1) {
-        return new CaveGrid(this, x0, z0, x1, z1, d0, d1);
-    }
-
     /** Material at one block. {@code r} must be {@code location().distance(x + 0.5, z + 0.5)}. */
-    public Material sample(int x, int d, int z, double r, CaveGrid grid) {
+    public Material sample(int x, int d, int z, double r) {
         float voidRadius = voidRadius(d);
         if (d >= FLOOR_TOP) {
             return r < voidRadius + WALL_AMPLITUDE + ROCK_THICKNESS + shellThickness(d) ? Material.SHELL : Material.OUTSIDE;
@@ -331,7 +313,7 @@ public final class AbyssShape {
         }
         float shellRadius = voidRadius + WALL_AMPLITUDE + ROCK_THICKNESS;
         if (r < shellRadius && d >= SEA_FLOOR && d < SEA_FLOOR_BOTTOM) {
-            return Material.ROCK;
+            return rock(x, d, z, r, shellRadius);
         }
         if (r < voidRadius - WALL_AMPLITUDE
                 || r < voidRadius + WALL_AMPLITUDE && r < voidRadius + wallOffset(x, d, z)) {
@@ -346,10 +328,18 @@ public final class AbyssShape {
         if (r >= shellRadius) {
             return r >= shellRadius + shellThickness(d) ? Material.OUTSIDE : Material.SHELL;
         }
-        if (r < shellRadius - CAVE_FREE_NEAR_SHELL && grid.density(x, d, z) < CAVE_THRESHOLD) {
-            return open(d, Material.CAVE);
+        return rock(x, d, z, r, shellRadius);
+    }
+
+    /** Rock, or bedrock of the fringe in front of the shell (nether-roof style, never a hole behind it). */
+    private Material rock(int x, int d, int z, double r, float shellRadius) {
+        double into = r - (shellRadius - SHELL_FRINGE);
+        if (into <= 0) {
+            return Material.ROCK;
         }
-        return Material.ROCK;
+        long h = AbyssNoise.mix(((long) x * 0x9E3779B1L) ^ ((long) d * 0x85EBCA77L) ^ ((long) z * 0xC2B2AE3DL) ^ seedSalt);
+        double roll = (h >>> 11) * 0x1.0p-53;
+        return roll < into / SHELL_FRINGE ? Material.SHELL : Material.ROCK;
     }
 
     /** Whether depth d lies in the water of the Sea of Corpses. */
@@ -362,17 +352,16 @@ public final class AbyssShape {
         return inSea(d) ? Material.WATER : air;
     }
 
-    /** Convenience for tests and commands: material at one block, building a one-off grid. */
+    /** Convenience for tests and commands: material at one block. */
     public Material sample(int x, int d, int z) {
-        CaveGrid grid = caveGrid(Math.floorDiv(x, 16) * 16, Math.floorDiv(z, 16) * 16, d, d);
-        return sample(x, d, z, location.distance(x + 0.5, z + 0.5), grid);
+        return sample(x, d, z, location.distance(x + 0.5, z + 0.5));
     }
 
     /**
      * Classifies the box [x0, x1] × [d0, d1] × [z0, z1] (block coordinates, inclusive). A result
      * other than {@link Region#MIXED} is exact: every block of the box has that material.
      */
-    public Region classify(int x0, int z0, int x1, int z1, int d0, int d1, CaveGrid grid) {
+    public Region classify(int x0, int z0, int x1, int z1, int d0, int d1) {
         // Block centres are at +0.5: use them so that the bounds match sample().
         double rMin = location.minDistance(x0 + 0.5, z0 + 0.5, x1 + 0.5, z1 + 0.5);
         double rMax = location.maxDistance(x0 + 0.5, z0 + 0.5, x1 + 0.5, z1 + 0.5);
@@ -396,7 +385,7 @@ public final class AbyssShape {
         }
         double shellLow = voidMin + WALL_AMPLITUDE + ROCK_THICKNESS;
         if (d0 >= SEA_FLOOR && d1 < SEA_FLOOR_BOTTOM) {
-            return rMax < shellLow ? Region.ALL_ROCK : Region.MIXED;
+            return rMax < shellLow - SHELL_FRINGE ? Region.ALL_ROCK : Region.MIXED;
         }
         if (d1 >= SEA_FLOOR && d0 < SEA_FLOOR_BOTTOM) {
             return Region.MIXED;
@@ -417,7 +406,7 @@ public final class AbyssShape {
             return inSea(d0) && inSea(d1) ? Region.ALL_WATER : Region.MIXED;
         }
         double shellMin = voidMin + WALL_AMPLITUDE + ROCK_THICKNESS;
-        if (rMin >= voidMax + WALL_AMPLITUDE && rMax < shellMin && grid.minDensity(x0, z0, x1, z1, d0, d1) >= CAVE_THRESHOLD) {
+        if (rMin >= voidMax + WALL_AMPLITUDE && rMax < shellMin - SHELL_FRINGE) {
             return Region.ALL_ROCK;
         }
         return Region.MIXED;

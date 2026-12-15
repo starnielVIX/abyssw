@@ -10,7 +10,6 @@ import fr.abysse.worldgen.shape.AbyssShape.Region;
 import fr.abysse.worldgen.shape.AbyssWaterfalls;
 import fr.abysse.worldgen.shape.AbyssWaterfalls.Part;
 import fr.abysse.worldgen.shape.AbyssWaterfalls.Waterfall;
-import fr.abysse.worldgen.shape.CaveGrid;
 import fr.abysse.worldgen.shape.RingCity;
 import fr.abysse.worldgen.shape.RingTerrain;
 import java.util.EnumSet;
