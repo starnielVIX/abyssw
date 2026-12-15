@@ -1,8 +1,11 @@
 # Abysse: test builds
 
-Download `abysse-1.2.1.jar` (button "Download raw file"), put it with GeckoLib (NeoForge, Minecraft 26.3) in the mods folder of NeoForge 26.3.0.119.
+Download `abysse-1.2.2.jar` (button "Download raw file"), put it with GeckoLib (NeoForge, Minecraft 26.3) in the mods folder of NeoForge 26.3.0.119.
 Create a NEW world (old worlds do not get the new terrain, routes and city). If you kept an old
 `config/abysse-startup.toml`, delete it: the old keys `holeRadius` and `distance` are now ignored.
+
+Version 1.2.2: the Ido Front is a walled city (square houses of one or two levels, narrow alleys, four great halls)
+with a purple beacon over the elevator; fixed: at the bottom the elevator went back up with its riders.
 
 Version 1.2.1: lighter haze in layer 6 (the city is seen about twice as far, the Fanal is no longer foggy).
 
