@@ -548,37 +548,153 @@ def prismscale():
 
 
 def turbinid_dragon():
-    """A long-necked four-legged dragon of slate scales carrying a great cream and rust spiral shell, like a
-    turban snail's, on its back; a crest of bone horns, pale wind-blue eyes, a heavy jaw, a thick tail."""
-    shell = []
-    for k in range(6):
-        w = 24 - 3.6 * k
-        a = k * 1.1
-        shell.append(centred(round(math.cos(a) * 1.5 * min(k, 3), 2), 26 + 4.5 * k, round(math.sin(a) * 1.5 * min(k, 3), 2) + 2,
-                             w, 5, w, paint='bands' if k % 2 == 0 else 'light'))
-    shell.append(box(-9, 25, -9, 18, 4, 3, paint='light'))
+    """A peaceful giant of layer 6, about 35 m tall once the renderer scales it (DRAGON_SCALE in the Java renderer):
+    six very long thin cream legs with small dark red hooves, a small high body with flames of orange plumage edged
+    in dark brown on the shoulders and rump, red streaks hanging under the belly, a very long neck rising almost
+    straight up (cream throat, orange mane, small crimson spines), a small head raised to the sky with a crest of
+    orange plumes, two wings raised on the back (a pale feathered fan and long orange flight feathers), and the tail
+    rolled up into a great flat cream spiral with a dark spiral line, bristling with red spikes. Painted by
+    dragon_paint."""
     legs = []
-    for name, x, z in (('leg_fl', 8, -9), ('leg_fr', -8, -9), ('leg_bl', 8, 10), ('leg_br', -8, 10)):
-        legs.append(Bone(name, [x, 15, z], 'root', cubes=[centred(x, 0, z, 5, 15, 5), centred(x, 0, z - 1, 6, 2, 7, paint='light')]))
+    for name, x, z in (('leg_fl', 4, -9), ('leg_fr', -4, -9), ('leg_ml', 4, 1), ('leg_mr', -4, 1),
+                       ('leg_bl', 4, 11), ('leg_br', -4, 11)):
+        legs.append(Bone(name, [x, 30, z], 'body', cubes=[
+            centred(x, 16, z, 2.5, 14, 2.5, paint='leg'), centred(x, 3, z, 1.6, 13, 1.6, paint='leg'),
+            centred(x, 0, z - 0.3, 2.4, 3, 2.6, paint='hoof')]))
+    # The coil: a flat disc in the plane of the body, rounded from three boxes, its spiral painted from the centre.
+    cy, cz, rad = 45.0, 26.0, 12.0
+    coil = []
+    for hh, dd, t in ((24, 14, 3.0), (20, 20, 3.3), (14, 24, 3.6)):
+        c = centred(0, cy - hh / 2, cz, t, hh, dd, paint='coil')
+        c.centre = (cy, cz)
+        coil.append(c)
+    spikes = []
+    for k in range(14):
+        angle = -100 + k * 360 / 14
+        length = 6 if k % 2 == 0 else 4
+        spikes.append(Bone(f'spike{k}', [0, cy, cz], 'coil', rotation=[round(angle, 1), 0, 0], cubes=[
+            box(-0.5, cy - 0.75, cz + rad - 1.5, 1, 1.5, length + 1.5, paint='spine')]))
+    crest = []
+    for k, (x, a) in enumerate(((-1.2, 20), (0, 35), (1.2, 20))):
+        crest.append(Bone(f'crest{k}', [x, 34.5, -54], 'head', rotation=[a, 0, 0], cubes=[
+            box(x - 0.5, 34, -54, 1, 1.5, 10 - abs(x) * 2, paint='plume')]))
+
+    def wing(sign):
+        # A pale fan, then long orange flight feathers fanning out from its edge, the longest in front.
+        cubes = [box(3 if sign > 0 else -14, 35.5, -3, 11, 1, 9, paint='feather')]
+        for z, length in ((-3, 13), (-1, 12), (1, 10.5), (3, 9), (5, 7)):
+            cubes.append(box(14 if sign > 0 else -14 - length, 35.5, z, length, 1, 1.6, paint='plume'))
+        return cubes
+
     return dict(
         texture=256,
-        palette=dict(base=(70, 90, 104), shade=(44, 58, 70), light=(226, 214, 186), accent=(176, 112, 76), eye=(140, 236, 255)),
+        painter=dragon_paint,
+        palette=dict(base=(236, 226, 196), shade=(66, 42, 32), light=(248, 240, 218), accent=(232, 150, 60),
+                     eye=(70, 110, 170), spine=(186, 52, 62), hoof=(96, 22, 26), leg=(234, 226, 202),
+                     feather=(214, 216, 196)),
         bones=[
             Bone('root', [0, 0, 0]),
-            Bone('body', [0, 20, 0], 'root', cubes=[centred(0, 14, 0, 18, 12, 30, paint='plates'),
-                                                   centred(0, 12, -2, 14, 3, 22, paint='light')]),
-            Bone('shell', [0, 26, 2], 'body', cubes=shell),
-            Bone('neck', [0, 22, -14], 'body', rotation=[-28, 0, 0], cubes=[box(-3.5, 19, -28, 7, 7, 15),
-                                                                          box(-0.5, 26, -26, 1, 2, 12, paint='light')]),
-            Bone('head', [0, 23, -28], 'neck', cubes=[
-                box(-4.5, 20, -38, 9, 7, 10, eyes=[(1, 2, 2, 1), (6, 2, 2, 1)]),
-                box(-4, 27, -32, 2, 5, 2, paint='light'), box(2, 27, -32, 2, 5, 2, paint='light'),
-                box(-1, 27, -30, 2, 3, 2, paint='light')]),
-            Bone('jaw', [0, 20, -29], 'head', cubes=[box(-4, 17, -38, 8, 3, 9, paint='shade'),
-                                                    box(-3, 20, -37.5, 1, 1, 1, paint='light'), box(2, 20, -37.5, 1, 1, 1, paint='light')]),
-            Bone('tail', [0, 19, 15], 'body', cubes=[box(-3, 16, 15, 6, 6, 14)]),
-            Bone('tail2', [0, 19, 29], 'tail', cubes=[box(-2, 17, 29, 4, 4, 12, paint='shade'), box(-0.5, 21, 32, 1, 3, 6, paint='light')]),
-        ] + legs)
+            Bone('body', [0, 30, 0], 'root', cubes=[
+                centred(0, 28, -5, 9, 9, 12, paint='cream'), centred(0, 29, 6, 8, 7, 12, paint='cream'),
+                centred(0, 34, -5, 10, 4, 11, paint='plume'), centred(0, 33, 8, 9, 4, 9, paint='plume'),
+                # Red streaks hanging under the belly and the flanks.
+                box(3.5, 21, -2, 1, 8, 1, paint='spine'), box(-4.5, 20, 3, 1, 9, 1, paint='spine'),
+                box(3, 23, 9, 1, 6, 1, paint='spine'), box(-4, 24, -7, 1, 4, 1, paint='spine')]),
+            # The neck rises almost straight up: cream throat in front, orange mane behind.
+            Bone('neck', [0, 34, -9], 'body', rotation=[-80, 0, 0], cubes=[
+                box(-2, 31, -53, 4, 3.5, 44, paint='cream'), box(-2.5, 34.5, -53, 5, 2, 44, paint='plume'),
+                box(-0.5, 36.5, -46, 1, 2, 2, paint='spine'), box(-0.5, 36.5, -38, 1, 2, 2, paint='spine'),
+                box(-0.5, 36.5, -30, 1, 2, 2, paint='spine'), box(-0.5, 36.5, -22, 1, 2, 2, paint='spine')]),
+            # The small head looks up and ahead, the long thin snout curving forward.
+            Bone('head', [0, 33, -53], 'neck', rotation=[45, 0, 0], cubes=[
+                box(-2, 31, -59, 4, 4, 7, paint='face', eyes=[(0, 1, 1, 1), (3, 1, 1, 1)]),
+                box(-1.25, 31.5, -65, 2.5, 2, 6, paint='cream')]),
+            Bone('jaw', [0, 31.5, -58], 'head', cubes=[box(-1, 30.2, -64, 2, 1.3, 6, paint='spine')]),
+            # Two wings raised in a V on the back.
+            Bone('wing_l', [3, 36, 1], 'body', rotation=[0, -25, 55], cubes=wing(1)),
+            Bone('wing_r', [-3, 36, 1], 'body', rotation=[0, 25, -55], cubes=wing(-1)),
+            Bone('tail', [0, 33, 13], 'body', rotation=[35, 0, 0], cubes=[box(-2, 31, 13, 4, 4, 10, paint='plume')]),
+            Bone('coil', [0, cy, cz], 'body', cubes=coil),
+        ] + legs + spikes + crest)
+
+
+def dragon_paint(img, cube, palette, rng):
+    """Paints one cube of the turbinid: plumage in rust stripes with dark edges, a spiral seam on the shell."""
+    px = img.load()
+    w, h, d = (max(1, int(round(v))) for v in cube.size)
+    u, v = cube.uv
+    kind = cube.paint
+    faces = {
+        'top': (u + d, v, w, d, 1.08), 'bottom': (u + d + w, v, w, d, 0.72),
+        'east': (u, v + d, d, h, 0.86), 'north': (u + d, v + d, w, h, 1.0),
+        'west': (u + d + w, v + d, d, h, 0.86), 'south': (u + 2 * d + w, v + d, w, h, 0.92),
+    }
+
+    def put(x, y, colour, f):
+        px[x, y] = tuple(max(0, min(255, int(c * f))) for c in colour) + (255,)
+
+    for name, (fx, fy, fw, fh, light) in faces.items():
+        for j in range(fh):
+            for i in range(fw):
+                n = rng.uniform(0.93, 1.06)
+                grad = 1.0 - 0.15 * (j / max(1, fh - 1)) if name not in ('top', 'bottom') else 1.0
+                colour = palette['base']
+                if kind == 'plume':
+                    # Feather stripes across the length, each edged in dark brown.
+                    k = (i + j * 0 if name in ('top', 'bottom') else i) % 5
+                    stripe = (j if name in ('top', 'bottom') else i) % 5
+                    colour = palette['shade'] if stripe == 0 else palette['accent'] if stripe < 4 else (222, 140, 70)
+                elif kind == 'coil':
+                    colour = palette['light']
+                    if name in ('east', 'west'):
+                        # Model position of this texel on the flat side of the disc, then an Archimedean spiral.
+                        x0, y0, z0 = cube.origin
+                        y = y0 + cube.size[1] - j - 0.5
+                        z = (z0 + cube.size[2] - i - 0.5) if name == 'east' else (z0 + i + 0.5)
+                        dy, dz = y - cube.centre[0], z - cube.centre[1]
+                        r = math.hypot(dy, dz)
+                        a = math.atan2(dy, dz) + math.pi
+                        step = 3.6
+                        if r < 1.2 or (r - step * a / (2 * math.pi)) % step < 1.1:
+                            colour = palette['shade']
+                        elif r > 10.5:
+                            colour = (226, 190, 160)
+                    else:
+                        colour = (226, 190, 160)
+                elif kind == 'feather':
+                    colour = palette['feather'] if i % 3 else (190, 196, 176)
+                    if name in ('top', 'bottom') and j >= fh - 2:
+                        colour = palette['spine']
+                elif kind == 'shell':
+                    colour = palette['light']
+                    # The dark seam of the coil: the lowest rows of each whorl and a diagonal run on the sides.
+                    if name not in ('top', 'bottom') and (j == fh - 1 or (i + j * 2) % (fw + 3) == 0):
+                        colour = palette['shade']
+                    elif name == 'top':
+                        cx, cy = (fw - 1) / 2, (fh - 1) / 2
+                        r = math.hypot(i - cx, j - cy)
+                        a = math.atan2(j - cy, i - cx)
+                        if abs((r - 1.2 * (a + math.pi)) % 3.6) < 0.8:
+                            colour = palette['shade']
+                elif kind == 'spine':
+                    colour = palette['spine']
+                elif kind == 'leg':
+                    colour = palette['leg']
+                elif kind == 'hoof':
+                    colour = palette['hoof']
+                elif kind == 'face':
+                    colour = palette['base'] if j > 1 or name in ('bottom',) else palette['accent']
+                put(fx + i, fy + j, colour, light * n * grad)
+    fx, fy, fw, fh, _ = faces['north']
+    for (ex, ey, ew, eh) in cube.eyes:
+        for j in range(eh):
+            for i in range(ew):
+                px[fx + ex + i, fy + ey + j] = palette['eye'] + (255,)
+    if cube.eyes:
+        # The eyes also look out of the sides of the head.
+        for name in ('east', 'west'):
+            sx, sy, sw, sh, _ = faces[name]
+            px[sx + 2, sy + 1] = palette['eye'] + (255,)
 
 
 def still_watcher():
@@ -1152,28 +1268,40 @@ def lizard_animations(names):
 
 
 def dragon_animations(names):
-    """The turbinid walks on four legs, neck swaying; attack: neck down and the jaw snaps; special: it rears and
-    the shell spins three turns (the gale, 3 s); charge: head lowered for 1 s, then thrust forward."""
-    idle = {'neck': {'rotation': nh.keys([(0, 8, 0), (-4, 0, 0), (0, -8, 0), (-4, 0, 0)], 4.0)},
-            'tail': {'rotation': nh.keys([(0, 10, 0), (0, -10, 0)], 4.0)},
-            'jaw': {'rotation': nh.keys([(0, 0, 0), (6, 0, 0)], 2.0)}}
-    move = {'leg_fl': {'rotation': nh.keys([(25, 0, 0), (-25, 0, 0)], 1.2)},
-            'leg_br': {'rotation': nh.keys([(25, 0, 0), (-25, 0, 0)], 1.2)},
-            'leg_fr': {'rotation': nh.keys([(-25, 0, 0), (25, 0, 0)], 1.2)},
-            'leg_bl': {'rotation': nh.keys([(-25, 0, 0), (25, 0, 0)], 1.2)},
-            'neck': {'rotation': nh.keys([(4, 0, 0), (-4, 0, 0)], 0.6)},
-            'tail': {'rotation': nh.keys([(0, 14, 0), (0, -14, 0)], 1.2)}}
-    attack = {'neck': {'rotation': {'0': [0, 0, 0], '0.15': [-12, 0, 0], '0.35': [30, 0, 0], '0.6': [0, 0, 0]}},
-              'jaw': {'rotation': {'0': [0, 0, 0], '0.15': [40, 0, 0], '0.35': [0, 0, 0]}}}
-    special = {'body': {'rotation': {'0': [0, 0, 0], '0.3': [-18, 0, 0], '3.0': [-18, 0, 0], '3.2': [0, 0, 0]}},
-               'neck': {'rotation': {'0': [0, 0, 0], '0.3': [-30, 0, 0], '3.0': [-30, 0, 0], '3.2': [0, 0, 0]}},
-               'jaw': {'rotation': {'0': [0, 0, 0], '0.3': [45, 0, 0], '3.0': [45, 0, 0], '3.2': [0, 0, 0]}},
-               'shell': {'rotation': {'0': [0, 0, 0], '1.0': [0, -360, 0], '2.0': [0, -720, 0], '3.0': [0, -1080, 0]}}}
-    charge = {'neck': {'rotation': {'0': [0, 0, 0], '0.3': [35, 0, 0], '1.0': [35, 0, 0], '1.2': [20, 0, 0], '2.2': [20, 0, 0], '2.4': [0, 0, 0]}},
-              'body': {'rotation': {'0': [0, 0, 0], '0.3': [6, 0, 0], '1.0': [6, 0, 0], '2.4': [0, 0, 0]}},
-              'leg_fl': {'rotation': {'0': [0, 0, 0], '0.5': [-20, 0, 0], '0.8': [0, 0, 0], '1.0': [-20, 0, 0], '1.2': [0, 0, 0]}},
-              'leg_fr': {'rotation': {'0': [0, 0, 0], '0.6': [-20, 0, 0], '0.9': [0, 0, 0], '1.2': [0, 0, 0]}}}
-    return idle, move, attack, special, (4.0, 1.2, 0.6, 3.2), {'charge': {'animation_length': 2.4, 'bones': charge}}
+    """The giant turbinid walks slowly on six thin legs in a tripod gait, the tall neck swaying; graze: the neck bows
+    down to the ground; attack: it rears and stamps its forefeet; special: the gale, its small wings beat fast for
+    3 s while it rears and the coil of its tail turns."""
+    idle = {'neck': {'rotation': nh.keys([(0, 4, 0), (-2, 0, 0), (0, -4, 0), (-2, 0, 0)], 7.0)},
+            'head': {'rotation': nh.keys([(0, -6, 0), (4, 0, 0), (0, 6, 0), (4, 0, 0)], 7.0)},
+            'wing_l': {'rotation': nh.keys([(0, 0, 0), (0, 0, -6)], 3.5)},
+            'wing_r': {'rotation': nh.keys([(0, 0, 0), (0, 0, 6)], 3.5)},
+            'coil': {'rotation': nh.keys([(0, 0, 0), (3, 0, 0)], 3.5)},
+            'jaw': {'rotation': nh.keys([(0, 0, 0), (0, 0, 0), (8, 0, 0), (0, 0, 0)], 7.0)}}
+    # Tripod gait: front left, middle right and back left step together, then the three others.
+    move = {leg: {'rotation': nh.keys([(14, 0, 0), (-14, 0, 0)] if leg in ('leg_fl', 'leg_mr', 'leg_bl')
+                                      else [(-14, 0, 0), (14, 0, 0)], 2.8)}
+            for leg in ('leg_fl', 'leg_fr', 'leg_ml', 'leg_mr', 'leg_bl', 'leg_br')}
+    move |= {'body': {'position': nh.keys([(0, 0, 0), (0, 0.5, 0), (0, 0, 0), (0, 0.5, 0)], 2.8)},
+             'neck': {'rotation': nh.keys([(2, 0, 0), (-2, 0, 0)], 1.4)},
+             'coil': {'rotation': nh.keys([(0, 0, 0), (4, 0, 0)], 1.4)}}
+    attack = {'body': {'rotation': {'0': [0, 0, 0], '0.5': [-12, 0, 0], '0.8': [3, 0, 0], '1.2': [0, 0, 0]}},
+              'leg_fl': {'rotation': {'0': [0, 0, 0], '0.5': [-35, 0, 0], '0.8': [5, 0, 0], '1.2': [0, 0, 0]}},
+              'leg_fr': {'rotation': {'0': [0, 0, 0], '0.5': [-35, 0, 0], '0.8': [5, 0, 0], '1.2': [0, 0, 0]}},
+              'neck': {'rotation': {'0': [0, 0, 0], '0.5': [-6, 0, 0], '0.8': [14, 0, 0], '1.2': [0, 0, 0]}},
+              'jaw': {'rotation': {'0': [0, 0, 0], '0.5': [30, 0, 0], '1.0': [0, 0, 0]}}}
+    beat = {f'{t / 10:g}': [0, 0, (-40 if (t // 2) % 2 == 0 else 10)] for t in range(3, 31, 2)}
+    special = {'body': {'rotation': {'0': [0, 0, 0], '0.3': [-10, 0, 0], '3.0': [-10, 0, 0], '3.2': [0, 0, 0]}},
+               'neck': {'rotation': {'0': [0, 0, 0], '0.3': [-8, 0, 0], '3.0': [-8, 0, 0], '3.2': [0, 0, 0]}},
+               'jaw': {'rotation': {'0': [0, 0, 0], '0.3': [35, 0, 0], '3.0': [35, 0, 0], '3.2': [0, 0, 0]}},
+               'wing_l': {'rotation': {'0': [0, 0, 0]} | beat | {'3.2': [0, 0, 0]}},
+               'wing_r': {'rotation': {'0': [0, 0, 0]} | {k: [0, 0, -v[2]] for k, v in beat.items()} | {'3.2': [0, 0, 0]}},
+               'coil': {'rotation': {'0': [0, 0, 0], '1.0': [-120, 0, 0], '2.0': [-240, 0, 0], '3.0': [-360, 0, 0]}}}
+    graze = {'neck': {'rotation': {'0': [0, 0, 0], '1.2': [75, 0, 0], '3.2': [75, 0, 0], '3.6': [71, 0, 0], '4.0': [75, 0, 0],
+                                   '5.2': [0, 0, 0]}},
+             'head': {'rotation': {'0': [0, 0, 0], '1.2': [30, 0, 0], '4.0': [30, 0, 0], '5.2': [0, 0, 0]}},
+             'jaw': {'rotation': {'0': [0, 0, 0], '1.6': [0, 0, 0], '1.9': [14, 0, 0], '2.2': [0, 0, 0], '2.5': [14, 0, 0],
+                                  '2.8': [0, 0, 0], '5.2': [0, 0, 0]}}}
+    return idle, move, attack, special, (7.0, 2.8, 1.2, 3.2), {'graze': {'animation_length': 5.2, 'bones': graze}}
 
 
 def watcher_animations(names):
@@ -1533,6 +1661,8 @@ def main():
         for cube in cubes:
             if hasattr(cube, 'ref'):
                 refpaint.paint(img, cube, refs)
+            elif 'painter' in spec:
+                spec['painter'](img, cube, spec['palette'], rng)
             else:
                 nh.paint(img, cube, spec['palette'], rng)
         os.makedirs(f'{ASSETS}/textures/entity/creature', exist_ok=True)
