@@ -56,6 +56,6 @@ public final class AbysseClient {
     }
 
     private static <T extends fr.abysse.creature.AbyssCreature> void registerCreature(EntityRenderersEvent.RegisterRenderers event, AbyssCreatures.Kind<T> kind) {
-        event.registerEntityRenderer(kind.holder().get(), context -> new CreatureRenderer<>(context, kind.name(), kind.shadow()));
+        event.registerEntityRenderer(kind.holder().get(), context -> new CreatureRenderer<>(context, kind.name(), kind.shadow(), kind.scale()));
     }
 }

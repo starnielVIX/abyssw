@@ -19,9 +19,12 @@ public final class AbyssCreatures {
     private static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, Abysse.MOD_ID);
     private static final List<Kind<?>> ALL = new ArrayList<>();
 
-    /** One creature: its id, entity type, shadow radius (client) and attributes. */
+    /**
+     * One creature: its id, entity type, shadow radius (client), attributes, and for giants the scale of the model in
+     * the renderer (1 for the others).
+     */
     public record Kind<T extends AbyssCreature>(String name, DeferredHolder<EntityType<?>, EntityType<T>> holder, float shadow,
-                                                Supplier<AttributeSupplier.Builder> attributes) {
+                                                Supplier<AttributeSupplier.Builder> attributes, float scale) {
     }
 
     public static final DeferredHolder<EntityType<?>, EntityType<CreatureProjectile>> PROJECTILE = ENTITIES.register("creature_projectile",
@@ -82,8 +85,9 @@ public final class AbyssCreatures {
     /** No shadow: it passes for a cluster of crystal. */
     public static final DeferredHolder<EntityType<?>, EntityType<Prismscale>> PRISMSCALE =
             creature("prismscale", Prismscale::new, 1.1F, 0.7F, 0.0F, Prismscale::attributes);
+    /** A giant about 35 m tall: the box holds its legs and body, its neck, head and coil are parts. */
     public static final DeferredHolder<EntityType<?>, EntityType<TurbinidDragon>> TURBINID_DRAGON =
-            creature("turbinid_dragon", TurbinidDragon::new, 2.8F, 2.6F, 1.8F, TurbinidDragon::attributes);
+            giant("turbinid_dragon", TurbinidDragon::new, 4.5F, 19.7F, 3.5F, TurbinidDragon::attributes, TurbinidDragon.RENDER_SCALE);
 
     // ---------------------------------------------------------------- layer 7
     public static final DeferredHolder<EntityType<?>, EntityType<StillWatcher>> STILL_WATCHER =
@@ -126,11 +130,12 @@ public final class AbyssCreatures {
         CreatureSpawner.add(new CreatureSpawner.Spawn(GRAVEFIN, 12200, 12990, 8, CreatureSpawner.Placement.WATER, 1, 1, 1, 2));
         CreatureSpawner.add(new CreatureSpawner.Spawn(GLIMMERBELL, 12100, 12400, 5, CreatureSpawner.Placement.AIR, 1, 2, 1, 1));
         BossEncounters.lair(new BossEncounters.Lair(5, TIDEBOUND_SENTINEL, 12150, 12395, CreatureSpawner.Placement.GROUND, 3, 3));
-        // Layer 6: bands of stray narehates wander the spiral city, prismscales sleep among its crystals; the turbinid
-        // dragon prowls its streets.
+        // Layer 6: bands of stray narehates wander the spiral city, prismscales sleep among its crystals; now and then a
+        // turbinid dragon, a peaceful giant, roams its streets alone (never two within 256 blocks), seen from afar.
         CreatureSpawner.add(new CreatureSpawner.Spawn(STRAY_NAREHATE, 13050, 15500, 8, CreatureSpawner.Placement.GROUND, 1, 2, 2, 3));
         CreatureSpawner.add(new CreatureSpawner.Spawn(PRISMSCALE, 13050, 15500, 5, CreatureSpawner.Placement.GROUND, 2, 1, 1, 1));
-        BossEncounters.lair(new BossEncounters.Lair(6, TURBINID_DRAGON, 13100, 15450, CreatureSpawner.Placement.GROUND, 3, 3));
+        CreatureSpawner.add(new CreatureSpawner.Spawn(TURBINID_DRAGON, 13100, 15450, 1, CreatureSpawner.Placement.GROUND, 7, 21, 1, 1,
+                48, 96, 256));
         // Layer 7: neritantans again (their ears are the walker's best warning), the watcher, the blind packs and the
         // weaver; the Heart of the Abyss waits near the bottom. Its nodes only rise around it.
         CreatureSpawner.add(new CreatureSpawner.Spawn(NERITANTAN, 15500, 19900, 5, CreatureSpawner.Placement.GROUND, 1, 1, 2, 3));
@@ -149,7 +154,18 @@ public final class AbyssCreatures {
                 id -> EntityType.Builder.of(factory, MobCategory.MONSTER).sized(width, height).clientTrackingRange(10)
                         .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
         CreatureSounds.declare(name);
-        ALL.add(new Kind<>(name, holder, shadow, attributes));
+        ALL.add(new Kind<>(name, holder, shadow, attributes, 1.0F));
+        return holder;
+    }
+
+    /** A giant creature: seen from far away (tracking 256 blocks), drawn with its model scaled up. */
+    private static <T extends AbyssCreature> DeferredHolder<EntityType<?>, EntityType<T>> giant(String name, EntityType.EntityFactory<T> factory,
+            float width, float height, float shadow, Supplier<AttributeSupplier.Builder> attributes, float scale) {
+        DeferredHolder<EntityType<?>, EntityType<T>> holder = ENTITIES.register(name,
+                id -> EntityType.Builder.of(factory, MobCategory.MONSTER).sized(width, height).clientTrackingRange(16)
+                        .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+        CreatureSounds.declare(name);
+        ALL.add(new Kind<>(name, holder, shadow, attributes, scale));
         return holder;
     }
 

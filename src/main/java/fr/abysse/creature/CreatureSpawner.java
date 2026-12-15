@@ -33,9 +33,16 @@ public final class CreatureSpawner {
     /** Where a creature can appear. */
     public enum Placement { GROUND, WALL, AIR, WATER, CEILING }
 
-    /** One kind of creature of the tables: depths, weight, place, size of the group. */
+    /**
+     * One kind of creature of the tables: depths, weight, place, size of the group, how far from the player it appears
+     * (blocks, horizontally) and, if above 0, the radius within which there is never a second one of its kind.
+     */
     public record Spawn(Supplier<? extends EntityType<? extends AbyssCreature>> type, int dMin, int dMax, int weight,
-                        Placement placement, int width, int height, int groupMin, int groupMax) {
+                        Placement placement, int width, int height, int groupMin, int groupMax, int near, int far, int alone) {
+        public Spawn(Supplier<? extends EntityType<? extends AbyssCreature>> type, int dMin, int dMax, int weight,
+                     Placement placement, int width, int height, int groupMin, int groupMax) {
+            this(type, dMin, dMax, weight, placement, width, height, groupMin, groupMax, 16, 40, 0);
+        }
     }
 
     private static final List<Spawn> SPAWNS = new ArrayList<>();
@@ -88,9 +95,12 @@ public final class CreatureSpawner {
                 break;
             }
         }
+        if (chosen.alone() > 0 && !level.getEntities(chosen.type().get(), new AABB(player.blockPosition()).inflate(chosen.alone()), e -> true).isEmpty()) {
+            return;
+        }
         // The sea lies up to 10 m under the walkway and the ledges: look further down for water.
-        BlockPos at = find(level, player.blockPosition(), 16, 40, chosen.placement(), chosen.width(), chosen.height(), random, 24,
-                chosen.placement() == Placement.WATER ? 16 : 8);
+        BlockPos at = find(level, player.blockPosition(), chosen.near(), chosen.far(), chosen.placement(), chosen.width(), chosen.height(),
+                random, 24, chosen.placement() == Placement.WATER ? 16 : 8);
         if (at == null) {
             return;
         }
