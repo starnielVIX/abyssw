@@ -5,7 +5,6 @@ import fr.abysse.config.AbysseConfig;
 import fr.abysse.layer.LayerPalette;
 import fr.abysse.worldgen.shape.AbyssLocation;
 import fr.abysse.worldgen.shape.AbyssShape;
-import fr.abysse.worldgen.shape.AbyssWaterfalls;
 import fr.abysse.worldgen.shape.LayerDecor;
 import fr.abysse.worldgen.shape.RingCity;
 import java.util.concurrent.ConcurrentHashMap;
@@ -26,7 +25,6 @@ public final class AbyssWorld {
 
     private final long abyssSeed;
     private final AbyssShape shape;
-    private final AbyssWaterfalls waterfalls;
     private final LayerPalette palette;
     private final LayerDecor decor;
     private volatile RingCity city;
@@ -37,7 +35,6 @@ public final class AbyssWorld {
         this.shape = new AbyssShape(abyssSeed, location, AbysseConfig.scale());
         LOGGER.info("Abyss at ({}, {}): surface radius {} (hole {} blocks wide)", location.centerX(), location.centerZ(),
                 AbysseConfig.SURFACE_RADIUS.getAsInt(), 2 * AbysseConfig.SURFACE_RADIUS.getAsInt());
-        this.waterfalls = new AbyssWaterfalls(abyssSeed, shape);
         this.palette = new LayerPalette(abyssSeed);
         this.decor = new LayerDecor(abyssSeed, shape);
     }
@@ -65,9 +62,6 @@ public final class AbyssWorld {
         return shape;
     }
 
-    public AbyssWaterfalls waterfalls() {
-        return waterfalls;
-    }
 
     /** Rock, cover and plants of the layer walls. */
     public LayerPalette palette() {

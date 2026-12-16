@@ -105,9 +105,9 @@ public final class LayerAmbiance {
      * over the sea, a warm golden haze in the capital, red darkness in the last layer.
      */
     private static final Key[] KEYS = {
-            new Key(0, new Look(0xc0d8ff, 0x78a7ff, 1.00F, 0x0a0a0a, 1024.0F)),
-            new Key(1000, new Look(0xc4e0d0, 0x82b8d8, 1.00F, 0x0a0a0a, 1024.0F)),
-            new Key(1350, new Look(0xa8cfa0, 0x7fb890, 0.92F, 0x0c0e0a, 512.0F)),
+            new Key(0, new Look(0xc0d8ff, 0x78a7ff, 1.00F, 0x484a42, 1024.0F)),
+            new Key(1000, new Look(0xc4e0d0, 0x82b8d8, 1.00F, 0x484a42, 1024.0F)),
+            new Key(1350, new Look(0xa8cfa0, 0x7fb890, 0.92F, 0x2a2e26, 512.0F)),
             new Key(2100, new Look(0x7d9c84, 0x5c7a68, 0.72F, 0x141a14, 320.0F)),
             new Key(2600, new Look(0x667080, 0x4a5468, 0.55F, 0x181a20, 288.0F)),
             new Key(7000, new Look(0x434858, 0x2c3040, 0.38F, 0x1e1e28, 224.0F)),

@@ -60,7 +60,7 @@ class AbyssRoutesTest {
             }
             System.out.println("seed " + SEEDS[i] + ": " + planner.pieces.size() + " pieces, " + ms + " ms, violations " + violations);
             assertEquals(0, violations, "seed " + SEEDS[i]);
-            assertEquals(15, planner.chains.size());
+            assertEquals(7, planner.chains.size());
             // Each chain ends where the next one of its route starts.
             for (int route = 0; route < AbyssRoutes.COUNT; route++) {
                 int[] ids = planner.routeChains[route];
@@ -241,7 +241,7 @@ class AbyssRoutesTest {
                 camps.addAll(planner.chains.get(id).camps);
             }
             assertTrue(camps.size() >= 30, "route " + route + " has " + camps.size() + " camps");
-            assertTrue(camps.get(0) <= 600, "first camp at " + camps.get(0));
+            assertTrue(camps.get(0) <= EdgeTerrain.BOTTOM + 600, "first camp at " + camps.get(0));
             for (int k = 1; k < camps.size(); k++) {
                 int gap = camps.get(k) - camps.get(k - 1);
                 // The elevator gap (12,390 → 13,050) is not walked; no camp inside an overlap zone (256 m).

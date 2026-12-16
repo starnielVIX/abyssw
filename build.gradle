@@ -149,6 +149,8 @@ tasks.named('test', Test) {
     // ./gradlew test -PorthMap --tests '*OrthMapTest' draws docs/carte_orth.png (top-down map of Orth, seed 42).
     systemProperty 'abysse.orthMap', project.hasProperty('orthMap') ? 'true' : 'false'
     systemProperty 'abysse.docs', file('docs').absolutePath
+    // ./gradlew test -PedgeView --tests '*EdgeViewTest' draws the cross-section and top views of layer 1 into docs/.
+    systemProperty 'abysse.edgeView', project.hasProperty('edgeView') ? 'true' : 'false'
 }
 
 // This block of code expands all declared replace properties in the specified resource targets.

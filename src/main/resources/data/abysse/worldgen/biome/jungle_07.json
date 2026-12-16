@@ -29,7 +29,7 @@
       },
       "modifier": "overlay"
     },
-    "minecraft:visual/ambient_light_color": "#141a14",
+    "minecraft:visual/ambient_light_color": "#151b15",
     "minecraft:visual/ambient_particles": {
       "argument": [
         {

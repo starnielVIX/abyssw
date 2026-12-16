@@ -3,7 +3,6 @@ package fr.abysse.worldgen;
 import fr.abysse.depth.AbyssSegment;
 import fr.abysse.worldgen.shape.AbyssShape;
 import fr.abysse.worldgen.shape.AbyssShape.Material;
-import fr.abysse.worldgen.shape.AbyssWaterfalls;
 import java.util.Arrays;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
@@ -21,7 +20,7 @@ final class Mask {
     static final byte SOLID = 1;
     /** Anything a route places (air of a path included): never dressed. */
     static final byte ROUTE = 2;
-    /** Shell, outside, waterfalls. */
+    /** Shell, outside. */
     static final byte OTHER = 3;
     /** Vanilla terrain: read the block itself. */
     static final byte VANILLA = 4;
@@ -135,11 +134,6 @@ final class Mask {
 
     private byte sampled(int x, int y, int z) {
         int d = segment.toDepth(y);
-        for (AbyssWaterfalls.Waterfall waterfall : world.waterfalls().intersecting(x, z, x, z, d, d)) {
-            if (waterfall.at(x, d, z) != AbyssWaterfalls.Part.NONE) {
-                return OTHER;
-            }
-        }
         AbyssShape shape = world.shape();
         return code(shape.sample(x, d, z, shape.location().distance(x + 0.5, z + 0.5)));
     }

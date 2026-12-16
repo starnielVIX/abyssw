@@ -3,6 +3,7 @@ package fr.abysse.worldgen;
 import fr.abysse.depth.AbyssSegment;
 import fr.abysse.layer.LayerPalette;
 import fr.abysse.worldgen.shape.AbyssShape;
+import fr.abysse.worldgen.shape.EdgeTerrain;
 import fr.abysse.worldgen.shape.LayerDecor;
 import fr.abysse.depth.AbyssLayer;
 import fr.abysse.worldgen.shape.AbyssRoutes;
@@ -75,6 +76,10 @@ final class LayerDressing {
                             continue;
                         }
                         int d = segment.toDepth(y);
+                        if (d >= 0 && d < EdgeTerrain.END) {
+                            // Layer 1 is dressed by EdgeWriter.
+                            continue;
+                        }
                         BlockState state = null;
                         if (code == Mask.SOLID) {
                             state = face(mask, palette, blocks, x0 + lx, y, d, z0 + lz, lx, lz);

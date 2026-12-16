@@ -216,16 +216,19 @@ fr.abysse
     │   │                     its mouth, islets, deep sea; civic axis (frame a/b), quarters, top(x, z) per column
     │   ├── AbyssRoutes       route network facade: plan once per world, 16³ spatial index,
     │   │                     at/near/mayTouch/inCamp, points/pointNear for /abysse trail
-    │   ├── RoutePlanner      walks the 15 chains (8 → 4 → 2 → 1) passage by passage: sectors,
+    │   ├── RoutePlanner      walks the 7 chains below layer 1 (4 → 2 → 1) passage by passage: sectors,
     │   │                     polar hull collisions, quarter-turn rule, fall-back ladders, camps, merges
     │   ├── RoutePiece        abstract piece (polar bbox, world box, hull, part at a block); pieces:
     │   │                     WalkPiece (ledge/stairs/walkway/tunnel/bridge), LadderPiece, RoomPiece
     │   │                     (caves, camps), DiscPiece (caps, platforms), HollowStemPiece, MazePiece
     │   ├── RoutePart         what a piece puts at a block (priority: ladders > openings > stems > air > floors)
     │   ├── Frame             polar frame (centre, θ0) ↔ block coordinates
-    │   ├── AbyssWaterfalls   10 closed waterfalls (alcove spring → falling column → basin)
+    │   ├── EdgeTerrain       layer 1 (d 0–1375): 12–17 angular sectors of stacked tiers (floor + cliff, alcoves
+    │   │                     under overhangs, lips, ledges, hills), bowl under Orth, free shaft ≥ 420, exact classify
+    │   ├── EdgeDress         what layer 1 puts at a block (pale rock stripes per cliff, moss bands, grass, plants,
+    │   │                     vines, hanging roots), pure
     │   ├── LayerDecor        large wall decorations planned once: jungle trees, inverted trees, giant cups,
-    │   │                     mill ruins (L1), abandoned huts (L2), kept 3 blocks from every route
+    │   │                     abandoned huts (L2), kept 3 blocks from every route
     │   ├── RouteDress        what the route dressing puts at a block and which route block it may replace
     │   ├── IdoFront          the Ido Front: walkway from J5, walled city on a drum (houses, halls, alleys), elevator
     │   │                     house with the beacon, lectern, glass shaft, foot
@@ -255,6 +258,7 @@ fr.abysse
     │   │                     indexed by chunk); plan(chunkX, chunkZ) → voxel codes + signs/banners; spots, frames,
     │   │                     sails, residents, places, viewpoints, coverage per quarter
     │   └── OrthPart          block vocabulary of the town (code = part, variant, direction)
+    ├── EdgeWriter            writes EdgeDress over layer 1 (LayerDressing skips d 0–1375)
     ├── RingWriter            writes RingTerrain over the vanilla rows (rock, grass, sand, sea, air)
     ├── WorldIcon             gives a new Abyss save its icon.png (no client screenshot)
     ├── AbyssDepthBiomeSource abysse:abyss_depth, band biome of LayerAmbiance by d (all segments + overworld below -64)
@@ -265,7 +269,7 @@ fr.abysse
     ├── RingCityWriter        writes the plan of a chunk of the ring city (states, signs, banners) at decoration
     ├── CityWriter            block states of the city (4 stone styles by depth) + relic chest NBT (loot table
     │                         abysse:chests/capital_ruins)
-    ├── AbyssWorld            per-world bundle (shape + waterfalls), seed = fromHashOf("abysse:abyss")
+    ├── AbyssWorld            per-world bundle (shape), seed = fromHashOf("abysse:abyss")
     ├── AbyssTerrain          THE section writer shared by both generators (classify → 4×4×4 sub-boxes →
     │                         blocks), everything from d ⇒ overlap zones identical in both dimensions
     ├── AbyssContinentsFunction  density function type abysse:abyss_continents
@@ -968,6 +972,31 @@ also shows the current ascent and turns red.
   written as mono OGG to `sounds/entity/<creature>/<kind>.ogg` (Minecraft only places mono sounds). `tools/creatures.py`
   keeps these files when it rewrites sounds.json. No sound of the series was used. The API key is injected by the
   network proxy (header xi-api-key), never written in the repository.
+
+- Layer 1 rebuilt (user prompt « refaire la couche 1 et adoucir la malédiction », 2026-12-16, 6 reference pictures in
+  `references/couche1/`, gitignored; replaces everything earlier about layer 1 and the curse; Orth and the seams stay).
+  Answers of the user: bowl under the town; clouds visible from Orth then ~200 m under the player; the 8 trailheads
+  merge into 4 main routes within 150 m, which end at the 4 J2 nodes; only docs/ pictures, no in-game shots.
+  - Step 1: the old layer 1 chains (8 trailheads → J2), the 10 waterfalls and the mill ruins are gone. The planner
+    keeps the trailhead and J2 nodes (`RoutePlanner.trailheads`, `j2`) for the new layer 1 routes and plans the 7
+    chains from J2 down. The « never climbs more than 6 » rule no longer holds in layer 1.
+  - Step 2, `EdgeTerrain` (pure): rock iff r ≥ W(a, d). The circle is cut into 12–17 sectors (ragged seams: a swing of
+    ±0.12 rad plus a jag of ±0.035), each with its own column of tiers. Tier 0 is the rim under the town (56–69 rows)
+    over the first alcove of the bowl; then each tier = a floor at `top` and a cliff under its `front` down to the next
+    floor: meadows (d < 450) 12–25 high, great cliffs (450–950) 26–60 (60 %) or 16–29, giant trunks (950–1350) 34–58.
+    Floors 5–140 wide by zone; fronts kept in 430–610 (free shaft 420 is a hard floor of W); an undercut is an alcove
+    at the foot of the cliff (8–14 rows, 8–16, 14–24 by zone) where the wall steps back so the next floor runs under
+    the overhang; the bowl lets the back walls recede to ~800 under the island and come back near d 1350, where the
+    last floor (d 1351) meets the start of layer 2. Fronts, tops and alcoves wander with angular noise; lips of 0–3
+    rows, ledges 2–4 wide every 50–100 blocks of face, hills on the meadows.
+  - `EdgeDress`: vertical stripes of a per-cliff palette (calcite, diorite, tuff, andesite, stone), moss bands with
+    mossy cobble, grass/dirt/coarse/rooted dirt floors, plants by zone, vine curtains, hanging roots under overhangs.
+  - Light: the terraces under overhangs get no sky light; the layer 1 bands set `visual/ambient_light_color` 0x484a42
+    (0x2a2e26 at 1350) so they are dim, not black. Lighting is otherwise left to shaders (Iris/Oculus).
+  - Pictures: `./gradlew test -PedgeView --tests '*EdgeViewTest'` → `docs/couche1_coupe.png` (3 slices, centre to
+    r 900, d -60–1400) and `docs/couche1_dessus_<zone>.png`. Fixes from them: alcoves instead of thin shelves (the
+    whole height under a tier was hollow), ragged sector seams instead of straight radial cuts.
+  - Timing (pure shape + dressing, 24 wall chunks, seed 42): 22 ms per chunk (`EdgeTimingTest`, limit 150).
 
 ## Progress
 | Phase | Status |

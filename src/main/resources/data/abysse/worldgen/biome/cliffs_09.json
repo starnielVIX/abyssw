@@ -29,7 +29,7 @@
       },
       "modifier": "overlay"
     },
-    "minecraft:visual/ambient_light_color": "#0b0d0a",
+    "minecraft:visual/ambient_light_color": "#353830",
     "minecraft:visual/fog_color": "#b2d5b1",
     "minecraft:visual/fog_end_distance": 694.857,
     "minecraft:visual/sky_color": "#80b8aa",

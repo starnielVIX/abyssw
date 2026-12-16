@@ -37,13 +37,16 @@ public final class AbyssRoutes {
     /** 16×16×16 cell → ids of the pieces whose padded box meets it. */
     private final Map<Long, int[]> index = new HashMap<>();
 
-    public AbyssRoutes(long abyssSeed, AbyssLocation location, IntToDoubleFunction voidRadius) {
+    private final EdgeTerrain edge;
+
+    public AbyssRoutes(long abyssSeed, AbyssLocation location, IntToDoubleFunction voidRadius, double scale, EdgeTerrain.Rim rim) {
         long seed = AbyssNoise.mix(abyssSeed ^ 0x726F75746573L);
         this.seed = seed;
         double theta0 = AbyssNoise.unit(AbyssNoise.mix(seed + 1)) * Math.PI * 2.0 - Math.PI;
         this.frame = new Frame(location.centerX(), location.centerZ(), theta0);
         this.front = new IdoFront(frame, voidRadius);
         this.city = new AbyssCity(seed, frame, voidRadius, front);
+        this.edge = new EdgeTerrain(abyssSeed, frame, scale, rim);
         this.planner = new RoutePlanner(seed, frame, voidRadius);
         planner.plan();
         this.pieces = planner.pieces.toArray(new RoutePiece[0]);
@@ -173,11 +176,28 @@ public final class AbyssRoutes {
                 a = frame.angle(x, z);
             }
             RouteDress dress = piece.dress(x, d, z, r, a, frame);
+            if (dress == RouteDress.HOT_WATER && !heldOnFourSides(x, d, z)) {
+                // Another passage cuts into the cap beside the basin: the water would pour out, keep the cap.
+                return RouteDress.NONE;
+            }
             if (dress != RouteDress.NONE) {
                 return dress;
             }
         }
         return RouteDress.NONE;
+    }
+
+    private boolean heldOnFourSides(int x, int d, int z) {
+        int[][] sides = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+        for (int[] side : sides) {
+            int nx = x + side[0];
+            int nz = z + side[1];
+            RoutePart part = at(nx, d, nz, frame.radius(nx, nz));
+            if (part != RoutePart.CAP && part != RoutePart.FLOOR && part != RoutePart.STEM) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** Whether a route piece is within a few blocks of the block (fluids are sealed there). */
@@ -265,6 +285,8 @@ public final class AbyssRoutes {
     /** Number of points recorded along a route (trailhead {@code route}, 0-based, to the bottom). */
     public List<int[]> points(int route) {
         List<int[]> result = new ArrayList<>();
+        RoutePlanner.Node head = planner.trailheads[route];
+        result.add(new int[] {frame.blockX(head.a(), head.r()), head.d(), frame.blockZ(head.a(), head.r())});
         for (int chain : planner.routeChains[route]) {
             for (RoutePlanner.Node node : planner.chains.get(chain).nodes) {
                 result.add(new int[] {frame.blockX(node.a(), node.r()), node.d(), frame.blockZ(node.a(), node.r())});
@@ -289,6 +311,11 @@ public final class AbyssRoutes {
         int[] next = best + 1 < list.size() ? list.get(best + 1) : point;
         int yaw = (int) Math.round(Math.toDegrees(Math.atan2(-(next[0] - point[0]), next[2] - point[2])));
         return new int[] {point[0], point[1], point[2], yaw};
+    }
+
+    /** The terraces of layer 1. */
+    public EdgeTerrain edge() {
+        return edge;
     }
 
     /** The Ido Front, its walkways and the elevator shaft. */

@@ -12,8 +12,8 @@ import java.util.function.IntToDoubleFunction;
 /**
  * Lays out the routes of the Abyss, once per world, as a list of {@link RoutePiece}s.
  *
- * <p>Network. {@link #TRAILHEADS} trails start on the island; going down they merge: 8 in layer 1,
- * 4 in layers 2–3, 2 in layers 4–5, which all end at one landing at d 12,390 (the future edge of
+ * <p>Network. {@link #TRAILHEADS} trails start on the island; layer 1 has its own routes over its
+ * terraces ({@link EdgeRoutes}) down to 4 merge points; below them the planner lays 4 routes in layers 2–3, 2 in layers 4–5, which all end at one landing at d 12,390 (the future edge of
  * the sea and Ido Front), and one route from the bottom ring of the spiral city of layer 6 (d 15,500,
  * see {@link AbyssCity}) to the bottom: between the elevator foot and that ring the ruins of
  * the city are the way down. Each route of a layer owns an angular sector of the wall (the sectors of the routes that
@@ -126,8 +126,12 @@ final class RoutePlanner {
     final List<Chain> chains = new ArrayList<>();
     /** Start of the last route, on the bottom ring of the city. */
     private Node cityGate;
-    /** For each trailhead, the chains it follows down to the bottom. */
+    /** For each trailhead, the chains it follows from layer 2 down to the bottom. */
     final int[][] routeChains = new int[TRAILHEADS][];
+    /** Trailheads on the island (feet at {@link AbyssRoutes#START_DEPTH}, 6 blocks into the rim). */
+    final Node[] trailheads = new Node[TRAILHEADS];
+    /** Merge points at the top of layer 2, where the routes of layer 1 end. */
+    Node[] j2;
 
     RoutePlanner(long seed, Frame frame, IntToDoubleFunction voidRadius) {
         this.seed = seed;
@@ -152,12 +156,13 @@ final class RoutePlanner {
         // starts there, against the wall under the Front (the city keeps that spot free).
         Node s7 = snap(0.0, AbyssCity.LAST_FEET, 2.0);
         cityGate = s7;
+        // Layer 1 is the staircase of terraces of EdgeTerrain, with its own routes (EdgeRoutes) from the
+        // trailheads to these merge points: the planner starts at them.
         for (int i = 0; i < TRAILHEADS; i++) {
             double lo = -Math.PI + i * width2 / 8;
-            Chain chain = new Chain(chains.size(), lo, lo + width2 / 8, j2[i / 2]);
-            chains.add(chain);
-            walk(chain, snap(lo + width2 / 16, AbyssRoutes.START_DEPTH, 6.0));
+            trailheads[i] = snap(lo + width2 / 16, AbyssRoutes.START_DEPTH, 6.0);
         }
+        this.j2 = j2;
         for (int k = 0; k < 4; k++) {
             double lo = -Math.PI + k * width2 / 4;
             Chain chain = new Chain(chains.size(), lo, lo + width2 / 4, j4[k / 2]);
@@ -174,7 +179,7 @@ final class RoutePlanner {
         chains.add(last);
         walk(last, s7);
         for (int i = 0; i < TRAILHEADS; i++) {
-            routeChains[i] = new int[] {i, TRAILHEADS + i / 2, TRAILHEADS + 4 + i / 4, TRAILHEADS + 6};
+            routeChains[i] = new int[] {i / 2, 4 + i / 4, 6};
         }
     }
 

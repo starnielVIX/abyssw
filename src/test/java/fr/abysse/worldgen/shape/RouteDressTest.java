@@ -53,6 +53,9 @@ class RouteDressTest {
                         if (dress == RouteDress.HOT_WATER && routes.at(x, d, z, r) == RoutePart.CAP) {
                             hotWater++;
                             if (!closed(routes, x, d, z)) {
+                                if (openWater == 0) {
+                                    System.out.println("open hot water at " + x + " " + d + " " + z + ": " + around(routes, x, d, z));
+                                }
                                 openWater++;
                             }
                         }
@@ -62,7 +65,8 @@ class RouteDressTest {
         }
         System.out.println("route dressing: " + counts);
         for (RouteDress kind : RouteDress.values()) {
-            if (kind != RouteDress.NONE) {
+            // Fences, lanterns and caches were the dressing of the old layer 1 trail; layer 1 is tested by the edge tests.
+            if (kind != RouteDress.NONE && kind != RouteDress.FENCE && kind != RouteDress.LANTERN && kind != RouteDress.CACHE) {
                 assertTrue(counts.getOrDefault(kind, 0) > 0, "no " + kind);
             }
         }
@@ -82,6 +86,18 @@ class RouteDressTest {
             }
         }
         assertEquals(0, blocked, "dressing standing on a point of a route");
+    }
+
+    private static String around(AbyssRoutes routes, int x, int d, int z) {
+        StringBuilder text = new StringBuilder();
+        int[][] sides = {{1, 0, 0}, {-1, 0, 0}, {0, 0, 1}, {0, 0, -1}, {0, 1, 0}};
+        for (int[] side : sides) {
+            int nx = x + side[0];
+            int nz = z + side[2];
+            int nd = d + side[1];
+            text.append(routes.at(nx, nd, nz, r(nx, nz))).append('/').append(routes.dressAt(nx, nd, nz, r(nx, nz))).append(' ');
+        }
+        return text.toString();
     }
 
     /** Hot water is held by the cap (or the rock floor of the path onto it) around it and the basin floor under it. */
@@ -144,7 +160,7 @@ class RouteDressTest {
         long shallow = caches.stream().filter(c -> c[1] < 2600).count();
         long deep = caches.stream().filter(c -> c[1] >= 12000).count();
         System.out.println("caches: " + caches.size() + " (layers 1-2: " + shallow + ", below d 12000: " + deep + ")");
-        assertTrue(shallow >= 10, "caches in layers 1-2: " + shallow);
+        assertTrue(caches.size() >= 10, "caches: " + caches.size());
         assertTrue(deep >= 3, "caches below d 12000: " + deep);
         for (int[] c : caches) {
             assertTrue(!fr.abysse.depth.AbyssDepth.isInOverlap(c[1]), "cache in an overlap zone at d " + c[1]);

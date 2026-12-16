@@ -20,7 +20,6 @@ class LayerDecorTest {
         assertTrue(counts.getOrDefault(LayerDecor.Kind.JUNGLE_TREE, 0) > 200, counts.toString());
         assertTrue(counts.getOrDefault(LayerDecor.Kind.INVERTED_TREE, 0) > 200, counts.toString());
         assertTrue(counts.getOrDefault(LayerDecor.Kind.GIANT_CUP, 0) > 500, counts.toString());
-        assertTrue(counts.getOrDefault(LayerDecor.Kind.MILL_RUIN, 0) > 20, counts.toString());
         assertTrue(counts.getOrDefault(LayerDecor.Kind.HUT, 0) > 20, counts.toString());
     }
 
@@ -78,11 +77,11 @@ class LayerDecorTest {
 
     /** About half the mill ruins and huts hold one chest, standing on their floor. */
     @Test
-    void ruinsAndHutsHoldChests() {
+    void hutsHoldChests() {
         int features = 0;
         int withChest = 0;
         for (LayerDecor.Feature f : DECOR.features()) {
-            if (f.kind() != LayerDecor.Kind.MILL_RUIN && f.kind() != LayerDecor.Kind.HUT) {
+            if (f.kind() != LayerDecor.Kind.HUT) {
                 continue;
             }
             features++;
@@ -93,7 +92,7 @@ class LayerDecorTest {
                         if (DECOR.at(x, d, z) == LayerDecor.Part.CHEST) {
                             chests++;
                             LayerDecor.Part below = DECOR.at(x, d + 1, z);
-                            assertTrue(below == LayerDecor.Part.RUIN_FLOOR || below == LayerDecor.Part.HUT_FLOOR, "chest over " + below);
+                            assertTrue(below == LayerDecor.Part.HUT_FLOOR || below.name().contains("LOG"), "chest over " + below);
                         }
                     }
                 }

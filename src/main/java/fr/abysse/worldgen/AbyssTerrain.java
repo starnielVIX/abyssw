@@ -7,8 +7,6 @@ import fr.abysse.worldgen.shape.AbyssLocation;
 import fr.abysse.worldgen.shape.AbyssShape;
 import fr.abysse.worldgen.shape.AbyssShape.Material;
 import fr.abysse.worldgen.shape.AbyssShape.Region;
-import fr.abysse.worldgen.shape.AbyssWaterfalls.Part;
-import fr.abysse.worldgen.shape.AbyssWaterfalls.Waterfall;
 import java.util.EnumSet;
 import java.util.List;
 import net.minecraft.core.Direction;
@@ -67,8 +65,6 @@ public final class AbyssTerrain {
     private static final BlockState WATER_SOURCE = Blocks.WATER.defaultBlockState();
     /** Stand-in for a block of the Ido Front where its exact part is not needed (base columns). */
     private static final BlockState FRONT = Blocks.DEEPSLATE_BRICKS.defaultBlockState();
-    private static final BlockState WATER_LIP = Fluids.WATER.getFlowing(7, false).createLegacyBlock();
-    private static final BlockState WATER_FALLING = Fluids.WATER.getFlowing(8, true).createLegacyBlock();
 
     private AbyssTerrain() {
     }
@@ -129,8 +125,7 @@ public final class AbyssTerrain {
             int sectionMaxY = sectionMinY + 15;
             int dTop = segment.toDepth(sectionMaxY);
             int dBottom = segment.toDepth(sectionMinY);
-            List<Waterfall> waterfalls = world.waterfalls().intersecting(x0 - 2, z0 - 2, x0 + 17, z0 + 17, dTop - 2, dBottom + 2);
-            Region region = waterfalls.isEmpty() ? shape.classify(x0, z0, x0 + 15, z0 + 15, dTop, dBottom) : Region.MIXED;
+            Region region = shape.classify(x0, z0, x0 + 15, z0 + 15, dTop, dBottom);
             boolean vanilla = sectionMinY >= floor;
             boolean bedrockRows = vanilla && sectionMinY < floor + BEDROCK_ROWS;
             LevelChunkSection section = sections[index];
@@ -166,10 +161,11 @@ public final class AbyssTerrain {
                 case MIXED -> {
                     byte[] codes = vanilla ? null : new byte[16 * 16 * 16];
                     mask.sections[index] = codes;
-                    changedSurface |= shapeSection(section, shape, palette, waterfalls, distance, segment, x0, z0, sectionMinY, vanilla, floor, codes);
+                    changedSurface |= shapeSection(section, shape, palette, distance, segment, x0, z0, sectionMinY, vanilla, floor, codes);
                 }
             }
         }
+        changedSurface |= EdgeWriter.dress(chunk, world, segment, distance);
         FrontWriter.blockEntities(chunk, world, segment);
         CityWriter.blockEntities(chunk, world, segment);
         LayerDressing.dress(chunk, world, segment, mask, distance);
@@ -226,14 +222,13 @@ public final class AbyssTerrain {
 
     /**
      * Shaping of a mixed section. Each 4×4×4 sub-box is classified first (exactly, see
-     * {@link AbyssShape#classify}); only mixed sub-boxes, waterfalls and vanilla terrain are shaped
+     * {@link AbyssShape#classify}); only mixed sub-boxes and vanilla terrain are shaped
      * block by block. Returns whether vanilla blocks were removed.
      */
     private static boolean shapeSection(
             LevelChunkSection section,
             AbyssShape shape,
             LayerPalette palette,
-            List<Waterfall> waterfalls,
             double[] distance,
             AbyssSegment segment,
             int x0,
@@ -248,9 +243,7 @@ public final class AbyssTerrain {
             int dBottom = segment.toDepth(sectionMinY + by);
             for (int bz = 0; bz < 16; bz += SUB_BOX) {
                 for (int bx = 0; bx < 16; bx += SUB_BOX) {
-                    Region region = waterfalls.isEmpty()
-                            ? shape.classify(x0 + bx, z0 + bz, x0 + bx + SUB_BOX - 1, z0 + bz + SUB_BOX - 1, dTop, dBottom)
-                            : Region.MIXED;
+                    Region region = shape.classify(x0 + bx, z0 + bz, x0 + bx + SUB_BOX - 1, z0 + bz + SUB_BOX - 1, dTop, dBottom);
                     if (!vanilla && region != Region.MIXED) {
                         // Below the floor the section starts empty: only rock has to be written.
                         byte code = switch (region) {
@@ -277,7 +270,7 @@ public final class AbyssTerrain {
                     for (int ly = by; ly < by + SUB_BOX; ly++) {
                         for (int lz = bz; lz < bz + SUB_BOX; lz++) {
                             for (int lx = bx; lx < bx + SUB_BOX; lx++) {
-                                removed |= shapeBlock(section, shape, palette, waterfalls, distance[lz * 16 + lx],
+                                removed |= shapeBlock(section, shape, palette, distance[lz * 16 + lx],
                                         segment, x0, z0, sectionMinY, lx, ly, lz, vanilla, floor, codes);
                             }
                         }
@@ -301,7 +294,6 @@ public final class AbyssTerrain {
             LevelChunkSection section,
             AbyssShape shape,
             LayerPalette palette,
-            List<Waterfall> waterfalls,
             double r,
             AbyssSegment segment,
             int x0,
@@ -318,35 +310,6 @@ public final class AbyssTerrain {
         int z = z0 + lz;
         int d = segment.toDepth(y);
         BlockState rock = vanilla ? rockAt(d) : baseRock(palette, d);
-
-        Part part = Part.NONE;
-        boolean nearWaterfall = false;
-        for (Waterfall waterfall : waterfalls) {
-            Part p = waterfall.at(x, d, z);
-            if (p != Part.NONE) {
-                part = p;
-                break;
-            }
-            nearWaterfall |= waterfall.intersects(x - 2, z - 2, x + 2, z + 2, d - 2, d + 2);
-        }
-        if (part != Part.NONE) {
-            if (codes != null) {
-                codes[Mask.index(lx, ly, lz)] = Mask.OTHER;
-            }
-            BlockState forced = switch (part) {
-                case AIR -> AIR;
-                case ROCK -> rock;
-                case WATER_SOURCE -> WATER_SOURCE;
-                case WATER_LIP -> WATER_LIP;
-                case WATER_FALLING -> WATER_FALLING;
-                case NONE -> throw new IllegalStateException();
-            };
-            if (section.getBlockState(lx, ly, lz) != forced) {
-                section.setBlockState(lx, ly, lz, forced, false);
-                return true;
-            }
-            return false;
-        }
 
         Material material = shape.sample(x, d, z, r);
         if (codes != null) {
@@ -369,7 +332,7 @@ public final class AbyssTerrain {
                     && material == Material.ROCK) {
                 section.setBlockState(lx, ly, lz, DEEP_ROCK, false);
             } else if (!current.getFluidState().isEmpty()
-                    && (nearWaterfall || nearVoid(shape, x, d, z, r, shape.voidRadius(d)) || shape.routes().near(x, d, z))) {
+                    && (nearVoid(shape, x, d, z, r, shape.voidRadius(d)) || shape.routes().near(x, d, z))) {
                 section.setBlockState(lx, ly, lz, rock, false);
             }
             return false;

@@ -124,7 +124,7 @@ class AbyssShapeTest {
                     int vx = l.centerX() + (int) (c * 400);
                     int vz = l.centerZ() + (int) (n * 400);
                     assertEquals(Material.VOID, s.sample(vx, d, vz), "void at d=" + d);
-                    double rock = s.voidRadius(d) + AbyssShape.WALL_AMPLITUDE + AbyssShape.ROCK_THICKNESS / 2.0;
+                    double rock = d < EdgeTerrain.END ? s.edge().maxWall(d) + 4.0 : s.voidRadius(d) + AbyssShape.WALL_AMPLITUDE + AbyssShape.ROCK_THICKNESS / 2.0;
                     int rx = l.centerX() + (int) (c * rock);
                     int rz = l.centerZ() + (int) (n * rock);
                     Material deep = s.sample(rx, d, rz);

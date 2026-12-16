@@ -107,10 +107,6 @@ final class LayerBlocks {
         decor.put(LayerDecor.Part.CUP_BOWL, Blocks.BROWN_MUSHROOM_BLOCK.defaultBlockState());
         decor.put(LayerDecor.Part.HOT_WATER, Blocks.WATER.defaultBlockState());
         decor.put(LayerDecor.Part.STEAM_VENT, AbysseBlocks.STEAM_VENT.get().defaultBlockState());
-        decor.put(LayerDecor.Part.RUIN_FLOOR, Blocks.STONE_BRICKS.defaultBlockState());
-        decor.put(LayerDecor.Part.RUIN_WALL, Blocks.COBBLESTONE.defaultBlockState());
-        decor.put(LayerDecor.Part.RUIN_MOSSY, Blocks.MOSSY_COBBLESTONE.defaultBlockState());
-        decor.put(LayerDecor.Part.WHEEL, Blocks.SPRUCE_PLANKS.defaultBlockState());
         decor.put(LayerDecor.Part.HUT_FLOOR, Blocks.SPRUCE_PLANKS.defaultBlockState());
         decor.put(LayerDecor.Part.HUT_WALL, Blocks.DARK_OAK_PLANKS.defaultBlockState());
         decor.put(LayerDecor.Part.HUT_ROOF, Blocks.MOSS_BLOCK.defaultBlockState());

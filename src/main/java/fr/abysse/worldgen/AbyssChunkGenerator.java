@@ -5,11 +5,9 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import fr.abysse.depth.AbyssSegment;
 import fr.abysse.worldgen.shape.AbyssLocation;
 import fr.abysse.worldgen.shape.AbyssShape;
+import fr.abysse.worldgen.shape.EdgeTerrain;
 import fr.abysse.worldgen.shape.AbyssShape.Material;
 import fr.abysse.worldgen.shape.AbyssShape.Region;
-import fr.abysse.worldgen.shape.AbyssWaterfalls;
-import fr.abysse.worldgen.shape.AbyssWaterfalls.Part;
-import fr.abysse.worldgen.shape.AbyssWaterfalls.Waterfall;
 import fr.abysse.worldgen.shape.RingCity;
 import fr.abysse.worldgen.shape.RingTerrain;
 import java.util.EnumSet;
@@ -251,7 +249,7 @@ public class AbyssChunkGenerator extends NoiseBasedChunkGenerator {
         AbyssLocation location = shape.location();
         double rMin = location.minDistance(x0 + 0.5, z0 + 0.5, x0 + 15.5, z0 + 15.5);
         if (rMin < voidMax + AbyssShape.WALL_AMPLITUDE + AbyssTerrain.FLUID_SEAL_DISTANCE) {
-            sealDecorationFluids(chunk, shape, state.world().waterfalls(), floor);
+            sealDecorationFluids(chunk, shape, floor);
         }
         if (RingWriter.touches(shape.ring(), location, pos)) {
             town(level, chunk, state.world().city());
@@ -279,9 +277,10 @@ public class AbyssChunkGenerator extends NoiseBasedChunkGenerator {
 
     /**
      * Springs placed by vanilla decoration on the wall of the hole would pour into the void
-     * forever: turn any fluid next to the void back into rock (waterfalls excepted).
+     * forever: turn any fluid next to the void back into rock. Layer 1 is left alone: its biomes place
+     * nothing, and its waterfalls and pools are its own (still fluids written by {@link EdgeWriter}).
      */
-    private static void sealDecorationFluids(ChunkAccess chunk, AbyssShape shape, AbyssWaterfalls waterfalls, int floor) {
+    private static void sealDecorationFluids(ChunkAccess chunk, AbyssShape shape, int floor) {
         ChunkPos pos = chunk.getPos();
         int x0 = pos.getMinBlockX();
         int z0 = pos.getMinBlockZ();
@@ -296,6 +295,9 @@ public class AbyssChunkGenerator extends NoiseBasedChunkGenerator {
             for (int ly = 0; ly < 16; ly++) {
                 int y = sectionMinY + ly;
                 int d = SEGMENT.toDepth(y);
+                if (d >= 0 && d < EdgeTerrain.END) {
+                    continue;
+                }
                 float voidRadius = shape.voidRadius(d);
                 for (int lz = 0; lz < 16; lz++) {
                     for (int lx = 0; lx < 16; lx++) {
@@ -306,9 +308,6 @@ public class AbyssChunkGenerator extends NoiseBasedChunkGenerator {
                         int z = z0 + lz;
                         double r = shape.location().distance(x + 0.5, z + 0.5);
                         if (!AbyssTerrain.nearVoid(shape, x, d, z, r, voidRadius)) {
-                            continue;
-                        }
-                        if (!waterfalls.intersecting(x, z, x, z, d, d).isEmpty()) {
                             continue;
                         }
                         section.setBlockState(lx, ly, lz, AbyssTerrain.rockAt(d), false);

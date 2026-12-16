@@ -98,6 +98,8 @@ public final class AbyssShape {
      * of the routes, no more (beyond it nobody goes, and every block of it costs generation time).
      */
     public static final int ROCK_THICKNESS = 64;
+    /** Rock behind the furthest wall of the terraces of layer 1 (their caves and tunnels stay within it). */
+    public static final int EDGE_ROCK = 28;
     /**
      * Rows of rock in front of the shell where bedrock grows in like the roof of the nether: the
      * deeper into them, the likelier bedrock; the shell behind them is always whole.
@@ -142,6 +144,7 @@ public final class AbyssShape {
     private final AbyssNoise wallSmall;
     private final AbyssRoutes routes;
     private final RingTerrain ring;
+    private final EdgeTerrain edge;
 
     /**
      * @param abyssSeed seed derived from the world seed
@@ -175,7 +178,8 @@ public final class AbyssShape {
                     i < size - 1 ? Math.abs(radius[i + 1] - here) : 0f);
             shell[i] = (byte) Math.min(120, MIN_SHELL + (int) Math.ceil(slope));
         }
-        this.routes = new AbyssRoutes(abyssSeed, location, this::voidRadius);
+        this.routes = new AbyssRoutes(abyssSeed, location, this::voidRadius, scale, (x, d, z) -> voidRadius(d) + wallOffset(x, d, z));
+        this.edge = routes.edge();
         this.ring = new RingTerrain(abyssSeed, location, scale, voidRadius(0));
         List<int[]> heads = new ArrayList<>();
         for (int route = 0; route < AbyssRoutes.COUNT; route++) {
@@ -247,9 +251,21 @@ public final class AbyssShape {
         return radius[profileIndex(d)];
     }
 
-    /** Inner radius of the shell at depth {@code d}: at least {@link #ROCK_THICKNESS} of rock behind the furthest wall. */
+    /**
+     * Inner radius of the shell at depth {@code d}: at least {@link #ROCK_THICKNESS} of rock behind the furthest wall
+     * (in layer 1, {@link #EDGE_ROCK} behind the furthest wall of the terraces).
+     */
     public float shellRadius(int d) {
-        return voidRadius(d) + WALL_AMPLITUDE + ROCK_THICKNESS;
+        float shell = voidRadius(d) + WALL_AMPLITUDE + ROCK_THICKNESS;
+        if (d >= 0 && d < EdgeTerrain.END) {
+            shell = (float) Math.max(shell, edge.maxWall(d) + EDGE_ROCK);
+        }
+        return shell;
+    }
+
+    /** The terraces of layer 1. */
+    public EdgeTerrain edge() {
+        return edge;
     }
 
     public int shellThickness(int d) {
@@ -296,7 +312,7 @@ public final class AbyssShape {
     public Material sample(int x, int d, int z, double r) {
         float voidRadius = voidRadius(d);
         if (d >= FLOOR_TOP) {
-            return r < voidRadius + WALL_AMPLITUDE + ROCK_THICKNESS + shellThickness(d) ? Material.SHELL : Material.OUTSIDE;
+            return r < shellRadius(d) + shellThickness(d) ? Material.SHELL : Material.OUTSIDE;
         }
         RoutePart part = routes.at(x, d, z, r);
         if (part != RoutePart.NONE) {
@@ -311,7 +327,13 @@ public final class AbyssShape {
                 return Material.FRONT;
             }
         }
-        float shellRadius = voidRadius + WALL_AMPLITUDE + ROCK_THICKNESS;
+        float shellRadius = shellRadius(d);
+        if (d >= 0 && d < EdgeTerrain.END) {
+            if (r >= shellRadius) {
+                return r >= shellRadius + shellThickness(d) ? Material.OUTSIDE : Material.SHELL;
+            }
+            return edge.solid(x, d, z) ? rock(x, d, z, r, shellRadius) : Material.VOID;
+        }
         if (r < shellRadius && d >= SEA_FLOOR && d < SEA_FLOOR_BOTTOM) {
             return rock(x, d, z, r, shellRadius);
         }
@@ -368,11 +390,13 @@ public final class AbyssShape {
         float voidMin = Float.MAX_VALUE;
         float voidMax = -Float.MAX_VALUE;
         double outerMax = 0;
+        double shellMinAll = Double.MAX_VALUE;
         for (int d = d0; d <= d1; d++) {
             float v = voidRadius(d);
             voidMin = Math.min(voidMin, v);
             voidMax = Math.max(voidMax, v);
-            outerMax = Math.max(outerMax, v + WALL_AMPLITUDE + ROCK_THICKNESS + shellThickness(d));
+            outerMax = Math.max(outerMax, shellRadius(d) + shellThickness(d));
+            shellMinAll = Math.min(shellMinAll, shellRadius(d));
         }
         if (rMin >= outerMax) {
             return Region.ALL_OUTSIDE;
@@ -383,7 +407,26 @@ public final class AbyssShape {
         if (routes.mayTouch(x0, z0, x1, z1, d0, d1) || routes.front().mayTouch(x0, z0, x1, z1, d0, d1)) {
             return Region.MIXED;
         }
-        double shellLow = voidMin + WALL_AMPLITUDE + ROCK_THICKNESS;
+        if (d1 >= 0 && d0 < EdgeTerrain.END) {
+            if (d0 < 0 || d1 >= EdgeTerrain.END) {
+                return Region.MIXED;
+            }
+            if (rMax >= shellMinAll - SHELL_FRINGE) {
+                return Region.MIXED;
+            }
+            if (rMax < edge.shaft() - 1) {
+                return Region.ALL_VOID;
+            }
+            double wall = 0;
+            for (int d = d0; d <= d1; d++) {
+                wall = Math.max(wall, edge.maxWall(d));
+            }
+            if (rMin > wall + 1) {
+                return Region.ALL_ROCK;
+            }
+            return edge.classify(x0, z0, x1, z1, d0, d1);
+        }
+        double shellLow = shellMinAll;
         if (d0 >= SEA_FLOOR && d1 < SEA_FLOOR_BOTTOM) {
             return rMax < shellLow - SHELL_FRINGE ? Region.ALL_ROCK : Region.MIXED;
         }
@@ -405,7 +448,7 @@ public final class AbyssShape {
             }
             return inSea(d0) && inSea(d1) ? Region.ALL_WATER : Region.MIXED;
         }
-        double shellMin = voidMin + WALL_AMPLITUDE + ROCK_THICKNESS;
+        double shellMin = shellMinAll;
         if (rMin >= voidMax + WALL_AMPLITUDE && rMax < shellMin - SHELL_FRINGE) {
             return Region.ALL_ROCK;
         }
