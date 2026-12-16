@@ -793,6 +793,11 @@ also shows the current ascent and turns red.
   aléatoire, mais pas de trou »; test: ragged fringe, unbroken shell). Beyond: nothing. The random caves are gone
   (CaveGrid removed): they were rarely seen and made most rock sections MIXED (per-block work, meshes of hidden
   faces). Shell radius at the sea 1,422 → 1,086 (−45 % of the area of chunks with content), at layer 3 772 → 436.
+- View distance in the segments (2026-12-15, performance): each segment level keeps its server view distance within
+  its haze, the deepest fog end over its depths in chunks + 2 (min 8; segment_1 27, segment_3/4 26, segment_5 9),
+  `SegmentViewDistance`; re-applied whenever the player list sets the global distance (start, a change in solo). The
+  overworld keeps the configured distance; a lower setting still wins. Checked: spawner and per-tick handlers are
+  already light (every 4 s per player; per-entity handlers return early outside the Abyss).
 - Phase 8 (relics, whistles, gear, Orth):
   - Orth is built by our own generator (OrthTown/OrthBuildings/OrthWriter), not jigsaw structures: a jigsaw piece
     cannot follow the cliff, the void edge and the tiers, and must never touch a route. The plan is pure Java (tested on

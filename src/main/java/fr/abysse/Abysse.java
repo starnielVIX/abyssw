@@ -50,6 +50,7 @@ public final class Abysse {
         AbyssFlight.register();
         AbyssShaft.register();
         SeaRules.register();
+        fr.abysse.transition.SegmentViewDistance.register();
         AbyssCamps.register();
         AbyssPressure.register(modEventBus);
         AbysseBlocks.register(modEventBus);
