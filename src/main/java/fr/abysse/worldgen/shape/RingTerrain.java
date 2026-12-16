@@ -781,7 +781,30 @@ public final class RingTerrain {
         } else {
             h = Math.min(Math.max(h, 68.0), 67.0 + e * 1.5);
         }
+        // The banks of the cove and of its mouth go down to the water, not in a wall: a gentle shore as wide as
+        // the quays, then a slope of 0.8 up to the hills.
+        double bank = Math.max(0.0, coveBank(x, z));
+        double shore = QUAY_BAND * scale;
+        h = Math.min(h, bank <= shore ? 62.5 + bank * 0.35 : 62.5 + shore * 0.35 + (bank - shore) * 0.8);
         return h;
+    }
+
+    /** Distance from a column of land to the water of the cove or its mouth (large when far from both). */
+    private double coveBank(int x, int z) {
+        if (!laidOut) {
+            return Double.MAX_VALUE;
+        }
+        double bank = coveDistance(x + 0.5, z + 0.5) - COVE_RADIUS * scale;
+        if (bank > 160.0 * scale) {
+            return bank;
+        }
+        int[] l = local(x, z);
+        double out = l[1] - coveB;
+        if (out > 0 && out <= COVE_MOUTH * scale) {
+            double half = COVE_RADIUS * scale * Math.min(1.0, 0.5 + 0.004 * out / scale);
+            bank = Math.min(bank, Math.abs(l[0]) - half);
+        }
+        return bank;
     }
 
     /** Woods of the hills: above 0.15 a wood, below -0.1 open meadow. */

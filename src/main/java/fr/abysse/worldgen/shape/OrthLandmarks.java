@@ -258,6 +258,11 @@ final class OrthLandmarks {
         place("square", -30, 0, 30, 40, G - 2, G + 12, city.squareFeet);
     }
 
+    /** Minecraft yaw (degrees) of a horizontal direction. */
+    static int yawTo(double dx, double dz) {
+        return (int) Math.round(Math.toDegrees(Math.atan2(-dx, dz)));
+    }
+
     static float yaw(int dir) {
         return switch (dir & 3) {
             case 0 -> 180.0F;
@@ -1269,7 +1274,10 @@ final class OrthLandmarks {
             int[] door = {x0 + RingTerrain.dx(in) * 4, g + 1, z0 + RingTerrain.dz(in) * 4};
             city.places.add(new Place("mill", new int[] {x0 - 5, g - 1, z0 - 5}, new int[] {x0 + 5, g + 24, z0 + 5}, door));
             city.spots.add(new Spot("miller", door, new int[] {x0, g + 1, z0}));
-            city.viewpoints.put("mill", new int[] {door[0], g + 1, door[2], (int) yaw(out)});
+            // Along the crest beside the mill (tangent to the ring), far enough to see it whole with its sails.
+            double tx = -Math.sin(summit.angle());
+            double tz = Math.cos(summit.angle());
+            city.viewpoints.put("mill", new int[] {(int) Math.floor(c[0] + tx * 18), g + 3, (int) Math.floor(c[1] + tz * 18), yawTo(-tx, -tz)});
             return;
         }
         city.sails.add(new int[] {x0 + RingTerrain.dx(out) * 3, g + height - 3, z0 + RingTerrain.dz(out) * 3, out});
@@ -1362,7 +1370,9 @@ final class OrthLandmarks {
                 double[] t = streets.towers().get(0);
                 int tx = (int) Math.floor(t[0]);
                 int tz = (int) Math.floor(t[1]);
-                city.viewpoints.put("wall", new int[] {tx, wallTopAt(tx, tz) + 7, tz, (int) yaw(RingTerrain.cardinal(ring.sectorMiddle(District.SOUTH) + Math.PI))});
+                // On the first tower, looking into the walled South along the wall.
+                int[] mid = polar(ring.sectorMiddle(District.SOUTH), Math.hypot(t[0] - location.centerX(), t[1] - location.centerZ()));
+                city.viewpoints.put("wall", new int[] {tx, wallTopAt(tx, tz) + 7, tz, yawTo(mid[0] - tx, mid[1] - tz)});
             }
         }
     }
@@ -1525,7 +1535,9 @@ final class OrthLandmarks {
             drawHouse(house, true);
             braces(house, in);
             if (city.viewpoints.get("rim") == null) {
-                city.viewpoints.put("rim", new int[] {door[0] + RingTerrain.dx(out) * 2, RingTerrain.RIM_TOP + 1, door[1] + RingTerrain.dz(out) * 2, (int) yaw(in)});
+                // On the rim street in front of the stilt houses, looking along the row.
+                city.viewpoints.put("rim", new int[] {door[0] + RingTerrain.dx(out) * 4, RingTerrain.RIM_TOP + 1, door[1] + RingTerrain.dz(out) * 4,
+                        (int) yaw((in + 1) & 3)});
             }
         }
         // Walkways along the wall between the houses of a cluster, a deck in front of each.
@@ -1613,9 +1625,9 @@ final class OrthLandmarks {
 
     private void viewpoints() {
         // From the sea on the axis, well beyond the coast: the island and its mountain, the town hidden.
-        int seaB = ring.coveB() + (int) (260 * ring.scale());
+        int seaB = ring.coveB() + (int) (150 * ring.scale());
         int[] sea = w(0, seaB);
-        city.viewpoints.put("sea", new int[] {sea[0], RingTerrain.SEA + 1, sea[1], (int) yaw(dir(IN))});
+        city.viewpoints.put("sea", new int[] {sea[0], RingTerrain.SEA + 8, sea[1], (int) yaw(dir(IN))});
         int[] south = city.districtFeet(District.SOUTH);
         city.viewpoints.put("south", new int[] {south[0], south[1], south[2], (int) yaw(RingTerrain.cardinal(ring.sectorMiddle(District.SOUTH)))});
         city.viewpoints.putIfAbsent("rim", new int[] {city.squareFeet[0], city.squareFeet[1], city.squareFeet[2], (int) city.squareYaw});

@@ -195,7 +195,8 @@ class OrthMapTest {
             case CARPET, WOOL, CLOTH -> 0xb03030;
             case TRUNK -> 0x6b5132;
             case LAVA, MAGMA -> 0xe06010;
-            case TIN, IRON_BARS, IRON_BLOCK -> 0xb4b4b4;
+            case TIN -> 0xa87458;
+            case IRON_BARS, IRON_BLOCK -> 0xb4b4b4;
             default -> 0x9a8f80;
         };
     }

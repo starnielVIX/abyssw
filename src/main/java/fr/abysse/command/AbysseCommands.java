@@ -746,6 +746,13 @@ public final class AbysseCommands {
                 yaw = view[3];
                 name = Component.translatable("abysse.view." + place);
             }
+            case "mill" -> {
+                // A viewpoint beside the mill shows it with its sails (its door faces the open sky).
+                int[] view = town.viewpoints().get(place);
+                at = view;
+                yaw = view[3];
+                name = Component.translatable("abysse.place.mill");
+            }
             default -> {
                 RingCity.Place building = town.places().stream().filter(p -> p.id().equals(place)).findFirst().orElse(null);
                 RingCity.Spot spot = town.spots().stream().filter(s -> s.role().equals(place)).findFirst().orElse(null);

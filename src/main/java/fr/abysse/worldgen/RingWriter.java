@@ -14,7 +14,8 @@ import net.minecraft.world.level.levelgen.Heightmap;
  * hole is carved): rock up to the ground of the island, still water up to the sea, air above. Caves,
  * aquifers and lakes of the vanilla noise disappear inside the ring, so the island is watertight.
  * The faces of the cliffs towards the town are pale rock in bands (calcite, diorite, tuff, stone), their
- * tops stay stone so that the surface rules grow grass on the ledges; beaches and the shallow sea floor
+ * tops stay stone so that the surface rules grow grass on the ledges; the hills get their grass and dirt here;
+ * beaches and the shallow sea floor
  * are sand.
  */
 final class RingWriter {
@@ -25,6 +26,8 @@ final class RingWriter {
     private static final BlockState SAND = Blocks.SAND.defaultBlockState();
     private static final BlockState SANDSTONE = Blocks.SANDSTONE.defaultBlockState();
     private static final BlockState GRAVEL = Blocks.GRAVEL.defaultBlockState();
+    private static final BlockState GRASS = Blocks.GRASS_BLOCK.defaultBlockState();
+    private static final BlockState DIRT = Blocks.DIRT.defaultBlockState();
     private static final BlockState[] PALE = {
             Blocks.CALCITE.defaultBlockState(), Blocks.DIORITE.defaultBlockState(), Blocks.CALCITE.defaultBlockState(),
             Blocks.TUFF.defaultBlockState(), STONE, Blocks.DIORITE.defaultBlockState(), Blocks.CALCITE.defaultBlockState(),
@@ -51,6 +54,7 @@ final class RingWriter {
 
     private static final int SANDY = 1;
     private static final int PALE_FACE = 2;
+    private static final int GREEN = 3;
 
     static void write(ChunkAccess chunk, RingTerrain ring, AbyssLocation location, int floor) {
         ChunkPos pos = chunk.getPos();
@@ -100,6 +104,9 @@ final class RingWriter {
                 } else if (zone == RingTerrain.Zone.SEA || zone == RingTerrain.Zone.HILLS && top <= RingTerrain.SEA + 2
                         && ring.beach(ring.angle(x, z))) {
                     kind[lz * 16 + lx] = SANDY;
+                } else if (zone == RingTerrain.Zone.HILLS && top >= RingTerrain.SEA) {
+                    // Grass written here: the surface rules leave the slopes round the cove as bare stone.
+                    kind[lz * 16 + lx] = GREEN;
                 }
             }
         }
@@ -130,6 +137,8 @@ final class RingWriter {
                                 want = top < RingTerrain.SEA - 8 && ((x0 + lx) * 31 + (z0 + lz) * 17 & 7) == 0 ? GRAVEL : SAND;
                             } else if (k == SANDY && y > top - 7) {
                                 want = SANDSTONE;
+                            } else if (k == GREEN && y > top - 4) {
+                                want = y == top ? GRASS : DIRT;
                             } else if (k == PALE_FACE && y < top && y >= faceFrom[lz * 16 + lx] - 1) {
                                 want = pale(x0 + lx, y, z0 + lz);
                             } else {

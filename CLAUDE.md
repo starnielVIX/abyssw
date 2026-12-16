@@ -926,6 +926,13 @@ also shows the current ascent and turns red.
   - `docs/carte_orth.png`: top-down map 1 px = 1 block (seed 42) from `./gradlew test -PorthMap --tests '*OrthMapTest'`,
     compared with the picture from the sky; fixes from it: the closed cove, a too round coast, fisher houses on one
     side only, too many copper roofs in the South.
+  - Checked in game (seed 42, 1.3.1): square, platform, guild, tunnel, South, wall, rim houses, mill, port, view from
+    the sea. Fixes from it: the mouth of the cove was a canal between stone walls and the quays sat in a pit (the banks
+    now slope down to the water: a shore as wide as the quays, then 0.8 up to the hills, in `hills()` so the tunnel
+    portal still sees them); the slopes stayed bare stone (the surface rules did not grass them): RingWriter now writes
+    grass and dirt on the hills itself; tin roofs were iron trapdoors (white grates from above): rusty copper slabs;
+    `/abysse orth mill|rim|wall|sea` put the camera against a wall: viewpoints along the crest, the rim street, the wall
+    towards the South, and nearer the coast.
   - Timing (unit test, 3 seeds): city chunk plan 1.3 ms on average, 43 ms worst (plan of the world ≈ 2–3 s once);
     the map run plans 18,500 chunks at 0.43 ms each.
 - Item, block and egg textures by PixelLab (user request, 2026-12-12; monsters and other entities unchanged).
@@ -970,7 +977,7 @@ also shows the current ascent and turns red.
 | 7 Creatures and bosses | ✅ 7a done: framework (spawner, encounters, renderer, generator) + layer 1 (Hammerbeak, Silkfang, Silkfang Matriarch); 7b: layer 2 (Corpse-Weeper, Inbyo, Weeper Mother); 7c: layer 3 (Madokajack, Neritantan, Amakagame, Crimson Splitjaw); 7d: layer 4 (Shroombear, Amaranthine Deceptor, Kazura Squid, Orb Piercer); 7e: layer 5 (Gravefin, Glimmerbell, Tidebound Sentinel); 7f: layer 6 (Stray Narehate, Prismscale, Turbinid Dragon); 7g: layer 7 (Still Watcher, Hollow Hound, Mirage Weaver, Heart of the Abyss with its nodes, neritantans); all checked in game. Missing: in-game check by the user |
 | 8 Relics, whistles, gear, Orth | ✅ 8a gear (depth meter with ascent, headlamp, ice pick, grappling hook, notebook); 8b 15 relics + caches + boss loot; 8c guild ranks and whistles; 8d Orth (town, 8 citizens, trades, dialogue, rumours, 4 errands, museum, spawnAtOrth). Checked in game (seed 42): town, platform, pier over the sea, footbridges, citizens at work and home at night, registration, blue whistle for 5 relics, directions, trade, rumours, the smith's errand, museum frames, spawn and respawn at Orth. Tests: 90. Missing: in-game check by the user |
 | S2 Series 2 (2026-12-10) | ✅ ElevenLabs creature sounds (1.1.2); PixelLab textures for items, blocks, eggs (1.1.1); step 0 world icon, step 1 hole 1 km (config key), step 2 ring mountain + open sea, step 3 ring city (6 tests; checked in game seed 42: square, buildings, map, signs, tunnel, mill sails, 8 citizens, 16 relic frames, inhabitants, no monster at night; city chunk 1.35 ms avg / 19 ms max on the server, plan 0.35 ms avg in the test). Tests: 99 |
-| S3 Orth rebuilt (2026-12-16) | ✅ island, dense town (≈ 7,800 houses, 4 quarters), landmarks, South walls, port, map `docs/carte_orth.png`; tests: 106; 1.3.0. Missing: in-game check by the user |
+| S3 Orth rebuilt (2026-12-16) | ✅ island, dense town (≈ 7,800 houses, 4 quarters), landmarks, South walls, port, map `docs/carte_orth.png`; tests: 106; 1.3.1 (checked in game). Missing: in-game check by the user |
 | 9 Balancing, release | 🚧 release prep done: version 1.0.0, description 1 km, README (install, memory). Balancing waits for the user's playtest feedback |
 
 ## Phase 1 measurements (2026-12-08, cloud container, dedicated server, 8 GB heap)

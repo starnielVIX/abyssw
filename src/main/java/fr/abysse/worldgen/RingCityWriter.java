@@ -405,8 +405,8 @@ public final class RingCityWriter {
             case LADDER -> Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, dir);
             case SHUTTER -> TRAPDOORS[variant].defaultBlockState().setValue(TrapDoorBlock.FACING, dir)
                     .setValue(TrapDoorBlock.OPEN, true).setValue(TrapDoorBlock.HALF, Half.TOP);
-            case TIN -> Blocks.IRON_TRAPDOOR.defaultBlockState().setValue(TrapDoorBlock.FACING, dir)
-                    .setValue(TrapDoorBlock.OPEN, false).setValue(TrapDoorBlock.HALF, Half.BOTTOM);
+            // Patched sheets of rusty metal (iron trapdoors read as white grates from above).
+            case TIN -> slab(Blocks.CUT_COPPER_SLAB.waxed().pick(WeatheringCopper.WeatherState.EXPOSED), false);
             case LANTERN -> Blocks.LANTERN.defaultBlockState();
             case HANGING_LANTERN -> Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true);
             case SOUL_LANTERN -> Blocks.SOUL_LANTERN.defaultBlockState();
