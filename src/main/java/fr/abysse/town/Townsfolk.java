@@ -84,13 +84,13 @@ public class Townsfolk extends PathfinderMob implements GeoEntity {
 
     /** The model and name of this inhabitant: {@code <quarter>_<0|1>}. */
     public String name() {
-        return district().id + "_" + (this.entityData.get(LOOK) & 1);
+        return district().look + "_" + (this.entityData.get(LOOK) & 1);
     }
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
-        builder.define(LOOK, District.FAUBOURG.ordinal() * 2);
+        builder.define(LOOK, District.SOUTH.ordinal() * 2);
     }
 
     @Override
@@ -112,7 +112,7 @@ public class Townsfolk extends PathfinderMob implements GeoEntity {
     @Override
     protected void readAdditionalSaveData(ValueInput input) {
         super.readAdditionalSaveData(input);
-        this.entityData.set(LOOK, input.getIntOr("look", District.FAUBOURG.ordinal() * 2));
+        this.entityData.set(LOOK, input.getIntOr("look", District.SOUTH.ordinal() * 2));
         this.spot = input.read("spot", BlockPos.CODEC).orElse(BlockPos.ZERO);
     }
 
@@ -127,7 +127,7 @@ public class Townsfolk extends PathfinderMob implements GeoEntity {
 
     /** Says one of the lines of its quarter to itself, heard by the players close by. */
     private void mutter(ServerLevel level) {
-        String key = "abysse.townsfolk." + district().id + "." + this.getRandom().nextInt(LINES);
+        String key = "abysse.townsfolk." + district().look + "." + this.getRandom().nextInt(LINES);
         Component line = Component.translatable("abysse.townsfolk.says", this.getDisplayName(), Component.translatable(key))
                 .withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC);
         for (ServerPlayer player : level.players()) {

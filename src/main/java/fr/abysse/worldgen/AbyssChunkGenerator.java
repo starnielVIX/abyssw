@@ -174,9 +174,9 @@ public class AbyssChunkGenerator extends NoiseBasedChunkGenerator {
         }
         return (quartX, quartY, quartZ) -> switch (ring.zone(QuartPos.toBlock(quartX) + 2, QuartPos.toBlock(quartZ) + 2)) {
             case HOLE, PLATEAU -> depth.plateau();
-            case MOUNTAIN -> depth.mountain();
-            case SEA -> world.city().quay(QuartPos.toBlock(quartX) + 2, QuartPos.toBlock(quartZ) + 2)
-                    ? depth.mountain() : vanilla.getNoiseBiome(quartX, quartY, quartZ);
+            case MOUNTAIN, HILLS -> depth.mountain();
+            case SEA -> ring.nearShore(QuartPos.toBlock(quartX) + 2, QuartPos.toBlock(quartZ) + 2)
+                    ? depth.coast() : vanilla.getNoiseBiome(quartX, quartY, quartZ);
             case VANILLA -> vanilla.getNoiseBiome(quartX, quartY, quartZ);
         };
     }
@@ -225,7 +225,6 @@ public class AbyssChunkGenerator extends NoiseBasedChunkGenerator {
                     }
                     AbyssTerrain.shapeChunk(built, state.world(), SEGMENT, vanillaFloor());
                     if (ring) {
-                        RingWriter.falls(built, shape);
                         AbyssTerrain.rebuildHeightmaps(built);
                     }
                     AbyssGenStats.record(System.nanoTime() - start);
@@ -309,7 +308,7 @@ public class AbyssChunkGenerator extends NoiseBasedChunkGenerator {
                         if (!AbyssTerrain.nearVoid(shape, x, d, z, r, voidRadius)) {
                             continue;
                         }
-                        if (!waterfalls.intersecting(x, z, x, z, d, d).isEmpty() || RingWriter.streamWater(shape, x, z)) {
+                        if (!waterfalls.intersecting(x, z, x, z, d, d).isEmpty()) {
                             continue;
                         }
                         section.setBlockState(lx, ly, lz, AbyssTerrain.rockAt(d), false);

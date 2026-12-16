@@ -46,6 +46,7 @@ public class AbyssDepthBiomeSource extends BiomeSource implements BiomeResolver 
     /** Surface biomes of the ring around the hole (overworld only): the town plateau and the mountains. */
     private final Holder<Biome> plateau;
     private final Holder<Biome> mountain;
+    private final Holder<Biome> coast;
 
     public AbyssDepthBiomeSource(HolderGetter<Biome> biomes, AbyssSegment segment) {
         this.segment = segment;
@@ -55,6 +56,12 @@ public class AbyssDepthBiomeSource extends BiomeSource implements BiomeResolver 
                 .toList();
         this.plateau = biomes.getOrThrow(ResourceKey.create(Registries.BIOME, Identifier.fromNamespaceAndPath(Abysse.MOD_ID, "orth_plateau")));
         this.mountain = biomes.getOrThrow(ResourceKey.create(Registries.BIOME, Identifier.fromNamespaceAndPath(Abysse.MOD_ID, "ring_mountain")));
+        this.coast = biomes.getOrThrow(ResourceKey.create(Registries.BIOME, Identifier.fromNamespaceAndPath(Abysse.MOD_ID, "orth_coast")));
+    }
+
+    /** Shallow turquoise water round the island and in the cove of the port. */
+    public Holder<Biome> coast() {
+        return coast;
     }
 
     public Holder<Biome> plateau() {

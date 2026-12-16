@@ -284,7 +284,7 @@ public final class AbysseCommands {
             // getHeight reads loaded chunks only: generate the chunk first.
             int surface = level.getChunk(ix >> 4, iz >> 4).getHeight(Heightmap.Types.OCEAN_FLOOR, ix & 15, iz & 15) + 1;
             plateauLand += surface > RingTerrain.RIM_TOP ? 1 : 0;
-            double rr = shape.ring().plateauOuter() + 0.5 * (shape.ring().cliff(angle) - shape.ring().plateauOuter());
+            double rr = shape.ring().plateauOuter() + 0.5 * (shape.ring().ridgeOuter(angle) - shape.ring().plateauOuter());
             int rx = (int) Math.floor(location.centerX() + cos * rr);
             int rz = (int) Math.floor(location.centerZ() + sin * rr);
             ridgeHigh += level.getChunk(rx >> 4, rz >> 4).getHeight(Heightmap.Types.OCEAN_FLOOR, rx & 15, rz & 15) + 1 >= RingTerrain.PASS_FLOOR ? 1 : 0;
@@ -692,7 +692,7 @@ public final class AbysseCommands {
     }
 
     private static List<String> orthPlaces(CommandSourceStack source) {
-        List<String> places = new ArrayList<>(List.of("square", "platform", "tunnel", "port"));
+        List<String> places = new ArrayList<>(List.of("square", "platform", "tunnel", "port", "sea", "wall", "south", "rim"));
         RingCity town = Orth.town(source.getServer());
         if (town != null) {
             for (RingCity.Place place : town.places()) {
@@ -740,6 +740,12 @@ public final class AbysseCommands {
                 at = town.tunnelOuter();
                 name = Component.translatable("abysse.district.port");
             }
+            case "sea", "wall", "south", "rim" -> {
+                int[] view = town.viewpoints().get(place);
+                at = view;
+                yaw = view[3];
+                name = Component.translatable("abysse.view." + place);
+            }
             default -> {
                 RingCity.Place building = town.places().stream().filter(p -> p.id().equals(place)).findFirst().orElse(null);
                 RingCity.Spot spot = town.spots().stream().filter(s -> s.role().equals(place)).findFirst().orElse(null);
@@ -762,7 +768,7 @@ public final class AbysseCommands {
         return 1;
     }
 
-    /** Lists the six quarters of the ring city with their width and clickable positions on the rim road. */
+    /** Lists the four quarters of the ring city with their width and clickable positions on the rim road. */
     private static int ringInfo(CommandContext<CommandSourceStack> context) {
         CommandSourceStack source = context.getSource();
         RingCity town = Orth.town(source.getServer());

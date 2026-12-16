@@ -59,6 +59,7 @@ class LayerAmbianceTest {
         // The two biomes of the ring around the hole are written by hand, not generated from the table.
         expected.add("orth_plateau.json");
         expected.add("ring_mountain.json");
+        expected.add("orth_coast.json");
         if (write) {
             Files.createDirectories(BIOMES);
             try (Stream<Path> files = Files.list(BIOMES)) {

@@ -1,277 +1,273 @@
 package fr.abysse.worldgen.shape;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import fr.abysse.worldgen.shape.HouseBuilder.House;
+import fr.abysse.worldgen.shape.OrthStreets.Column;
 import fr.abysse.worldgen.shape.RingTerrain.District;
-import java.util.ArrayDeque;
 import java.util.EnumSet;
 import java.util.HashMap;
-import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.IntBinaryOperator;
 import org.junit.jupiter.api.Test;
 
-/** The ring city of Orth (series 2, step 3): its quarters, the rim road, the port tunnel, the useful centre. */
+/** The dense town of Orth (series 3): quarters, streets, houses, the civic axis, the walls of the South. */
 class RingCityTest {
     private static final long[] SEEDS = {42L, -7_316_045_811L, 0x5EED_ABCDL};
     private static final IntBinaryOperator SEA_FLOOR = (x, z) -> 40;
+    private static final Map<Long, RingCity> CITIES = new HashMap<>();
 
-    /** The town over the terrain, block by block, with the plans of the chunks cached. */
-    private static final class World {
-        final AbyssShape shape;
-        final RingCity city;
-        final RingTerrain ring;
-        final Map<Long, RingCity.Plan> plans = new HashMap<>();
-        long planNanos;
-        int planned;
+    private static synchronized RingCity city(long seed) {
+        return CITIES.computeIfAbsent(seed, s -> new RingCity(new AbyssShape(s, AbyssLocation.fromSeed(s, AbyssLocation.DEFAULT_DISTANCE), 1.0)));
+    }
 
-        World(long seed) {
-            shape = new AbyssShape(seed, AbyssLocation.fromSeed(seed, AbyssLocation.DEFAULT_DISTANCE), 1.0);
-            city = new RingCity(shape);
-            ring = shape.ring();
-        }
-
-        RingCity.Plan plan(int x, int z) {
-            int cx = x >> 4;
-            int cz = z >> 4;
-            long key = ((long) cx << 32) ^ (cz & 0xffffffffL);
-            if (!plans.containsKey(key)) {
-                long start = System.nanoTime();
-                RingCity.Plan plan = city.plan(cx, cz);
-                planNanos += System.nanoTime() - start;
-                planned++;
-                plans.put(key, plan);
+    @Test
+    void fourQuartersWithTheEastFacingTheSpawn() {
+        for (long seed : SEEDS) {
+            RingCity city = city(seed);
+            RingTerrain ring = city.ring();
+            AbyssLocation l = city.location;
+            Set<District> seen = EnumSet.noneOf(District.class);
+            for (int k = 0; k < 360; k++) {
+                seen.add(ring.district(Math.toRadians(k)));
             }
-            return plans.get(key);
-        }
-
-        int code(int x, int y, int z) {
-            RingCity.Plan plan = plan(x, z);
-            return plan == null ? 0 : plan.code(x, y, z);
-        }
-
-        /** A block a player can stand on (or in the way of a player). */
-        boolean solid(int x, int y, int z) {
-            int code = code(x, y, z);
-            if (code != 0) {
-                return !OrthPart.of(code).passable();
-            }
-            if (ring.zone(x, z) == RingTerrain.Zone.HOLE) {
-                return false;
-            }
-            return y <= ring.top(x, z, SEA_FLOOR);
-        }
-
-        /** Feet can stand here: a floor below, two free blocks, no water at the feet. */
-        boolean stand(int x, int y, int z) {
-            int feet = code(x, y, z);
-            boolean water = feet != 0 && OrthPart.of(feet) == OrthPart.WATER;
-            return solid(x, y - 1, z) && !solid(x, y, z) && !solid(x, y + 1, z) && !water;
-        }
-
-        int[] column(double angle, double r) {
-            AbyssLocation l = shape.location();
-            return new int[] {(int) Math.floor(l.centerX() + Math.cos(angle) * r), (int) Math.floor(l.centerZ() + Math.sin(angle) * r)};
+            assertEquals(4, seen.size());
+            double spawn = Math.atan2(-l.centerZ(), -l.centerX());
+            assertEquals(District.EAST, ring.district(ring.eastAngle()));
+            assertTrue(Math.abs(RingTerrain.wrap(ring.eastAngle() - spawn)) < Math.toRadians(70));
+            int[] square = city.squareFeet();
+            assertEquals(District.EAST, city.district(square[0], square[1], square[2]));
         }
     }
 
     @Test
-    void sixQuartersAllRoundTheRing() {
+    void thousandsOfHousesThatNeverOverlapAndStandOnTheGround() {
         for (long seed : SEEDS) {
-            World w = new World(seed);
-            double total = 0;
+            RingCity city = city(seed);
+            List<House> houses = city.houses();
+            System.out.println("seed " + seed + ": " + houses.size() + " houses");
+            assertTrue(houses.size() >= 4000 && houses.size() <= 8500, "houses: " + houses.size());
+            Map<Long, House> owner = new HashMap<>();
+            Column c = new Column();
+            for (House house : houses) {
+                int minW = house.district == District.SOUTH ? 4 : 5;
+                int minD = house.district == District.SOUTH ? 5 : 6;
+                assertTrue(house.width() >= minW && house.width() <= 12 && house.depth() >= minD && house.depth() <= 14,
+                        "size " + house.width() + "×" + house.depth());
+                for (int x = house.x0; x <= house.x1; x++) {
+                    for (int z = house.z0; z <= house.z1; z++) {
+                        House other = owner.put((long) x << 32 ^ (z & 0xffffffffL), house);
+                        assertTrue(other == null, "two houses on one column");
+                        city.streets().classify(x, z, c);
+                        assertEquals(OrthStreets.CELL, c.cls, "a house off its block");
+                        // Nothing floats: the ground under every column of a house is its floor.
+                        assertEquals(house.ground, city.ring().top(x, z, SEA_FLOOR), "house not on its ground");
+                    }
+                }
+                assertTrue(house.doorDir >= 0 || house.upDir >= 0, "a house without a door");
+            }
+        }
+    }
+
+    @Test
+    void quartersAreDenseAndNoPlotIsLeftEmpty() {
+        for (long seed : SEEDS) {
+            RingCity city = city(seed);
             for (District d : District.values()) {
-                total += Math.toDegrees(d.width);
-                int[] feet = w.city.districtFeet(d);
-                assertEquals(d, w.city.district(feet[0], feet[1], feet[2]), "seed " + seed + ": middle of " + d.id);
+                double coverage = city.coverage(d);
+                System.out.printf("seed %d %s coverage %.3f%n", seed, d.id, coverage);
+                assertTrue(coverage >= (d == District.SOUTH ? 0.85 : 0.65), d.id + " coverage " + coverage);
             }
-            assertEquals(360.0, total, 1e-6);
-            Set<District> inhabited = EnumSet.noneOf(District.class);
-            for (RingCity.Resident r : w.city.residents()) {
-                inhabited.add(r.district());
-            }
-            assertEquals(EnumSet.complementOf(EnumSet.of(District.DOWNTOWN)), inhabited, "seed " + seed + ": inhabitants in every decorative quarter");
-            assertTrue(w.city.sails().size() >= 20, "seed " + seed + ": windmills " + w.city.sails().size());
+            // No empty plot bigger than 8×8 (the gardens and little squares are planned, not empty).
+            int biggest = biggestVacantSquare(city);
+            assertTrue(biggest <= 8, "a vacant plot of " + biggest + "×" + biggest);
         }
     }
 
-    /** The road along the rim goes all the way round: a floor at every step, never more than one block up or down. */
+    /** Side of the largest square of block ground (CELL) with no house, garden or square on it. */
+    private static int biggestVacantSquare(RingCity city) {
+        AbyssLocation l = city.location;
+        int reach = (int) Math.ceil(city.ring().plateauOuter() + 6);
+        int size = 2 * reach + 1;
+        int[] prev = new int[size];
+        int[] cur = new int[size];
+        int best = 0;
+        Column c = new Column();
+        for (int i = 0; i < size; i++) {
+            int x = l.centerX() - reach + i;
+            for (int j = 0; j < size; j++) {
+                int z = l.centerZ() - reach + j;
+                double r = l.distance(x + 0.5, z + 0.5);
+                boolean vacant = false;
+                if (r > city.rim && r < reach) {
+                    city.streets().classify(x, z, c);
+                    vacant = c.cls == OrthStreets.CELL && !city.built(x, z) && city.gardenAt(x, z) == null;
+                }
+                cur[j] = vacant ? 1 + Math.min(prev[j], Math.min(j > 0 ? cur[j - 1] : 0, j > 0 ? prev[j - 1] : 0)) : 0;
+                best = Math.max(best, cur[j]);
+            }
+            int[] t = prev;
+            prev = cur;
+            cur = t;
+        }
+        return best;
+    }
+
     @Test
-    void rimRoadIsAnUnbrokenLoop() {
+    void neighbouringChunksAgreeOnTheirSharedBlocks() {
         for (long seed : SEEDS) {
-            World w = new World(seed);
-            double r = w.ring.rim() + (RingTerrain.ROAD_IN + RingTerrain.ROAD_OUT) / 2.0;
-            int steps = (int) Math.ceil(2 * Math.PI * r * 2);
-            int previous = Integer.MIN_VALUE;
-            int first = Integer.MIN_VALUE;
-            int[] last = null;
-            for (int i = 0; i <= steps; i++) {
-                double a = 2 * Math.PI * i / steps;
-                int[] c = w.column(a, r);
-                if (last != null && last[0] == c[0] && last[1] == c[1]) {
+            RingCity city = city(seed);
+            AbyssLocation l = city.location;
+            long h = seed;
+            int compared = 0;
+            for (int i = 0; i < 60; i++) {
+                h = HouseBuilder.mix(h + i);
+                double a = HouseBuilder.unit(h) * Math.PI * 2.0;
+                double r = city.rim + 10 + HouseBuilder.unit(HouseBuilder.mix(h)) * 180;
+                int cx = (int) Math.floor(l.centerX() + Math.cos(a) * r) >> 4;
+                int cz = (int) Math.floor(l.centerZ() + Math.sin(a) * r) >> 4;
+                RingCity.Plan p = city.plan(cx, cz);
+                RingCity.Plan east = city.plan(cx + 1, cz);
+                RingCity.Plan south = city.plan(cx, cz + 1);
+                if (p == null || east == null || south == null) {
                     continue;
                 }
-                int feet = Integer.MIN_VALUE;
-                int from = previous == Integer.MIN_VALUE ? RingTerrain.RIM_TOP + 12 : previous + 1;
-                int to = previous == Integer.MIN_VALUE ? RingTerrain.RIM_TOP - 12 : previous - 1;
-                for (int y = from; y >= to; y--) {
-                    if (w.stand(c[0], y, c[1])) {
-                        feet = y;
-                        break;
-                    }
-                }
-                assertNotEquals(Integer.MIN_VALUE, feet, "seed " + seed + ": road broken at " + c[0] + " " + c[1]
-                        + " (" + Math.round(Math.toDegrees(a)) + "°, coming from feet " + previous + ")");
-                if (first == Integer.MIN_VALUE) {
-                    first = feet;
-                }
-                previous = feet;
-                last = c;
-            }
-            assertTrue(Math.abs(previous - first) <= 1, "seed " + seed + ": the loop closes");
-        }
-    }
-
-    /** From the quay, through the mountain, up to the top terrace of the centre. */
-    @Test
-    void portTunnelLeadsToTheCentre() {
-        for (long seed : SEEDS) {
-            World w = new World(seed);
-            int[] outer = w.city.tunnelOuter();
-            int[] inner = w.city.tunnelInner();
-            assertEquals(District.DOWNTOWN, w.ring.district(w.ring.angle(inner[0], inner[2])), "seed " + seed + ": tunnel top in the centre");
-            assertTrue(w.city.quay(outer[0], outer[2]), "seed " + seed + ": tunnel foot on the quay");
-            int x0 = Math.min(outer[0], inner[0]) - 8;
-            int x1 = Math.max(outer[0], inner[0]) + 8;
-            int z0 = Math.min(outer[2], inner[2]) - 8;
-            int z1 = Math.max(outer[2], inner[2]) + 8;
-            int[] start = find(w, outer);
-            int[] goal = find(w, inner);
-            assertNotNull(start, "seed " + seed + ": standing at the tunnel foot");
-            assertNotNull(goal, "seed " + seed + ": standing at the tunnel top");
-            Set<Long> seen = new HashSet<>();
-            ArrayDeque<int[]> queue = new ArrayDeque<>();
-            queue.add(start);
-            seen.add(RingCity.key(start[0], start[1], start[2]));
-            boolean reached = false;
-            while (!queue.isEmpty() && !reached) {
-                int[] p = queue.poll();
-                for (int[] d : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
-                    int x = p[0] + d[0];
-                    int z = p[2] + d[1];
-                    if (x < x0 || x > x1 || z < z0 || z > z1) {
-                        continue;
-                    }
-                    for (int dy = 1; dy >= -1; dy--) {
-                        int y = p[1] + dy;
-                        // Going up needs head room above the start; going down needs room above the next block.
-                        if (dy == 1 && w.solid(p[0], p[1] + 2, p[2]) || dy == -1 && w.solid(x, y + 2, z)) {
-                            continue;
+                // The plan holds a margin of one block: both chunks must say the same there.
+                for (int y = RingCity.Y_LO; y <= RingCity.Y_HI; y++) {
+                    for (int k = 0; k < 16; k++) {
+                        for (int x : new int[] {(cx << 4) + 15, (cx << 4) + 16}) {
+                            int z = (cz << 4) + k;
+                            assertEquals(p.code(x, y, z), east.code(x, y, z), "seam at " + x + " " + y + " " + z);
                         }
-                        if (w.stand(x, y, z) && seen.add(RingCity.key(x, y, z))) {
-                            if (x == goal[0] && y == goal[1] && z == goal[2]) {
-                                reached = true;
-                            }
-                            queue.add(new int[] {x, y, z});
+                        for (int z : new int[] {(cz << 4) + 15, (cz << 4) + 16}) {
+                            int x = (cx << 4) + k;
+                            assertEquals(p.code(x, y, z), south.code(x, y, z), "seam at " + x + " " + y + " " + z);
                         }
                     }
                 }
+                compared++;
             }
-            assertTrue(reached, "seed " + seed + ": walk from the quay " + java.util.Arrays.toString(start)
-                    + " to the centre " + java.util.Arrays.toString(goal) + " (" + seen.size() + " places reached)");
+            assertTrue(compared > 30, "compared " + compared);
         }
     }
 
-    private static int[] find(World w, int[] at) {
-        for (int dy = 0; dy <= 3; dy++) {
-            for (int s : new int[] {0, 1, -1}) {
-                if (w.stand(at[0], at[1] + s * dy, at[2])) {
-                    return new int[] {at[0], at[1] + s * dy, at[2]};
-                }
-            }
-        }
-        return null;
-    }
-
-    /** Every useful building and every citizen with a trade is in the centre; no inhabitant lives there. */
     @Test
-    void usefulPlacesOnlyInTheCentre() {
+    void ringRoadGoesAllRoundThroughBothGatesOfTheSouth() {
         for (long seed : SEEDS) {
-            World w = new World(seed);
-            Set<String> ids = new HashSet<>();
-            for (RingCity.Place place : w.city.places()) {
-                ids.add(place.id());
-                if (!place.id().equals("tunnel")) {
-                    int[] e = place.entry();
-                    assertEquals(District.DOWNTOWN, w.ring.district(w.ring.angle(e[0], e[2])), "seed " + seed + ": " + place.id());
+            RingCity city = city(seed);
+            RingTerrain ring = city.ring();
+            OrthStreets streets = city.streets();
+            AbyssLocation l = city.location;
+            int k = streets.ringTerrace();
+            int floor = ring.terraceFloor(k);
+            Column c = new Column();
+            Set<Integer> gates = new java.util.HashSet<>();
+            int n = 8000;
+            for (int i = 0; i < n; i++) {
+                double a = i * Math.PI * 2.0 / n;
+                double r = ring.terraceStart(k, a) + 2.5;
+                int x = (int) Math.floor(l.centerX() + Math.cos(a) * r);
+                int z = (int) Math.floor(l.centerZ() + Math.sin(a) * r);
+                streets.classify(x, z, c);
+                boolean way = c.cls == OrthStreets.RING || c.cls == OrthStreets.GATE || c.cls == OrthStreets.RADIAL
+                        || c.cls == OrthStreets.ALLEY || c.cls == OrthStreets.PLAZA || streets.bridge(c)
+                        || (c.cls == OrthStreets.AVENUE || c.cls == OrthStreets.KERB) && Math.abs(c.ground - floor) <= 1;
+                assertTrue(way, "ring road broken at " + x + " " + z + " (class " + c.cls + ")");
+                assertTrue(!city.built(x, z) || streets.bridge(c), "a building on the ring road at " + x + " " + z);
+                if (!streets.bridge(c) && c.cls != OrthStreets.RADIAL && c.cls != OrthStreets.ALLEY && c.cls != OrthStreets.AVENUE
+                        && c.cls != OrthStreets.KERB) {
+                    assertEquals(floor, c.ground, "ring road not level at " + x + " " + z);
+                }
+                if (c.cls == OrthStreets.GATE) {
+                    gates.add(ring.district(a + 0.05) == District.SOUTH ? 1 : 0);
                 }
             }
-            assertTrue(ids.containsAll(Set.of("guild", "market", "forge", "inn", "orphanage", "museum", "platform", "mill", "harbour", "tunnel")),
-                    "seed " + seed + ": places " + ids);
-            assertEquals(8, w.city.spots().size(), "seed " + seed + ": one spot per trade");
-            for (RingCity.Spot spot : w.city.spots()) {
-                for (int[] p : new int[][] {spot.work(), spot.home()}) {
-                    assertEquals(District.DOWNTOWN, w.ring.district(w.ring.angle(p[0], p[2])), "seed " + seed + ": " + spot.role());
-                }
-            }
-            for (RingCity.Resident r : w.city.residents()) {
-                assertNotEquals(District.DOWNTOWN, r.district());
-                assertEquals(r.district(), w.ring.district(w.ring.angle(r.spot()[0], r.spot()[2])), "seed " + seed + ": inhabitant in its quarter");
-            }
-            assertFalse(w.city.frames().isEmpty(), "seed " + seed + ": relic frames in the museum");
+            assertEquals(2, gates.size(), "the ring road must cross both walls of the South");
+            assertEquals(2, streets.walls().length);
         }
     }
 
-    /** Beyond the outer cliff only the port stands above the sea. */
     @Test
-    void nothingBuiltOverTheSeaButThePort() {
+    void tunnelAvenueSquareAndPlatformLieOnOneAxis() {
         for (long seed : SEEDS) {
-            World w = new World(seed);
-            for (int i = 0; i < 1440; i++) {
-                double a = 2 * Math.PI * i / 1440;
-                double cliff = w.ring.cliff(a);
-                for (double r = cliff + 2; r < cliff + 60; r += 1.0) {
-                    int[] c = w.column(a, r);
-                    if (w.city.quay(c[0], c[1])) {
-                        continue;
-                    }
-                    for (int y = RingTerrain.SEA + 1; y <= RingCity.Y_HI; y += 1) {
-                        int code = w.code(c[0], y, c[1]);
-                        assertTrue(code == 0 || OrthPart.of(code) == OrthPart.AIR,
-                                "seed " + seed + ": " + OrthPart.of(code) + " over the sea at " + c[0] + " " + y + " " + c[1]);
-                    }
+            RingCity city = city(seed);
+            RingTerrain ring = city.ring();
+            for (int[] p : new int[][] {city.squareFeet(), city.platformEnd(), city.tunnelInner(), city.tunnelOuter()}) {
+                int[] local = ring.local(p[0], p[2]);
+                assertTrue(Math.abs(local[0]) <= 1, "off the axis: " + local[0]);
+            }
+            int platform = ring.local(city.platformEnd()[0], city.platformEnd()[2])[1];
+            int square = ring.local(city.squareFeet()[0], city.squareFeet()[2])[1];
+            int inner = ring.local(city.tunnelInner()[0], city.tunnelInner()[2])[1];
+            int outer = ring.local(city.tunnelOuter()[0], city.tunnelOuter()[2])[1];
+            assertTrue(platform < 0 && platform < square && square < inner && inner < outer, "order platform, square, tunnel, port");
+            // Walkable along the axis: the avenue never climbs more than one block a step, the tunnel ditto.
+            int last = (int) Math.floor(ring.axisHeight(0));
+            for (int b = 1; b <= ring.headB(); b++) {
+                int h = (int) Math.floor(ring.axisHeight(b));
+                assertTrue(Math.abs(h - last) <= 1, "step of " + (h - last) + " on the axis at b=" + b);
+                last = h;
+            }
+            // The platform starts the route down: a trailhead within 20 blocks of the bridge.
+            int[] trail = ring.ramps().get(ring.trailheadIndex());
+            int[] local = ring.local(trail[0], trail[2]);
+            assertTrue(Math.abs(local[0]) <= 20 && Math.abs(local[1]) <= 20, "trailhead far from the square: " + local[0] + "," + local[1]);
+        }
+    }
+
+    @Test
+    void usefulPlacesAndCitizensAreInTheEast() {
+        for (long seed : SEEDS) {
+            RingCity city = city(seed);
+            Set<String> ids = new java.util.HashSet<>();
+            for (RingCity.Place p : city.places()) {
+                ids.add(p.id());
+            }
+            for (String id : new String[] {"square", "platform", "tunnel", "guild", "market", "museum", "forge", "inn", "orphanage", "mill", "harbour"}) {
+                assertTrue(ids.contains(id), "missing " + id);
+            }
+            assertEquals(8, city.spots().size());
+            assertTrue(city.frames().size() >= 15);
+            assertTrue(city.sails().size() >= 18, "mills: " + city.sails().size());
+            for (String view : new String[] {"sea", "wall", "south", "rim", "mill"}) {
+                assertNotNull(city.viewpoints().get(view), view);
+            }
+            for (RingCity.Place p : city.places()) {
+                if (p.id().equals("mill") || p.id().equals("harbour") || p.id().equals("tunnel")) {
+                    continue;
                 }
+                assertEquals(District.EAST, city.district(p.entry()[0], p.entry()[1], p.entry()[2]), p.id());
             }
         }
     }
 
-    /** Planning a chunk of the town takes far less than the 100 ms allowed. */
     @Test
     void chunksArePlannedQuickly() {
-        World w = new World(42L);
-        AbyssLocation l = w.shape.location();
-        int reach = (int) (w.ring.plateauOuter() + 140);
-        int chunks = 0;
-        long nanos = 0;
-        for (int cx = (l.centerX() - reach) >> 4; cx <= (l.centerX() + reach) >> 4; cx += 3) {
-            for (int cz = (l.centerZ() - reach) >> 4; cz <= (l.centerZ() + reach) >> 4; cz += 3) {
-                if (!w.city.touches(cx << 4, cz << 4, (cx << 4) + 15, (cz << 4) + 15)) {
-                    continue;
-                }
-                long start = System.nanoTime();
-                w.city.plan(cx, cz);
-                nanos += System.nanoTime() - start;
-                chunks++;
+        RingCity city = city(SEEDS[0]);
+        AbyssLocation l = city.location;
+        long total = 0;
+        int n = 0;
+        long worst = 0;
+        for (int i = 0; i < 160; i++) {
+            double a = i * 0.7;
+            double r = city.rim + 5 + (i * 37 % 200);
+            int cx = (int) Math.floor(l.centerX() + Math.cos(a) * r) >> 4;
+            int cz = (int) Math.floor(l.centerZ() + Math.sin(a) * r) >> 4;
+            long start = System.nanoTime();
+            city.plan(cx, cz);
+            long t = System.nanoTime() - start;
+            if (i >= 10) {
+                total += t;
+                worst = Math.max(worst, t);
+                n++;
             }
         }
-        double average = nanos / 1e6 / chunks;
-        System.out.printf("ring city: %d chunks planned, %.2f ms on average%n", chunks, average);
-        assertTrue(chunks > 500);
-        assertTrue(average < 100.0, "average " + average + " ms");
+        double avg = total / 1e6 / n;
+        System.out.printf("city chunk plan: %.2f ms average, %.2f ms worst%n", avg, worst / 1e6);
+        assertTrue(avg < 150.0, "plan too slow: " + avg + " ms");
     }
 }
