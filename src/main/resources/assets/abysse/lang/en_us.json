@@ -7,6 +7,8 @@
   "commands.abysse.survey.result": "Abyss survey: %s/%s checks passed",
   "commands.abysse.map.written": "Biome map written to %s",
   "abysse.configuration.title": "Abysse configuration",
+  "abysse.configuration.section.abysse.client.toml": "Player settings (performance, accessibility)",
+  "abysse.configuration.section.abysse.client.toml.title": "Player settings",
   "abysse.configuration.section.abysse.startup.toml": "Startup settings",
   "abysse.configuration.section.abysse.startup.toml.title": "Startup settings",
   "abysse.configuration.worldgen": "World generation",

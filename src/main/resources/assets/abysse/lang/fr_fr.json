@@ -7,6 +7,8 @@
   "commands.abysse.survey.result": "Relevé de l'Abysse : %s/%s vérifications réussies",
   "commands.abysse.map.written": "Carte des biomes écrite dans %s",
   "abysse.configuration.title": "Configuration d'Abysse",
+  "abysse.configuration.section.abysse.client.toml": "Réglages du joueur (performances, accessibilité)",
+  "abysse.configuration.section.abysse.client.toml.title": "Réglages du joueur",
   "abysse.configuration.section.abysse.startup.toml": "Réglages de démarrage",
   "abysse.configuration.section.abysse.startup.toml.title": "Réglages de démarrage",
   "abysse.configuration.worldgen": "Génération du monde",
