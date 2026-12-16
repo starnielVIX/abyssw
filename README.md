@@ -1,8 +1,11 @@
 # Abysse: test builds
 
-Download `abysse-1.2.5.jar` (button "Download raw file"), put it with GeckoLib (NeoForge, Minecraft 26.3) in the mods folder of NeoForge 26.3.0.119.
+Download `abysse-1.2.6.jar` (button "Download raw file"), put it with GeckoLib (NeoForge, Minecraft 26.3) in the mods folder of NeoForge 26.3.0.119.
 Create a NEW world (old worlds do not get the new terrain, routes and city). If you kept an old
 `config/abysse-startup.toml`, delete it: the old keys `holeRadius` and `distance` are now ignored.
+
+Version 1.2.6: option « Pause de Distant Horizons dans l'Abysse » (Mods → Abysse → Config): turn it off on a
+powerful computer to keep Distant Horizons everywhere.
 
 Version 1.2.5: inside the Abyss the server loads chunks only as far as the haze lets you see.
 
