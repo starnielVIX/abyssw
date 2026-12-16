@@ -1,8 +1,12 @@
 # Abysse: test builds
 
-Download `abysse-1.2.6.jar` (button "Download raw file"), put it with GeckoLib (NeoForge, Minecraft 26.3) in the mods folder of NeoForge 26.3.0.119.
+Download `abysse-1.3.0.jar` (button "Download raw file"), put it with GeckoLib (NeoForge, Minecraft 26.3) in the mods folder of NeoForge 26.3.0.119.
 Create a NEW world (old worlds do not get the new terrain, routes and city). If you kept an old
 `config/abysse-startup.toml`, delete it: the old keys `holeRadius` and `distance` are now ignored.
+
+Version 1.3.0: Orth rebuilt: a dense town of about 7,800 houses in four quarters (the South walled), the great
+square, platform, guild, market, inn, forge, orphanage, museum, a steep ring mountain with windmills and a tunnel,
+green hills to an irregular coast, the port in its cove. New worlds only.
 
 Version 1.2.6: option « Pause de Distant Horizons dans l'Abysse » (Mods → Abysse → Config): turn it off on a
 powerful computer to keep Distant Horizons everywhere.
