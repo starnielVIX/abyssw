@@ -178,7 +178,22 @@ public final class AbyssShape {
                     i < size - 1 ? Math.abs(radius[i + 1] - here) : 0f);
             shell[i] = (byte) Math.min(120, MIN_SHELL + (int) Math.ceil(slope));
         }
-        this.routes = new AbyssRoutes(abyssSeed, location, this::voidRadius, scale, (x, d, z) -> voidRadius(d) + wallOffset(x, d, z));
+        this.routes = new AbyssRoutes(abyssSeed, location, this::voidRadius, scale, new EdgeTerrain.Rim() {
+            @Override
+            public double wall(int x, int d, int z) {
+                return voidRadius(d) + wallOffset(x, d, z);
+            }
+
+            @Override
+            public double base(int d) {
+                return voidRadius(d);
+            }
+
+            @Override
+            public double spread(int d) {
+                return WALL_AMPLITUDE * wallFactor(d);
+            }
+        });
         this.edge = routes.edge();
         this.ring = new RingTerrain(abyssSeed, location, scale, voidRadius(0));
         List<int[]> heads = new ArrayList<>();

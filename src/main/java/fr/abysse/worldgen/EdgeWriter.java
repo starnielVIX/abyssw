@@ -1,13 +1,21 @@
 package fr.abysse.worldgen;
 
 import fr.abysse.depth.AbyssSegment;
+import fr.abysse.block.AbysseBlocks;
 import fr.abysse.worldgen.shape.AbyssShape;
+import fr.abysse.worldgen.shape.EdgeDecor;
 import fr.abysse.worldgen.shape.EdgeDress;
 import fr.abysse.worldgen.shape.EdgeTerrain;
 import java.util.EnumMap;
 import java.util.Map;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CampfireBlock;
+import net.minecraft.world.level.block.HugeMushroomBlock;
+import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.block.DoublePlantBlock;
 import net.minecraft.world.level.block.FlowerBedBlock;
 import net.minecraft.world.level.block.VineBlock;
@@ -55,7 +63,132 @@ final class EdgeWriter {
         STATES.put(EdgeDress.Part.HANGING_ROOTS, Blocks.HANGING_ROOTS.defaultBlockState());
     }
 
+    private static final Map<EdgeDecor.Part, BlockState> DECOR = new EnumMap<>(EdgeDecor.Part.class);
+
+    static {
+        DECOR.put(EdgeDecor.Part.CLEAR, Blocks.AIR.defaultBlockState());
+        DECOR.put(EdgeDecor.Part.AIR, Blocks.CAVE_AIR.defaultBlockState());
+        DECOR.put(EdgeDecor.Part.WATER, Blocks.WATER.defaultBlockState());
+        DECOR.put(EdgeDecor.Part.FALLING_WATER, Fluids.WATER.getFlowing(8, true).createLegacyBlock());
+        DECOR.put(EdgeDecor.Part.SEAGRASS, Blocks.SEAGRASS.defaultBlockState());
+        DECOR.put(EdgeDecor.Part.LILY_PAD, Blocks.LILY_PAD.defaultBlockState());
+        DECOR.put(EdgeDecor.Part.SPRAY, AbysseBlocks.WATERFALL_SPRAY.get().defaultBlockState());
+        DECOR.put(EdgeDecor.Part.STEM, Blocks.MUSHROOM_STEM.defaultBlockState());
+        DECOR.put(EdgeDecor.Part.CAP_BEIGE, Blocks.SMOOTH_SANDSTONE.defaultBlockState());
+        DECOR.put(EdgeDecor.Part.CAP_BROWN, Blocks.BROWN_MUSHROOM_BLOCK.defaultBlockState());
+        DECOR.put(EdgeDecor.Part.CAP_OCHRE, Blocks.DYED_TERRACOTTA.pick(net.minecraft.world.item.DyeColor.ORANGE).defaultBlockState());
+        BlockState gills = Blocks.BROWN_MUSHROOM_BLOCK.defaultBlockState();
+        for (var face : new net.minecraft.world.level.block.state.properties.BooleanProperty[] {HugeMushroomBlock.NORTH,
+                HugeMushroomBlock.EAST, HugeMushroomBlock.SOUTH, HugeMushroomBlock.WEST, HugeMushroomBlock.UP, HugeMushroomBlock.DOWN}) {
+            gills = gills.setValue(face, false);
+        }
+        DECOR.put(EdgeDecor.Part.GILLS, gills);
+        DECOR.put(EdgeDecor.Part.MOSS_BLOCK, Blocks.MOSS_BLOCK.defaultBlockState());
+        DECOR.put(EdgeDecor.Part.MOSS_CARPET, Blocks.MOSS_CARPET.defaultBlockState());
+        DECOR.put(EdgeDecor.Part.RED_MUSHROOM, Blocks.RED_MUSHROOM.defaultBlockState());
+        DECOR.put(EdgeDecor.Part.BROWN_MUSHROOM, Blocks.BROWN_MUSHROOM.defaultBlockState());
+        DECOR.put(EdgeDecor.Part.LOG_SPRUCE, Blocks.SPRUCE_LOG.defaultBlockState());
+        DECOR.put(EdgeDecor.Part.LOG_DARK_OAK, Blocks.DARK_OAK_LOG.defaultBlockState());
+        DECOR.put(EdgeDecor.Part.LOG_JUNGLE, Blocks.JUNGLE_LOG.defaultBlockState());
+        DECOR.put(EdgeDecor.Part.WOOD_SPRUCE, Blocks.SPRUCE_WOOD.defaultBlockState());
+        DECOR.put(EdgeDecor.Part.WOOD_DARK_OAK, Blocks.DARK_OAK_WOOD.defaultBlockState());
+        DECOR.put(EdgeDecor.Part.WOOD_JUNGLE, Blocks.JUNGLE_WOOD.defaultBlockState());
+        DECOR.put(EdgeDecor.Part.LEAVES_AZALEA, Blocks.AZALEA_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true));
+        DECOR.put(EdgeDecor.Part.LEAVES_DARK_OAK, Blocks.DARK_OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true));
+        DECOR.put(EdgeDecor.Part.LEAVES_JUNGLE, Blocks.JUNGLE_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true));
+        DECOR.put(EdgeDecor.Part.BRACKET, Blocks.BROWN_MUSHROOM_BLOCK.defaultBlockState());
+        DECOR.put(EdgeDecor.Part.CALCITE, Blocks.CALCITE.defaultBlockState());
+        DECOR.put(EdgeDecor.Part.DIORITE, Blocks.DIORITE.defaultBlockState());
+        DECOR.put(EdgeDecor.Part.TUFF, Blocks.TUFF.defaultBlockState());
+        DECOR.put(EdgeDecor.Part.ANDESITE, Blocks.ANDESITE.defaultBlockState());
+        DECOR.put(EdgeDecor.Part.STONE, Blocks.STONE.defaultBlockState());
+        DECOR.put(EdgeDecor.Part.GRASS_BLOCK, Blocks.GRASS_BLOCK.defaultBlockState());
+        DECOR.put(EdgeDecor.Part.DIRT, Blocks.DIRT.defaultBlockState());
+        DECOR.put(EdgeDecor.Part.GRASS_TUFT, Blocks.SHORT_GRASS.defaultBlockState());
+        DECOR.put(EdgeDecor.Part.MOSSY_BRICKS, Blocks.MOSSY_STONE_BRICKS.defaultBlockState());
+        DECOR.put(EdgeDecor.Part.BRICKS, Blocks.CRACKED_STONE_BRICKS.defaultBlockState());
+        DECOR.put(EdgeDecor.Part.COBBLE, Blocks.COBBLESTONE.defaultBlockState());
+        DECOR.put(EdgeDecor.Part.MOSSY_COBBLE, Blocks.MOSSY_COBBLESTONE.defaultBlockState());
+        DECOR.put(EdgeDecor.Part.CAMPFIRE_OUT, Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, false));
+        DECOR.put(EdgeDecor.Part.TENT, Blocks.WOOL.pick(net.minecraft.world.item.DyeColor.WHITE).defaultBlockState());
+        DECOR.put(EdgeDecor.Part.BARREL, Blocks.BARREL.defaultBlockState());
+        DECOR.put(EdgeDecor.Part.SEAT_LOG, Blocks.OAK_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
+    }
+
     private EdgeWriter() {
+    }
+
+    /**
+     * Writes the decor of layer 1 ({@link EdgeDecor}) held by this chunk. Soft parts (leaves, ivy,
+     * small plants, spray, clearing) only take air or replaceable plants. Returns whether anything changed.
+     */
+    static boolean decorate(ChunkAccess chunk, AbyssWorld world, AbyssSegment segment) {
+        EdgeDecor decor = world.shape().routes().edgeDecor();
+        ChunkPos pos = chunk.getPos();
+        java.util.List<EdgeDecor.Feature> features = decor.inChunk(pos.x(), pos.z());
+        if (features.isEmpty()) {
+            return false;
+        }
+        int x0 = pos.getMinBlockX();
+        int z0 = pos.getMinBlockZ();
+        boolean changed = false;
+        for (EdgeDecor.Feature f : features) {
+            int ax = Math.max(f.x0, x0);
+            int bx = Math.min(f.x1, x0 + 15);
+            int az = Math.max(f.z0, z0);
+            int bz = Math.min(f.z1, z0 + 15);
+            for (int d = f.d0; d <= f.d1; d++) {
+                int y = segment.toY(d);
+                if (y < chunk.getMinY() || y > chunk.getMaxY()) {
+                    continue;
+                }
+                LevelChunkSection section = chunk.getSection(chunk.getSectionIndex(y));
+                for (int x = ax; x <= bx; x++) {
+                    for (int z = az; z <= bz; z++) {
+                        EdgeDecor.Part part = f.at(x, d, z);
+                        if (part == EdgeDecor.Part.NONE) {
+                            continue;
+                        }
+                        BlockState state = part == EdgeDecor.Part.IVY ? ivy(decor, x, d, z) : DECOR.get(part);
+                        if (state == null) {
+                            continue;
+                        }
+                        if (part.soft()) {
+                            BlockState current = section.getBlockState(x & 15, y & 15, z & 15);
+                            if (!current.isAir() && !current.canBeReplaced()) {
+                                continue;
+                            }
+                        }
+                        section.setBlockState(x & 15, y & 15, z & 15, state, false);
+                        changed = true;
+                    }
+                }
+            }
+        }
+        return changed;
+    }
+
+    /** Ivy on every face of the decor (trunk, roots) around the air block. */
+    private static BlockState ivy(EdgeDecor decor, int x, int d, int z) {
+        BlockState state = Blocks.VINE.defaultBlockState();
+        boolean any = false;
+        if (decor.at(x, d, z - 1).solid()) {
+            state = state.setValue(VineBlock.NORTH, true);
+            any = true;
+        }
+        if (decor.at(x, d, z + 1).solid()) {
+            state = state.setValue(VineBlock.SOUTH, true);
+            any = true;
+        }
+        if (decor.at(x - 1, d, z).solid()) {
+            state = state.setValue(VineBlock.WEST, true);
+            any = true;
+        }
+        if (decor.at(x + 1, d, z).solid()) {
+            state = state.setValue(VineBlock.EAST, true);
+            any = true;
+        }
+        return any ? state : null;
     }
 
     /** Dresses the part of layer 1 held by this chunk. Returns whether anything changed. */

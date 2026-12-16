@@ -37,6 +37,12 @@ public final class AbysseBlocks {
             p -> p.mapColor(MapColor.TERRACOTTA_ORANGE).instrument(NoteBlockInstrument.BASEDRUM).requiresCorrectToolForDrops()
                     .strength(1.5F, 6.0F).lightLevel(state -> 3).sound(SoundType.BASALT));
 
+    /** Invisible source of spray and mist at the foot of the waterfalls of layer 1 (generation only, no item). */
+    public static final DeferredBlock<WaterfallSprayBlock> WATERFALL_SPRAY = BLOCKS.registerBlock("waterfall_spray",
+            WaterfallSprayBlock::new,
+            p -> p.noCollision().noOcclusion().noLootTable().replaceable().strength(-1.0F, 3600000.0F)
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.POPPED).isValidSpawn((state, level, pos, type) -> false));
+
     /** Plank of a bridge of layer 2 that gives way a moment after being stepped on. */
     public static final DeferredBlock<CrumblingBlock> ROTTEN_PLANKS = BLOCKS.registerBlock("rotten_planks",
             p -> new CrumblingBlock(p, 20, 1200, SoundEvents.WOOD_BREAK),

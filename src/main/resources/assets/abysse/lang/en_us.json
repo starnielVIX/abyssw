@@ -806,5 +806,8 @@
   "abysse.view.sea": "View from the sea",
   "abysse.view.wall": "South rampart",
   "abysse.view.south": "The Lowtown",
-  "abysse.view.rim": "Rim houses"
+  "abysse.view.rim": "Rim houses",
+  "block.abysse.waterfall_spray": "Waterfall Spray",
+  "abysse.configuration.showAbyssClouds": "Clouds of the first layer",
+  "abysse.configuration.showAbyssClouds.tooltip": "The sea of clouds under you and the banks drifting round the shaft. Turn off to save a little rendering time."
 }

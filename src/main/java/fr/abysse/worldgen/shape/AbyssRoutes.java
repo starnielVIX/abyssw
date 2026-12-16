@@ -38,6 +38,7 @@ public final class AbyssRoutes {
     private final Map<Long, int[]> index = new HashMap<>();
 
     private final EdgeTerrain edge;
+    private final EdgeDecor edgeDecor;
 
     public AbyssRoutes(long abyssSeed, AbyssLocation location, IntToDoubleFunction voidRadius, double scale, EdgeTerrain.Rim rim) {
         long seed = AbyssNoise.mix(abyssSeed ^ 0x726F75746573L);
@@ -65,6 +66,7 @@ public final class AbyssRoutes {
             index.put(entry.getKey(), entry.getValue().stream().mapToInt(Integer::intValue).toArray());
         }
         this.weakSpots = weakSpots(seed);
+        this.edgeDecor = new EdgeDecor(abyssSeed, edge, this::mayTouch);
     }
 
     /**
@@ -314,6 +316,11 @@ public final class AbyssRoutes {
     }
 
     /** The terraces of layer 1. */
+    /** Decor of layer 1 (waterfalls, stumps, trunks, pillars, ruins, camps, caves), planned after the routes. */
+    public EdgeDecor edgeDecor() {
+        return edgeDecor;
+    }
+
     public EdgeTerrain edge() {
         return edge;
     }

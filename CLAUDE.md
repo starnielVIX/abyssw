@@ -996,7 +996,30 @@ also shows the current ascent and turns red.
   - Pictures: `./gradlew test -PedgeView --tests '*EdgeViewTest'` → `docs/couche1_coupe.png` (3 slices, centre to
     r 900, d -60–1400) and `docs/couche1_dessus_<zone>.png`. Fixes from them: alcoves instead of thin shelves (the
     whole height under a tier was hollow), ragged sector seams instead of straight radial cuts.
-  - Timing (pure shape + dressing, 24 wall chunks, seed 42): 22 ms per chunk (`EdgeTimingTest`, limit 150).
+  - Timing (pure shape + dressing + decor, 24 wall chunks, seed 42): 19 ms per chunk (`EdgeTimingTest`, limit 150).
+  - Step 3, `EdgeDecor` (pure, planned once per world after the routes, ≈ 1 s on 8 threads: tries in batches of 256
+    drawn in parallel, each from its own seeded random, then kept in order, so the plan does not depend on the threads):
+    features never overlap (margin 2) and keep 3 blocks from every route piece (`AbyssRoutes.mayTouch`).
+    - Waterfalls: 25 big (a drop ≥ 30 or ≥ 60 in all) + ~70 small. A channel cut into the floor of a tier runs to its
+      front; bumps of 1–3 rows are cut as gullies, small drops (< 8) as steps of falling water, then the fall into a
+      clear pool (radius 2.5–6.5, seagrass, lily pads), from which the next leg goes on to the next edge (up to 6 legs).
+      Only still water: every source is held by rock, water or an earth bank (grass over dirt, 1–2 rows over the
+      ground) on its four sides and below; a cascade whose gullies open beside an earlier pool is dropped. Spray =
+      `abysse:waterfall_spray`, an invisible block without shape at the foot (cloud + splash particles, water sound).
+    - Hollow stumps 8–15 wide: ring of mushroom stem, mossy ragged top, 45 % with a door (visitable), moss carpet and
+      small mushrooms inside, 2–5 flat-capped mushrooms beside it (beige = smooth sandstone, ochre = orange
+      terracotta, brown = brown mushroom block; gills = mushroom block without faces).
+    - Giant trunks (zone 950–1350 mostly): 5–9 wide, 40–80 tall, spruce/dark oak/jungle logs, flared foot, 4–7
+      buttress roots, moss bands, ivy, 2–6 walkable bracket fungi, a crown of leaves; height/width/crown never twice the same.
+    - Rock pillars 10–40 tall (tapering, two rocks, grass top), ruins (low walls 0–3 high, doorway), old camps (dead
+      campfire, white wool tent, barrels, seat log), caves dug into the cliff behind a floor.
+    - Not here: signs, worn ropes, stakes, the 550 m sign and the bed camps belong to the routes (step 4).
+  - Clouds (`client/AbyssClouds`, client only, NeoForge `SubmitCustomGeometryEvent`, translucent entity render type,
+    so shaders draw them as ordinary translucent geometry; client option `showAbyssClouds`): a sea of clouds of 3
+    stacked scrolling layers out to radius 900, 200 m under the player (from d 140 at Orth to 1342), fading out at
+    the bottom of the layer; 11 heights of drifting banks. Never collides (no blocks). Darkened at night. The client
+    learns the centre of the Abyss from the synced attachment `abysse:abyss_centre` (`layer/AbyssCentre`).
+    Textures by `tools/clouds.py` (tileable value noise).
 
 ## Progress
 | Phase | Status |

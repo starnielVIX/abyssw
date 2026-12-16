@@ -806,5 +806,8 @@
   "abysse.view.sea": "Vue depuis la mer",
   "abysse.view.wall": "Rempart du Sud",
   "abysse.view.south": "Les Bas-Fonds",
-  "abysse.view.rim": "Maisons du bord"
+  "abysse.view.rim": "Maisons du bord",
+  "block.abysse.waterfall_spray": "Embruns de cascade",
+  "abysse.configuration.showAbyssClouds": "Nuages de la première couche",
+  "abysse.configuration.showAbyssClouds.tooltip": "La mer de nuages sous toi et les bancs qui dérivent autour du gouffre. Désactive-les pour gagner un peu de rendu."
 }

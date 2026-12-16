@@ -62,6 +62,7 @@ public final class Abysse {
         AbyssCurse.register(modEventBus);
         LayerSounds.register(modEventBus);
         LayerTitles.register(modEventBus);
+        fr.abysse.layer.AbyssCentre.register(modEventBus);
         NarehateCity.register(modEventBus);
         Orth.register(modEventBus);
         AbyssCreatures.register(modEventBus);

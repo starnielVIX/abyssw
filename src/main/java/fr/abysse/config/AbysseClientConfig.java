@@ -24,6 +24,10 @@ public final class AbysseClientConfig {
                     + " Turn off on a powerful computer to keep it everywhere, as before.")
             .define("pauseDistantHorizonsInAbyss", true);
 
+    public static final ModConfigSpec.BooleanValue SHOW_ABYSS_CLOUDS = BUILDER
+            .comment("Clouds of the first layer: the sea of clouds under the player and the banks drifting round the shaft.")
+            .define("showAbyssClouds", true);
+
     static {
         BUILDER.pop();
     }

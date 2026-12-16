@@ -55,9 +55,13 @@ public final class EdgeTerrain {
     }
 
     /** The rim of the hole: where the wall stands at (x, d, z), as the rest of the shape has it. */
-    @FunctionalInterface
     public interface Rim {
         double wall(int x, int d, int z);
+
+        /** The wall at depth d stays within base(d) ± spread(d). */
+        double base(int d);
+
+        double spread(int d);
     }
 
     /** One tier of a sector: a floor and the cliff under its front edge. */
@@ -432,14 +436,28 @@ public final class EdgeTerrain {
     }
 
     private Sector sector(double a, double r) {
+        // A seam moves a start by at most SEAM. A sector whose plain gap p is at least SEAM keeps a true gap
+        // within p ± SEAM; the winner's gap is at most the smallest such p + SEAM, so only sectors with
+        // p - SEAM below it can win and the noise is sampled for those alone.
+        double twoPi = Math.PI * 2.0;
+        double minUpper = Double.MAX_VALUE;
+        for (Sector sector : sectors) {
+            double p = plainGap(a, sector.start);
+            if (p >= SEAM) {
+                minUpper = Math.min(minUpper, p + SEAM);
+            }
+        }
         Sector best = sectors[sectors.length - 1];
         double bestGap = Double.MAX_VALUE;
         for (Sector sector : sectors) {
+            if (plainGap(a, sector.start) - SEAM > minUpper) {
+                continue;
+            }
             // A ragged seam between sectors: a broad swing plus a finer jag, so the step where the tiers of two
             // sectors meet reads as a ravine or a spur, never as a straight radial cut.
             double seam = 0.12 * wobble.sample(r / 45.0, sector.id * 3.1, 0.5) + 0.035 * wobble.sample(r / 11.0, sector.id * 3.1, 7.5);
             double gap = a - (sector.start + seam);
-            gap -= Math.floor(gap / (Math.PI * 2.0)) * Math.PI * 2.0;
+            gap -= Math.floor(gap / twoPi) * twoPi;
             if (gap < bestGap) {
                 bestGap = gap;
                 best = sector;
@@ -448,10 +466,25 @@ public final class EdgeTerrain {
         return best;
     }
 
+    /** Largest shift a seam gives a sector start (0.12 + 0.035, the noise stays within ±1), with a margin. */
+    private static final double SEAM = 0.156;
+
+    /** Gap from the start to a, in [-SEAM, 2π - SEAM). */
+    private static double plainGap(double a, double start) {
+        double twoPi = Math.PI * 2.0;
+        double g = a - start + SEAM;
+        g -= Math.floor(g / twoPi) * twoPi;
+        return g - SEAM;
+    }
+
     /** Noise along the circumference, periodic in the angle, about one swell per {@code wave} blocks at radius r. */
     private double around(double a, double r, double wave, long salt) {
+        return around(Math.cos(a), Math.sin(a), r, wave, salt);
+    }
+
+    private double around(double cos, double sin, double r, double wave, long salt) {
         double k = r / wave;
-        return angular.sample(Math.cos(a) * k, Math.sin(a) * k, (salt & 0xFFFF) * 0.731);
+        return angular.sample(cos * k, sin * k, (salt & 0xFFFF) * 0.731);
     }
 
     private void fill(Column column, int x, int z) {
@@ -480,13 +513,15 @@ public final class EdgeTerrain {
         int n = tiers.length;
         column.tiers = n;
         ensure(column, n);
+        double ca = Math.cos(a);
+        double sa = Math.sin(a);
         double hillNoise = Math.max(0.0, hills.sample(x / 38.0, z / 38.0, 3.3) * 1.4 + 0.15);
         int[] tops = new int[n];
         double[] unders = new double[n];
         for (int t = 0; t < n; t++) {
             Tier tier = tiers[t];
-            tops[t] = t == 0 ? 0 : tier.top + (int) Math.round(tier.ampTop * around(a, r, 45, tier.salt));
-            unders[t] = tier.undercut() ? tier.under + tier.ampFront * 0.7 * around(a, r, 70, tier.salt + 7) : Double.NaN;
+            tops[t] = t == 0 ? 0 : tier.top + (int) Math.round(tier.ampTop * around(ca, sa, r, 45, tier.salt));
+            unders[t] = tier.undercut() ? tier.under + tier.ampFront * 0.7 * around(ca, sa, r, 70, tier.salt + 7) : Double.NaN;
         }
         for (int t = 0; t < n; t++) {
             Tier tier = tiers[t];
@@ -500,7 +535,7 @@ public final class EdgeTerrain {
             if (t == 1 && Double.isNaN(back)) {
                 back = unders[0];
             }
-            double f = tier.front + tier.ampFront * around(a, r, 55, tier.salt + 3);
+            double f = tier.front + tier.ampFront * around(ca, sa, r, 55, tier.salt + 3);
             f = Math.max(shaft + 3.0, Math.min(f, back - 3.0));
             column.fronts[t] = f;
             // Hills raise the floor, never into the ceiling or the lip above.
@@ -513,22 +548,60 @@ public final class EdgeTerrain {
             int from = column.start[t];
             int to = t + 1 < n ? column.start[t + 1] : ROWS;
             double front = column.fronts[t];
-            double lip = t == 0 ? 0 : Math.max(0.0, around(a, r, 25, tier.salt + 11)) * 3.2;
-            for (int d = Math.max(0, from); d < to && d < ROWS; d++) {
-                double wall;
-                if (t == 0) {
-                    wall = d < tier.slab ? rim.wall(x, d, z) : unders[0];
-                } else if (tier.undercut() && d >= tops[t] + tier.slab) {
-                    wall = Math.max(unders[t], front + 3.0);
-                } else if (d < tops[t] + tier.lipRows) {
-                    wall = front - lip;
-                } else {
-                    wall = front - ledge(tier, a, d - tops[t]);
+            int lo = Math.max(0, from);
+            int hi = Math.min(to, ROWS);
+            if (lo >= hi) {
+                continue;
+            }
+            if (t == 0) {
+                int slabEnd = Math.max(lo, Math.min(hi, tier.slab));
+                for (int d = lo; d < slabEnd; d++) {
+                    double base = rim.base(d);
+                    double spread = rim.spread(d);
+                    if (r < base - spread - 1 || r < shaft) {
+                        continue;
+                    }
+                    if (r > base + spread + 1 || r >= Math.max(rim.wall(x, d, z), shaft)) {
+                        column.rock[d >>> 6] |= 1L << (d & 63);
+                    }
                 }
-                if (r >= Math.max(wall, shaft)) {
-                    column.rock[d >>> 6] |= 1L << (d & 63);
+                if (r >= Math.max(unders[0], shaft)) {
+                    setRange(column.rock, slabEnd, hi);
+                }
+                continue;
+            }
+            double lip = Math.max(0.0, around(ca, sa, r, 25, tier.salt + 11)) * 3.2;
+            int underStart = tier.undercut() ? Math.max(lo, Math.min(hi, tops[t] + tier.slab)) : hi;
+            int lipEnd = Math.max(lo, Math.min(underStart, tops[t] + tier.lipRows));
+            if (r >= Math.max(front - lip, shaft)) {
+                setRange(column.rock, lo, lipEnd);
+            }
+            if (r >= Math.max(front, shaft)) {
+                setRange(column.rock, lipEnd, underStart);
+            }
+            for (double[] ledge : tier.ledges) {
+                for (int k = 0; k <= 1; k++) {
+                    int d = tops[t] + (int) ledge[2] + k;
+                    if (d < lipEnd || d >= underStart) {
+                        continue;
+                    }
+                    double wall = front - ledge(tier, a, d - tops[t]);
+                    if (r >= Math.max(wall, shaft)) {
+                        column.rock[d >>> 6] |= 1L << (d & 63);
+                    } else {
+                        column.rock[d >>> 6] &= ~(1L << (d & 63));
+                    }
                 }
             }
+            if (underStart < hi && r >= Math.max(Math.max(unders[t], front + 3.0), shaft)) {
+                setRange(column.rock, underStart, hi);
+            }
+        }
+    }
+
+    private static void setRange(long[] bits, int from, int to) {
+        for (int d = from; d < to; d++) {
+            bits[d >>> 6] |= 1L << (d & 63);
         }
     }
 
