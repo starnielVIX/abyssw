@@ -491,8 +491,10 @@ final class OrthGround {
         if (top <= RingTerrain.SEA + 1) {
             return null;
         }
+        // On the mountain a tree may stand on a slope of one block in one (its grassy ledges).
+        int steep = zone == Zone.MOUNTAIN ? 2 : 1;
         for (int[] d : new int[][] {{2, 0}, {-2, 0}, {0, 2}, {0, -2}}) {
-            if (Math.abs(ring.top(x + d[0], z + d[1], (a, b) -> 40) - top) > 1) {
+            if (Math.abs(ring.top(x + d[0], z + d[1], (a, b) -> 40) - top) > steep) {
                 return null;
             }
         }

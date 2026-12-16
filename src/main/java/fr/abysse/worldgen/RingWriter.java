@@ -28,6 +28,7 @@ final class RingWriter {
     private static final BlockState GRAVEL = Blocks.GRAVEL.defaultBlockState();
     private static final BlockState GRASS = Blocks.GRASS_BLOCK.defaultBlockState();
     private static final BlockState DIRT = Blocks.DIRT.defaultBlockState();
+    private static final BlockState MOSS = Blocks.MOSS_BLOCK.defaultBlockState();
     private static final BlockState[] PALE = {
             Blocks.CALCITE.defaultBlockState(), Blocks.DIORITE.defaultBlockState(), Blocks.CALCITE.defaultBlockState(),
             Blocks.TUFF.defaultBlockState(), STONE, Blocks.DIORITE.defaultBlockState(), Blocks.CALCITE.defaultBlockState(),
@@ -55,6 +56,7 @@ final class RingWriter {
     private static final int SANDY = 1;
     private static final int PALE_FACE = 2;
     private static final int GREEN = 3;
+    private static final int GREEN_ROCK = 4;
 
     static void write(ChunkAccess chunk, RingTerrain ring, AbyssLocation location, int floor) {
         ChunkPos pos = chunk.getPos();
@@ -104,6 +106,11 @@ final class RingWriter {
                 } else if (zone == RingTerrain.Zone.SEA || zone == RingTerrain.Zone.HILLS && top <= RingTerrain.SEA + 2
                         && ring.beach(ring.angle(x, z))) {
                     kind[lz * 16 + lx] = SANDY;
+                } else if (zone == RingTerrain.Zone.MOUNTAIN && top - low <= 2 && top < GRASS_LINE + grassLine(x, z)) {
+                    // Grassy ledges and slopes of the mountain over rock (no dirt in the faces of the steps);
+                    // steep faces and the summits stay bare.
+                    kind[lz * 16 + lx] = GREEN_ROCK;
+                    faceFrom[lz * 16 + lx] = top - low;
                 } else if (zone == RingTerrain.Zone.HILLS && top >= RingTerrain.SEA) {
                     // Grass written here: the surface rules leave the slopes round the cove as bare stone.
                     kind[lz * 16 + lx] = GREEN;
@@ -139,6 +146,11 @@ final class RingWriter {
                                 want = SANDSTONE;
                             } else if (k == GREEN && y > top - 4) {
                                 want = y == top ? GRASS : DIRT;
+                            } else if (k == GREEN_ROCK && y == top) {
+                                // Moss where a step shows its side (grass sides read brown from below).
+                                want = faceFrom[lz * 16 + lx] == 0 ? GRASS : MOSS;
+                            } else if (k == GREEN_ROCK && y == top - 1 && faceFrom[lz * 16 + lx] >= 2) {
+                                want = MOSS;
                             } else if (k == PALE_FACE && y < top && y >= faceFrom[lz * 16 + lx] - 1) {
                                 want = pale(x0 + lx, y, z0 + lz);
                             } else {
@@ -160,6 +172,15 @@ final class RingWriter {
                 }
             }
         }
+    }
+
+    /** Above this height (± a few blocks) the mountain is bare rock. */
+    private static final int GRASS_LINE = 200;
+
+    private static int grassLine(int x, int z) {
+        long h = (Math.floorDiv(x, 5) * 0x9E3779B97F4A7C15L) ^ (Math.floorDiv(z, 5) * 0xC2B2AE3D27D4EB4FL);
+        h ^= h >>> 31;
+        return (int) Math.floorMod(h, 13L) - 6;
     }
 
     private static boolean chunkHolds(ChunkPos pos, int x, int z) {

@@ -172,11 +172,32 @@ public final class RingCity {
         this.seed = HouseBuilder.mix(ring.seed() + 0x0A1L);
         this.rim = ring.rim();
         pack();
+        lowerAgainstWalls();
         OrthLandmarks.build(this);
         index();
         doors();
         placeResidents();
         signs();
+    }
+
+    /** Houses that lean on a wall of the South keep to two storeys, so the wall stands above them. */
+    private void lowerAgainstWalls() {
+        Column c = new Column();
+        for (House house : houses) {
+            boolean near = false;
+            int[] xs = {house.x0 - 2, (house.x0 + house.x1) / 2, house.x1 + 2};
+            int[] zs = {house.z0 - 2, (house.z0 + house.z1) / 2, house.z1 + 2};
+            for (int x : xs) {
+                for (int z : zs) {
+                    streets.classify(x, z, c);
+                    near |= c.cls == OrthStreets.WALL || c.cls == OrthStreets.GATE;
+                }
+            }
+            if (near) {
+                house.storeys = Math.min(house.storeys, 2);
+                house.turret = false;
+            }
+        }
     }
 
     // ------------------------------------------------------------------ helpers

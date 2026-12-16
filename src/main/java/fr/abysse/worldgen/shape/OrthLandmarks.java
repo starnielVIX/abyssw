@@ -1335,7 +1335,7 @@ final class OrthLandmarks {
     // ------------------------------------------------------------------ the walls of the South
 
     /**
-     * The two walls of the South, from the rim to the foot of the mountain: dark stone 12 high with a
+     * The two walls of the South, from the rim to the foot of the mountain: dark stone 16 high (towers 22) with a
      * crenellated wall-walk, round towers about every 50 blocks, a gate on the ring road with its
      * portcullis between two towers. Their guards stand on both sides of the gates.
      */
@@ -1381,9 +1381,13 @@ final class OrthLandmarks {
         return new int[] {(int) Math.floor(location.centerX() + Math.cos(angle) * r), (int) Math.floor(location.centerZ() + Math.sin(angle) * r)};
     }
 
+    /** Height of the walls of the South above their ground, and of their towers. */
+    static final int WALL_HEIGHT = 16;
+    static final int TOWER_HEIGHT = 22;
+
     private int wallTopAt(int x, int z) {
         OrthStreets.Column c = city.classify(x, z);
-        return (c.ground == Integer.MIN_VALUE ? RingTerrain.RIM_TOP : c.ground) + 12;
+        return (c.ground == Integer.MIN_VALUE ? RingTerrain.RIM_TOP : c.ground) + WALL_HEIGHT;
     }
 
     private void wallStretch(Sink sink, int minX, int minZ, int maxX, int maxZ, double r0, double r1) {
@@ -1420,15 +1424,16 @@ final class OrthLandmarks {
                         edge = true;
                     }
                 }
-                int top = g + (tower ? 17 : 12);
+                int top = g + (tower ? TOWER_HEIGHT : WALL_HEIGHT);
                 if (c.cls == OrthStreets.GATE) {
                     sink.put(x, g, z, OrthPart.PAVING.code(1, 0));
-                    for (int y = g + 1; y <= g + 5; y++) {
+                    // A passage 7 high, the portcullis raised in its top row, the lintel above.
+                    for (int y = g + 1; y <= g + 7; y++) {
                         sink.put(x, y, z, OrthPart.AIR.code());
                     }
-                    sink.put(x, g + 5, z, edge ? OrthPart.AIR.code() : OrthPart.IRON_BARS.code());
-                    sink.put(x, g + 6, z, OrthPart.STAIR_TOP.code(0, 0));
-                    for (int y = g + 7; y <= top; y++) {
+                    sink.put(x, g + 7, z, edge ? OrthPart.AIR.code() : OrthPart.IRON_BARS.code());
+                    sink.put(x, g + 8, z, OrthPart.STAIR_TOP.code(0, 0));
+                    for (int y = g + 9; y <= top; y++) {
                         sink.put(x, y, z, OrthPart.DARK_WALL.code((int) (h >>> 3 & 3), 0));
                     }
                 } else {
@@ -1436,8 +1441,10 @@ final class OrthLandmarks {
                         long b = city.hash(x, z, y + 100);
                         sink.put(x, y, z, (b & 15) == 0 ? OrthPart.MOSSY_COBBLE.code() : OrthPart.DARK_WALL.code((int) (b >>> 4 & 3), 0));
                     }
-                    if (tower && (h & 15) == 1) {
+                    if (tower && edge && (h & 7) == 1) {
+                        // Arrow slits on two floors of the towers.
                         sink.put(x, g + 9, z, OrthPart.IRON_BARS.code());
+                        sink.put(x, g + 16, z, OrthPart.IRON_BARS.code());
                     }
                 }
                 if (edge) {
