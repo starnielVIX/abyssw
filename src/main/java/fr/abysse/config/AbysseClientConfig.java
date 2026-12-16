@@ -16,6 +16,16 @@ public final class AbysseClientConfig {
 
     static {
         BUILDER.pop();
+        BUILDER.comment("Performance.").push("performance");
+    }
+
+    public static final ModConfigSpec.BooleanValue PAUSE_DISTANT_HORIZONS = BUILDER
+            .comment("With Distant Horizons: pause its far terrain (generation and drawing) inside the Abyss, where the haze hides it."
+                    + " Turn off on a powerful computer to keep it everywhere, as before.")
+            .define("pauseDistantHorizonsInAbyss", true);
+
+    static {
+        BUILDER.pop();
     }
 
     public static final ModConfigSpec SPEC = BUILDER.build();

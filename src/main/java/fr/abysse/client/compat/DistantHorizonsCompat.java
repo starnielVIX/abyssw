@@ -1,6 +1,7 @@
 package fr.abysse.client.compat;
 
 import fr.abysse.Abysse;
+import fr.abysse.config.AbysseClientConfig;
 import fr.abysse.depth.AbyssDimensions;
 import fr.abysse.depth.AbyssSegment;
 import net.minecraft.client.Minecraft;
@@ -18,12 +19,13 @@ import org.jspecify.annotations.Nullable;
  * draw their far terrain anyway: thousands of chunks 4,000 blocks tall, the heaviest of the mod,
  * for nothing the player can see. While the player is in a segment, its distant generation and LOD
  * drawing are switched off through its API (an API value, never written to the player's own config),
- * and given back as soon as the player is elsewhere. Without Distant Horizons this class does nothing
+ * and given back as soon as the player is elsewhere (client option pauseDistantHorizonsInAbyss, on by default). Without Distant Horizons this class does nothing
  * and never touches its classes.
  */
 public final class DistantHorizonsCompat {
     private static final String MOD_ID = "distanthorizons";
-    private static @Nullable ResourceKey<Level> applied;
+    /** Whether Distant Horizons is paused now (null: not decided yet). */
+    private static @Nullable Boolean applied;
     private static boolean failed;
 
     private DistantHorizonsCompat() {
@@ -43,13 +45,13 @@ public final class DistantHorizonsCompat {
         }
         ClientLevel level = Minecraft.getInstance().level;
         ResourceKey<Level> dimension = level == null ? null : level.dimension();
-        if (dimension == applied || dimension != null && dimension.equals(applied)) {
+        AbyssSegment segment = dimension == null ? null : AbyssDimensions.segmentOf(dimension);
+        boolean pause = segment != null && !segment.isOverworld() && AbysseClientConfig.PAUSE_DISTANT_HORIZONS.get();
+        if (applied != null && applied == pause) {
             return;
         }
-        AbyssSegment segment = dimension == null ? null : AbyssDimensions.segmentOf(dimension);
-        boolean inSegment = segment != null && !segment.isOverworld();
         try {
-            if (!DistantHorizonsBridge.pause(inSegment)) {
+            if (!DistantHorizonsBridge.pause(pause)) {
                 return;
             }
         } catch (LinkageError | RuntimeException e) {
@@ -58,6 +60,6 @@ public final class DistantHorizonsCompat {
             Abysse.LOGGER.warn("Distant Horizons compatibility disabled", e);
             return;
         }
-        applied = dimension;
+        applied = pause;
     }
 }

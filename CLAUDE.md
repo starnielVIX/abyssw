@@ -88,7 +88,7 @@ fr.abysse
 │                            |cache|rank <players> [rank]|orth [square|platform|tunnel|port|<building>|<role>]
                             |ring [<quarter>] (op level 2)
 ├── config/AbysseConfig      STARTUP config: centre mode/distance/fixed X,Z, hole radius, descent, curse
-│   AbysseClientConfig       CLIENT config: reducedCurseVisuals (accessibility)
+│   AbysseClientConfig       CLIENT config: reducedCurseVisuals (accessibility), pauseDistantHorizonsInAbyss (performance)
 ├── curse                (phase 4)
 │   ├── CurseRules      PURE JAVA tables: hearts per layer at 10/25/50/100 m, severity, warning, decay, rest
 │   ├── CurseState      PURE JAVA per player: reference (deepest point), ascent, cursed half-hearts, rest, Narehate
@@ -786,6 +786,8 @@ also shows the current ascent and turns red.
   false as API values (never written to the player's config), cleared as soon as the player is elsewhere; the overworld
   (and the top of the hole) keeps DH. Only the bridge class names DH, loaded only when DH is present; another API
   version disables the compat with a warning. Solo and the player's own client; a DH server plugin is not touched.
+  Client option `pauseDistantHorizonsInAbyss` (section performance, default on; user, 2026-12-16: big computers may keep
+  DH everywhere as before), read every tick so a change applies at once.
 - Thinner rock, no caves (user, 2026-12-15, for performance; replaces the 400-block rock ring and the cheese caves):
   64 blocks of rock behind the furthest wall position (room for tunnels, camps, labyrinths; a test checks that no
   route piece reaches the fringe), then a fringe of 5 rows where bedrock grows in like the roof of the nether
