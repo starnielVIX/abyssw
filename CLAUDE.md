@@ -210,8 +210,10 @@ fr.abysse
     │   │                     64 rock + ragged bedrock fringe + bedrock shell (no caves), bedrock floor d ≥ 19998,
     │   │                     deep ocean continentalness to 3500 (vanilla from 4500),
     │   │                     classify(box) → ALL_VOID / ALL_ROCK / ALL_OUTSIDE / MIXED (exact)
-    │   ├── RingTerrain       ring around the hole: plateau 500–700, ridge 700–780, outer cliff, sea floor;
-    │   │                     passes, streams, ramps down to the trailheads; top(x, z) per column
+    │   ├── RingTerrain       island of Orth (series 3): hole to 500, town 500–700 in 7 terraces (Y 99 → 140),
+    │   │                     steep ring ridge 700–800 (summits 190–240, pale inner cliffs, passes, crest trail,
+    │   │                     tunnel), green hills and woods to an irregular coast 850–1095, cove of the port with
+    │   │                     its mouth, islets, deep sea; civic axis (frame a/b), quarters, top(x, z) per column
     │   ├── AbyssRoutes       route network facade: plan once per world, 16³ spatial index,
     │   │                     at/near/mayTouch/inCamp, points/pointNear for /abysse trail
     │   ├── RoutePlanner      walks the 15 chains (8 → 4 → 2 → 1) passage by passage: sectors,
@@ -240,16 +242,20 @@ fr.abysse
     │   │                     homes, stores), dweller spots (bed, work) per NarehateRole
     │   ├── NarehateRole      the 10 dwellers (id, place of work, furniture)
     │   ├── CityPart          what the city puts at a block
-    │   ├── RingCity          PURE JAVA plan of the ring city of Orth: centre (square, map, buildings, platform,
-    │   │                     signs), summits, port (quays on stilts, jetties, boats, warehouses, tunnel), houses
-    │   │                     clinging to the wall, lots along the terraced streets per quarter, tower bridges,
-    │   │                     road signs; plan(chunkX, chunkZ) → voxel codes + sign/banner extras; spots, frames,
-    │   │                     sails, residents, places
-    │   ├── OrthBuildings     templates of the buildings (guild, market, museum, forge, inn, orphanage, mill,
-    │   │                     harbour, houses of each quarter, towers, windmills, watchtower, lighthouse, wall
-    │   │                     houses…) drawn on a lot in local coordinates
+    │   ├── OrthStreets       street network of Orth: classify(x, z) → RAMP/CIVIC/AVENUE/KERB/RAIL/ARC/RING/GATE/
+    │   │                     PLAZA/RADIAL/ALLEY/WALL/CELL, cells (blocks of houses), South walls and towers
+    │   ├── HouseBuilder      procedural house on a rectangle (5×6 → 12×14, 2–5 storeys, socle, plaster, timber,
+    │   │                     roofs gable/hip/dormers, shutters, boxes, chimneys, balconies, turrets, interiors)
+    │   ├── OrthGround        ground of the town per column (paving, stairs, retaining walls, parapets, bridges,
+    │   │                     lamps), gardens, little squares, ruins, every tree of the island
+    │   ├── OrthLandmarks     hand-drawn places on the civic axis and around: square, platform, guild, market,
+    │   │                     inn, forge, orphanage, museum, avenue, tunnel, road, port, lighthouse, mills, South
+    │   │                     walls and gates, stilt houses over the hole, viewpoints
+    │   ├── RingCity          PURE JAVA plan of the town (once per world, ~7,800 houses packed into the cells, then
+    │   │                     indexed by chunk); plan(chunkX, chunkZ) → voxel codes + signs/banners; spots, frames,
+    │   │                     sails, residents, places, viewpoints, coverage per quarter
     │   └── OrthPart          block vocabulary of the town (code = part, variant, direction)
-    ├── RingWriter            writes RingTerrain over the vanilla rows (rock, sea, air), stream spouts/falls/basins
+    ├── RingWriter            writes RingTerrain over the vanilla rows (rock, grass, sand, sea, air)
     ├── WorldIcon             gives a new Abyss save its icon.png (no client screenshot)
     ├── AbyssDepthBiomeSource abysse:abyss_depth, band biome of LayerAmbiance by d (all segments + overworld below -64)
     ├── Mask                  per-chunk code of every block before dressing (ring around the chunk sampled, cached)
@@ -845,7 +851,7 @@ also shows the current ascent and turns red.
   cliff and the hole measures 1,000 ± 10 at d 100 in 8 directions on 3 seeds (test). `/abysse info` shows the radius
   and width at the current depth.
 
-- Ring mountain and open sea (series 2, step 2; user table). `RingTerrain` (pure Java, tested) gives the top block of
+- (Island replaced by Orth rebuilt, series 3.) Ring mountain and open sea (series 2, step 2; user table). `RingTerrain` (pure Java, tested) gives the top block of
   every column within `reach` (cliff + 36 + sea blend) and `RingWriter` writes it over the vanilla rows before the hole is
   carved: rock (deepslate below Y 8) up to the top, still water up to the sea (Y 63), air above; vanilla caves, aquifers
   and lakes vanish inside the ring, so it is watertight. Profile from the centre: hole to 500; rim cliff (the calm wall
@@ -866,7 +872,7 @@ also shows the current ascent and turns red.
   `/abysse survey` checks the plateau (8/8 above the rim) and the ridge (above the passes); seed 42: 7/7, generation
   9.2 ms extra per chunk on average over 941 chunks.
 
-- Ring city of Orth (series 2, step 3; user table, replaces the town of phase 8d). Pure plan `RingCity` (0.3 s per
+- (Replaced by Orth rebuilt, series 3, above.) Ring city of Orth (series 2, step 3; user table, replaces the town of phase 8d). Pure plan `RingCity` (0.3 s per
   world) + `RingCityWriter` at decoration, chunk by chunk (each chunk only writes its own columns). The plateau is cut
   into 8 terraces 25 deep (Y 99 → 130) with streets climbing by stairs, retaining walls and parapets; the rim road
   (rim + 6 … 11) runs all round behind a parapet (decks over the trailhead trenches, culverts over the streams).
@@ -890,6 +896,38 @@ also shows the current ascent and turns red.
   The old OrthTown/OrthWriter are gone. Known limit: the decorative quarters fill one row of lots per terrace (a
   second row did not fit between the rotated lots of the first).
 
+- Orth rebuilt (series 3, user prompt « refaire la ville d'Orth » with 8 pictures of the series, 2026-12-16; replaces
+  the ring mountain, the 6 quarters and the town of series 2). Pictures kept in `references/` (gitignored, never pushed).
+  - Island: town 500–700 on 7 terraces from Y 99 at the rim to Y 140 at the foot; ring ridge 700–800, inner face a
+    near-vertical pale cliff with grassy ledges, summits 190–240, 3+ passes, crest trail with a windmill on every
+    summit pad (about 20); hills, woods, beaches and rocky shores to a coast squashed smoothly into 850–1,095
+    (tanh of four octaves, so capes and bays are a few hundred blocks wide, never arcs at the limits); islets; no land
+    from 1,100 to 3,500. The cove of the port (radius 62, 935 from the centre) faces the spawn on the civic axis and
+    opens to the sea by a mouth along the axis (found missing on the map: it was a closed lagoon). Quays 22 wide round
+    its inner half, 3 jetties with boats, 9 fisher houses (one is the harbour office), lighthouse on the cape beside
+    the mouth. The road climbs from the quay to the tunnel portal (≤ 0.6 a block); the tunnel comes out in the town.
+    Streams were dropped (they cut the dense blocks). Rising mist is impossible at generation (particles are not
+    blocks) and was left out.
+  - Civic axis: a straight cardinal line (not radial) 14 blocks beside the trailhead nearest the spawn: platform over
+    the void, great square, avenue (8–10 wide, its trench stays open through the terraces, the ring road crosses on a
+    bridge where it is ≥ 5 above, else at grade), tunnel, road, cove. The civic frame has chamfered back corners so the
+    ring road never enters it.
+  - Quarters of 90°: East (faces the spawn and port; square and landmarks), North and West residential, South poor and
+    walled (dark walls 12 high with crenels, wall-walk, towers 17 high about every 50, gates with portcullis and 2
+    guards on the ring road; shacks against the walls, stacked shacks, patched roofs of tin and some old copper,
+    laundry, little light). Streets: radials every 60–80 (5–7 wide), arc streets every terrace (3–4), alleys and stairs,
+    a ring road at mid-slope (terrace (t+1)/2) all round through both gates.
+  - Houses: packed greedily into each cell, then grown over free strips (max 12×14); ≈ 7,800 per world, more than the
+    4,000–6,000 asked: the 4,000–6,000 cannot reach the coverage asked with modules ≤ 10×14 on this area, coverage won.
+    Coverage is measured on block ground (CELL columns; streets excluded, gardens count as open): ≈ 0.79–0.80 in
+    N/E/W, ≈ 0.855 in the South (shacks there may be 4×5). Gardens ≈ 3.5 %, little squares 1.2 %, ruins.
+  - Plan: built once per world, every house and piece indexed by every chunk its eaves can reach (±5 blocks), so each
+    chunk draws exactly its own blocks (test: neighbouring chunks agree on their margins).
+  - `docs/carte_orth.png`: top-down map 1 px = 1 block (seed 42) from `./gradlew test -PorthMap --tests '*OrthMapTest'`,
+    compared with the picture from the sky; fixes from it: the closed cove, a too round coast, fisher houses on one
+    side only, too many copper roofs in the South.
+  - Timing (unit test, 3 seeds): city chunk plan 1.3 ms on average, 43 ms worst (plan of the world ≈ 2–3 s once);
+    the map run plans 18,500 chunks at 0.43 ms each.
 - Item, block and egg textures by PixelLab (user request, 2026-12-12; monsters and other entities unchanged).
   `tools/pixellab.py`: `sheet` = one 1-direction object of 64 candidates at 16×16 (2 per item + extras, 10 generations),
   `tiles` = one Pixen 32×32 surface per cube block (1 generation each), `apply` (free) writes the textures from
@@ -932,6 +970,7 @@ also shows the current ascent and turns red.
 | 7 Creatures and bosses | ✅ 7a done: framework (spawner, encounters, renderer, generator) + layer 1 (Hammerbeak, Silkfang, Silkfang Matriarch); 7b: layer 2 (Corpse-Weeper, Inbyo, Weeper Mother); 7c: layer 3 (Madokajack, Neritantan, Amakagame, Crimson Splitjaw); 7d: layer 4 (Shroombear, Amaranthine Deceptor, Kazura Squid, Orb Piercer); 7e: layer 5 (Gravefin, Glimmerbell, Tidebound Sentinel); 7f: layer 6 (Stray Narehate, Prismscale, Turbinid Dragon); 7g: layer 7 (Still Watcher, Hollow Hound, Mirage Weaver, Heart of the Abyss with its nodes, neritantans); all checked in game. Missing: in-game check by the user |
 | 8 Relics, whistles, gear, Orth | ✅ 8a gear (depth meter with ascent, headlamp, ice pick, grappling hook, notebook); 8b 15 relics + caches + boss loot; 8c guild ranks and whistles; 8d Orth (town, 8 citizens, trades, dialogue, rumours, 4 errands, museum, spawnAtOrth). Checked in game (seed 42): town, platform, pier over the sea, footbridges, citizens at work and home at night, registration, blue whistle for 5 relics, directions, trade, rumours, the smith's errand, museum frames, spawn and respawn at Orth. Tests: 90. Missing: in-game check by the user |
 | S2 Series 2 (2026-12-10) | ✅ ElevenLabs creature sounds (1.1.2); PixelLab textures for items, blocks, eggs (1.1.1); step 0 world icon, step 1 hole 1 km (config key), step 2 ring mountain + open sea, step 3 ring city (6 tests; checked in game seed 42: square, buildings, map, signs, tunnel, mill sails, 8 citizens, 16 relic frames, inhabitants, no monster at night; city chunk 1.35 ms avg / 19 ms max on the server, plan 0.35 ms avg in the test). Tests: 99 |
+| S3 Orth rebuilt (2026-12-16) | ✅ island, dense town (≈ 7,800 houses, 4 quarters), landmarks, South walls, port, map `docs/carte_orth.png`; tests: 106; 1.3.0. Missing: in-game check by the user |
 | 9 Balancing, release | 🚧 release prep done: version 1.0.0, description 1 km, README (install, memory). Balancing waits for the user's playtest feedback |
 
 ## Phase 1 measurements (2026-12-08, cloud container, dedicated server, 8 GB heap)

@@ -73,8 +73,10 @@ public final class RingTerrain {
     /** Radius of the middle of the cove of the port, and its radius. */
     static final double COVE_AT = 935.0;
     static final double COVE_RADIUS = 62.0;
+    /** The mouth of the cove reaches this far out along the axis, past any coast. */
+    static final double COVE_MOUTH = 300.0;
     /** The quays: flat ground this far around the inner half of the cove. */
-    static final double QUAY_BAND = 14.0;
+    static final double QUAY_BAND = 22.0;
     public static final int MILLS = 20;
     public static final double PAD_RADIUS = 6.0;
     static final double TRAIL_GRADE = 0.8;
@@ -745,9 +747,13 @@ public final class RingTerrain {
     public double coast(double a) {
         double c = Math.cos(a);
         double s = Math.sin(a);
-        double v = 975.0 + 80.0 * coastNoise.sample(c * 2.6, s * 2.6, 0.5) + 42.0 * coastNoise.sample(c * 13.0 + 7.0, s * 13.0, 3.5)
-                + 12.0 * coastNoise.sample(c * 41.0, s * 41.0, 9.5);
-        v *= scale;
+        // Big lobes (capes and bays a few hundred blocks wide), then coves, then a ragged edge; squashed
+        // smoothly into 850–1,095 so the extremes never turn into arcs of a circle.
+        double raw = 260.0 * coastNoise.sample(c * 2.2, s * 2.2, 0.5) + 120.0 * coastNoise.sample(c * 6.5 + 3.0, s * 6.5, 1.5)
+                + 50.0 * coastNoise.sample(c * 16.0 + 7.0, s * 16.0, 3.5) + 14.0 * coastNoise.sample(c * 45.0, s * 45.0, 9.5);
+        double mid = (COAST_MIN + COAST_MAX) / 2.0;
+        double half = (COAST_MAX - COAST_MIN) / 2.0 - 2.0;
+        double v = (mid + half * Math.tanh(raw / half)) * scale;
         if (laidOut) {
             double off = Math.abs(wrap(a - Math.atan2(coveZ - location.centerZ(), coveX - location.centerX())));
             double need = (COVE_AT + COVE_RADIUS + 28.0) * scale;
@@ -821,7 +827,21 @@ public final class RingTerrain {
 
     /** Whether the column lies in the water of the cove of the port. */
     public boolean inCove(int x, int z) {
-        return laidOut && coveDistance(x + 0.5, z + 0.5) < COVE_RADIUS * scale + 3.0 * coastNoise.sample((x + 0.5) / 11.0, 2.5, (z + 0.5) / 11.0);
+        if (!laidOut) {
+            return false;
+        }
+        double wobble = 3.0 * coastNoise.sample((x + 0.5) / 11.0, 2.5, (z + 0.5) / 11.0);
+        if (coveDistance(x + 0.5, z + 0.5) < COVE_RADIUS * scale + wobble) {
+            return true;
+        }
+        // The mouth: the cove opens to the open sea along the axis, widening towards the coast.
+        int[] l = local(x, z);
+        double out = l[1] - coveB;
+        if (out <= 0 || out > COVE_MOUTH * scale) {
+            return false;
+        }
+        double half = COVE_RADIUS * scale * Math.min(1.0, 0.5 + 0.004 * out / scale) + wobble;
+        return Math.abs(l[0]) < half && location.distance(x + 0.5, z + 0.5) < coast(angle(x, z)) + 12.0 * scale;
     }
 
     /** Whether a column of sea is the shallow water round the island (turquoise), or the cove. */
@@ -938,7 +958,8 @@ public final class RingTerrain {
             double coast = coast(a);
             Islet islet = r < LAND_MAX * scale ? islet(x, z) : null;
             if (inCove(x, z)) {
-                double e = COVE_RADIUS * scale - coveDistance(x + 0.5, z + 0.5);
+                // In the mouth (outside the round of the cove) the channel keeps at least 3 blocks of water.
+                double e = Math.max(12.0, COVE_RADIUS * scale - coveDistance(x + 0.5, z + 0.5));
                 ground = (int) Math.round(Math.max(50.0, 61.0 - e * 0.25));
                 sea = true;
             } else if (r < coast) {

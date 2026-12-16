@@ -1065,7 +1065,9 @@ final class OrthLandmarks {
         // Fisher houses and warehouses on the quay, facing the water.
         int placed = 0;
         for (int i = 0; i < 24 && placed < 9; i++) {
-            double a = toward + Math.PI + (i - 11.5) * 0.12;
+            // From the middle of the quay outwards, one side then the other, so both arms get houses.
+            int step = i / 2 + 1;
+            double a = toward + Math.PI + (i % 2 == 0 ? step : -step) * 0.12;
             double r = radius + 9.0;
             int hx = (int) Math.floor(cove[0] + Math.cos(a) * r);
             int hz = (int) Math.floor(cove[1] + Math.sin(a) * r);

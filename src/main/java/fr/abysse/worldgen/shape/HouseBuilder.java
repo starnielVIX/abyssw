@@ -207,7 +207,8 @@ public final class HouseBuilder {
     static int[] roofPalette(long h, int style, District district) {
         double r = unit(h);
         if (style == POOR) {
-            return r < 0.35 ? new int[] {1, 3} : r < 0.6 ? new int[] {1, 0} : r < 0.8 ? new int[] {-1, 0} : new int[] {1, 1};
+            // Weathered planks, dark tiles, a few patched roofs of green copper sheets.
+            return r < 0.15 ? new int[] {1, 3} : r < 0.5 ? new int[] {1, 0} : r < 0.72 ? new int[] {1, 1} : r < 0.88 ? new int[] {-1, 0} : new int[] {1, 2};
         }
         if (style == FISHER) {
             return r < 0.5 ? new int[] {1, 0} : r < 0.8 ? new int[] {1, 2} : new int[] {0, 0};
@@ -629,9 +630,9 @@ public final class HouseBuilder {
                 for (int y = y0; y < y0 + height; y++) {
                     fr.put(u, v, y, edge ? OrthPart.PLANKS_B.code((int) (h >>> 7) & 3, 0) : OrthPart.AIR.code());
                 }
-                // A lean-to roof falling towards the front, of tin or old copper.
+                // A lean-to roof falling towards the front, of tin (one in eight of old copper).
                 int slope = y0 + height + (v - sv) / 2;
-                fr.put(u, v, slope, p[0] < 0 || (h & 4) == 0 ? OrthPart.TIN.code() : OrthPart.ROOF_B_SLAB.code(3, 0));
+                fr.put(u, v, slope, p[0] < 0 || (h & 28) != 0 ? OrthPart.TIN.code() : OrthPart.ROOF_B_SLAB.code(3, 0));
             }
         }
         int mu = su + sw / 2;
