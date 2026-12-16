@@ -1,8 +1,10 @@
 # Abysse: test builds
 
-Download `abysse-1.2.4.jar` (button "Download raw file"), put it with GeckoLib (NeoForge, Minecraft 26.3) in the mods folder of NeoForge 26.3.0.119.
+Download `abysse-1.2.5.jar` (button "Download raw file"), put it with GeckoLib (NeoForge, Minecraft 26.3) in the mods folder of NeoForge 26.3.0.119.
 Create a NEW world (old worlds do not get the new terrain, routes and city). If you kept an old
 `config/abysse-startup.toml`, delete it: the old keys `holeRadius` and `distance` are now ignored.
+
+Version 1.2.5: inside the Abyss the server loads chunks only as far as the haze lets you see.
 
 Version 1.2.4: lighter generation: 64 blocks of rock behind the walls of the Abyss (was 400), no random caves,
 bedrock grows in ragged like the roof of the nether before the closed shell. New worlds only.
