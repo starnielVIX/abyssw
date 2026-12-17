@@ -21,7 +21,7 @@ import java.util.SplittableRandom;
  * or other water, so nothing flows when the chunk is written.
  */
 public final class EdgeDecor {
-    public enum Kind { WATERFALL, STUMP, TRUNK, PILLAR, RUIN, CAMP, CAVE }
+    public enum Kind { WATERFALL, STUMP, TRUNK, PILLAR, RUIN, CAMP, CAVE, CACHE }
 
     public enum Part {
         NONE, CLEAR, AIR, WATER, FALLING_WATER, SEAGRASS, LILY_PAD, SPRAY,
@@ -30,7 +30,7 @@ public final class EdgeDecor {
         LEAVES_AZALEA, LEAVES_DARK_OAK, LEAVES_JUNGLE, IVY, BRACKET,
         CALCITE, DIORITE, TUFF, ANDESITE, STONE, GRASS_BLOCK, DIRT, GRASS_TUFT,
         MOSSY_BRICKS, BRICKS, COBBLE, MOSSY_COBBLE,
-        CAMPFIRE_OUT, TENT, BARREL, SEAT_LOG;
+        CAMPFIRE_OUT, TENT, BARREL, SEAT_LOG, POT;
 
         /** Parts that only fill air or replaceable plants, never rock. */
         public boolean soft() {
@@ -99,13 +99,28 @@ public final class EdgeDecor {
     private final List<Feature> features = new ArrayList<>();
     private final Map<Long, List<Feature>> byChunk = new HashMap<>();
 
+    /** Relic caches per world, and how many of them are dug beside each main way. */
+    public static final int CACHES = 70;
+    public static final int CACHES_PER_WAY = 16;
+    /** A cache "beside" a way: its pot within this many blocks of the path. */
+    public static final double CACHE_REACH = 15.0;
+
     public EdgeDecor(long abyssSeed, EdgeTerrain edge, Clear clear) {
+        this(abyssSeed, edge, clear, List.of());
+    }
+
+    /**
+     * @param ways the main ways of layer 1, each a list of points {a, r, feet} along its path (caches are dug into
+     *             the back wall beside them)
+     */
+    public EdgeDecor(long abyssSeed, EdgeTerrain edge, Clear clear, List<List<double[]>> ways) {
         this.edge = edge;
         this.frame = edge.frame();
         this.scale = edge.scale();
         this.clear = clear;
         long base = AbyssNoise.mix(abyssSeed ^ 0x4544474544454352L);
         planWaterfalls(base);
+        planCaches(base + 7, ways);
         plan(base + 1, Kind.TRUNK, (int) Math.round(150 * scale), 12000);
         plan(base + 2, Kind.STUMP, (int) Math.round(110 * scale), 12000);
         plan(base + 3, Kind.PILLAR, (int) Math.round(70 * scale), 4000);
@@ -118,11 +133,11 @@ public final class EdgeDecor {
         return features;
     }
 
-    /** Whether the feature puts anything within {@value #ROUTE_MARGIN} blocks of (x, d, z). */
-    private static boolean near(Feature f, int x, int d, int z) {
-        for (int nx = Math.max(f.x0, x - ROUTE_MARGIN); nx <= Math.min(f.x1, x + ROUTE_MARGIN); nx++) {
-            for (int nz = Math.max(f.z0, z - ROUTE_MARGIN); nz <= Math.min(f.z1, z + ROUTE_MARGIN); nz++) {
-                for (int nd = Math.max(f.d0, d - ROUTE_MARGIN); nd <= Math.min(f.d1, d + ROUTE_MARGIN); nd++) {
+    /** Whether the feature puts anything within {@code margin} blocks of (x, d, z). */
+    private static boolean near(Feature f, int x, int d, int z, int margin) {
+        for (int nx = Math.max(f.x0, x - margin); nx <= Math.min(f.x1, x + margin); nx++) {
+            for (int nz = Math.max(f.z0, z - margin); nz <= Math.min(f.z1, z + margin); nz++) {
+                for (int nd = Math.max(f.d0, d - margin); nd <= Math.min(f.d1, d + margin); nd++) {
                     if (f.at(nx, nd, nz) != Part.NONE) {
                         return true;
                     }
@@ -169,8 +184,9 @@ public final class EdgeDecor {
                 }
             }
         }
-        if (clear.blocked(f.x0 - ROUTE_MARGIN, f.z0 - ROUTE_MARGIN, f.x1 + ROUTE_MARGIN, f.z1 + ROUTE_MARGIN,
-                f.d0 - ROUTE_MARGIN, f.d1 + ROUTE_MARGIN, (x, d, z) -> near(f, x, d, z))) {
+        // A cache is only stone and a closed hollow: a route may pass right beside it.
+        int m = f.kind == Kind.CACHE ? 1 : ROUTE_MARGIN;
+        if (clear.blocked(f.x0 - m, f.z0 - m, f.x1 + m, f.z1 + m, f.d0 - m, f.d1 + m, (x, d, z) -> near(f, x, d, z, m))) {
             return false;
         }
         features.add(f);
@@ -1323,5 +1339,177 @@ public final class EdgeDecor {
         cave.d0 = floor - cave.height;
         cave.d1 = floor - 1;
         return cave;
+    }
+
+    // ---------------------------------------------------------------- relic caches
+
+    /**
+     * A relic cache: a hollow of 3×3×3 in the rock behind a floor, walled up by explorers long ago. Two blocks of
+     * cobblestone in the face of the cliff give it away; behind them, a decorated pot holds a relic.
+     */
+    public static final class Cache extends Feature {
+        int cx;
+        int cz;
+        /** The walking row of the floor in front (the bottom row of the hollow). */
+        int feet;
+        int fx;
+        int fz;
+
+        Cache() {
+            super(Kind.CACHE);
+        }
+
+        @Override
+        public int[] spot() {
+            return new int[] {cx, feet, cz};
+        }
+
+        /** The two blocks of cobblestone in the face: x, z (rows feet and feet - 1). */
+        public int[] face() {
+            return new int[] {fx, fz};
+        }
+
+        @Override
+        public Part at(int x, int d, int z) {
+            if (x == fx && z == fz && (d == feet || d == feet - 1)) {
+                return Part.COBBLE;
+            }
+            if (Math.abs(x - cx) <= 1 && Math.abs(z - cz) <= 1 && d <= feet && d >= feet - 2) {
+                return x == cx && z == cz && d == feet ? Part.POT : Part.AIR;
+            }
+            return Part.NONE;
+        }
+    }
+
+    private void planCaches(long seed, List<List<double[]>> ways) {
+        SplittableRandom random = new SplittableRandom(seed);
+        int placed = 0;
+        // Beside the main ways first: one every so often along each path, in the back wall within reach.
+        for (List<double[]> way : ways) {
+            int here = 0;
+            double walked = 0;
+            double next = 10 + random.nextDouble() * 20;
+            for (int i = 1; i < way.size() && here < CACHES_PER_WAY; i++) {
+                double[] p = way.get(i - 1);
+                double[] q = way.get(i);
+                walked += Math.hypot((q[0] - p[0]) * q[1], q[1] - p[1]);
+                if (walked < next) {
+                    continue;
+                }
+                // Straight behind the path, or a few blocks to either side along the wall; else in the cliff under
+                // the edge of the floor, seen from the floor below.
+                boolean done = false;
+                for (double side : new double[] {0, 4, -4, 8, -8, 12, -12, 16, -16}) {
+                    Cache cache = cache(q[0] + side / q[1], q[1], (int) q[2], CACHE_REACH - 3.0);
+                    if (cache == null) {
+                        cache = below(q[0] + side / q[1], q[1], (int) q[2]);
+                    }
+                    if (cache == null) {
+                        continue;
+                    }
+                    double dx = cache.cx + 0.5 - (frame.blockX(q[0], q[1]) + 0.5);
+                    double dz = cache.cz + 0.5 - (frame.blockZ(q[0], q[1]) + 0.5);
+                    if (dx * dx + dz * dz <= (CACHE_REACH - 1) * (CACHE_REACH - 1) && add(cache)) {
+                        done = true;
+                        break;
+                    }
+                }
+                if (done) {
+                    here++;
+                    placed++;
+                    next = walked + 18 + random.nextDouble() * 18;
+                } else {
+                    next = walked + 4;
+                }
+            }
+        }
+        // Then anywhere behind a floor of layer 1.
+        for (int tries = 0; placed < CACHES && tries < 20000; tries++) {
+            Site site = site(random, Kind.CACHE);
+            if (site == null) {
+                continue;
+            }
+            Cache cache = cache(site.a, site.r, site.floor - 1, 60 * scale);
+            if (cache != null && add(cache)) {
+                placed++;
+            }
+        }
+    }
+
+    /** A cache in the back wall behind the point (a, r) of a floor whose walking row is feet, or null. */
+    /** A cache in the cliff under the edge of the floor at (a, r), opening on the floor below within reach. */
+    private Cache below(double a, double r, int feet) {
+        double front = r;
+        while (front > r - 40 && edge.solid(frame.blockX(a, front), feet + 1, frame.blockZ(a, front))) {
+            front -= 0.5;
+        }
+        if (front <= r - 40) {
+            return null;
+        }
+        int x = frame.blockX(a, front - 1.5);
+        int z = frame.blockZ(a, front - 1.5);
+        for (int g = feet + 4; g <= feet + 11; g++) {
+            if (edge.solid(x, g + 1, z) && !edge.solid(x, g, z) && !edge.solid(x, g - 1, z)) {
+                // The cobblestone faces this floor: search the wall from a few blocks out in front of it.
+                return cache(a, front - 6.0, g, 9.0);
+            }
+        }
+        return null;
+    }
+
+    private Cache cache(double a, double r, int feet, double reach) {
+        double face = Double.NaN;
+        // Start past the path itself (it is up to 3 wide and the decor keeps 2 blocks from it).
+        for (double rr = r + 3.5; rr <= r + reach; rr += 0.5) {
+            int x = frame.blockX(a, rr);
+            int z = frame.blockZ(a, rr);
+            if (!edge.solid(x, feet + 1, z)) {
+                return null; // the floor ends before the wall
+            }
+            if (edge.solid(x, feet, z) && edge.solid(x, feet - 1, z)) {
+                face = rr;
+                break;
+            }
+        }
+        if (Double.isNaN(face)) {
+            return null;
+        }
+        Cache cache = new Cache();
+        cache.fx = frame.blockX(a, face);
+        cache.fz = frame.blockZ(a, face);
+        // The hollow two blocks behind the face block, so one block of rock walls it in on every side.
+        double centre = face + 2.6;
+        cache.cx = frame.blockX(a, centre);
+        cache.cz = frame.blockZ(a, centre);
+        cache.feet = feet;
+        if (Math.max(Math.abs(cache.cx - cache.fx), Math.abs(cache.cz - cache.fz)) != 2) {
+            return null;
+        }
+        // In front of the cobblestone: the floor, open to walk up to.
+        int ox = frame.blockX(a, face - 1.0);
+        int oz = frame.blockZ(a, face - 1.0);
+        if (edge.solid(ox, feet, oz) || edge.solid(ox, feet - 1, oz) || !edge.solid(ox, feet + 1, oz)) {
+            return null;
+        }
+        // Whole rock around the hollow (a shell of one block, corners aside) and between it and the face.
+        for (int x = cache.cx - 2; x <= cache.cx + 2; x++) {
+            for (int z = cache.cz - 2; z <= cache.cz + 2; z++) {
+                boolean corner = Math.abs(x - cache.cx) == 2 && Math.abs(z - cache.cz) == 2;
+                for (int d = feet - 3; d <= feet + 1; d++) {
+                    boolean edgeRow = d == feet - 3 || d == feet + 1;
+                    if (!corner && !(edgeRow && (Math.abs(x - cache.cx) == 2 || Math.abs(z - cache.cz) == 2))
+                            && !edge.solid(x, d, z)) {
+                        return null;
+                    }
+                }
+            }
+        }
+        cache.x0 = Math.min(cache.cx - 1, cache.fx);
+        cache.x1 = Math.max(cache.cx + 1, cache.fx);
+        cache.z0 = Math.min(cache.cz - 1, cache.fz);
+        cache.z1 = Math.max(cache.cz + 1, cache.fz);
+        cache.d0 = feet - 2;
+        cache.d1 = feet;
+        return cache;
     }
 }

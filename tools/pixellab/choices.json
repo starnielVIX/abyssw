@@ -30,5 +30,15 @@
   "eternal_flower": 53,
   "silk": 54,
   "egg": 56
+ },
+ "items2": {
+  "warm_stone": 1,
+  "echo_shell": 5,
+  "weighted_feather": 10,
+  "mist_pearl": 14,
+  "muffled_bell": 18,
+  "ancient_coin": 22,
+  "relic_probe": 27,
+  "rappel_rope": 29
  }
 }

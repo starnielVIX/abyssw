@@ -36,7 +36,7 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
  * whistles, and what each promotion asks for. The guild master of Orth speaks for it; an operator
  * can set a rank with {@code /abysse rank}.
  *
- * <p>Promotions: the red whistle at registration; the blue one for five relics brought back (the
+ * <p>Promotions: the red whistle at registration; the blue one for ten relics brought back (the
  * guild takes them and pays the price of the relic market); the moon, black and white ones once the
  * great creature of layer 2, 4 and 5 has been defeated. The white whistle is the one the elevator of
  * the Ido Front asks for.
@@ -55,7 +55,7 @@ public final class Guild {
             properties -> properties.stacksTo(1).rarity(Rarity.RARE).fireResistant());
 
     /** Relics to bring back for the blue whistle. */
-    public static final int RELICS_FOR_BLUE = 5;
+    public static final int RELICS_FOR_BLUE = 10;
 
     /** A diver's standing at the guild: rank, and the rank whose limit they were last warned about. */
     public record Standing(int rank, int warned) {

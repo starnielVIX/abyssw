@@ -25,6 +25,7 @@ import fr.abysse.guild.WhistleRank;
 import fr.abysse.worldgen.shape.AbyssCity;
 import fr.abysse.worldgen.shape.CityVillage;
 import fr.abysse.worldgen.shape.AbyssRoutes;
+import fr.abysse.worldgen.shape.EdgeDecor;
 import fr.abysse.config.AbysseConfig;
 import fr.abysse.creature.BossEncounters;
 import fr.abysse.curse.AbyssCurse;
@@ -116,6 +117,10 @@ public final class AbysseCommands {
                                 .executes(c -> city(c, IntegerArgumentType.getInteger(c, "turn")))))
                 .then(Commands.literal("village").executes(AbysseCommands::village))
                 .then(Commands.literal("cache").executes(AbysseCommands::cache))
+                .then(Commands.literal("see")
+                        .then(Commands.argument("sight", StringArgumentType.word())
+                                .suggests((c, b) -> SharedSuggestionProvider.suggest(SIGHTS, b))
+                                .executes(c -> see(c, StringArgumentType.getString(c, "sight")))))
                 .then(Commands.literal("orth").executes(c -> orth(c, "square"))
                         .then(Commands.argument("place", StringArgumentType.word())
                                 .suggests((c, b) -> SharedSuggestionProvider.suggest(orthPlaces(c.getSource()), b))
@@ -689,6 +694,90 @@ public final class AbysseCommands {
             source.sendSuccess(() -> Component.translatable("commands.abysse.cache.entry", c[1], depthLink(c[0], c[1], c[2])), false);
         }
         return caches.size();
+    }
+
+    /** Sights of layer 1 for {@code /abysse see}. */
+    private static final List<String> SIGHTS = List.of("waterfall", "stump", "trunk", "rope", "sign", "cache", "camp");
+
+    /**
+     * Goes to the nearest sight of layer 1 of a kind: a big waterfall (its foot), a hollow stump, a giant trunk,
+     * the top of a fixed rope, the red whistle limit sign (550 m), the cobblestone of a relic cache, a camp.
+     */
+    private static int see(CommandContext<CommandSourceStack> context, String sight) throws CommandSyntaxException {
+        CommandSourceStack source = context.getSource();
+        Entity entity = source.getEntityOrException();
+        AbyssWorld world = abyss(source);
+        if (world == null) {
+            return 0;
+        }
+        AbyssRoutes routes = world.shape().routes();
+        List<int[]> spots = new ArrayList<>();
+        switch (sight) {
+            case "waterfall", "stump", "trunk", "cache" -> {
+                for (EdgeDecor.Feature f : routes.edgeDecor().features()) {
+                    boolean wanted = switch (sight) {
+                        case "waterfall" -> f instanceof EdgeDecor.Waterfall w && w.big();
+                        case "stump" -> f.kind == EdgeDecor.Kind.STUMP;
+                        case "trunk" -> f.kind == EdgeDecor.Kind.TRUNK;
+                        default -> f.kind == EdgeDecor.Kind.CACHE;
+                    };
+                    if (!wanted) {
+                        continue;
+                    }
+                    if (f instanceof EdgeDecor.Cache cache) {
+                        // In front of the cobblestone, on the floor.
+                        int[] spot = cache.spot();
+                        int[] face = cache.face();
+                        spots.add(new int[] {2 * face[0] - spot[0], spot[1],
+                                2 * face[1] - spot[2]});
+                    } else {
+                        spots.add(f.spot());
+                    }
+                }
+            }
+            case "rope" -> {
+                for (int[] descent : routes.layer1Descents()) {
+                    if (descent[4] == 2) {
+                        spots.add(new int[] {descent[0], descent[1], descent[2]});
+                    }
+                }
+            }
+            case "sign" -> spots.addAll(routes.layer1Limits());
+            case "camp" -> spots.addAll(routes.layer1Camps());
+            default -> {
+                source.sendFailure(Component.translatable("commands.abysse.see.unknown", String.join(", ", SIGHTS)));
+                return 0;
+            }
+        }
+        if (spots.isEmpty()) {
+            source.sendFailure(Component.translatable("commands.abysse.see.none", sight));
+            return 0;
+        }
+        Vec3 at = source.getPosition();
+        double depth = 64 - at.y;
+        int[] best = spots.stream().min(Comparator.comparingDouble(c -> Math.pow(c[0] + 0.5 - at.x, 2)
+                + Math.pow(c[1] - depth, 2) + Math.pow(c[2] + 0.5 - at.z, 2))).orElseThrow();
+        ServerLevel level = source.getServer().overworld();
+        BlockPos stand = standNear(level, new BlockPos(best[0], 64 - best[1], best[2]));
+        AbyssCurse.settleLater(entity);
+        entity.teleport(new TeleportTransition(level, Vec3.atBottomCenterOf(stand), Vec3.ZERO, entity.getYRot(), 10.0F,
+                TeleportTransition.DO_NOTHING));
+        String where = stand.getX() + " " + stand.getY() + " " + stand.getZ();
+        source.sendSuccess(() -> Component.translatable("commands.abysse.see.success", sight, best[1], where), true);
+        return 1;
+    }
+
+    /** The nearest place to stand (two free blocks over a solid one) within 24 blocks up or down of a block. */
+    private static BlockPos standNear(ServerLevel level, BlockPos pos) {
+        for (int i = 0; i <= 48; i++) {
+            int dy = (i % 2 == 0 ? 1 : -1) * ((i + 1) / 2);
+            BlockPos p = pos.above(dy);
+            if (!level.getBlockState(p).isSolid() && !level.getBlockState(p.above()).isSolid()
+                    && level.getBlockState(p.below()).isSolid()) {
+                return p;
+            }
+        }
+        return pos;
     }
 
     private static List<String> orthPlaces(CommandSourceStack source) {

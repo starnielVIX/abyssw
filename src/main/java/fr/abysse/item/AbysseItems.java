@@ -55,6 +55,10 @@ public final class AbysseItems {
     public static final DeferredItem<RappelRopeItem> RAPPEL_ROPE = ITEMS.registerItem("rappel_rope", RappelRopeItem::new,
             properties -> properties.stacksTo(16));
 
+    /** Relic probe (step 5): finds the relic caches of layer 1; wears with use, mended with iron on an anvil. */
+    public static final DeferredItem<RelicProbeItem> RELIC_PROBE = ITEMS.registerItem("relic_probe", RelicProbeItem::new,
+            properties -> properties.durability(96).repairable(net.minecraft.world.item.Items.IRON_INGOT));
+
     private AbysseItems() {
     }
 
@@ -71,7 +75,10 @@ public final class AbysseItems {
                 event.accept(GRAPPLING_HOOK);
                 event.accept(EXPLORER_NOTEBOOK);
                 event.accept(RAPPEL_ROPE);
+                event.accept(RELIC_PROBE);
             }
         });
+        modEventBus.addListener(net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent.class,
+                event -> event.registrar("1").playToClient(ProbePing.TYPE, ProbePing.CODEC));
     }
 }

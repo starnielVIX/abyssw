@@ -1062,9 +1062,27 @@ also shows the current ascent and turns red.
     - Blocks and items: `abysse:climbing_rope` (cross model, climbable through `isLadder`, no collision; WORN state for
       the old ropes, PLAYER state for a rappel rope), `abysse:rappel_rope` (sold by the guild master from the red
       whistle, 3 emeralds): used on a block face it unrolls 32 blocks of rope downward; right-click the rope to pull the
-      whole length back into the inventory. Textures by `tools/ropes.py` (PixelLab could redraw them).
+      whole length back into the inventory. Rope block textures by `tools/ropes.py`; the rappel rope item by PixelLab (step 5).
     - Decor (step 3) checks route pieces block by block (`AbyssRoutes.touches`, margin 2) instead of their boxes, so
       trunks and stumps fit between the many ways: ≥ 60 trunks and stumps per seed.
+    - Step 5, relic caches (`EdgeDecor.Cache`, planned right after the waterfalls): 70 per world, a closed hollow of
+      3×3×3 in the rock (every block touching it by a face is rock) behind two blocks of cobblestone in the face of a
+      cliff, a decorated pot in the middle (block entity with the loot table `abysse:chests/relic_cache`: one of six
+      new grade-4 relics). 16 per main way are dug first beside its path (the back wall within 12 blocks, up to 16
+      blocks along it, or the cliff under the edge of its floor, opening on the floor below), the rest anywhere behind
+      a floor; routes may pass right beside a cache (margin 1). Test: 60–80 per seed, on average ≥ 12 within 15
+      blocks of each main way (16 on the 3 seeds).
+      Relics (no power, flavour only, tooltips say so): Pierre tiède, Coquille d'écho, Plume lestée, Perle de brume,
+      Clochette sourde, Pièce ancienne (`Relics.WARM_STONE` …, stacks of 16).
+      Relic probe (`RelicProbeItem`, sold by the smith of Orth for 6 emeralds): use = the nearest cache still holding
+      its pot within 48 blocks (overworld only), action bar by distance band (< 6, 16, 32, 48), a `ProbePing` payload
+      to the client: chime higher and louder when near + a short shake of the view; client options
+      `relicProbeSound` / `relicProbeShake`. 96 uses, 1.5 s cooldown, mended with iron ingots on an anvil (anvils
+      stand outside the forge of Orth). Blue whistle: 10 relics (was 5).
+      Textures of the six relics, the probe and the rappel rope by PixelLab (user request, 2026-12-17:
+      `tools/pixellab.py sheet2`, 4 candidates each, `choices.json` "items2"); `tools/relics4.py` keeps script
+      stand-ins in `tools/relics4/`. Picture: `docs/objets_couche1.png`.
+      `/abysse see <waterfall|stump|trunk|rope|sign|cache|camp>`: to the nearest sight of layer 1.
     - Pressure: none in layer 1 (the reserve stays full above d 1,350); flight stays blocked.
 
 ## Progress

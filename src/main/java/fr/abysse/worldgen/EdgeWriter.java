@@ -7,6 +7,8 @@ import fr.abysse.worldgen.shape.EdgeDecor;
 import fr.abysse.worldgen.shape.EdgeDress;
 import fr.abysse.worldgen.shape.EdgeTerrain;
 import java.util.EnumMap;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
 import java.util.Map;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.core.Direction;
@@ -73,6 +75,7 @@ final class EdgeWriter {
         DECOR.put(EdgeDecor.Part.SEAGRASS, Blocks.SEAGRASS.defaultBlockState());
         DECOR.put(EdgeDecor.Part.LILY_PAD, Blocks.LILY_PAD.defaultBlockState());
         DECOR.put(EdgeDecor.Part.SPRAY, AbysseBlocks.WATERFALL_SPRAY.get().defaultBlockState());
+        DECOR.put(EdgeDecor.Part.POT, Blocks.DECORATED_POT.defaultBlockState());
         DECOR.put(EdgeDecor.Part.STEM, Blocks.MUSHROOM_STEM.defaultBlockState());
         DECOR.put(EdgeDecor.Part.CAP_BEIGE, Blocks.SMOOTH_SANDSTONE.defaultBlockState());
         DECOR.put(EdgeDecor.Part.CAP_BROWN, Blocks.BROWN_MUSHROOM_BLOCK.defaultBlockState());
@@ -160,12 +163,30 @@ final class EdgeWriter {
                             }
                         }
                         section.setBlockState(x & 15, y & 15, z & 15, state, false);
+                        if (part == EdgeDecor.Part.POT) {
+                            chunk.setBlockEntityNbt(relicPot(new BlockPos(x, y, z)));
+                        }
                         changed = true;
                     }
                 }
             }
         }
         return changed;
+    }
+
+    /** Loot of the relic caches of layer 1: one relic of the fourth grade. */
+    static final String RELIC_CACHE_LOOT_TABLE = "abysse:chests/relic_cache";
+
+    /** Block entity data of the pot of a relic cache: its loot table, seeded by the place. */
+    private static CompoundTag relicPot(BlockPos pos) {
+        CompoundTag tag = new CompoundTag();
+        tag.putString("id", "minecraft:decorated_pot");
+        tag.putInt("x", pos.getX());
+        tag.putInt("y", pos.getY());
+        tag.putInt("z", pos.getZ());
+        tag.putString("LootTable", RELIC_CACHE_LOOT_TABLE);
+        tag.putLong("LootTableSeed", (pos.getX() * 0x632BE59BD9B4E019L) ^ (pos.getZ() * 0x85157AF5L) ^ ((long) pos.getY() << 40));
+        return tag;
     }
 
     /** Ivy on every face of the decor (trunk, roots) around the air block. */

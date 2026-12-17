@@ -28,6 +28,14 @@ public final class AbysseClientConfig {
             .comment("Clouds of the first layer: the sea of clouds under the player and the banks drifting round the shaft.")
             .define("showAbyssClouds", true);
 
+    public static final ModConfigSpec.BooleanValue RELIC_PROBE_SOUND = BUILDER
+            .comment("Relic probe: play its ping.")
+            .define("relicProbeSound", true);
+
+    public static final ModConfigSpec.BooleanValue RELIC_PROBE_SHAKE = BUILDER
+            .comment("Relic probe: shake the view a little, more when the cache is near.")
+            .define("relicProbeShake", true);
+
     static {
         BUILDER.pop();
     }

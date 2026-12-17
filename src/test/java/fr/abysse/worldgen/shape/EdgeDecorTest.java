@@ -50,6 +50,63 @@ class EdgeDecorTest {
         }
     }
 
+    /**
+     * 60–80 relic caches per world, each a closed hollow with its pot behind two blocks of cobblestone in the face
+     * of a cliff, and on average at least 12 of them within 15 blocks of each main way.
+     */
+    @Test
+    void relicCachesBesideTheWays() {
+        for (long seed : SEEDS) {
+            AbyssShape shape = shape(seed);
+            AbyssRoutes routes = shape.routes();
+            EdgeTerrain edge = shape.edge();
+            Frame frame = routes.frame();
+            List<EdgeDecor.Cache> caches = routes.edgeDecor().features().stream()
+                    .filter(f -> f instanceof EdgeDecor.Cache).map(f -> (EdgeDecor.Cache) f).toList();
+            assertTrue(caches.size() >= 60 && caches.size() <= 80, "seed " + seed + ": " + caches.size() + " caches");
+            for (EdgeDecor.Cache cache : caches) {
+                int[] spot = cache.spot();
+                assertTrue(cache.at(spot[0], spot[1], spot[2]) == EdgeDecor.Part.POT, "pot");
+                int[] face = cache.face();
+                assertTrue(edge.solid(face[0], spot[1], face[1]) && edge.solid(face[0], spot[1] - 1, face[1]), "face in the rock");
+                // Closed: the rock holds every block touching the hollow by a face.
+                for (int x = spot[0] - 2; x <= spot[0] + 2; x++) {
+                    for (int z = spot[2] - 2; z <= spot[2] + 2; z++) {
+                        for (int d = spot[1] - 3; d <= spot[1] + 1; d++) {
+                            int out = (Math.abs(x - spot[0]) == 2 ? 1 : 0) + (Math.abs(z - spot[2]) == 2 ? 1 : 0)
+                                    + (d == spot[1] - 3 || d == spot[1] + 1 ? 1 : 0);
+                            if (out == 1) {
+                                assertTrue(edge.solid(x, d, z), "seed " + seed + ": cache at " + spot[0] + ", " + spot[1] + ", " + spot[2] + " open");
+                            }
+                        }
+                    }
+                }
+            }
+            int total = 0;
+            for (List<EdgeRoutes.Step> way : routes.edgeRoutes().mains) {
+                int near = 0;
+                for (EdgeDecor.Cache cache : caches) {
+                    int[] spot = cache.spot();
+                    boolean close = false;
+                    for (EdgeRoutes.Step step : way) {
+                        double dx = frame.blockX(step.a(), step.r()) + 0.5 - (spot[0] + 0.5);
+                        double dz = frame.blockZ(step.a(), step.r()) + 0.5 - (spot[2] + 0.5);
+                        double dd = step.d() - spot[1];
+                        if (dx * dx + dz * dz + dd * dd <= EdgeDecor.CACHE_REACH * EdgeDecor.CACHE_REACH) {
+                            close = true;
+                            break;
+                        }
+                    }
+                    near += close ? 1 : 0;
+                }
+                total += near;
+            }
+            double mean = total / (double) routes.edgeRoutes().mains.size();
+            System.out.println("seed " + seed + ": " + caches.size() + " relic caches, " + mean + " within 15 blocks of a main way on average");
+            assertTrue(mean >= 12, "seed " + seed + ": " + mean + " caches beside a way on average");
+        }
+    }
+
     /** Still water everywhere: every source is held by rock or water on its four sides and below. */
     @Test
     void waterNeverFlows() {

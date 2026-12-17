@@ -92,6 +92,7 @@ final class OrthTrades {
                 offers.add(sell(8, Items.IRON_PICKAXE, 1));
                 offers.add(sell(8, Items.IRON_SWORD, 1));
                 offers.add(sell(3, Items.SHIELD, 1));
+                offers.add(sell(6, AbysseItems.RELIC_PROBE.get(), 1));
                 offers.add(buy(Items.COAL, 15, 1));
             }
             case INNKEEPER -> {

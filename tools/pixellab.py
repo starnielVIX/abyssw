@@ -3,6 +3,8 @@
 Run from the repository root:
     python3 tools/pixellab.py sheet   # one sheet of 64 item icons, 16x16 (about 10 generations)
     python3 tools/pixellab.py frames  # downloads the candidates of that sheet again (free)
+    python3 tools/pixellab.py sheet2  # second sheet (layer 1 rebuild): small relics, relic probe, rappel rope
+    python3 tools/pixellab.py frames2 # downloads the candidates of the second sheet again (free)
     python3 tools/pixellab.py tiles   # block textures, one 32x32 surface each (1 generation each)
     python3 tools/pixellab.py apply   # writes the chosen pictures into the textures of the mod (free)
 
@@ -59,6 +61,19 @@ ITEMS = {
 # Extra candidates for the pictures that matter most (fills the sheet to 64).
 EXTRA = ['egg', 'egg', 'star_compass', 'curse_warding_box', 'ward_lantern', 'depth_meter']
 
+# Second sheet (layer 1 rebuild, 2026-12-17): four candidates per item; choices.json "items2" picks them.
+ITEMS2 = {
+    'warm_stone': 'smooth grey pebble with a faint warm orange glow in its cracks',
+    'echo_shell': 'pale cream spiral sea shell with a pink inside',
+    'weighted_feather': 'grey feather made of dark stone, heavy looking',
+    'mist_pearl': 'cloudy white pearl with swirling grey mist inside',
+    'muffled_bell': 'small bronze hand bell without a clapper',
+    'ancient_coin': 'worn pale silver coin with a faded symbol',
+    'relic_probe': 'brass dowsing rod with a wooden grip and a small round dial with a red needle at the tip',
+    'rappel_rope': 'coil of brown climbing rope with a loose end',
+}
+
+
 # Block textures: full 16x16 tiles, seen on every face of the block.
 TILES = {
     'rotten_planks': 'flat floor seen straight from above: rotten dark wooden planks laid horizontally edge to edge, '
@@ -94,9 +109,11 @@ def decode(image):
     return Image.open(io.BytesIO(base64.b64decode(data))).convert('RGBA')
 
 
-def sheet():
-    order = [name for name in ITEMS for _ in range(2)] + EXTRA
-    descriptions = [f'item icon, {ITEMS[name]}' for name in order]
+def sheet(folder='sheet', items=None, per_item=2, extra=None):
+    items = ITEMS if items is None else items
+    extra = EXTRA if extra is None else extra
+    order = [name for name in items for _ in range(per_item)] + extra
+    descriptions = [f'item icon, {items[name]}' for name in order]
     job = request('POST', '/create-1-direction-object', {
         'description': 'item icons of an explorer in a fantasy adventure game, readable at 16 pixels',
         'size': 16,
@@ -104,15 +121,15 @@ def sheet():
         'item_descriptions': descriptions,
     })
     print('queued', job.get('object_id'), job.get('n_frames'), 'frames, usage', job.get('usage'))
-    os.makedirs(f'{RAW}/sheet', exist_ok=True)
-    with open(f'{RAW}/sheet/order.json', 'w') as f:
+    os.makedirs(f'{RAW}/{folder}', exist_ok=True)
+    with open(f'{RAW}/{folder}/order.json', 'w') as f:
         json.dump({'object_id': job['object_id'], 'order': order}, f, indent=1)
-    frames()
+    frames(folder)
 
 
-def frames():
+def frames(folder='sheet'):
     """Waits for the sheet and downloads its candidates (free: can be run again if a download failed)."""
-    with open(f'{RAW}/sheet/order.json') as f:
+    with open(f'{RAW}/{folder}/order.json') as f:
         object_id = json.load(f)['object_id']
     detail = {}
     for _ in range(120):
@@ -123,7 +140,7 @@ def frames():
     if detail.get('status') == 'failed' or not detail.get('frame_urls'):
         raise SystemExit(f"no frames: {detail.get('status')}")
     for i, url in enumerate(detail['frame_urls']):
-        download(url).save(f'{RAW}/sheet/{i:02d}.png')
+        download(url).save(f'{RAW}/{folder}/{i:02d}.png')
     print('saved', len(detail['frame_urls']), 'frames of object', object_id)
 
 
@@ -221,6 +238,8 @@ def apply():
         else:
             folder = 'block' if name in ('eternal_flower', 'silk') else 'item'
             image.save(f'{ASSETS}/textures/{folder}/{name}.png')
+    for name, frame in choices.get('items2', {}).items():
+        Image.open(f'{RAW}/sheet2/{frame:02d}.png').convert('RGBA').save(f'{ASSETS}/textures/item/{name}.png')
     for name in TILES:
         seamless(Image.open(f'{RAW}/tiles/{name}.png').convert('RGBA')).save(f'{ASSETS}/textures/block/{name}.png')
 
@@ -291,4 +310,5 @@ def eggs(drawn):
 
 
 if __name__ == '__main__':
-    {'sheet': sheet, 'frames': frames, 'tiles': tiles, 'apply': apply}[sys.argv[1]]()
+    {'sheet': sheet, 'frames': frames, 'tiles': tiles, 'apply': apply,
+     'sheet2': lambda: sheet('sheet2', ITEMS2, 4, []), 'frames2': lambda: frames('sheet2')}[sys.argv[1]]()

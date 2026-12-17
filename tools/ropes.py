@@ -48,4 +48,5 @@ def coil():
 if __name__ == "__main__":
     rope(NEW, False, 1).save(BLOCKS + "climbing_rope.png")
     rope(WORN, True, 2).save(BLOCKS + "climbing_rope_worn.png")
-    coil().save(ITEMS + "rappel_rope.png")
+    # The rappel rope item is now drawn by PixelLab (tools/pixellab.py sheet2); this coil is only a stand-in.
+    coil().save("tools/relics4/rappel_rope.png")

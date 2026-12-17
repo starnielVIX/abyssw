@@ -100,6 +100,29 @@ public final class Relics {
     public static final DeferredItem<RelicItem> DEWDROP_CRYSTAL = relic("dewdrop_crystal", RelicGrade.FOURTH,
             properties -> properties.durability(4).rarity(Rarity.UNCOMMON), 40, Relics::cleanse);
 
+    /*
+     * The six small relics of the caches of layer 1 (step 5): curiosities with no power, valued by the relic market
+     * and counted by the guild for the blue whistle.
+     */
+    /** Warm Stone: always lukewarm, even in cold water. */
+    public static final DeferredItem<Item> WARM_STONE = plain("warm_stone", RelicGrade.FOURTH,
+            properties -> properties.stacksTo(16).rarity(Rarity.UNCOMMON));
+    /** Echo Shell: held to the ear, a far voice nobody understands. */
+    public static final DeferredItem<Item> ECHO_SHELL = plain("echo_shell", RelicGrade.FOURTH,
+            properties -> properties.stacksTo(16).rarity(Rarity.UNCOMMON));
+    /** Weighted Feather: a feather as heavy as a stone. */
+    public static final DeferredItem<Item> WEIGHTED_FEATHER = plain("weighted_feather", RelicGrade.FOURTH,
+            properties -> properties.stacksTo(16).rarity(Rarity.UNCOMMON));
+    /** Mist Pearl: a pearl that holds a little fog moving inside. */
+    public static final DeferredItem<Item> MIST_PEARL = plain("mist_pearl", RelicGrade.FOURTH,
+            properties -> properties.stacksTo(16).rarity(Rarity.UNCOMMON));
+    /** Muffled Bell: a bell with no clapper that rings only underwater. */
+    public static final DeferredItem<Item> MUFFLED_BELL = plain("muffled_bell", RelicGrade.FOURTH,
+            properties -> properties.stacksTo(16).rarity(Rarity.UNCOMMON));
+    /** Ancient Coin: a coin of a forgotten city, its face worn smooth. */
+    public static final DeferredItem<Item> ANCIENT_COIN = plain("ancient_coin", RelicGrade.FOURTH,
+            properties -> properties.stacksTo(16).rarity(Rarity.UNCOMMON));
+
     // ------------------------------------------------------------------ third grade
 
     /** Ever-Full Flask: a meal of water and salt that comes back every five minutes. */

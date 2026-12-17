@@ -70,7 +70,11 @@ public final class AbyssRoutes {
             index.put(entry.getKey(), entry.getValue().stream().mapToInt(Integer::intValue).toArray());
         }
         this.weakSpots = weakSpots(seed);
-        this.edgeDecor = new EdgeDecor(abyssSeed, edge, this::touches);
+        List<List<double[]>> ways = new ArrayList<>();
+        for (List<EdgeRoutes.Step> main : edgeRoutes.mains) {
+            ways.add(main.stream().map(step -> new double[] {step.a(), step.r(), step.d()}).toList());
+        }
+        this.edgeDecor = new EdgeDecor(abyssSeed, edge, this::touches, ways);
     }
 
     /**
