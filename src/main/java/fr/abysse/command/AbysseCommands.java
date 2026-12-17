@@ -698,12 +698,12 @@ public final class AbysseCommands {
 
     /** Sights of layer 1 for {@code /abysse see}. */
     private static final List<String> SIGHTS = List.of("waterfall", "stump", "trunk", "rope", "sign", "cache", "camp", "nest", "tree",
-            "hut", "arch", "lake", "bivouac");
+            "hut", "arch", "lake", "bivouac", "tower", "dig", "relic");
 
     /**
      * Goes to the nearest sight of layer 1 of a kind: a big waterfall (its foot), a hollow stump, a giant trunk,
      * the top of a fixed rope, the red whistle limit sign (550 m), the cobblestone of a relic cache, a camp, a
-     * Hammerbeak nest, a small tree, a hut, a stone arch, a lake (by its pool) or a bivouac (by its fire).
+     * Hammerbeak nest, a small tree, a hut, a stone arch, a lake (by its pool), a bivouac (by its fire), a watchtower, a dig or any pot of relics.
      */
     private static int see(CommandContext<CommandSourceStack> context, String sight) throws CommandSyntaxException {
         CommandSourceStack source = context.getSource();
@@ -715,7 +715,7 @@ public final class AbysseCommands {
         AbyssRoutes routes = world.shape().routes();
         List<int[]> spots = new ArrayList<>();
         switch (sight) {
-            case "waterfall", "stump", "trunk", "cache", "tree", "hut", "arch", "lake", "bivouac" -> {
+            case "waterfall", "stump", "trunk", "cache", "tree", "hut", "arch", "lake", "bivouac", "tower", "dig" -> {
                 for (EdgeDecor.Feature f : routes.edgeDecor().features()) {
                     boolean wanted = switch (sight) {
                         case "waterfall" -> f instanceof EdgeDecor.Waterfall w && w.big();
@@ -726,6 +726,8 @@ public final class AbysseCommands {
                         case "arch" -> f.kind == EdgeDecor.Kind.ARCH;
                         case "lake" -> f.kind == EdgeDecor.Kind.LAKE;
                         case "bivouac" -> f.kind == EdgeDecor.Kind.BIVOUAC;
+                        case "tower" -> f.kind == EdgeDecor.Kind.TOWER;
+                        case "dig" -> f.kind == EdgeDecor.Kind.DIG;
                         default -> f.kind == EdgeDecor.Kind.CACHE;
                     };
                     if (!wanted) {
@@ -751,6 +753,7 @@ public final class AbysseCommands {
             }
             case "sign" -> spots.addAll(routes.layer1Limits());
             case "nest" -> spots.addAll(routes.edgeDecor().nests());
+            case "relic" -> spots.addAll(routes.edgeDecor().relics());
             case "camp" -> spots.addAll(routes.layer1Camps());
             default -> {
                 source.sendFailure(Component.translatable("commands.abysse.see.unknown", String.join(", ", SIGHTS)));

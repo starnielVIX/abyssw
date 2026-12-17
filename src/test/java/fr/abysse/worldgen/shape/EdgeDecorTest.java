@@ -52,13 +52,16 @@ class EdgeDecorTest {
             assertTrue(counts.getOrDefault(EdgeDecor.Kind.HUT, 0) >= 15, counts.toString());
             assertTrue(counts.getOrDefault(EdgeDecor.Kind.ARCH, 0) >= 15, counts.toString());
             assertTrue(counts.getOrDefault(EdgeDecor.Kind.LAKE, 0) >= 12, counts.toString());
-            assertTrue(counts.getOrDefault(EdgeDecor.Kind.BIVOUAC, 0) >= 12, counts.toString());
+            assertTrue(counts.getOrDefault(EdgeDecor.Kind.BIVOUAC, 0) >= 20, counts.toString());
+            assertTrue(counts.getOrDefault(EdgeDecor.Kind.TOWER, 0) >= 12, counts.toString());
+            assertTrue(counts.getOrDefault(EdgeDecor.Kind.DIG, 0) >= 15, counts.toString());
+            assertTrue(decor.relics().size() >= 300, decor.relics().size() + " pots of relics");
         }
     }
 
     /**
-     * 60–80 relic caches per world, each a closed hollow with its pot behind two blocks of cobblestone in the face
-     * of a cliff, and on average at least 12 of them within 15 blocks of each main way.
+     * 150–220 relic caches per world, each a closed hollow with its pot behind two blocks of cobblestone in the face
+     * of a cliff, and on average at least 25 of them within 15 blocks of each main way.
      */
     @Test
     void relicCachesBesideTheWays() {
@@ -69,7 +72,7 @@ class EdgeDecorTest {
             Frame frame = routes.frame();
             List<EdgeDecor.Cache> caches = routes.edgeDecor().features().stream()
                     .filter(f -> f instanceof EdgeDecor.Cache).map(f -> (EdgeDecor.Cache) f).toList();
-            assertTrue(caches.size() >= 60 && caches.size() <= 80, "seed " + seed + ": " + caches.size() + " caches");
+            assertTrue(caches.size() >= 150 && caches.size() <= 220, "seed " + seed + ": " + caches.size() + " caches");
             for (EdgeDecor.Cache cache : caches) {
                 int[] spot = cache.spot();
                 assertTrue(cache.at(spot[0], spot[1], spot[2]) == EdgeDecor.Part.POT, "pot");
@@ -109,7 +112,7 @@ class EdgeDecorTest {
             }
             double mean = total / (double) routes.edgeRoutes().mains.size();
             System.out.println("seed " + seed + ": " + caches.size() + " relic caches, " + mean + " within 15 blocks of a main way on average");
-            assertTrue(mean >= 12, "seed " + seed + ": " + mean + " caches beside a way on average");
+            assertTrue(mean >= 25, "seed " + seed + ": " + mean + " caches beside a way on average");
         }
     }
 
@@ -266,6 +269,53 @@ class EdgeDecorTest {
             }
             assertTrue(n >= 12, "bivouacs " + n);
             assertTrue(ruined > 0 && ruined < huts, ruined + " ruined of " + huts);
+        }
+    }
+
+    /**
+     * Every pot of relics stands where its feature says, on something solid, with air (or the pot's own clearing)
+     * around to reach it; tower and dig ladders lean on a solid block.
+     */
+    @Test
+    void relicPotsAreReachable() {
+        for (long seed : SEEDS) {
+            AbyssShape shape = shape(seed);
+            EdgeTerrain edge = shape.edge();
+            EdgeDecor decor = shape.routes().edgeDecor();
+            int pots = 0;
+            for (EdgeDecor.Feature f : decor.features()) {
+                int[] r = f.relic();
+                if (r == null) {
+                    continue;
+                }
+                pots++;
+                assertTrue(f.at(r[0], r[1], r[2]) == EdgeDecor.Part.POT, f.kind + " pot missing at " + java.util.Arrays.toString(r));
+                EdgeDecor.Part under = f.at(r[0], r[1] + 1, r[2]);
+                assertTrue(edge.solid(r[0], r[1] + 1, r[2]) && (under == EdgeDecor.Part.NONE || under.solid())
+                        || under.solid() && under != EdgeDecor.Part.NONE, f.kind + " pot on air at " + java.util.Arrays.toString(r));
+                if (f.kind != EdgeDecor.Kind.CACHE) {
+                    EdgeDecor.Part above = f.at(r[0], r[1] - 1, r[2]);
+                    assertTrue(above == EdgeDecor.Part.CLEAR || above == EdgeDecor.Part.NONE && !edge.solid(r[0], r[1] - 1, r[2]),
+                            f.kind + " pot buried at " + java.util.Arrays.toString(r) + ": " + above);
+                }
+                if (f instanceof EdgeDecor.Tower || f instanceof EdgeDecor.Dig) {
+                    for (int x = f.x0; x <= f.x1; x++) {
+                        for (int z = f.z0; z <= f.z1; z++) {
+                            for (int d = f.d0; d <= f.d1; d++) {
+                                if (f.at(x, d, z) != EdgeDecor.Part.LADDER) {
+                                    continue;
+                                }
+                                // Ladders face south in the feature's frame: they lean on the block to its north.
+                                int[] n = EdgeDecor.worldOf(0, -1, f.turns);
+                                EdgeDecor.Part back = f.at(x + n[0], d, z + n[1]);
+                                assertTrue(back.solid() && back != EdgeDecor.Part.NONE || back == EdgeDecor.Part.NONE && edge.solid(x + n[0], d, z + n[1]),
+                                        f.kind + " ladder on air at " + x + " " + d + " " + z + ": " + back);
+                            }
+                        }
+                    }
+                }
+            }
+            System.out.println("seed " + seed + ": " + pots + " pots of relics");
         }
     }
 

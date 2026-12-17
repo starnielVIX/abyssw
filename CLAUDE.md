@@ -1083,7 +1083,7 @@ also shows the current ascent and turns red.
       Textures of the six relics, the probe and the rappel rope by PixelLab (user request, 2026-12-17:
       `tools/pixellab.py sheet2`, 4 candidates each, `choices.json` "items2"); `tools/relics4.py` keeps script
       stand-ins in `tools/relics4/`. Picture: `docs/objets_couche1.png`.
-      `/abysse see <waterfall|stump|trunk|rope|sign|cache|camp|nest|tree|hut|arch|lake|bivouac>`: to the nearest sight of layer 1.
+      `/abysse see <waterfall|stump|trunk|rope|sign|cache|camp|nest|tree|hut|arch|lake|bivouac|tower|dig|relic>`: to the nearest sight of layer 1.
     - Pressure: none in layer 1 (the reserve stays full above d 1,350); flight stays blocked.
   - Steps 6 and 8, the curse softened (replaces the hearts, decay, rest and fatal rules of phase 4; the rest of phase 4
     stays: reference, ascent, layer margin, teleports, weak fields, warding box, Narehate, commands):
@@ -1144,6 +1144,21 @@ also shows the current ascent and turns red.
     - `/abysse see tree|hut|arch|lake|bivouac`. Tests: counts (≥ 250 trees, ≥ 15 huts and arches, ≥ 12 lakes and
       bivouacs; seed 42: all at their target), still water in lakes, a spring and posts per landing, beds in camp
       with room above, a mix of ruined and intact huts. Version 1.5.0 (new worlds only).
+  - Even more structures and many more low relics (user, 2026-12-17: « encore plus de structures », « bcp plus de
+    cachettes … faut vraiment qu'on puisse en trouver assez facilement »). Per world (×scale): 200 relic caches (was
+    70; 30 beside each main way, one every 8–18 blocks of path, was 16 every 18–36), 550 trees, 45 huts, 45 arches,
+    30 lakes, 30 bivouacs, 50 ruins, 30 old camps, and two new kinds:
+    - Watchtowers (`Tower`, 20): a round ruined shaft of stone bricks (radius 3.3–4.3, 9–15 high), doorway, slits,
+      a ladder up the inside to a plank floor behind a crenelated, broken parapet (the wall behind the ladder is never
+      broken), cobwebs; a pot and a lantern on the top floor.
+    - Digs (`Dig`, 30): a 5×5 pit 3–5 deep sunk in a floor of solid rock, a ladder down, a pot and a lantern at the
+      bottom, fence posts with lanterns at the corners, a heap of spoil and 1–3 barrels.
+    - Pots of relics (the decorated pot with the loot table `abysse:chests/relic_cache`, one grade-4 relic) are also
+      left in every hut and bivouac, every old camp and three ruins in four, on top of every tower and at the bottom
+      of every dig: ≈ 390 per world (seeds 42 / 123456789 / -987654321: 385 / 394 / 395). `Feature.relic()` gives
+      the pot of a feature; the relic probe now finds any of them; `/abysse see tower|dig|relic`.
+    - Tests: counts, ≥ 300 pots, 150–220 caches with ≥ 25 beside each way on average (26.8–29.3), every pot on solid
+      ground with room above it, every ladder leaning on a solid block. Version 1.6.0 (new worlds only).
 
 ## Progress
 | Phase | Status |

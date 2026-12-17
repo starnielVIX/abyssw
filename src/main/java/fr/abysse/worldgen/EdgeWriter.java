@@ -17,6 +17,7 @@ import net.minecraft.world.level.block.AbstractBedBlock;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.CrossCollisionBlock;
 import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.StairBlock;
@@ -150,6 +151,9 @@ final class EdgeWriter {
         DECOR.put(EdgeDecor.Part.CAMPFIRE_LIT, Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, true));
         DECOR.put(EdgeDecor.Part.POST, Blocks.SPRUCE_FENCE.defaultBlockState().setValue(CrossCollisionBlock.WATERLOGGED, true));
         DECOR.put(EdgeDecor.Part.COBWEB, Blocks.COBWEB.defaultBlockState());
+        DECOR.put(EdgeDecor.Part.LADDER, Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.SOUTH));
+        DECOR.put(EdgeDecor.Part.FENCE, Blocks.SPRUCE_FENCE.defaultBlockState());
+        DECOR.put(EdgeDecor.Part.STONE_BRICKS, Blocks.STONE_BRICKS.defaultBlockState());
     }
 
     private EdgeWriter() {

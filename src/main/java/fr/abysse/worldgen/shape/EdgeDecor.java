@@ -21,7 +21,7 @@ import java.util.SplittableRandom;
  * or other water, so nothing flows when the chunk is written.
  */
 public final class EdgeDecor {
-    public enum Kind { WATERFALL, STUMP, TRUNK, PILLAR, RUIN, CAMP, CAVE, CACHE, NEST, TREE, HUT, ARCH, LAKE, BIVOUAC }
+    public enum Kind { WATERFALL, STUMP, TRUNK, PILLAR, RUIN, CAMP, CAVE, CACHE, NEST, TREE, HUT, ARCH, LAKE, BIVOUAC, TOWER, DIG }
 
     public enum Part {
         NONE, CLEAR, AIR, WATER, FALLING_WATER, SEAGRASS, LILY_PAD, SPRAY,
@@ -32,12 +32,13 @@ public final class EdgeDecor {
         MOSSY_BRICKS, BRICKS, COBBLE, MOSSY_COBBLE,
         CAMPFIRE_OUT, TENT, BARREL, SEAT_LOG, POT, HAY, TWIGS, EGG,
         LOG_OAK, LOG_BIRCH, LEAVES_OAK, LEAVES_BIRCH, LEAVES_SPRUCE, PLANKS, ROOF_E, ROOF_W, ROOF_TOP,
-        DOOR_LOWER, DOOR_UPPER, LANTERN, LANTERN_HANGING, WORKBENCH, BED_FOOT, BED_HEAD, CAMPFIRE_LIT, POST, COBWEB;
+        DOOR_LOWER, DOOR_UPPER, LANTERN, LANTERN_HANGING, WORKBENCH, BED_FOOT, BED_HEAD, CAMPFIRE_LIT, POST, COBWEB,
+        LADDER, FENCE, STONE_BRICKS;
 
         /** Parts whose block faces a direction: turned with their feature ({@link Feature#turns}). */
         public boolean oriented() {
             return switch (this) {
-                case ROOF_E, ROOF_W, DOOR_LOWER, DOOR_UPPER, BED_FOOT, BED_HEAD -> true;
+                case ROOF_E, ROOF_W, DOOR_LOWER, DOOR_UPPER, BED_FOOT, BED_HEAD, LADDER -> true;
                 default -> false;
             };
         }
@@ -56,7 +57,7 @@ public final class EdgeDecor {
             return switch (this) {
                 case NONE, CLEAR, AIR, WATER, FALLING_WATER, SEAGRASS, LILY_PAD, SPRAY, MOSS_CARPET, RED_MUSHROOM, BROWN_MUSHROOM,
                         IVY, GRASS_TUFT, CAMPFIRE_OUT, TWIGS, EGG, DOOR_LOWER, DOOR_UPPER, LANTERN, LANTERN_HANGING,
-                        CAMPFIRE_LIT, COBWEB, POST, BED_FOOT, BED_HEAD -> false;
+                        CAMPFIRE_LIT, COBWEB, POST, BED_FOOT, BED_HEAD, LADDER, FENCE -> false;
                 default -> true;
             };
         }
@@ -89,6 +90,11 @@ public final class EdgeDecor {
         /** Quarter turns clockwise of the feature's own frame (u east, v south), for the parts that face a way. */
         public int turns;
 
+        /** The pot of relics this feature holds {x, d, z}, or null. */
+        public int[] relic() {
+            return null;
+        }
+
         Feature(Kind kind) {
             this.kind = kind;
         }
@@ -114,8 +120,8 @@ public final class EdgeDecor {
     private final Map<Long, List<Feature>> byChunk = new HashMap<>();
 
     /** Relic caches per world, and how many of them are dug beside each main way. */
-    public static final int CACHES = 70;
-    public static final int CACHES_PER_WAY = 16;
+    public static final int CACHES = 200;
+    public static final int CACHES_PER_WAY = 30;
     /** A cache "beside" a way: its pot within this many blocks of the path. */
     public static final double CACHE_REACH = 15.0;
 
@@ -138,11 +144,13 @@ public final class EdgeDecor {
         plan(base + 1, Kind.TRUNK, (int) Math.round(150 * scale), 12000);
         plan(base + 2, Kind.STUMP, (int) Math.round(110 * scale), 12000);
         plan(base + 3, Kind.PILLAR, (int) Math.round(70 * scale), 4000);
-        plan(base + 4, Kind.RUIN, (int) Math.round(30 * scale), 3000);
-        plan(base + 5, Kind.CAMP, (int) Math.round(18 * scale), 3000);
+        plan(base + 4, Kind.RUIN, (int) Math.round(50 * scale), 6000);
+        plan(base + 5, Kind.CAMP, (int) Math.round(30 * scale), 6000);
         plan(base + 6, Kind.CAVE, (int) Math.round(50 * scale), 3000);
         plan(base + 8, Kind.NEST, (int) Math.round(NESTS * scale), 6000);
         planLakes(base + 9);
+        plan(base + 14, Kind.TOWER, (int) Math.round(TOWERS * scale), 6000);
+        plan(base + 15, Kind.DIG, (int) Math.round(DIGS * scale), 8000);
         plan(base + 10, Kind.BIVOUAC, (int) Math.round(BIVOUACS * scale), 6000);
         plan(base + 11, Kind.HUT, (int) Math.round(HUTS * scale), 6000);
         plan(base + 12, Kind.ARCH, (int) Math.round(ARCHES * scale), 8000);
@@ -150,11 +158,13 @@ public final class EdgeDecor {
     }
 
     /** More detail (user, 2026-12-17, « beaucoup »): per world, scaled with the hole. */
-    public static final int TREES = 400;
-    public static final int HUTS = 25;
-    public static final int ARCHES = 30;
-    public static final int LAKES = 25;
-    public static final int BIVOUACS = 20;
+    public static final int TREES = 550;
+    public static final int HUTS = 45;
+    public static final int ARCHES = 45;
+    public static final int LAKES = 30;
+    public static final int BIVOUACS = 30;
+    public static final int TOWERS = 20;
+    public static final int DIGS = 30;
 
     private void planLakes(long seed) {
         int placed = 0;
@@ -308,7 +318,8 @@ public final class EdgeDecor {
             // Cliff birds: the nests sit on the edges of the meadows and the great cliffs.
             case NEST -> zone != EdgeTerrain.Zone.TRUNKS || random.nextDouble() < 0.25;
             case TREE -> zone == EdgeTerrain.Zone.MEADOWS || random.nextDouble() < (zone == EdgeTerrain.Zone.CLIFFS ? 0.5 : 0.35);
-            case HUT, BIVOUAC -> zone != EdgeTerrain.Zone.TRUNKS || random.nextDouble() < 0.5;
+            case HUT, BIVOUAC, DIG -> zone != EdgeTerrain.Zone.TRUNKS || random.nextDouble() < 0.5;
+            case TOWER -> zone != EdgeTerrain.Zone.TRUNKS || random.nextDouble() < 0.3;
             default -> true;
         };
     }
@@ -385,6 +396,8 @@ public final class EdgeDecor {
             case HUT -> this::hut;
             case ARCH -> this::arch;
             case BIVOUAC -> this::bivouac;
+            case TOWER -> this::tower;
+            case DIG -> this::dig;
             default -> throw new IllegalArgumentException(kind.name());
         };
         int placed = 0;
@@ -1179,10 +1192,17 @@ public final class EdgeDecor {
         double halfU;
         double halfV;
         int door;
+        /** Whether a pot of relics was left in the middle. */
+        boolean pot;
         long salt;
 
         Ruin() {
             super(Kind.RUIN);
+        }
+
+        @Override
+        public int[] relic() {
+            return pot ? new int[] {(int) Math.floor(cx), floor - 1, (int) Math.floor(cz)} : null;
         }
 
         @Override
@@ -1215,6 +1235,9 @@ public final class EdgeDecor {
             if (h == 0 && cell < 0.35) {
                 return Part.MOSSY_COBBLE;
             }
+            if (pot && h == 1 && x == (int) Math.floor(cx) && z == (int) Math.floor(cz)) {
+                return Part.POT;
+            }
             return Part.NONE;
         }
     }
@@ -1236,6 +1259,7 @@ public final class EdgeDecor {
         r.cos = Math.cos(ang);
         r.sin = Math.sin(ang);
         r.door = random.nextInt(2);
+        r.pot = random.nextDouble() < 0.75;
         r.salt = random.nextLong();
         r.x0 = (int) Math.floor(cx - reach);
         r.x1 = (int) Math.ceil(cx + reach);
@@ -1254,10 +1278,18 @@ public final class EdgeDecor {
         double cos;
         double sin;
         int crates;
+        /** The pot of relics left beside the fire: x, z. */
+        int potX;
+        int potZ;
         long salt;
 
         Camp() {
             super(Kind.CAMP);
+        }
+
+        @Override
+        public int[] relic() {
+            return new int[] {potX, floor - 1, potZ};
         }
 
         @Override
@@ -1274,6 +1306,9 @@ public final class EdgeDecor {
             double v = -px * sin + pz * cos;
             if (x == cx && z == cz) {
                 return h == 1 ? Part.CAMPFIRE_OUT : Part.NONE;
+            }
+            if (x == potX && z == potZ) {
+                return h == 1 ? Part.POT : Part.NONE;
             }
             // Tent: a prism of cloth along u, 4 long, 2 high, behind the fire.
             if (u >= 2 && u < 6 && Math.abs(v) <= 2.5 && h >= 1 && h <= 3) {
@@ -1304,6 +1339,9 @@ public final class EdgeDecor {
         c.cos = Math.cos(ang);
         c.sin = Math.sin(ang);
         c.crates = 1 + random.nextInt(3);
+        // Beside the fire, on the side away from the crates: u -1, v -2.5.
+        c.potX = c.cx + (int) Math.round(-1.0 * c.cos + 2.5 * c.sin);
+        c.potZ = c.cz + (int) Math.round(-1.0 * c.sin - 2.5 * c.cos);
         c.salt = random.nextLong();
         c.x0 = site.x - 7;
         c.x1 = site.x + 7;
@@ -1326,6 +1364,18 @@ public final class EdgeDecor {
             v = -t;
         }
         return new int[] {u, v};
+    }
+
+    /** World offset of a local offset (u, v) of a feature turned {@code turns} quarters: the inverse of {@link #local}. */
+    static int[] worldOf(int u, int v, int turns) {
+        int x = u;
+        int z = v;
+        for (int k = 0; k < (turns & 3); k++) {
+            int t = x;
+            x = -z;
+            z = t;
+        }
+        return new int[] {x, z};
     }
 
     // ---------------------------------------------------------------- small trees
@@ -1439,6 +1489,12 @@ public final class EdgeDecor {
         }
 
         @Override
+        public int[] relic() {
+            int[] w = worldOf(-hu + 1, hv - 1, turns);
+            return new int[] {cx + w[0], floor - 1, cz + w[1]};
+        }
+
+        @Override
         public int[] spot() {
             return new int[] {cx, floor - 1, cz};
         }
@@ -1508,6 +1564,9 @@ public final class EdgeDecor {
             }
             if (h == 1 && u == -hu + 1 && v == -hv + 1) {
                 return Part.BARREL;
+            }
+            if (h == 1 && u == -hu + 1 && v == hv - 1) {
+                return Part.POT;
             }
             if (ruined && h == 3 && broken < 0.12) {
                 return Part.COBWEB;
@@ -1937,6 +1996,12 @@ public final class EdgeDecor {
             return new int[] {cx, floor - 1, cz};
         }
 
+        @Override
+        public int[] relic() {
+            int[] w = worldOf(-1, -2, turns);
+            return new int[] {cx + w[0], floor - 1, cz + w[1]};
+        }
+
         /** Whether (x, d, z) lies in the camp (the ground around the fire and the tent, three rows up). */
         public boolean holds(int x, int d, int z) {
             return x >= x0 && x <= x1 && z >= z0 && z <= z1 && d >= floor - 4 && d <= floor;
@@ -1973,6 +2038,9 @@ public final class EdgeDecor {
             }
             if (u == 1 && v == -2 && h == 1) {
                 return Part.BARREL;
+            }
+            if (u == -1 && v == -2 && h == 1) {
+                return Part.POT;
             }
             if (u == -2 && Math.abs(v) <= 1 && h == 1) {
                 return Part.SEAT_LOG;
@@ -2016,6 +2084,232 @@ public final class EdgeDecor {
         for (Feature f : features) {
             if (f.kind == Kind.BIVOUAC) {
                 list.add(f.spot());
+            }
+        }
+        return list;
+    }
+
+    // ---------------------------------------------------------------- watchtowers
+
+    /**
+     * A ruined watchtower of the first explorers: a round shaft of stone bricks on a floor, a doorway, a ladder up the
+     * inside to a plank floor at the top behind a broken parapet, where a pot still holds a relic.
+     */
+    public static final class Tower extends Feature {
+        int cx;
+        int cz;
+        int floor;
+        double radius;
+        int top;
+        long salt;
+
+        Tower() {
+            super(Kind.TOWER);
+        }
+
+        @Override
+        public int[] spot() {
+            return new int[] {cx, floor - 1, cz};
+        }
+
+        @Override
+        public int[] relic() {
+            int[] w = worldOf(0, 1, turns);
+            return new int[] {cx + w[0], floor - top - 1, cz + w[1]};
+        }
+
+        @Override
+        public Part at(int x, int d, int z) {
+            int[] l = local(x - cx, z - cz, turns);
+            int u = l[0];
+            int v = l[1];
+            int h = floor - d;
+            double dist = Math.sqrt(u * u + v * v);
+            if (dist > radius + 0.01 || h < 0 || h > top + 2) {
+                return Part.NONE;
+            }
+            boolean wall = dist > radius - 1;
+            double m = hash(salt, x, d, z);
+            Part stone = m < 0.35 ? Part.MOSSY_BRICKS : m < 0.5 ? Part.BRICKS : m < 0.6 ? Part.MOSSY_COBBLE : Part.STONE_BRICKS;
+            // Broken top: the wall falls away in a few bites from the parapet down.
+            int broken = top + 2 - (int) Math.floor(hash(salt, (int) Math.floor(Math.atan2(v, u) * 2.5), 0, 0) * 5);
+            if (wall) {
+                boolean behindLadder = u == 0 && v < 0;
+                if (h > (behindLadder ? top + 1 : Math.min(top + 2, broken))) {
+                    return Part.NONE;
+                }
+                if (h == top + 2 && ((u + v) & 1) == 0) {
+                    return Part.NONE; // crenels
+                }
+                if (v > 0 && u == 0 && h >= 1 && h <= 2) {
+                    return Part.CLEAR; // doorway
+                }
+                if ((h == top - 3 || h == 5) && v == 0) {
+                    return Part.CLEAR; // arrow slits
+                }
+                return stone;
+            }
+            if (h == 0) {
+                return m < 0.5 ? Part.MOSSY_COBBLE : Part.COBBLE;
+            }
+            boolean ladder = u == 0 && v == -(int) Math.floor(radius - 1);
+            if (ladder && h <= top) {
+                return Part.LADDER;
+            }
+            if (h == top) {
+                return Part.PLANKS;
+            }
+            if (h == top + 1 && u == 0 && v == 1) {
+                return Part.POT;
+            }
+            if (h == top + 1 && u == 1 && v == 0) {
+                return Part.LANTERN;
+            }
+            if (h < top && h >= 1 && m < 0.04) {
+                return Part.COBWEB;
+            }
+            return Part.CLEAR;
+        }
+    }
+
+    private Feature tower(SplittableRandom random, Site site) {
+        Tower t = new Tower();
+        t.radius = 3.3 + random.nextDouble() * 1.0;
+        t.top = 9 + random.nextInt(7);
+        double cx = site.x + 0.5;
+        double cz = site.z + 0.5;
+        if (!flat(cx, cz, t.radius + 1, site.floor, 0) || headroom(cx, cz, t.radius + 1, site.floor, t.top + 4) < t.top + 4) {
+            return null;
+        }
+        t.cx = site.x;
+        t.cz = site.z;
+        t.floor = site.floor;
+        t.turns = random.nextInt(4);
+        t.salt = random.nextLong();
+        int r = (int) Math.ceil(t.radius);
+        t.x0 = site.x - r;
+        t.x1 = site.x + r;
+        t.z0 = site.z - r;
+        t.z1 = site.z + r;
+        t.d0 = site.floor - t.top - 3;
+        t.d1 = site.floor;
+        return t;
+    }
+
+    // ---------------------------------------------------------------- dig sites
+
+    /**
+     * An explorers' dig: a square pit sunk into the rock of a floor with a ladder down, a pot of relics left at the
+     * bottom, fence posts with lanterns at the corners, barrels and a heap of spoil beside it.
+     */
+    public static final class Dig extends Feature {
+        int cx;
+        int cz;
+        int floor;
+        int depth;
+        int barrels;
+        long salt;
+
+        Dig() {
+            super(Kind.DIG);
+        }
+
+        @Override
+        public int[] spot() {
+            return new int[] {cx, floor - 1, cz};
+        }
+
+        @Override
+        public int[] relic() {
+            int[] w = worldOf(1, 1, turns);
+            return new int[] {cx + w[0], floor + depth - 1, cz + w[1]};
+        }
+
+        @Override
+        public Part at(int x, int d, int z) {
+            int[] l = local(x - cx, z - cz, turns);
+            int u = l[0];
+            int v = l[1];
+            int h = floor - d;
+            int au = Math.abs(u);
+            int av = Math.abs(v);
+            if (au > 4 || av > 3) {
+                return Part.NONE;
+            }
+            if (au <= 2 && av <= 2) {
+                if (h > 0 || h < -depth + 1) {
+                    return Part.NONE;
+                }
+                if (u == 0 && v == -2) {
+                    return Part.LADDER;
+                }
+                if (h == -depth + 1 && u == 1 && v == 1) {
+                    return Part.POT;
+                }
+                if (h == -depth + 1 && u == -1 && v == 1) {
+                    return Part.LANTERN;
+                }
+                return Part.CLEAR;
+            }
+            if (h == 1 && au == 3 && av == 3) {
+                return Part.FENCE;
+            }
+            if (h == 2 && au == 3 && av == 3) {
+                return Part.LANTERN;
+            }
+            if (h == 1 && u == 4 && v >= -1 && v <= 1) {
+                return Part.DIRT;
+            }
+            if (h == 2 && u == 4 && v == 0) {
+                return Part.DIRT;
+            }
+            if (h == 1 && u == -4 && v >= -1 && v < -1 + barrels) {
+                return Part.BARREL;
+            }
+            return Part.NONE;
+        }
+    }
+
+    private Feature dig(SplittableRandom random, Site site) {
+        Dig g = new Dig();
+        g.depth = 3 + random.nextInt(3);
+        double cx = site.x + 0.5;
+        double cz = site.z + 0.5;
+        if (!flat(cx, cz, 5.5, site.floor, 0) || headroom(cx, cz, 5.5, site.floor, 4) < 4) {
+            return null;
+        }
+        // Rock all round and under the pit, so it is a hole in the floor and nothing else.
+        for (int dx = -3; dx <= 3; dx++) {
+            for (int dz = -3; dz <= 3; dz++) {
+                for (int dd = 0; dd <= g.depth; dd++) {
+                    if (!edge.solid(site.x + dx, site.floor + dd, site.z + dz)) {
+                        return null;
+                    }
+                }
+            }
+        }
+        g.cx = site.x;
+        g.cz = site.z;
+        g.floor = site.floor;
+        g.turns = random.nextInt(4);
+        g.barrels = 1 + random.nextInt(3);
+        g.salt = random.nextLong();
+        g.x0 = site.x - 4;
+        g.x1 = site.x + 4;
+        g.z0 = site.z - 4;
+        g.z1 = site.z + 4;
+        g.d0 = site.floor - 3;
+        g.d1 = site.floor + g.depth;
+        return g;
+    }
+
+    /** Every pot of relics in layer 1 {x, d, z}: the caches and the pots left in the huts, camps, ruins, towers, digs. */
+    public List<int[]> relics() {
+        List<int[]> list = new ArrayList<>();
+        for (Feature f : features) {
+            int[] r = f.relic();
+            if (r != null) {
+                list.add(r);
             }
         }
         return list;
@@ -2212,6 +2506,11 @@ public final class EdgeDecor {
             return new int[] {cx, feet, cz};
         }
 
+        @Override
+        public int[] relic() {
+            return spot();
+        }
+
         /** The two blocks of cobblestone in the face: x, z (rows feet and feet - 1). */
         public int[] face() {
             return new int[] {fx, fz};
@@ -2265,14 +2564,14 @@ public final class EdgeDecor {
                 if (done) {
                     here++;
                     placed++;
-                    next = walked + 18 + random.nextDouble() * 18;
+                    next = walked + 8 + random.nextDouble() * 10;
                 } else {
                     next = walked + 4;
                 }
             }
         }
         // Then anywhere behind a floor of layer 1.
-        for (int tries = 0; placed < CACHES && tries < 20000; tries++) {
+        for (int tries = 0; placed < CACHES && tries < 60000; tries++) {
             Site site = site(random, Kind.CACHE);
             if (site == null) {
                 continue;

@@ -47,7 +47,7 @@ public class RelicProbeItem extends Item {
         return InteractionResult.SUCCESS;
     }
 
-    /** Distance to the nearest cache still holding its pot, or NaN if none is within reach. */
+    /** Distance to the nearest pot of relics (cache, hut, camp, ruin, tower, dig) still there, or NaN if none is within reach. */
     private static double nearest(ServerLevel level, Player player) {
         if (level != level.getServer().overworld()) {
             return Double.NaN;
@@ -59,10 +59,10 @@ public class RelicProbeItem extends Item {
         AbyssWorld world = abyssGenerator.abyss(level.getChunkSource().randomState());
         double best = Double.NaN;
         for (EdgeDecor.Feature feature : world.shape().routes().edgeDecor().features()) {
-            if (feature.kind != EdgeDecor.Kind.CACHE) {
+            int[] spot = feature.relic();
+            if (spot == null) {
                 continue;
             }
-            int[] spot = feature.spot();
             BlockPos pos = new BlockPos(spot[0], 64 - spot[1], spot[2]);
             double distance = Math.sqrt(pos.distToCenterSqr(player.position()));
             if (distance > REACH || !Double.isNaN(best) && distance >= best) {
