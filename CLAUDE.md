@@ -1037,11 +1037,19 @@ also shows the current ascent and turns red.
       front onto the floor in front is just walked. Ladder of last resort only if nothing fits (recorded as a fault;
       none on the 3 test seeds).
     - Pace: the length of each walk is steered so the expected time at depth d is linear from 0 at the merge point to
-      1,800 s at the last floor (walk 4.3 b/s, climb 3 b/s); seeds 42 / 123456789 / -987654321 give 25.8–31 min.
+      2,000 s at the last floor (walk 4.3 b/s, climb 3 b/s); seeds 42 / 123456789 / -987654321 give 25.6–33.2 min
+      (1,800 s gave one way at 22 min: walks end early where the floor runs out).
       From d 1,050 the walker homes in on its J2 node and walks the last floor to it.
     - Meetings: at d 400 (ways 1–2 and 3–4), 700 (2–3) and 950 (1–2, 3–4) both walkers head for their common quarter
       edge; a gallery (tunnel, slope ≤ 0.9) joins the two nearest path points; signs « gallery to way N » at both ends.
       5 galleries per seed.
+    - Collisions: mains never cut another floor: no piece may open air or hang a rope through the floor of a planned
+      piece (`cutsFloor`, except right under the walker's feet where it steps off), and nothing may touch a camp room;
+      the last walk to the J2 node takes a dog-leg when the straight line would pass under a way coming down. Fillers
+      also keep 1 block from every piece (`touches`); at the filler start only paths may be met, never a ladder, rope
+      or room. When neither stairs nor cave fit after a ladder, a rope (or ladder after a rope) with any drop is used
+      before the ladder of last resort. Entry tunnels stay at most 12 blocks behind the walls over their whole height
+      (shell fringe). Fillers stay within (-π, π) of the frame (pieces do not wrap).
     - Camps (`RoomPiece` camp: lanterns, workbench, sign) cut into the back wall about every 300 m; the red whistle
       limit sign (red text, « Limite du sifflet rouge », d) once each way passes 550 m.
     - Fillers: along every tier front, every 20 blocks, a point not served by a way down within 60 blocks gets one
@@ -1055,6 +1063,8 @@ also shows the current ascent and turns red.
       the old ropes, PLAYER state for a rappel rope), `abysse:rappel_rope` (sold by the guild master from the red
       whistle, 3 emeralds): used on a block face it unrolls 32 blocks of rope downward; right-click the rope to pull the
       whole length back into the inventory. Textures by `tools/ropes.py` (PixelLab could redraw them).
+    - Decor (step 3) checks route pieces block by block (`AbyssRoutes.touches`, margin 2) instead of their boxes, so
+      trunks and stumps fit between the many ways: ≥ 60 trunks and stumps per seed.
     - Pressure: none in layer 1 (the reserve stays full above d 1,350); flight stays blocked.
 
 ## Progress

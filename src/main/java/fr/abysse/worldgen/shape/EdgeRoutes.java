@@ -1034,15 +1034,38 @@ final class EdgeRoutes {
         }
         int guard = 0;
         while (Math.abs(target.a() - w.a) * w.r > STEP && guard++ < 200) {
-            w.sigma = target.a() > w.a ? 1 : -1;
-            if (walkOn(w, STEP) < 1.0) {
+            int sigma = target.a() > w.a ? 1 : -1;
+            w.sigma = sigma;
+            if (walkOn(w, STEP) < 1.0 || w.sigma != sigma) {
                 break;
             }
         }
-        // The rest in straight pieces across the last floor (it is flat: they only cut through a hill or a root).
-        double gap = length(w.a, w.r, target.a(), target.r());
-        List<RoutePiece> list = new ArrayList<>();
-        walks(list, w.a, w.r, w.feet, target.a(), target.r(), target.d(), 2, RoutePlanner.Type.LEDGE);
+        // The rest in straight pieces across the last floor (it is flat: they only cut through a hill or a root),
+        // with a dog-leg out or in where the straight line would pass under the floor of a way coming down.
+        List<RoutePiece> list = null;
+        double gap = 0;
+        for (double off : new double[] {0, 6, -6, 12, -12, 20, -20, 30}) {
+            List<RoutePiece> legs = new ArrayList<>();
+            double rm = w.r + off;
+            if (off == 0) {
+                walks(legs, w.a, w.r, w.feet, target.a(), target.r(), target.d(), 2, RoutePlanner.Type.LEDGE);
+                gap = length(w.a, w.r, target.a(), target.r());
+            } else {
+                walks(legs, w.a, w.r, w.feet, w.a, rm, w.feet, 2, RoutePlanner.Type.LEDGE);
+                walks(legs, w.a, rm, w.feet, target.a(), rm, w.feet, 2, RoutePlanner.Type.LEDGE);
+                walks(legs, target.a(), rm, w.feet, target.a(), target.r(), target.d(), 2, RoutePlanner.Type.LEDGE);
+                gap = Math.abs(off) + length(w.a, rm, target.a(), rm) + Math.abs(rm - target.r());
+            }
+            if (!cutsFloor(legs, w) && !tooDeep(legs)) {
+                list = legs;
+                break;
+            }
+        }
+        if (list == null) {
+            faults.add("way " + (w.route + 1) + ": no clear path to its node at d " + w.feet);
+            list = new ArrayList<>();
+            walks(list, w.a, w.r, w.feet, target.a(), target.r(), target.d(), 2, RoutePlanner.Type.LEDGE);
+        }
         commit(list);
         w.time += gap / WALK_SPEED;
         w.moveTo(target.a(), target.r(), target.d(), Means.PATH);
