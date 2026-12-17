@@ -13,7 +13,14 @@ import java.util.Map;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.AbstractBedBlock;
 import net.minecraft.world.level.block.CampfireBlock;
+import net.minecraft.world.level.block.CrossCollisionBlock;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.LanternBlock;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.HugeMushroomBlock;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
@@ -119,6 +126,30 @@ final class EdgeWriter {
         DECOR.put(EdgeDecor.Part.TENT, Blocks.WOOL.pick(net.minecraft.world.item.DyeColor.WHITE).defaultBlockState());
         DECOR.put(EdgeDecor.Part.BARREL, Blocks.BARREL.defaultBlockState());
         DECOR.put(EdgeDecor.Part.SEAT_LOG, Blocks.OAK_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
+        DECOR.put(EdgeDecor.Part.LOG_OAK, Blocks.OAK_LOG.defaultBlockState());
+        DECOR.put(EdgeDecor.Part.LOG_BIRCH, Blocks.BIRCH_LOG.defaultBlockState());
+        DECOR.put(EdgeDecor.Part.LEAVES_OAK, Blocks.OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true));
+        DECOR.put(EdgeDecor.Part.LEAVES_BIRCH, Blocks.BIRCH_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true));
+        DECOR.put(EdgeDecor.Part.LEAVES_SPRUCE, Blocks.SPRUCE_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true));
+        DECOR.put(EdgeDecor.Part.PLANKS, Blocks.SPRUCE_PLANKS.defaultBlockState());
+        // Oriented parts are drawn in the feature's own frame (u east, v south) and turned by the writer.
+        DECOR.put(EdgeDecor.Part.ROOF_E, Blocks.SPRUCE_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.EAST));
+        DECOR.put(EdgeDecor.Part.ROOF_W, Blocks.SPRUCE_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.WEST));
+        DECOR.put(EdgeDecor.Part.ROOF_TOP, Blocks.SPRUCE_SLAB.defaultBlockState());
+        DECOR.put(EdgeDecor.Part.DOOR_LOWER, Blocks.SPRUCE_DOOR.defaultBlockState()
+                .setValue(DoorBlock.FACING, Direction.SOUTH).setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER));
+        DECOR.put(EdgeDecor.Part.DOOR_UPPER, Blocks.SPRUCE_DOOR.defaultBlockState()
+                .setValue(DoorBlock.FACING, Direction.SOUTH).setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER));
+        DECOR.put(EdgeDecor.Part.LANTERN, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, false));
+        DECOR.put(EdgeDecor.Part.LANTERN_HANGING, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
+        DECOR.put(EdgeDecor.Part.WORKBENCH, Blocks.CRAFTING_TABLE.defaultBlockState());
+        BlockState bed = Blocks.BED.pick(net.minecraft.world.item.DyeColor.BROWN).defaultBlockState()
+                .setValue(AbstractBedBlock.FACING, Direction.EAST);
+        DECOR.put(EdgeDecor.Part.BED_FOOT, bed.setValue(AbstractBedBlock.PART, BedPart.FOOT));
+        DECOR.put(EdgeDecor.Part.BED_HEAD, bed.setValue(AbstractBedBlock.PART, BedPart.HEAD));
+        DECOR.put(EdgeDecor.Part.CAMPFIRE_LIT, Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, true));
+        DECOR.put(EdgeDecor.Part.POST, Blocks.SPRUCE_FENCE.defaultBlockState().setValue(CrossCollisionBlock.WATERLOGGED, true));
+        DECOR.put(EdgeDecor.Part.COBWEB, Blocks.COBWEB.defaultBlockState());
     }
 
     private EdgeWriter() {
@@ -158,6 +189,9 @@ final class EdgeWriter {
                         BlockState state = part == EdgeDecor.Part.IVY ? ivy(decor, x, d, z) : DECOR.get(part);
                         if (state == null) {
                             continue;
+                        }
+                        if (part.oriented() && (f.turns & 3) != 0) {
+                            state = state.rotate(Rotation.values()[f.turns & 3]);
                         }
                         if (part.soft()) {
                             BlockState current = section.getBlockState(x & 15, y & 15, z & 15);

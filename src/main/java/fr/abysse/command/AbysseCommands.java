@@ -697,12 +697,13 @@ public final class AbysseCommands {
     }
 
     /** Sights of layer 1 for {@code /abysse see}. */
-    private static final List<String> SIGHTS = List.of("waterfall", "stump", "trunk", "rope", "sign", "cache", "camp", "nest");
+    private static final List<String> SIGHTS = List.of("waterfall", "stump", "trunk", "rope", "sign", "cache", "camp", "nest", "tree",
+            "hut", "arch", "lake", "bivouac");
 
     /**
      * Goes to the nearest sight of layer 1 of a kind: a big waterfall (its foot), a hollow stump, a giant trunk,
      * the top of a fixed rope, the red whistle limit sign (550 m), the cobblestone of a relic cache, a camp, a
-     * Hammerbeak nest.
+     * Hammerbeak nest, a small tree, a hut, a stone arch, a lake (by its pool) or a bivouac (by its fire).
      */
     private static int see(CommandContext<CommandSourceStack> context, String sight) throws CommandSyntaxException {
         CommandSourceStack source = context.getSource();
@@ -714,12 +715,17 @@ public final class AbysseCommands {
         AbyssRoutes routes = world.shape().routes();
         List<int[]> spots = new ArrayList<>();
         switch (sight) {
-            case "waterfall", "stump", "trunk", "cache" -> {
+            case "waterfall", "stump", "trunk", "cache", "tree", "hut", "arch", "lake", "bivouac" -> {
                 for (EdgeDecor.Feature f : routes.edgeDecor().features()) {
                     boolean wanted = switch (sight) {
                         case "waterfall" -> f instanceof EdgeDecor.Waterfall w && w.big();
                         case "stump" -> f.kind == EdgeDecor.Kind.STUMP;
                         case "trunk" -> f.kind == EdgeDecor.Kind.TRUNK;
+                        case "tree" -> f.kind == EdgeDecor.Kind.TREE;
+                        case "hut" -> f.kind == EdgeDecor.Kind.HUT;
+                        case "arch" -> f.kind == EdgeDecor.Kind.ARCH;
+                        case "lake" -> f.kind == EdgeDecor.Kind.LAKE;
+                        case "bivouac" -> f.kind == EdgeDecor.Kind.BIVOUAC;
                         default -> f.kind == EdgeDecor.Kind.CACHE;
                     };
                     if (!wanted) {

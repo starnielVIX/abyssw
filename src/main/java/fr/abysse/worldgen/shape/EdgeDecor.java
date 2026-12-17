@@ -21,7 +21,7 @@ import java.util.SplittableRandom;
  * or other water, so nothing flows when the chunk is written.
  */
 public final class EdgeDecor {
-    public enum Kind { WATERFALL, STUMP, TRUNK, PILLAR, RUIN, CAMP, CAVE, CACHE, NEST }
+    public enum Kind { WATERFALL, STUMP, TRUNK, PILLAR, RUIN, CAMP, CAVE, CACHE, NEST, TREE, HUT, ARCH, LAKE, BIVOUAC }
 
     public enum Part {
         NONE, CLEAR, AIR, WATER, FALLING_WATER, SEAGRASS, LILY_PAD, SPRAY,
@@ -30,13 +30,23 @@ public final class EdgeDecor {
         LEAVES_AZALEA, LEAVES_DARK_OAK, LEAVES_JUNGLE, IVY, BRACKET,
         CALCITE, DIORITE, TUFF, ANDESITE, STONE, GRASS_BLOCK, DIRT, GRASS_TUFT,
         MOSSY_BRICKS, BRICKS, COBBLE, MOSSY_COBBLE,
-        CAMPFIRE_OUT, TENT, BARREL, SEAT_LOG, POT, HAY, TWIGS, EGG;
+        CAMPFIRE_OUT, TENT, BARREL, SEAT_LOG, POT, HAY, TWIGS, EGG,
+        LOG_OAK, LOG_BIRCH, LEAVES_OAK, LEAVES_BIRCH, LEAVES_SPRUCE, PLANKS, ROOF_E, ROOF_W, ROOF_TOP,
+        DOOR_LOWER, DOOR_UPPER, LANTERN, LANTERN_HANGING, WORKBENCH, BED_FOOT, BED_HEAD, CAMPFIRE_LIT, POST, COBWEB;
+
+        /** Parts whose block faces a direction: turned with their feature ({@link Feature#turns}). */
+        public boolean oriented() {
+            return switch (this) {
+                case ROOF_E, ROOF_W, DOOR_LOWER, DOOR_UPPER, BED_FOOT, BED_HEAD -> true;
+                default -> false;
+            };
+        }
 
         /** Parts that only fill air or replaceable plants, never rock. */
         public boolean soft() {
             return switch (this) {
                 case CLEAR, LILY_PAD, SPRAY, MOSS_CARPET, RED_MUSHROOM, BROWN_MUSHROOM, LEAVES_AZALEA, LEAVES_DARK_OAK,
-                        LEAVES_JUNGLE, IVY, GRASS_TUFT -> true;
+                        LEAVES_JUNGLE, IVY, GRASS_TUFT, LEAVES_OAK, LEAVES_BIRCH, LEAVES_SPRUCE -> true;
                 default -> false;
             };
         }
@@ -45,7 +55,8 @@ public final class EdgeDecor {
         public boolean solid() {
             return switch (this) {
                 case NONE, CLEAR, AIR, WATER, FALLING_WATER, SEAGRASS, LILY_PAD, SPRAY, MOSS_CARPET, RED_MUSHROOM, BROWN_MUSHROOM,
-                        IVY, GRASS_TUFT, CAMPFIRE_OUT, TWIGS, EGG -> false;
+                        IVY, GRASS_TUFT, CAMPFIRE_OUT, TWIGS, EGG, DOOR_LOWER, DOOR_UPPER, LANTERN, LANTERN_HANGING,
+                        CAMPFIRE_LIT, COBWEB, POST, BED_FOOT, BED_HEAD -> false;
                 default -> true;
             };
         }
@@ -74,6 +85,9 @@ public final class EdgeDecor {
         public int z1;
         public int d0;
         public int d1;
+
+        /** Quarter turns clockwise of the feature's own frame (u east, v south), for the parts that face a way. */
+        public int turns;
 
         Feature(Kind kind) {
             this.kind = kind;
@@ -128,6 +142,30 @@ public final class EdgeDecor {
         plan(base + 5, Kind.CAMP, (int) Math.round(18 * scale), 3000);
         plan(base + 6, Kind.CAVE, (int) Math.round(50 * scale), 3000);
         plan(base + 8, Kind.NEST, (int) Math.round(NESTS * scale), 6000);
+        planLakes(base + 9);
+        plan(base + 10, Kind.BIVOUAC, (int) Math.round(BIVOUACS * scale), 6000);
+        plan(base + 11, Kind.HUT, (int) Math.round(HUTS * scale), 6000);
+        plan(base + 12, Kind.ARCH, (int) Math.round(ARCHES * scale), 8000);
+        plan(base + 13, Kind.TREE, (int) Math.round(TREES * scale), 24000);
+    }
+
+    /** More detail (user, 2026-12-17, « beaucoup »): per world, scaled with the hole. */
+    public static final int TREES = 400;
+    public static final int HUTS = 25;
+    public static final int ARCHES = 30;
+    public static final int LAKES = 25;
+    public static final int BIVOUACS = 20;
+
+    private void planLakes(long seed) {
+        int placed = 0;
+        int target = (int) Math.round(LAKES * scale);
+        for (int first = 0; first < 12000 && placed < target; first += BATCH) {
+            for (Feature f : batch(seed, first, Kind.LAKE, this::lake)) {
+                if (placed < target && f != null && add(f)) {
+                    placed++;
+                }
+            }
+        }
     }
 
     /** Hammerbeak nests per world (scaled with the hole). */
@@ -269,6 +307,8 @@ public final class EdgeDecor {
             case RUIN -> zone != EdgeTerrain.Zone.TRUNKS || random.nextDouble() < 0.3;
             // Cliff birds: the nests sit on the edges of the meadows and the great cliffs.
             case NEST -> zone != EdgeTerrain.Zone.TRUNKS || random.nextDouble() < 0.25;
+            case TREE -> zone == EdgeTerrain.Zone.MEADOWS || random.nextDouble() < (zone == EdgeTerrain.Zone.CLIFFS ? 0.5 : 0.35);
+            case HUT, BIVOUAC -> zone != EdgeTerrain.Zone.TRUNKS || random.nextDouble() < 0.5;
             default -> true;
         };
     }
@@ -341,6 +381,10 @@ public final class EdgeDecor {
             case CAMP -> this::camp;
             case CAVE -> this::cave;
             case NEST -> this::nest;
+            case TREE -> this::tree;
+            case HUT -> this::hut;
+            case ARCH -> this::arch;
+            case BIVOUAC -> this::bivouac;
             default -> throw new IllegalArgumentException(kind.name());
         };
         int placed = 0;
@@ -1268,6 +1312,713 @@ public final class EdgeDecor {
         c.d0 = site.floor - 4;
         c.d1 = site.floor;
         return c;
+    }
+
+    // ---------------------------------------------------------------- orientation
+
+    /** Local offset (u east, v south in the feature's own frame) of a world offset, for a feature turned {@code turns} quarters clockwise. */
+    static int[] local(int dx, int dz, int turns) {
+        int u = dx;
+        int v = dz;
+        for (int k = 0; k < (turns & 3); k++) {
+            int t = u;
+            u = v;
+            v = -t;
+        }
+        return new int[] {u, v};
+    }
+
+    // ---------------------------------------------------------------- small trees
+
+    /** A small tree of the meadows: oak (round crown), birch (narrow crown) or spruce (cone). */
+    public static final class Tree extends Feature {
+        int cx;
+        int cz;
+        int floor;
+        int trunk;
+        int species;
+        double crown;
+        long salt;
+
+        Tree() {
+            super(Kind.TREE);
+        }
+
+        @Override
+        public int[] spot() {
+            return new int[] {cx, floor - 1, cz};
+        }
+
+        @Override
+        public Part at(int x, int d, int z) {
+            int h = floor - d;
+            int dx = x - cx;
+            int dz = z - cz;
+            if (dx == 0 && dz == 0 && h >= 1 && h <= trunk) {
+                return species == 1 ? Part.LOG_BIRCH : species == 2 ? Part.LOG_SPRUCE : Part.LOG_OAK;
+            }
+            double dist = Math.sqrt(dx * dx + dz * dz);
+            Part leaves = species == 1 ? Part.LEAVES_BIRCH : species == 2 ? Part.LEAVES_SPRUCE : Part.LEAVES_OAK;
+            double ragged = hash(salt, x, d, z);
+            if (species == 2) {
+                // Cone from a third of the trunk up to one above its top.
+                int from = Math.max(2, trunk / 3);
+                if (h < from || h > trunk + 1) {
+                    return Part.NONE;
+                }
+                double r = crown * (trunk + 1 - h) / (double) (trunk + 1 - from) + 0.4;
+                if ((h - from) % 2 == 1) {
+                    r *= 0.7;
+                }
+                return dist <= r && !(dist > r - 0.8 && ragged < 0.3) ? leaves : Part.NONE;
+            }
+            double centre = trunk - 0.5;
+            double dh = (h - centre) / (species == 1 ? 2.2 : 1.7);
+            double e = (dist / crown) * (dist / crown) + dh * dh;
+            if (h < trunk - 2 || e > 1.0) {
+                return Part.NONE;
+            }
+            return e > 0.7 && ragged < 0.35 ? Part.NONE : leaves;
+        }
+    }
+
+    private Feature tree(SplittableRandom random, Site site) {
+        Tree t = new Tree();
+        double roll = random.nextDouble();
+        t.species = site.tier.zone == EdgeTerrain.Zone.TRUNKS ? (roll < 0.6 ? 2 : 0) : roll < 0.5 ? 0 : roll < 0.8 ? 1 : 2;
+        t.trunk = switch (t.species) {
+            case 1 -> 5 + random.nextInt(3);
+            case 2 -> 6 + random.nextInt(4);
+            default -> 4 + random.nextInt(3);
+        };
+        t.crown = switch (t.species) {
+            case 1 -> 1.6 + random.nextDouble() * 0.5;
+            case 2 -> 2.2 + random.nextDouble() * 0.8;
+            default -> 2.2 + random.nextDouble() * 0.8;
+        };
+        if (!flat(site.x + 0.5, site.z + 0.5, 1.2, site.floor, 0)
+                || headroom(site.x + 0.5, site.z + 0.5, t.crown + 0.5, site.floor, t.trunk + 3) < t.trunk + 3) {
+            return null;
+        }
+        t.cx = site.x;
+        t.cz = site.z;
+        t.floor = site.floor;
+        t.salt = random.nextLong();
+        int reach = (int) Math.ceil(t.crown + 0.5);
+        t.x0 = site.x - reach;
+        t.x1 = site.x + reach;
+        t.z0 = site.z - reach;
+        t.z1 = site.z + reach;
+        t.d0 = site.floor - t.trunk - 2;
+        t.d1 = site.floor - 1;
+        return t;
+    }
+
+    // ---------------------------------------------------------------- huts
+
+    /**
+     * A small explorers' hut, square to the compass: a cobblestone footing, plank walls on log corners, a gable roof of
+     * stairs, a door, a lantern, a workbench and a barrel. Half of them are ruins: no door, broken walls and roof,
+     * cobwebs, moss on the floor.
+     */
+    public static final class Hut extends Feature {
+        int cx;
+        int cz;
+        int floor;
+        int hu;
+        int hv;
+        boolean ruined;
+        long salt;
+
+        Hut() {
+            super(Kind.HUT);
+        }
+
+        public boolean ruined() {
+            return ruined;
+        }
+
+        @Override
+        public int[] spot() {
+            return new int[] {cx, floor - 1, cz};
+        }
+
+        @Override
+        public Part at(int x, int d, int z) {
+            int[] l = local(x - cx, z - cz, turns);
+            int u = l[0];
+            int v = l[1];
+            int h = floor - d;
+            int au = Math.abs(u);
+            int av = Math.abs(v);
+            if (au > hu + 1 || av > hv || h < 0) {
+                return Part.NONE;
+            }
+            double broken = hash(salt, u, h, v);
+            int roofBase = 4;
+            // Roof: stairs down both sides, a slab on the ridge, overhanging the walls by one.
+            int rise = hu + 1 - au;
+            int roofRow = roofBase + rise;
+            if (h == roofRow) {
+                if (ruined && hash(salt, u / 2, 7, v / 2) < 0.5) {
+                    return Part.NONE;
+                }
+                return u == 0 ? Part.ROOF_TOP : u < 0 ? Part.ROOF_E : Part.ROOF_W;
+            }
+            if (au > hu) {
+                return Part.NONE;
+            }
+            boolean wallU = au == hu;
+            boolean wallV = av == hv;
+            if (h == 0) {
+                return wallU || wallV ? Part.COBBLE : ruined && broken < 0.4 ? Part.MOSS_BLOCK : Part.PLANKS;
+            }
+            // Gable ends under the roof.
+            if (h >= roofBase && h < roofRow) {
+                if (wallU) {
+                    return ruined && broken < 0.45 ? Part.CLEAR : Part.PLANKS;
+                }
+                if (!wallV) {
+                    return ruined || h != roofRow - 1 || u != 0 || v != 0 ? Part.CLEAR : Part.LANTERN_HANGING;
+                }
+                return ruined && broken < 0.45 ? Part.CLEAR : Part.PLANKS;
+            }
+            if (h > roofRow) {
+                return Part.NONE;
+            }
+            if (wallU || wallV) {
+                // The door in the middle of the south wall, a window in each side wall.
+                if (wallV && v > 0 && u == 0 && h <= 2) {
+                    return ruined ? Part.CLEAR : h == 1 ? Part.DOOR_LOWER : Part.DOOR_UPPER;
+                }
+                if (wallU && v == 0 && h == 2) {
+                    return Part.CLEAR;
+                }
+                if (ruined && h >= 2 && broken < 0.35) {
+                    return Part.CLEAR;
+                }
+                if (wallU && wallV) {
+                    return Part.LOG_SPRUCE;
+                }
+                return h == 1 ? (broken < 0.5 ? Part.MOSSY_COBBLE : Part.COBBLE) : Part.PLANKS;
+            }
+            // Inside.
+            if (h == 1 && u == hu - 1 && v == -hv + 1) {
+                return ruined ? Part.BARREL : Part.WORKBENCH;
+            }
+            if (h == 1 && u == -hu + 1 && v == -hv + 1) {
+                return Part.BARREL;
+            }
+            if (ruined && h == 3 && broken < 0.12) {
+                return Part.COBWEB;
+            }
+            if (ruined && h == 1 && broken > 0.75) {
+                return Part.MOSS_CARPET;
+            }
+            return Part.CLEAR;
+        }
+    }
+
+    private Feature hut(SplittableRandom random, Site site) {
+        Hut hut = new Hut();
+        hut.hu = 2 + random.nextInt(2);
+        hut.hv = 3;
+        double reach = Math.hypot(hut.hu + 1.5, hut.hv + 0.5);
+        if (!flat(site.x + 0.5, site.z + 0.5, reach, site.floor, 0)
+                || headroom(site.x + 0.5, site.z + 0.5, reach, site.floor, 9) < 4 + hut.hu + 3) {
+            return null;
+        }
+        hut.cx = site.x;
+        hut.cz = site.z;
+        hut.floor = site.floor;
+        hut.turns = random.nextInt(4);
+        hut.ruined = random.nextBoolean();
+        hut.salt = random.nextLong();
+        int r = (int) Math.ceil(reach);
+        hut.x0 = site.x - r;
+        hut.x1 = site.x + r;
+        hut.z0 = site.z - r;
+        hut.z1 = site.z + r;
+        hut.d0 = site.floor - 4 - hut.hu - 2;
+        hut.d1 = site.floor;
+        return hut;
+    }
+
+    // ---------------------------------------------------------------- stone arches
+
+    /** A natural arch of stone over a floor: a ring of rock (half an ellipse) on two feet, moss on its back. */
+    public static final class Arch extends Feature {
+        double cx;
+        double cz;
+        int floor;
+        double cos;
+        double sin;
+        double span;
+        double rise;
+        double ring;
+        double thick;
+        Part rock;
+        long salt;
+
+        Arch() {
+            super(Kind.ARCH);
+        }
+
+        @Override
+        public int[] spot() {
+            return new int[] {(int) Math.floor(cx), floor - 1, (int) Math.floor(cz)};
+        }
+
+        boolean inside(double u, double h, double v) {
+            if (Math.abs(v) > thick / 2 + 0.6 * (hash(salt, (int) Math.floor(u), (int) Math.floor(h), 3) - 0.5)) {
+                return false;
+            }
+            double hh = Math.max(0.0, h);
+            double outer = (u / (span + ring)) * (u / (span + ring)) + (hh / (rise + ring)) * (hh / (rise + ring));
+            double inner = (u / span) * (u / span) + (hh / rise) * (hh / rise);
+            return outer <= 1.0 && (inner >= 1.0 || h < 0);
+        }
+
+        @Override
+        public Part at(int x, int d, int z) {
+            double px = x + 0.5 - cx;
+            double pz = z + 0.5 - cz;
+            double u = px * cos + pz * sin;
+            double v = -px * sin + pz * cos;
+            int h = floor - d;
+            if (h < -1) {
+                return Part.NONE;
+            }
+            double hc = h + 0.5;
+            // The feet go one row into the ground; nothing of the arch hangs between them below its ring.
+            if (h <= 0 && Math.abs(u) < span) {
+                return Part.NONE;
+            }
+            if (!inside(u, hc, v)) {
+                return Part.NONE;
+            }
+            if (!inside(u, hc + 1, v)) {
+                return hash(salt, x, d, z) < 0.75 ? Part.MOSS_BLOCK : Part.GRASS_BLOCK;
+            }
+            double m = hash(salt, x, d / 2, z);
+            return m < 0.15 ? Part.MOSSY_COBBLE : m < 0.3 ? Part.ANDESITE : rock;
+        }
+    }
+
+    private Feature arch(SplittableRandom random, Site site) {
+        Arch a = new Arch();
+        a.span = (4 + random.nextDouble() * 3.5) * Math.max(0.8, scale);
+        a.rise = 5 + random.nextDouble() * 5;
+        a.ring = 2 + random.nextDouble() * 1.5;
+        a.thick = 2 + random.nextDouble() * 1.5;
+        double cx = site.x + 0.5;
+        double cz = site.z + 0.5;
+        double reach = a.span + a.ring;
+        int top = (int) Math.ceil(a.rise + a.ring) + 2;
+        if (!flat(cx, cz, reach, site.floor, 1) || headroom(cx, cz, reach, site.floor, top) < top) {
+            return null;
+        }
+        double ang = frame.theta0() + site.a + Math.PI / 2 + (random.nextDouble() - 0.5) * 1.2;
+        a.cx = cx;
+        a.cz = cz;
+        a.floor = site.floor;
+        a.cos = Math.cos(ang);
+        a.sin = Math.sin(ang);
+        a.rock = ROCKS[random.nextInt(ROCKS.length)];
+        a.salt = random.nextLong();
+        int r = (int) Math.ceil(reach) + 1;
+        a.x0 = (int) Math.floor(cx) - r;
+        a.x1 = (int) Math.floor(cx) + r;
+        a.z0 = (int) Math.floor(cz) - r;
+        a.z1 = (int) Math.floor(cz) + r;
+        a.d0 = site.floor - top;
+        a.d1 = site.floor + 1;
+        return a;
+    }
+
+    // ---------------------------------------------------------------- lakes
+
+    /**
+     * A small lake at the foot of a cliff: a basin two rows deep fed by a spring that falls from a notch in the cliff,
+     * seagrass and lily pads, and a little plank landing stage on posts reaching into the water.
+     */
+    public static final class Lake extends Feature {
+        final Set<Long> water = new HashSet<>();
+        final Set<Long> falling = new HashSet<>();
+        final Set<Long> seagrass = new HashSet<>();
+        final Set<Long> lily = new HashSet<>();
+        final Set<Long> spray = new HashSet<>();
+        final Set<Long> cleared = new HashSet<>();
+        final Set<Long> banks = new HashSet<>();
+        final Set<Long> deck = new HashSet<>();
+        final Set<Long> posts = new HashSet<>();
+        int[] foot;
+        private boolean sized;
+
+        Lake() {
+            super(Kind.LAKE);
+        }
+
+        @Override
+        public int[] spot() {
+            return foot;
+        }
+
+        /** Every water block (sources, falling, seagrass, waterlogged posts), packed. */
+        public Set<Long> wet() {
+            Set<Long> all = new HashSet<>(water);
+            all.addAll(falling);
+            all.addAll(seagrass);
+            all.addAll(posts);
+            return all;
+        }
+
+        @Override
+        public Part at(int x, int d, int z) {
+            long k = pack(x, d, z);
+            if (posts.contains(k)) {
+                return Part.POST;
+            }
+            if (seagrass.contains(k)) {
+                return Part.SEAGRASS;
+            }
+            if (water.contains(k)) {
+                return Part.WATER;
+            }
+            if (falling.contains(k)) {
+                return Part.FALLING_WATER;
+            }
+            if (deck.contains(k)) {
+                return Part.PLANKS;
+            }
+            if (spray.contains(k)) {
+                return Part.SPRAY;
+            }
+            if (lily.contains(k)) {
+                return Part.LILY_PAD;
+            }
+            if (banks.contains(k)) {
+                return banks.contains(pack(x, d - 1, z)) ? Part.DIRT : Part.GRASS_BLOCK;
+            }
+            return cleared.contains(k) ? Part.CLEAR : Part.NONE;
+        }
+
+        void grow(int x, int d, int z) {
+            if (!sized) {
+                sized = true;
+                x0 = x1 = x;
+                z0 = z1 = z;
+                d0 = d1 = d;
+            }
+            x0 = Math.min(x0, x);
+            x1 = Math.max(x1, x);
+            z0 = Math.min(z0, z);
+            z1 = Math.max(z1, z);
+            d0 = Math.min(d0, d);
+            d1 = Math.max(d1, d);
+        }
+    }
+
+    private Feature lake(SplittableRandom random, Site site) {
+        // The cliff behind the floor: the first rock outwards at the row above the ground.
+        double wall = Double.NaN;
+        for (double rr = site.r; rr < site.r + 40; rr += 0.5) {
+            if (edge.solid(frame.blockX(site.a, rr), site.floor - 1, frame.blockZ(site.a, rr))) {
+                wall = rr;
+                break;
+            }
+        }
+        if (Double.isNaN(wall)) {
+            return null;
+        }
+        double radius = (3 + random.nextDouble() * 3) * Math.max(0.8, scale);
+        int fx = frame.blockX(site.a, wall - radius + 0.5);
+        int fz = frame.blockZ(site.a, wall - radius + 0.5);
+        int land = site.floor;
+        if (ground(fx, fz, land, 0) != land) {
+            return null;
+        }
+        Set<Long> poolBanks = new HashSet<>();
+        Set<Long> cells = pool(fx, fz, land, radius, poolBanks);
+        if (cells == null || cells.size() < 16) {
+            return null;
+        }
+        // A spring in a notch of the cliff: a pool cell P beside the rock at row land - k, the cell W behind it held in
+        // rock on its other three sides and below; the water falls from W's level down P into the lake.
+        int[][] sides = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+        int k = 6 + random.nextInt(10);
+        int px = Integer.MIN_VALUE;
+        int pz = 0;
+        int wx = 0;
+        int wz = 0;
+        for (int tryK = k; tryK >= 4 && px == Integer.MIN_VALUE; tryK--) {
+            int row = land - tryK;
+            search:
+            for (long c : cells) {
+                int x = unpackX(c);
+                int z = unpackZ(c);
+                for (int dd = row; dd < land; dd++) {
+                    if (edge.solid(x, dd, z)) {
+                        continue search;
+                    }
+                }
+                for (int[] s : sides) {
+                    int nx = x + s[0];
+                    int nz = z + s[1];
+                    if (cells.contains(pack(nx, 0, nz)) || !edge.solid(nx, row, nz) || !edge.solid(nx, row + 1, nz)) {
+                        continue;
+                    }
+                    boolean held = true;
+                    for (int[] t : sides) {
+                        int mx = nx + t[0];
+                        int mz = nz + t[1];
+                        if ((mx != x || mz != z) && !edge.solid(mx, row, mz)) {
+                            held = false;
+                        }
+                    }
+                    if (held) {
+                        px = x;
+                        pz = z;
+                        wx = nx;
+                        wz = nz;
+                        k = tryK;
+                        break search;
+                    }
+                }
+            }
+        }
+        if (px == Integer.MIN_VALUE) {
+            return null;
+        }
+        Lake lake = new Lake();
+        lake.water.add(pack(wx, land - k, wz));
+        lake.grow(wx, land - k, wz);
+        for (int dd = land - k; dd < land; dd++) {
+            lake.falling.add(pack(px, dd, pz));
+        }
+        for (long b : poolBanks) {
+            lake.banks.add(b);
+            lake.grow(unpackX(b), unpackD(b), unpackZ(b));
+        }
+        for (long c : cells) {
+            int x = unpackX(c);
+            int z = unpackZ(c);
+            lake.water.add(pack(x, land, z));
+            if (hash(0x5EA7L, x, land, z) < 0.3) {
+                lake.seagrass.add(pack(x, land + 1, z));
+            } else {
+                lake.water.add(pack(x, land + 1, z));
+            }
+            int dist = Math.abs(x - px) + Math.abs(z - pz);
+            if (dist == 1) {
+                lake.spray.add(pack(x, land - 1, z));
+            } else if (dist > 2 && hash(0x111BL, x, land, z) < 0.12) {
+                lake.lily.add(pack(x, land - 1, z));
+            } else if (!(x == px && z == pz)) {
+                lake.cleared.add(pack(x, land - 1, z));
+            }
+            lake.cleared.add(pack(x, land - 2, z));
+            lake.grow(x, land - 2, z);
+            lake.grow(x, land + 1, z);
+        }
+        // Landing stage: from the shore cell nearest the shaft, two planks wide, out over the water.
+        double a = frame.angle(fx, fz);
+        double rf = frame.radius(fx, fz);
+        int sx = Integer.MIN_VALUE;
+        int sz = 0;
+        for (double rr = rf; rr > rf - radius - 3; rr -= 0.5) {
+            int x = frame.blockX(a, rr);
+            int z = frame.blockZ(a, rr);
+            if (!cells.contains(pack(x, 0, z))) {
+                sx = x;
+                sz = z;
+                break;
+            }
+        }
+        if (sx != Integer.MIN_VALUE) {
+            int dx = Integer.signum(fx - sx);
+            int dz = Integer.signum(fz - sz);
+            if (Math.abs(fx - sx) >= Math.abs(fz - sz)) {
+                dz = 0;
+            } else {
+                dx = 0;
+            }
+            int length = 0;
+            int lx = sx;
+            int lz = sz;
+            for (int step = 1; step <= 5; step++) {
+                int x = sx + dx * step;
+                int z = sz + dz * step;
+                int ox = x + dz;
+                int oz = z + dx;
+                if (!cells.contains(pack(x, 0, z)) || !cells.contains(pack(ox, 0, oz)) || (x == px && z == pz)
+                        || (ox == px && oz == pz)) {
+                    break;
+                }
+                lake.deck.add(pack(x, land - 1, z));
+                lake.deck.add(pack(ox, land - 1, oz));
+                lake.lily.remove(pack(x, land - 1, z));
+                lake.lily.remove(pack(ox, land - 1, oz));
+                lake.spray.remove(pack(x, land - 1, z));
+                lake.spray.remove(pack(ox, land - 1, oz));
+                lx = x;
+                lz = z;
+                length = step;
+            }
+            if (length >= 2) {
+                for (int[] p : new int[][] {{lx, lz}, {lx + dz, lz + dx}}) {
+                    for (int dd = land; dd <= land + 1; dd++) {
+                        long key = pack(p[0], dd, p[1]);
+                        lake.water.remove(key);
+                        lake.seagrass.remove(key);
+                        lake.posts.add(key);
+                    }
+                }
+            } else {
+                lake.deck.clear();
+            }
+        }
+        lake.foot = new int[] {fx, land - 1, fz};
+        return sealedLake(lake) ? lake : null;
+    }
+
+    /** Every source of the lake is held below and on its four sides by water, a post, a bank or untouched rock. */
+    private boolean sealedLake(Lake lake) {
+        Set<Long> wet = lake.wet();
+        int[][] around = {{0, 1, 0}, {1, 0, 0}, {-1, 0, 0}, {0, 0, 1}, {0, 0, -1}};
+        for (long k : wet) {
+            if (lake.posts.contains(k)) {
+                continue;
+            }
+            int x = unpackX(k);
+            int d = unpackD(k);
+            int z = unpackZ(k);
+            boolean source = !lake.falling.contains(k);
+            for (int[] o : around) {
+                if (!source && o[1] == 0) {
+                    continue;
+                }
+                int nx = x + o[0];
+                int nd = d + o[1];
+                int nz = z + o[2];
+                if (wet.contains(pack(nx, nd, nz))) {
+                    continue;
+                }
+                Part part = lake.at(nx, nd, nz);
+                if (part == Part.GRASS_BLOCK || part == Part.DIRT) {
+                    continue;
+                }
+                if (part != Part.NONE || !edge.solid(nx, nd, nz)) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    // ---------------------------------------------------------------- bivouacs (camps where one may sleep)
+
+    /**
+     * An explorers' bivouac: a lit campfire, a tent of cloth with a bed in it, a lantern, a barrel and a log to sit on.
+     * It is a camp: a bed there holds the spawn point and rest brings cursed hearts back faster.
+     */
+    public static final class Bivouac extends Feature {
+        int cx;
+        int cz;
+        int floor;
+        long salt;
+
+        Bivouac() {
+            super(Kind.BIVOUAC);
+        }
+
+        @Override
+        public int[] spot() {
+            return new int[] {cx, floor - 1, cz};
+        }
+
+        /** Whether (x, d, z) lies in the camp (the ground around the fire and the tent, three rows up). */
+        public boolean holds(int x, int d, int z) {
+            return x >= x0 && x <= x1 && z >= z0 && z <= z1 && d >= floor - 4 && d <= floor;
+        }
+
+        @Override
+        public Part at(int x, int d, int z) {
+            int[] l = local(x - cx, z - cz, turns);
+            int u = l[0];
+            int v = l[1];
+            int h = floor - d;
+            if (h < 1 || h > 3) {
+                return Part.NONE;
+            }
+            if (u == 0 && v == 0) {
+                return h == 1 ? Part.CAMPFIRE_LIT : Part.NONE;
+            }
+            // Tent along u, behind the fire: cloth on a slope, open at both ends, a bed inside along its ridge.
+            if (u >= 2 && u <= 5 && Math.abs(v) <= 2) {
+                int slope = 3 - Math.abs(v);
+                if (h == slope) {
+                    return Part.TENT;
+                }
+                if (h > slope) {
+                    return Part.NONE;
+                }
+                if (v == 0 && h == 1 && (u == 3 || u == 4)) {
+                    return u == 3 ? Part.BED_FOOT : Part.BED_HEAD;
+                }
+                return Part.CLEAR;
+            }
+            if (u == -1 && v == 2 && h == 1) {
+                return Part.LANTERN;
+            }
+            if (u == 1 && v == -2 && h == 1) {
+                return Part.BARREL;
+            }
+            if (u == -2 && Math.abs(v) <= 1 && h == 1) {
+                return Part.SEAT_LOG;
+            }
+            return Math.abs(u) <= 5 && Math.abs(v) <= 3 ? Part.CLEAR : Part.NONE;
+        }
+    }
+
+    private Feature bivouac(SplittableRandom random, Site site) {
+        if (!flat(site.x + 0.5, site.z + 0.5, 6, site.floor, 0) || headroom(site.x + 0.5, site.z + 0.5, 6, site.floor, 5) < 4) {
+            return null;
+        }
+        Bivouac b = new Bivouac();
+        b.cx = site.x;
+        b.cz = site.z;
+        b.floor = site.floor;
+        b.turns = random.nextInt(4);
+        b.salt = random.nextLong();
+        b.x0 = site.x - 6;
+        b.x1 = site.x + 6;
+        b.z0 = site.z - 6;
+        b.z1 = site.z + 6;
+        b.d0 = site.floor - 4;
+        b.d1 = site.floor;
+        return b;
+    }
+
+    /** Whether (x, d, z) lies in a bivouac (a camp of the decor). */
+    public boolean inBivouac(int x, int d, int z) {
+        for (Feature f : inChunk(x >> 4, z >> 4)) {
+            if (f instanceof Bivouac b && b.holds(x, d, z)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** The bivouacs {x, d, z} (the air above the fire). */
+    public List<int[]> bivouacs() {
+        List<int[]> list = new ArrayList<>();
+        for (Feature f : features) {
+            if (f.kind == Kind.BIVOUAC) {
+                list.add(f.spot());
+            }
+        }
+        return list;
     }
 
     // ---------------------------------------------------------------- nests

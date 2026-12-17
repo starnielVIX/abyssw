@@ -48,6 +48,11 @@ class EdgeDecorTest {
             assertTrue(counts.getOrDefault(EdgeDecor.Kind.CAMP, 0) >= 10, counts.toString());
             assertTrue(counts.getOrDefault(EdgeDecor.Kind.CAVE, 0) >= 25, counts.toString());
             assertTrue(counts.getOrDefault(EdgeDecor.Kind.NEST, 0) >= 20, counts.toString());
+            assertTrue(counts.getOrDefault(EdgeDecor.Kind.TREE, 0) >= 250, counts.toString());
+            assertTrue(counts.getOrDefault(EdgeDecor.Kind.HUT, 0) >= 15, counts.toString());
+            assertTrue(counts.getOrDefault(EdgeDecor.Kind.ARCH, 0) >= 15, counts.toString());
+            assertTrue(counts.getOrDefault(EdgeDecor.Kind.LAKE, 0) >= 12, counts.toString());
+            assertTrue(counts.getOrDefault(EdgeDecor.Kind.BIVOUAC, 0) >= 12, counts.toString());
         }
     }
 
@@ -172,10 +177,11 @@ class EdgeDecorTest {
             EdgeDecor decor = shape.routes().edgeDecor();
             int sources = 0;
             for (EdgeDecor.Feature f : decor.features()) {
-                if (!(f instanceof EdgeDecor.Waterfall w)) {
+                Set<Long> wet = f instanceof EdgeDecor.Waterfall fall ? fall.wet() : f instanceof EdgeDecor.Lake lake ? lake.wet() : null;
+                if (wet == null) {
                     continue;
                 }
-                Set<Long> wet = w.wet();
+                EdgeDecor.Feature w = f;
                 for (int x = w.x0; x <= w.x1; x++) {
                     for (int z = w.z0; z <= w.z1; z++) {
                         for (int d = w.d0; d <= w.d1; d++) {
@@ -198,6 +204,68 @@ class EdgeDecorTest {
                 }
             }
             assertTrue(sources > 1000, sources + " sources");
+        }
+    }
+
+    /** Lakes have a spring falling into them and most have a landing stage on posts. */
+    @Test
+    void lakesHaveSpringsAndLandings() {
+        EdgeDecor decor = shape(42L).routes().edgeDecor();
+        int lakes = 0;
+        int landings = 0;
+        for (EdgeDecor.Feature f : decor.features()) {
+            if (f instanceof EdgeDecor.Lake lake) {
+                lakes++;
+                assertTrue(lake.falling.size() >= 4, "spring drop " + lake.falling.size());
+                if (!lake.deck.isEmpty()) {
+                    landings++;
+                    assertTrue(lake.posts.size() == 4, "posts " + lake.posts.size());
+                }
+            }
+        }
+        System.out.println("lakes " + lakes + ", landings " + landings);
+        assertTrue(landings * 2 >= lakes, landings + " landings for " + lakes + " lakes");
+    }
+
+    /** Bivouacs are camps: a bed with air above both halves, a lit fire, and inCamp holds at the bed. */
+    @Test
+    void bivouacsAreCamps() {
+        for (long seed : SEEDS) {
+            AbyssShape shape = shape(seed);
+            AbyssRoutes routes = shape.routes();
+            int n = 0;
+            int ruined = 0;
+            int huts = 0;
+            for (EdgeDecor.Feature f : routes.edgeDecor().features()) {
+                if (f instanceof EdgeDecor.Hut h) {
+                    huts++;
+                    ruined += h.ruined() ? 1 : 0;
+                }
+                if (!(f instanceof EdgeDecor.Bivouac b)) {
+                    continue;
+                }
+                n++;
+                int beds = 0;
+                int fires = 0;
+                for (int x = b.x0; x <= b.x1; x++) {
+                    for (int z = b.z0; z <= b.z1; z++) {
+                        for (int d = b.d0; d <= b.d1; d++) {
+                            EdgeDecor.Part part = b.at(x, d, z);
+                            if (part == EdgeDecor.Part.BED_FOOT || part == EdgeDecor.Part.BED_HEAD) {
+                                beds++;
+                                assertTrue(shape.edge().solid(x, d + 1, z), "bed on air");
+                                assertTrue(b.at(x, d - 1, z) == EdgeDecor.Part.CLEAR, "no room above the bed");
+                                assertTrue(routes.inCamp(x, d, z), "bed outside the camp");
+                            } else if (part == EdgeDecor.Part.CAMPFIRE_LIT) {
+                                fires++;
+                            }
+                        }
+                    }
+                }
+                assertTrue(beds == 2 && fires == 1, "beds " + beds + " fires " + fires);
+            }
+            assertTrue(n >= 12, "bivouacs " + n);
+            assertTrue(ruined > 0 && ruined < huts, ruined + " ruined of " + huts);
         }
     }
 

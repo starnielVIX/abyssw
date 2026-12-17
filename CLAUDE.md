@@ -1083,7 +1083,7 @@ also shows the current ascent and turns red.
       Textures of the six relics, the probe and the rappel rope by PixelLab (user request, 2026-12-17:
       `tools/pixellab.py sheet2`, 4 candidates each, `choices.json` "items2"); `tools/relics4.py` keeps script
       stand-ins in `tools/relics4/`. Picture: `docs/objets_couche1.png`.
-      `/abysse see <waterfall|stump|trunk|rope|sign|cache|camp|nest>`: to the nearest sight of layer 1.
+      `/abysse see <waterfall|stump|trunk|rope|sign|cache|camp|nest|tree|hut|arch|lake|bivouac>`: to the nearest sight of layer 1.
     - Pressure: none in layer 1 (the reserve stays full above d 1,350); flight stays blocked.
   - Steps 6 and 8, the curse softened (replaces the hearts, decay, rest and fatal rules of phase 4; the rest of phase 4
     stays: reference, ascent, layer margin, teleports, weak fields, warding box, Narehate, commands):
@@ -1117,6 +1117,33 @@ also shows the current ascent and turns red.
     Tests: nests (≥ 20 per seed, hay on rock, air above, on an edge), free shaft (nothing solid at r 419 over layer 1,
     3 seeds), plus the earlier ones (ways 25–40 min: 25.6–33.2 on 3 seeds; cliffs within 80; caches; still water;
     chunk time 32 ms on average with routes and decor, limit 150). Version 1.4.0 (new worlds only).
+  - More detail on layer 1 (user, 2026-12-17: trees, huts, stone arches, landing stages, camps where one sleeps, small
+    lakes with waterfalls; answers: « beaucoup », real camps, a mix of intact and ruined huts, landing stages on the
+    small lakes). Planned after the nests, per world (×scale): 400 small trees, 25 huts, 30 arches, 25 lakes,
+    20 bivouacs (planning adds ≈ 0.3 s).
+    - Trees (`EdgeDecor.Tree`): oak (trunk 4–6, round crown), birch (5–7, narrow crown), spruce (6–9, layered cone),
+      mostly in the meadows, half as often on the great cliffs, a third among the giant trunks (spruce and oak
+      there); persistent leaves, soft (only into air).
+    - Huts (`Hut`): square to the compass (`Feature.turns`, a quarter turn each: parts are drawn in the feature's own
+      frame and the writer turns oriented blocks with `BlockState.rotate`), 5–7 × 7, cobblestone footing, spruce plank
+      walls 3 high on log corners, gable roof of spruce stairs with a slab ridge. Intact one in two: door, window
+      holes, hanging lantern, workbench, barrel. Ruined: no door, walls and roof broken by a hash, moss on the floor,
+      cobwebs, a barrel.
+    - Stone arches (`Arch`): half an elliptic ring (half-span 4–7.5, rise 5–10, ring 2–3.5, 2–3.5 thick) on two feet
+      sunk one row, across the floor at a random angle near the tangent; a cliff rock mixed with andesite and mossy
+      cobble, moss and grass on its back.
+    - Lakes (`Lake`): a pool (the waterfall pools' code: radius 3–6, held by rock or earth banks) at the foot of the
+      back cliff of a floor, seagrass and lily pads; a spring in a notch of the cliff 4–15 rows up (a source held
+      by rock on three sides and below) falls into it; most get a landing stage of spruce planks 2 wide and 2–5 long
+      from the shore nearest the shaft, on waterlogged spruce fence posts. No moored boat: entities cannot be placed
+      at generation. Same still-water rule as the waterfalls (tested).
+    - Bivouacs (`Bivouac`, user: « vrai camp »): a lit campfire, a tent with a brown bed inside (foot and head along
+      the ridge), a lantern, a barrel and a log to sit on. They are camps: `AbyssRoutes.inCamp` also answers for the
+      bivouac boxes (ground + 4 rows), so the bed holds the spawn point (`AbyssCamps`), cursed hearts come back twice
+      as fast and no creature spawns there.
+    - `/abysse see tree|hut|arch|lake|bivouac`. Tests: counts (≥ 250 trees, ≥ 15 huts and arches, ≥ 12 lakes and
+      bivouacs; seed 42: all at their target), still water in lakes, a spring and posts per landing, beds in camp
+      with room above, a mix of ruined and intact huts. Version 1.5.0 (new worlds only).
 
 ## Progress
 | Phase | Status |
