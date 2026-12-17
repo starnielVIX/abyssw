@@ -205,7 +205,8 @@ public final class AbyssCurseClient {
 
     private static void onCamera(ViewportEvent.ComputeCameraAngles event) {
         CurseView view = view();
-        float sway = symptom(view, 3);
+        // Layers 1–2: a light sway; layer 3 and below: the full one.
+        float sway = Math.max(symptom(view, 3), 0.3F * symptom(view, 1));
         if (sway <= 0.0F) {
             return;
         }

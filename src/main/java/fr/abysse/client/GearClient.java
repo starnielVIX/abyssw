@@ -100,7 +100,7 @@ public final class GearClient {
         graphics.text(font, depth, 4, 4, WHITE, true);
         CurseView view = player.getData(AbyssCurse.VIEW);
         if (d >= 0.0) {
-            int colour = view.warning() > 0.0F || view.severity() > 0.0F ? RED : view.ascent() < 1.0F ? GREY : WHITE;
+            int colour = view.alert() ? RED : view.ascent() < 1.0F ? GREY : WHITE;
             graphics.text(font, Component.translatable("abysse.depth_meter.ascent", format(view.ascent())), 4, 15, colour, true);
         }
     }

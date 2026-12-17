@@ -151,11 +151,12 @@ class AbyssRoutesTest {
                     assertTrue(type != previous, "seed " + SEEDS[i] + " chain " + chain.id + ": " + type + " twice");
                     previous = type;
                 }
-                // Never above the deepest point reached by more than 6 m.
+                // Never above the deepest point reached by more than the climb allowed there (15 m in layers 2–3, else 6).
                 int deepest = Integer.MIN_VALUE;
                 for (Node node : chain.nodes) {
                     deepest = Math.max(deepest, node.d());
-                    assertTrue(node.d() >= deepest - 6, "chain " + chain.id + " climbs to " + node.d() + " from " + deepest);
+                    int climb = RoutePlanner.maxClimb(deepest);
+                    assertTrue(node.d() >= deepest - climb, "chain " + chain.id + " climbs to " + node.d() + " from " + deepest);
                 }
                 // Quarter turns: along consecutive passages that stay on the wall, in one direction.
                 double turn = 0;

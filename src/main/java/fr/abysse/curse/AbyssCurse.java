@@ -57,6 +57,7 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
 public final class AbyssCurse {
     public static final ResourceKey<DamageType> CURSE_DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, Identifier.fromNamespaceAndPath(Abysse.MOD_ID, "curse"));
     public static final ResourceKey<DamageType> BLEEDING = ResourceKey.create(Registries.DAMAGE_TYPE, Identifier.fromNamespaceAndPath(Abysse.MOD_ID, "bleeding"));
+    public static final ResourceKey<DamageType> SELF_HARM = ResourceKey.create(Registries.DAMAGE_TYPE, Identifier.fromNamespaceAndPath(Abysse.MOD_ID, "self_harm"));
     private static final Identifier CURSED_HEARTS = Identifier.fromNamespaceAndPath(Abysse.MOD_ID, "cursed_hearts");
     private static final Identifier NAREHATE_HEARTS = Identifier.fromNamespaceAndPath(Abysse.MOD_ID, "narehate");
     private static final Identifier DEFORMED = Identifier.fromNamespaceAndPath(Abysse.MOD_ID, "deformed");
@@ -156,10 +157,13 @@ public final class AbyssCurse {
         state.forgetPosition();
     }
 
+    /** Heavy bleeding in layer 4 and below: wounds do not close while the ascent stays high. */
     private static void onHeal(LivingHealEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player && player.getData(VIEW).layer() >= 4 && player.getData(VIEW).severity() >= 0.5F
-                && !player.getData(VIEW).weakField()) {
-            event.setCanceled(true);
+        if (event.getEntity() instanceof ServerPlayer player) {
+            CurseView view = player.getData(VIEW);
+            if (view.layer() >= 4 && !view.weakField() && CurseRules.severity(of(player).ascent(), threshold()) >= 0.5) {
+                event.setCanceled(true);
+            }
         }
     }
 
@@ -212,7 +216,7 @@ public final class AbyssCurse {
         handle(player, level, state, result);
         int layer = CurseRules.curseLayer(depth);
         if (!weak && !(state.narehate() && layer == 6) && player.tickCount % 20 == 0) {
-            symptoms(player, level, layer, CurseRules.severity(state.ascent(), threshold()));
+            symptoms(player, level, layer, state.ascent(), state.fade());
         }
         if (player.tickCount % 20 == 0 && (weak || layer < 6)) {
             removeModifier(player, Attributes.SCALE, DEFORMED);
@@ -239,8 +243,8 @@ public final class AbyssCurse {
             level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.WARDEN_HEARTBEAT, SoundSource.PLAYERS, 1.0F, 0.5F);
             return;
         }
-        // Fatal step: in layer 6 half of those who reach it lose their humanity instead.
-        if (state.lastLayer() == 6 && !state.narehate() && player.getRandom().nextBoolean()) {
+        // Fatal step: in layer 6 three in four of those who reach it lose their humanity instead.
+        if (state.lastLayer() == 6 && !state.narehate() && player.getRandom().nextDouble() < CurseRules.NAREHATE_CHANCE) {
             state.setNarehate(true);
             state.forgetReference();
             player.sendSystemMessage(Component.translatable("abysse.curse.narehate"));
@@ -295,8 +299,14 @@ public final class AbyssCurse {
         }
     }
 
-    /** Once a second: the symptoms of layers 1 to {@code layer} at strength {@code s}. */
-    private static void symptoms(ServerPlayer player, ServerLevel level, int layer, double s) {
+    /**
+     * Once a second: the symptoms of layers 1 to {@code layer} for this ascent. Layers 1 to 3 never
+     * hurt; layer 4 bleeds but only kills past its last step; from layer 5 the curse can kill.
+     * {@code fade} weakens what the player sees (nausea, blindness) one to three minutes after the
+     * last climb; the rest follows the ascent alone.
+     */
+    private static void symptoms(ServerPlayer player, ServerLevel level, int layer, double ascent, double fade) {
+        double s = CurseRules.severity(ascent, threshold());
         double last = LAST_SEVERITY.getOrDefault(player.getUUID(), 0.0);
         LAST_SEVERITY.put(player.getUUID(), s);
         if (s <= 0.0) {
@@ -304,18 +314,21 @@ public final class AbyssCurse {
         }
         RandomSource random = player.getRandom();
         int seconds = player.tickCount / 20;
-        // Layer 1: light vertigo, then strong nausea, slowness and weakness.
-        if (s >= 0.5 || seconds % 10 == 0) {
-            effect(player, MobEffects.NAUSEA, s >= 0.5 ? 200 : 80, 0);
-        }
-        if (s >= 0.75) {
-            effect(player, MobEffects.SLOWNESS, 40, 0);
-            effect(player, MobEffects.WEAKNESS, 40, 0);
+        double seen = s * fade;
+        // Layer 1: light nausea, now and then, more often as the ascent grows (and a sway, on the client).
+        if (seen > 0.05 && seconds % Math.max(4, (int) Math.round(16.0 - 12.0 * seen)) == 0) {
+            effect(player, MobEffects.NAUSEA, (int) Math.round(60 + 80 * seen), 0);
         }
         if (layer >= 2) {
-            // Numb limbs, very slow mining, things slipping from the hand.
+            // Numb limbs, very slow mining, things slipping from the hand; strong nausea.
+            if (seen >= 0.5) {
+                effect(player, MobEffects.NAUSEA, 200, 0);
+            }
             if (s >= 0.5) {
-                effect(player, MobEffects.SLOWNESS, 40, 1);
+                effect(player, MobEffects.SLOWNESS, 40, s >= 0.75 ? 1 : 0);
+            }
+            if (s >= 0.75) {
+                effect(player, MobEffects.WEAKNESS, 40, 0);
             }
             effect(player, MobEffects.MINING_FATIGUE, 40, Math.min(2, (int) Math.floor(s * 3.0)));
             if (s >= 0.75 && random.nextDouble() < 0.05 * s && !player.getMainHandItem().isEmpty()) {
@@ -323,17 +336,12 @@ public final class AbyssCurse {
                 player.sendOverlayMessage(Component.translatable("abysse.curse.numb"));
             }
         }
-        if (layer >= 4) {
-            // Bleeding: faster and heavier with the ascent; it only kills from layer 5.
+        boolean mayKill = CurseRules.canKill(layer, ascent, threshold());
+        if (CurseRules.hurts(layer)) {
+            // Pain and bleeding: faster and heavier with the ascent.
             int every = Math.max(1, (int) Math.round(8.0 - 6.0 * s));
             if (seconds % every == 0) {
-                float damage = (float) (1.0 + 2.0 * s);
-                if (layer < 5) {
-                    damage = Math.min(damage, player.getHealth() - 1.0F);
-                }
-                if (damage > 0.0F) {
-                    player.hurtServer(level, level.damageSources().source(BLEEDING), damage);
-                }
+                hurt(player, level, BLEEDING, (float) (1.0 + 2.0 * s), mayKill);
                 level.sendParticles(new DustParticleOptions(0x8A0303, 1.2F), player.getX(), player.getY() + 1.0, player.getZ(), 6, 0.25, 0.4, 0.25, 0.0);
             }
             if (last < 0.75 && s >= 0.75) {
@@ -345,8 +353,15 @@ public final class AbyssCurse {
                 player.sendOverlayMessage(Component.translatable("abysse.curse.collapse"));
             }
         }
-        if (layer >= 5 && s >= 0.75) {
-            effect(player, MobEffects.BLINDNESS, 40, 0);
+        if (layer >= 5) {
+            // Senses cut off, then the hands turn on their owner.
+            if (seen >= 0.75) {
+                effect(player, MobEffects.BLINDNESS, 40, 0);
+            }
+            if (s >= 0.5 && random.nextDouble() < 0.06 * s) {
+                hurt(player, level, SELF_HARM, (float) (2.0 + 4.0 * s), mayKill);
+                player.sendOverlayMessage(Component.translatable("abysse.curse.self_harm"));
+            }
         }
         if (layer >= 6) {
             // The body deforms; armour slips off.
@@ -372,6 +387,14 @@ public final class AbyssCurse {
         }
     }
 
+    /** Damage from the curse; when it may not kill, it leaves at least one health point. */
+    private static void hurt(ServerPlayer player, ServerLevel level, ResourceKey<DamageType> type, float damage, boolean mayKill) {
+        float amount = mayKill ? damage : Math.min(damage, player.getHealth() - 1.0F);
+        if (amount > 0.0F) {
+            player.hurtServer(level, level.damageSources().source(type), amount);
+        }
+    }
+
     private static void effect(ServerPlayer player, net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect> effect, int ticks, int amplifier) {
         MobEffectInstance current = player.getEffect(effect);
         if (current == null || current.getAmplifier() < amplifier || current.getDuration() < ticks / 2) {
@@ -388,8 +411,11 @@ public final class AbyssCurse {
 
     private static void updateView(ServerPlayer player, CurseState state, int layer, boolean weak) {
         double ascent = layer == 0 ? 0.0 : state.ascent();
-        CurseView view = new CurseView((float) ascent, (float) CurseRules.severity(ascent, threshold()), (float) CurseRules.warning(ascent, threshold()),
-                layer, state.cursedHalves(), state.narehate(), weak);
+        double severity = CurseRules.severity(ascent, threshold());
+        double warning = CurseRules.warning(ascent, threshold());
+        double fade = state.fade();
+        CurseView view = new CurseView((float) ascent, (float) (severity * fade), (float) (warning * fade), layer, state.cursedHalves(),
+                state.narehate(), weak, warning > 0.0);
         if (view.differs(player.getData(VIEW))) {
             player.setData(VIEW, view);
         }

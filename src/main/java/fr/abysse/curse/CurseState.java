@@ -5,8 +5,10 @@ package fr.abysse.curse;
  *
  * <p>The reference is the deepest point reached; the ascent is how far above it the player
  * stands. Going back down lowers the ascent, and so does waiting at a constant height in the first
- * four layers (never below). A trigger does not reset it: climbing on keeps adding to it. Cursed
- * hearts only grow with it; they come back one at a time by resting in a camp.
+ * five layers (never below). A trigger does not reset it: climbing on keeps adding to it. Cursed
+ * hearts are taken as the ascent grows past what was already paid for; they come back one at a
+ * time with time (see {@link CurseRules#restTicks}), and a heart given back is not taken again
+ * unless the player climbs higher.
  */
 public final class CurseState {
     /** Climbing less than this in a tick still counts as standing still (bobbing, steps). */
@@ -21,7 +23,7 @@ public final class CurseState {
         HEARTS,
         /** The ascent reached a fatal step: death, or in layer 6 death or a Narehate. */
         FATAL,
-        /** A cursed heart came back after a rest in a camp. */
+        /** A cursed heart came back after a rest. */
         RECOVERED
     }
 
@@ -32,6 +34,12 @@ public final class CurseState {
     private int rest;
     private boolean narehate;
     private int lastLayer = 1;
+    /** Half-hearts the current ascent has already been charged ({@code -1}: not known yet). */
+    private int paid = -1;
+    /** Ticks since the last climb (rise of {@link CurseRules#CLIMB} above the lowest ascent since). */
+    private int sinceClimb = Integer.MAX_VALUE / 2;
+    /** Lowest ascent since the last climb. */
+    private double low = Double.NaN;
 
     public CurseState() {
     }
@@ -68,6 +76,15 @@ public final class CurseState {
         }
         lastDepth = depth;
         double ascent = reference - depth;
+        if (Double.isNaN(low) || ascent < low) {
+            low = ascent;
+        }
+        if (ascent > low + CurseRules.CLIMB) {
+            sinceClimb = 0;
+            low = ascent;
+        } else if (sinceClimb < Integer.MAX_VALUE / 2) {
+            sinceClimb++;
+        }
 
         Result result = Result.NONE;
         if (!(narehate && layer == 6) && !weakField) {
@@ -77,23 +94,42 @@ public final class CurseState {
                 return Result.FATAL;
             }
             int halves = (int) Math.floor(hearts * 2.0 + 1e-9);
-            if (halves > cursedHalves) {
+            if (paid < 0) {
+                paid = halves;
+            }
+            if (halves > paid) {
                 beforeTrigger = cursedHalves;
-                cursedHalves = halves;
+                cursedHalves = Math.min((int) Math.round(CurseRules.MAX_HEARTS * 2.0), cursedHalves + halves - paid);
+                paid = halves;
+                rest = 0;
                 result = Result.HEARTS;
+            } else {
+                // Going down or waiting lowers what the next climb must pay for again.
+                paid = halves;
             }
         }
-        if (inCamp && cursedHalves > 0 && result == Result.NONE) {
+        int restTicks = CurseRules.restTicks(CurseRules.curseLayer(depth), inCamp);
+        if (cursedHalves > 0 && result == Result.NONE && restTicks > 0) {
             rest++;
-            if (rest >= CurseRules.restTicks(CurseRules.curseLayer(depth))) {
+            if (rest >= restTicks) {
                 rest = 0;
                 cursedHalves = Math.max(0, cursedHalves - 2);
                 return Result.RECOVERED;
             }
-        } else if (!inCamp) {
+        } else if (restTicks == 0) {
             rest = 0;
         }
         return result;
+    }
+
+    /** Ticks since the last climb (large when there was none). */
+    public int sinceClimb() {
+        return sinceClimb;
+    }
+
+    /** Strength left to the visual symptoms (see {@link CurseRules#fade}). */
+    public double fade() {
+        return CurseRules.fade(sinceClimb);
     }
 
     /** Layer whose curse applied at the last tick (for a jump: where it started). */
@@ -131,18 +167,25 @@ public final class CurseState {
     public void ward() {
         cursedHalves = beforeTrigger;
         reference = lastDepth;
+        paid = 0;
+        low = 0.0;
     }
 
     /** The reference moves to the player (operator teleport, respawn, back at the surface). */
     public void settle(double depth) {
         reference = depth;
         lastDepth = depth;
+        paid = -1;
+        low = Double.NaN;
     }
 
     /** Forgets the reference: the next tick starts a new one where the player is (respawn, operator teleport). */
     public void forgetReference() {
         reference = Double.NaN;
         lastDepth = Double.NaN;
+        paid = -1;
+        low = Double.NaN;
+        sinceClimb = Integer.MAX_VALUE / 2;
     }
 
     /** Forgets the position (the player left the Abyss); the reference is kept. */
@@ -158,9 +201,12 @@ public final class CurseState {
         beforeTrigger = 0;
         rest = 0;
         narehate = false;
+        paid = -1;
+        low = Double.NaN;
+        sinceClimb = Integer.MAX_VALUE / 2;
     }
 
-    /** Ticks rested in a camp towards the next heart. */
+    /** Ticks rested towards the next heart. */
     public int rest() {
         return rest;
     }

@@ -57,7 +57,7 @@
   "death.attack.abysse.bleeding": "%1$s s'est vidé de son sang sous la malédiction de l'Abysse",
   "death.attack.abysse.bleeding.player": "%1$s s'est vidé de son sang sous la malédiction de l'Abysse en fuyant %2$s",
   "abysse.curse.hearts": "La malédiction de l'Abysse te saisit...",
-  "abysse.curse.recovered": "Tu te reposes au camp : un cœur maudit revient.",
+  "abysse.curse.recovered": "La malédiction relâche son étreinte : un cœur maudit revient.",
   "abysse.curse.warded": "La boîte anti-malédiction se brise : la malédiction t'épargne cette fois.",
   "abysse.curse.narehate": "Ton corps se tord et ton esprit s'échappe... Tu es désormais un Narehate.",
   "abysse.curse.narehate.armor": "Ton corps déformé ne supporte plus d'armure.",
@@ -848,5 +848,8 @@
   "abysse.configuration.relicProbeShake.tooltip": "Une petite secousse de la vue, plus forte quand la cache est proche.",
   "commands.abysse.see.unknown": "Lieu inconnu. Lieux : %s",
   "commands.abysse.see.none": "Aucun lieu « %s » dans ce monde.",
-  "commands.abysse.see.success": "Téléporté au plus proche « %s » (profondeur %s) : %s"
+  "commands.abysse.see.success": "Téléporté au plus proche « %s » (profondeur %s) : %s",
+  "death.attack.abysse.self_harm": "%1$s a retourné ses propres mains contre lui sous la malédiction de l'Abysse",
+  "death.attack.abysse.self_harm.player": "%1$s a retourné ses propres mains contre lui sous la malédiction de l'Abysse en fuyant %2$s",
+  "abysse.curse.self_harm": "Tes mains ne t'obéissent plus…"
 }

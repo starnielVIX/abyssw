@@ -18,17 +18,26 @@ public final class CurseRules {
     /** Cursed hearts at each step, layers 1 to 7. */
     private static final double[][] HEARTS = {
             {0, 0, 0, 0},
-            {0, 0, 1, 2},
-            {0, 1, 2, 4},
-            {1, 2, 4, 7},
-            {2, 4, 6, 9},
-            {3, 5, 8, FATAL},
+            {0, 0, 0, 0},
+            {0, 0, 0, 0},
+            {0, 0, 1, 3},
+            {0, 0, 2, 5},
+            {3, 5, FATAL, FATAL},
             {4, 7, FATAL, FATAL},
     };
     /** Decay of the ascent at constant height, metres per minute, layers 1 to 7. */
-    private static final double[] DECAY = {10, 5, 2, 1, 0, 0, 0};
-    /** Minutes of rest in a camp to recover one cursed heart, layers 1 to 7. */
+    private static final double[] DECAY = {20, 10, 6, 3, 1, 0, 0};
+    /**
+     * Minutes to recover one cursed heart, layers 1 to 7: anywhere in layers 1 to 5 (twice as fast in
+     * a camp), only in a camp in layers 6 and 7.
+     */
     private static final int[] REST_MINUTES = {2, 2, 2, 2, 5, 10, 10};
+    /** Ticks after the last climb during which the visual symptoms keep their full strength. */
+    public static final int FADE_START = 60 * 20;
+    /** Ticks after the last climb when the visual symptoms are gone. */
+    public static final int FADE_END = 180 * 20;
+    /** Rise above the lowest ascent since the last climb that counts as a new climb (a jump does not). */
+    public static final double CLIMB = 2.0;
     /** Metres above the top of a layer where its curse still applies. */
     public static final double LAYER_MARGIN = 100.0;
     /** Ascent (for a threshold of 10 m) where the warning starts. */
@@ -102,8 +111,46 @@ public final class CurseRules {
         return DECAY[Math.max(1, Math.min(7, layer)) - 1];
     }
 
-    /** Ticks of rest in a camp of a layer to recover one cursed heart. */
-    public static int restTicks(int layer) {
-        return REST_MINUTES[Math.max(1, Math.min(7, layer)) - 1] * 1200;
+    /**
+     * Ticks to recover one cursed heart in a layer, or 0 if it cannot come back there: anywhere in
+     * layers 1 to 5 (half the time in a camp), only in a camp in layers 6 and 7.
+     */
+    public static int restTicks(int layer, boolean inCamp) {
+        int l = Math.max(1, Math.min(7, layer));
+        int ticks = REST_MINUTES[l - 1] * 1200;
+        if (l >= 6) {
+            return inCamp ? ticks : 0;
+        }
+        return inCamp ? ticks / 2 : ticks;
     }
+
+    /**
+     * Whether the symptoms of a layer may kill at this ascent: never in layers 1 to 3 (no damage at
+     * all), in layer 4 only past the last step (100 m by default), always from layer 5.
+     */
+    public static boolean canKill(int layer, double ascent, double threshold) {
+        if (layer <= 3) {
+            return false;
+        }
+        return layer >= 5 || ascent > STEPS[STEPS.length - 1] * threshold / STEPS[0];
+    }
+
+    /** Whether the symptoms of a layer ever hurt (bleeding, self-harm): from layer 4 on. */
+    public static boolean hurts(int layer) {
+        return layer >= 4;
+    }
+
+    /**
+     * Strength left to the visual symptoms {@code ticks} after the last climb: whole for a minute,
+     * then fading to nothing at three minutes.
+     */
+    public static double fade(int ticks) {
+        if (ticks <= FADE_START) {
+            return 1.0;
+        }
+        return Math.max(0.0, 1.0 - (ticks - FADE_START) / (double) (FADE_END - FADE_START));
+    }
+
+    /** Chance (0 to 1) that a fatal step of layer 6 makes a Narehate rather than killing. */
+    public static final double NAREHATE_CHANCE = 0.75;
 }

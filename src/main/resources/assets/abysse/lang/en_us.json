@@ -57,7 +57,7 @@
   "death.attack.abysse.bleeding": "%1$s bled to death under the curse of the Abyss",
   "death.attack.abysse.bleeding.player": "%1$s bled to death under the curse of the Abyss while fleeing %2$s",
   "abysse.curse.hearts": "The curse of the Abyss takes hold of you...",
-  "abysse.curse.recovered": "You rest in the camp: a cursed heart comes back.",
+  "abysse.curse.recovered": "The curse loosens its grip: a cursed heart comes back.",
   "abysse.curse.warded": "The Curse-Warding Box breaks: the curse spares you this time.",
   "abysse.curse.narehate": "Your body twists and your mind slips away... You are a Narehate now.",
   "abysse.curse.narehate.armor": "Your twisted body can no longer bear armour.",
@@ -848,5 +848,8 @@
   "abysse.configuration.relicProbeShake.tooltip": "A small shake of the view, stronger when the cache is near.",
   "commands.abysse.see.unknown": "Unknown sight. Sights: %s",
   "commands.abysse.see.none": "No « %s » in this world.",
-  "commands.abysse.see.success": "Teleported to the nearest « %s » (depth %s): %s"
+  "commands.abysse.see.success": "Teleported to the nearest « %s » (depth %s): %s",
+  "death.attack.abysse.self_harm": "%1$s turned their own hands against themselves under the curse of the Abyss",
+  "death.attack.abysse.self_harm.player": "%1$s turned their own hands against themselves under the curse of the Abyss while fleeing %2$s",
+  "abysse.curse.self_harm": "Your hands are no longer yours…"
 }

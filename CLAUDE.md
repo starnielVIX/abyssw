@@ -469,7 +469,8 @@ also shows the current ascent and turns red.
   Waterfalls keep clear of every route piece. In vanilla rows fluids next to a route piece become rock
   (no aquifer leaks onto a path).
 
-- Curse (phase 4, post-test guideline): reference = deepest point reached, ascent = reference − d. It
+- (Hearts, decay, rest, fatal steps and L1 symptoms replaced by steps 6 and 8 of 2026-12-17, see layer 1 rebuilt.)
+  Curse (phase 4, post-test guideline): reference = deepest point reached, ascent = reference − d. It
   never resets on a trigger; going down lowers it; at constant height (not climbing more than 0.05 m a
   tick) it fades 10/5/2/1 m/min in L1–4, never in L5–7; back on the surface (d ≤ 0, outside the zone)
   it is cleared. Curse layer = layer at d + 100 (the curse of the layer below applies within 100 m above
@@ -1084,6 +1085,27 @@ also shows the current ascent and turns red.
       stand-ins in `tools/relics4/`. Picture: `docs/objets_couche1.png`.
       `/abysse see <waterfall|stump|trunk|rope|sign|cache|camp>`: to the nearest sight of layer 1.
     - Pressure: none in layer 1 (the reserve stays full above d 1,350); flight stays blocked.
+  - Steps 6 and 8, the curse softened (replaces the hearts, decay, rest and fatal rules of phase 4; the rest of phase 4
+    stays: reference, ascent, layer margin, teleports, weak fields, warding box, Narehate, commands):
+    - Decay at constant height 20 / 10 / 6 / 3 / 1 / 0 / 0 m per minute in layers 1–7; cleared on the surface (Orth).
+    - Cursed hearts at 10/25/50/100 m: L1–3 none; L4 0/0/1/3; L5 0/0/2/5; L6 3/5/fatal/fatal; L7 4/7/fatal/fatal.
+      A fatal step of L6 makes a Narehate 3 times in 4 (`CurseRules.NAREHATE_CHANCE`), else death.
+      Hearts are charged on the ascent not yet paid for: going down or waiting lowers it, so climbing the same metres
+      again costs again; a heart given back is not taken again while the player stays put (`CurseState.paid`).
+    - Hearts come back one at a time anywhere: every 2 min in L1–4, 5 min in L5, twice as fast in a camp; in L6–7
+      only in a camp, every 10 min (design decision: the prompt gives no rule there, the lore says no way back).
+    - Damage: never in L1–3 (`CurseRules.hurts`, `canKill`); L4 pain and bleeding (collapse at 75 m) leave at least
+      one health point until the ascent passes 100 m; L5 adds blindness and self-harm (damage type
+      `abysse:self_harm`, 2–6, chance 6 %·s a second from s 0.5) and can kill.
+    - Symptoms: L1 light nausea now and then (more often with the ascent) and a light camera sway; slowness, weakness,
+      strong nausea move to L2 with the numb hands and mining fatigue; L3 hallucinations as before; L6 deforming body,
+      armour falling; L7 everything.
+    - Visual effects (nausea, blindness, the client's veil, sway, false visions, heartbeat) keep their strength for
+      1 min after the last climb (a rise of 2 m above the lowest ascent since; a jump does not count), then fade to
+      nothing at 3 min (`CurseRules.fade`): the server sends the faded severity/warning in `CurseView`, plus `alert`
+      for the red depth meter. The accessibility option still only softens the visuals.
+    - Routes of layers 2–3 may climb 15 m above the deepest point reached (`RoutePlanner.maxClimb`, checked by the
+      route test); layers 4–7 keep 6. The planner itself only goes down, so this is an allowance, not a change of path.
 
 ## Progress
 | Phase | Status |

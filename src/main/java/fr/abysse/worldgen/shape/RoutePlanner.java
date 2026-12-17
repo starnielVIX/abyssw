@@ -1,6 +1,7 @@
 package fr.abysse.worldgen.shape;
 
 import fr.abysse.depth.AbyssDepth;
+import fr.abysse.depth.AbyssLayer;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
@@ -48,6 +49,15 @@ final class RoutePlanner {
     private static final int ATTEMPTS = 14;
     /** Height of the ladder every merging route takes down to the merge point. */
     static final int JUNCTION_LADDER = 6;
+
+    /**
+     * Most a route may climb above the deepest point it reached: 15 m in layers 2 and 3 (their curse
+     * takes no heart), 6 m from layer 4 on, where every metre counts.
+     */
+    static int maxClimb(int d) {
+        int layer = AbyssLayer.at(d).number();
+        return layer == 2 || layer == 3 ? 15 : 6;
+    }
 
     /** Kinds of passages. */
     enum Type {
