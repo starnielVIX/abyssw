@@ -697,11 +697,12 @@ public final class AbysseCommands {
     }
 
     /** Sights of layer 1 for {@code /abysse see}. */
-    private static final List<String> SIGHTS = List.of("waterfall", "stump", "trunk", "rope", "sign", "cache", "camp");
+    private static final List<String> SIGHTS = List.of("waterfall", "stump", "trunk", "rope", "sign", "cache", "camp", "nest");
 
     /**
      * Goes to the nearest sight of layer 1 of a kind: a big waterfall (its foot), a hollow stump, a giant trunk,
-     * the top of a fixed rope, the red whistle limit sign (550 m), the cobblestone of a relic cache, a camp.
+     * the top of a fixed rope, the red whistle limit sign (550 m), the cobblestone of a relic cache, a camp, a
+     * Hammerbeak nest.
      */
     private static int see(CommandContext<CommandSourceStack> context, String sight) throws CommandSyntaxException {
         CommandSourceStack source = context.getSource();
@@ -743,6 +744,7 @@ public final class AbysseCommands {
                 }
             }
             case "sign" -> spots.addAll(routes.layer1Limits());
+            case "nest" -> spots.addAll(routes.edgeDecor().nests());
             case "camp" -> spots.addAll(routes.layer1Camps());
             default -> {
                 source.sendFailure(Component.translatable("commands.abysse.see.unknown", String.join(", ", SIGHTS)));

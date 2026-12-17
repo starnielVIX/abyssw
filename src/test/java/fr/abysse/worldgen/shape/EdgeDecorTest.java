@@ -47,6 +47,7 @@ class EdgeDecorTest {
             assertTrue(counts.getOrDefault(EdgeDecor.Kind.RUIN, 0) >= 15, counts.toString());
             assertTrue(counts.getOrDefault(EdgeDecor.Kind.CAMP, 0) >= 10, counts.toString());
             assertTrue(counts.getOrDefault(EdgeDecor.Kind.CAVE, 0) >= 25, counts.toString());
+            assertTrue(counts.getOrDefault(EdgeDecor.Kind.NEST, 0) >= 20, counts.toString());
         }
     }
 
@@ -108,6 +109,61 @@ class EdgeDecorTest {
     }
 
     /** Still water everywhere: every source is held by rock or water on its four sides and below. */
+    /** Hammerbeak nests: hay on rock at the floor, open air above the bowl, on the lip of a floor. */
+    @Test
+    void nestsSitOnTheEdges() {
+        for (long seed : new long[] {42L, 123456789L, -987654321L}) {
+            AbyssShape shape = shape(seed);
+            EdgeTerrain edge = shape.edge();
+            EdgeDecor decor = shape.routes().edgeDecor();
+            List<int[]> nests = decor.nests();
+            assertTrue(nests.size() >= 20, "seed " + seed + ": " + nests.size() + " nests");
+            for (int[] n : nests) {
+                int floor = n[1] + 1;
+                assertTrue(decor.at(n[0], floor, n[2]) == EdgeDecor.Part.HAY, "hay at " + n[0] + "," + floor + "," + n[2]);
+                assertTrue(edge.solid(n[0], floor + 1, n[2]), "rock under the nest");
+                for (int h = 1; h <= 3; h++) {
+                    assertTrue(!edge.solid(n[0], floor - h, n[2]), "air above the nest");
+                }
+                // Over the drop: open air within 8 blocks towards the shaft at the level of the nest.
+                Frame frame = edge.frame();
+                double a = frame.angle(n[0], n[2]);
+                double r = frame.radius(n[0], n[2]);
+                boolean drop = false;
+                for (int k = 3; k <= 8 && !drop; k++) {
+                    int x = frame.blockX(a, r - k);
+                    int z = frame.blockZ(a, r - k);
+                    drop = !edge.solid(x, floor, z) && !edge.solid(x, floor + 1, z);
+                }
+                assertTrue(drop, "nest at " + n[0] + "," + n[2] + " not on an edge");
+            }
+        }
+    }
+
+    /** The middle of the hole stays free over the whole of layer 1: nothing solid within 420 blocks of the axis. */
+    @Test
+    void shaftStaysFree() {
+        for (long seed : new long[] {42L, 123456789L, -987654321L}) {
+            AbyssShape shape = shape(seed);
+            EdgeTerrain edge = shape.edge();
+            Frame frame = edge.frame();
+            int checked = 0;
+            for (int d = 0; d < EdgeTerrain.LAST_FLOOR; d += 3) {
+                for (int k = 0; k < 720; k++) {
+                    double a = -Math.PI + k * Math.PI / 360;
+                    int x = frame.blockX(a, 419.0);
+                    int z = frame.blockZ(a, 419.0);
+                    if (frame.radius(x, z) > 419.5) {
+                        continue;
+                    }
+                    assertTrue(!edge.solid(x, d, z), "seed " + seed + ": rock at d " + d + " r 419");
+                    checked++;
+                }
+            }
+            assertTrue(checked > 100000, "checked " + checked);
+        }
+    }
+
     @Test
     void waterNeverFlows() {
         for (long seed : SEEDS) {

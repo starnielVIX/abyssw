@@ -104,10 +104,11 @@ public final class AbyssCreatures {
             creature("abyss_heart", AbyssHeart::new, 3.0F, 3.4F, 0.0F, AbyssHeart::attributes);
 
     static {
-        // Layer 1: hammerbeaks nest on the cliffs from the rim down, silkfangs lurk lower on the ledges.
-        CreatureSpawner.add(new CreatureSpawner.Spawn(HAMMERBEAK, 0, 1350, 10, CreatureSpawner.Placement.WALL, 1, 1, 1, 2));
-        CreatureSpawner.add(new CreatureSpawner.Spawn(SILKFANG, 200, 1400, 4, CreatureSpawner.Placement.GROUND, 2, 1, 1, 1));
-        CreatureSpawner.add(new CreatureSpawner.Spawn(SILKFANG, 200, 1400, 6, CreatureSpawner.Placement.WALL, 1, 1, 1, 1));
+        // Layer 1: hammerbeaks live at their nests (CreatureSpawner.nestSpawn), a few stray along the cliffs;
+        // silkfangs are rare, never two within 96 blocks.
+        CreatureSpawner.add(new CreatureSpawner.Spawn(HAMMERBEAK, 0, 1350, 3, CreatureSpawner.Placement.WALL, 1, 1, 1, 1));
+        CreatureSpawner.add(new CreatureSpawner.Spawn(SILKFANG, 200, 1400, 1, CreatureSpawner.Placement.GROUND, 2, 1, 1, 1, 16, 40, 96));
+        CreatureSpawner.add(new CreatureSpawner.Spawn(SILKFANG, 200, 1400, 1, CreatureSpawner.Placement.WALL, 1, 1, 1, 1, 16, 40, 96));
         BossEncounters.lair(new BossEncounters.Lair(1, SILKFANG_MATRIARCH, 800, 1300, CreatureSpawner.Placement.GROUND, 3, 2));
         // Layer 2: weepers roost in flocks among the trees, the inbyo keeps its patch of ground.
         CreatureSpawner.add(new CreatureSpawner.Spawn(CORPSE_WEEPER, 1350, 2600, 10, CreatureSpawner.Placement.AIR, 1, 1, 2, 3));

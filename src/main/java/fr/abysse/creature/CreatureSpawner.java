@@ -3,6 +3,7 @@ package fr.abysse.creature;
 import fr.abysse.depth.AbyssLayer;
 import fr.abysse.descent.AbyssZone;
 import fr.abysse.village.NarehateCity;
+import fr.abysse.worldgen.AbyssWorld;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
@@ -15,7 +16,11 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.common.NeoForge;
@@ -70,6 +75,12 @@ public final class CreatureSpawner {
         }
         double d = AbyssZone.depth(level, player.getY());
         int layer = AbyssLayer.at(d).number();
+        if (layer == 1 && level.dimension() == Level.OVERWORLD) {
+            // Layer 1: hammerbeaks come back to their nests, sheep and rabbits graze the meadows.
+            if (nestSpawn(level, player, random) || (d < MEADOWS_END && random.nextInt(3) == 0 && meadowSpawn(level, player, random))) {
+                return;
+            }
+        }
         int cap = 2 + (layer + 1) / 2;
         if (level.getEntitiesOfClass(AbyssCreature.class, new AABB(player.blockPosition()).inflate(48.0), c -> !(c instanceof AbyssBoss)).size() >= cap) {
             return;
@@ -115,6 +126,74 @@ public final class CreatureSpawner {
             creature.finalizeSpawn(level, level.getCurrentDifficultyAt(at), EntitySpawnReason.NATURAL, null);
             level.addFreshEntity(creature);
         }
+    }
+
+    /** Meadows of layer 1, where the grazing animals live. */
+    static final int MEADOWS_END = 450;
+    /** Grazing animals within 48 blocks of a player at most. */
+    private static final int MEADOW_CAP = 6;
+    /** Hammerbeaks around one nest at most. */
+    private static final int PER_NEST = 2;
+
+    /**
+     * The nearest Hammerbeak nest 16–64 blocks from the player (within 40 rows) gets a bird back if fewer than
+     * {@link #PER_NEST} fly around it. Returns whether a bird came.
+     */
+    private static boolean nestSpawn(ServerLevel level, ServerPlayer player, RandomSource random) {
+        AbyssWorld world = AbyssZone.world(level.getServer());
+        if (world == null || level.getDifficulty() == Difficulty.PEACEFUL) {
+            return false;
+        }
+        BlockPos best = null;
+        double bestDistance = Double.MAX_VALUE;
+        for (int[] nest : world.shape().routes().edgeDecor().nests()) {
+            double dx = nest[0] + 0.5 - player.getX();
+            double dz = nest[2] + 0.5 - player.getZ();
+            double horizontal = Math.sqrt(dx * dx + dz * dz);
+            int y = 64 - nest[1];
+            if (horizontal < 16 || horizontal > 64 || Math.abs(y - player.getY()) > 40 || horizontal >= bestDistance) {
+                continue;
+            }
+            best = new BlockPos(nest[0], y + 1, nest[2]);
+            bestDistance = horizontal;
+        }
+        if (best == null || !level.hasChunkAt(best)
+                || level.getEntities(AbyssCreatures.HAMMERBEAK.get(), new AABB(best).inflate(12.0), e -> true).size() >= PER_NEST) {
+            return false;
+        }
+        Hammerbeak bird = AbyssCreatures.HAMMERBEAK.get().create(level, EntitySpawnReason.NATURAL);
+        if (bird == null) {
+            return false;
+        }
+        bird.snapTo(best.getX() + 0.5, best.getY(), best.getZ() + 0.5, random.nextFloat() * 360.0F, 0.0F);
+        bird.finalizeSpawn(level, level.getCurrentDifficultyAt(best), EntitySpawnReason.NATURAL, null);
+        level.addFreshEntity(bird);
+        return true;
+    }
+
+    /** Sheep (2–3) or rabbits (1–2) on the grass of the meadows, while few graze near the player. */
+    private static boolean meadowSpawn(ServerLevel level, ServerPlayer player, RandomSource random) {
+        if (level.getEntitiesOfClass(Animal.class, new AABB(player.blockPosition()).inflate(48.0), a -> true).size() >= MEADOW_CAP) {
+            return false;
+        }
+        BlockPos at = find(level, player.blockPosition(), 20, 40, Placement.GROUND, 1, 2, random, 16, 8);
+        if (at == null || !level.getBlockState(at.below()).is(Blocks.GRASS_BLOCK)) {
+            return false;
+        }
+        boolean sheep = random.nextInt(3) != 0;
+        EntityType<? extends Animal> type = sheep ? EntityTypes.SHEEP : EntityTypes.RABBIT;
+        int count = sheep ? 2 + random.nextInt(2) : 1 + random.nextInt(2);
+        for (int i = 0; i < count; i++) {
+            Animal animal = type.create(level, EntitySpawnReason.NATURAL);
+            if (animal == null) {
+                return false;
+            }
+            animal.snapTo(at.getX() + 0.5 + (i == 0 ? 0 : random.nextInt(3) - 1), at.getY(), at.getZ() + 0.5 + (i == 0 ? 0 : random.nextInt(3) - 1),
+                    random.nextFloat() * 360.0F, 0.0F);
+            animal.finalizeSpawn(level, level.getCurrentDifficultyAt(at), EntitySpawnReason.NATURAL, null);
+            level.addFreshEntity(animal);
+        }
+        return true;
     }
 
     /**

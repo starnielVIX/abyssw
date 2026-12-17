@@ -21,7 +21,7 @@ import java.util.SplittableRandom;
  * or other water, so nothing flows when the chunk is written.
  */
 public final class EdgeDecor {
-    public enum Kind { WATERFALL, STUMP, TRUNK, PILLAR, RUIN, CAMP, CAVE, CACHE }
+    public enum Kind { WATERFALL, STUMP, TRUNK, PILLAR, RUIN, CAMP, CAVE, CACHE, NEST }
 
     public enum Part {
         NONE, CLEAR, AIR, WATER, FALLING_WATER, SEAGRASS, LILY_PAD, SPRAY,
@@ -30,7 +30,7 @@ public final class EdgeDecor {
         LEAVES_AZALEA, LEAVES_DARK_OAK, LEAVES_JUNGLE, IVY, BRACKET,
         CALCITE, DIORITE, TUFF, ANDESITE, STONE, GRASS_BLOCK, DIRT, GRASS_TUFT,
         MOSSY_BRICKS, BRICKS, COBBLE, MOSSY_COBBLE,
-        CAMPFIRE_OUT, TENT, BARREL, SEAT_LOG, POT;
+        CAMPFIRE_OUT, TENT, BARREL, SEAT_LOG, POT, HAY, TWIGS, EGG;
 
         /** Parts that only fill air or replaceable plants, never rock. */
         public boolean soft() {
@@ -45,7 +45,7 @@ public final class EdgeDecor {
         public boolean solid() {
             return switch (this) {
                 case NONE, CLEAR, AIR, WATER, FALLING_WATER, SEAGRASS, LILY_PAD, SPRAY, MOSS_CARPET, RED_MUSHROOM, BROWN_MUSHROOM,
-                        IVY, GRASS_TUFT, CAMPFIRE_OUT -> false;
+                        IVY, GRASS_TUFT, CAMPFIRE_OUT, TWIGS, EGG -> false;
                 default -> true;
             };
         }
@@ -127,6 +127,21 @@ public final class EdgeDecor {
         plan(base + 4, Kind.RUIN, (int) Math.round(30 * scale), 3000);
         plan(base + 5, Kind.CAMP, (int) Math.round(18 * scale), 3000);
         plan(base + 6, Kind.CAVE, (int) Math.round(50 * scale), 3000);
+        plan(base + 8, Kind.NEST, (int) Math.round(NESTS * scale), 6000);
+    }
+
+    /** Hammerbeak nests per world (scaled with the hole). */
+    public static final int NESTS = 30;
+
+    /** The Hammerbeak nests {x, d, z} (the air above the middle of the bowl), in plan order. */
+    public List<int[]> nests() {
+        List<int[]> list = new ArrayList<>();
+        for (Feature f : features) {
+            if (f.kind == Kind.NEST) {
+                list.add(f.spot());
+            }
+        }
+        return list;
     }
 
     public List<Feature> features() {
@@ -227,6 +242,8 @@ public final class EdgeDecor {
             // Trunks and pillars stand near the front, where nothing hangs above them.
             case TRUNK, PILLAR -> front + (4 + random.nextDouble() * 16) * scale;
             case CAVE -> front;
+            // On the lip of the floor, over the drop.
+            case NEST -> front + (3.5 + random.nextDouble() * 2.0) * scale;
             // A spring a short way back from the edge, above a lower floor that sticks out further.
             case WATERFALL -> front + (3 + random.nextDouble() * 22) * scale;
             default -> front + (5 + random.nextDouble() * 60) * scale;
@@ -250,6 +267,8 @@ public final class EdgeDecor {
             case STUMP -> zone == EdgeTerrain.Zone.MEADOWS || (zone == EdgeTerrain.Zone.CLIFFS && random.nextDouble() < 0.1);
             case PILLAR -> zone == EdgeTerrain.Zone.MEADOWS || (zone == EdgeTerrain.Zone.CLIFFS && random.nextDouble() < 0.35);
             case RUIN -> zone != EdgeTerrain.Zone.TRUNKS || random.nextDouble() < 0.3;
+            // Cliff birds: the nests sit on the edges of the meadows and the great cliffs.
+            case NEST -> zone != EdgeTerrain.Zone.TRUNKS || random.nextDouble() < 0.25;
             default -> true;
         };
     }
@@ -321,6 +340,7 @@ public final class EdgeDecor {
             case RUIN -> this::ruin;
             case CAMP -> this::camp;
             case CAVE -> this::cave;
+            case NEST -> this::nest;
             default -> throw new IllegalArgumentException(kind.name());
         };
         int placed = 0;
@@ -1248,6 +1268,83 @@ public final class EdgeDecor {
         c.d0 = site.floor - 4;
         c.d1 = site.floor;
         return c;
+    }
+
+    // ---------------------------------------------------------------- nests
+
+    /**
+     * A Hammerbeak nest on the edge of a floor: a bed of hay sunk into the ground, a rim of tangled roots
+     * and one or two pale eggs (turtle eggs, which only hatch on sand).
+     */
+    public static final class Nest extends Feature {
+        int cx;
+        int cz;
+        int floor;
+        int eggs;
+        double eggAngle;
+
+        Nest() {
+            super(Kind.NEST);
+        }
+
+        @Override
+        public int[] spot() {
+            return new int[] {cx, floor - 1, cz};
+        }
+
+        @Override
+        public Part at(int x, int d, int z) {
+            int h = floor - d;
+            double px = x - cx;
+            double pz = z - cz;
+            double dist = Math.sqrt(px * px + pz * pz);
+            if (h == 0 && dist <= 1.5) {
+                return Part.HAY;
+            }
+            if (h == 1) {
+                if (dist > 1.5 && dist <= 2.6) {
+                    return Part.TWIGS;
+                }
+                for (int k = 0; k < eggs; k++) {
+                    double phi = eggAngle + k * 2.4;
+                    if (x == cx + (int) Math.round(Math.cos(phi)) && z == cz + (int) Math.round(Math.sin(phi))) {
+                        return Part.EGG;
+                    }
+                }
+            }
+            return Part.NONE;
+        }
+    }
+
+    private Feature nest(SplittableRandom random, Site site) {
+        if (!flat(site.x + 0.5, site.z + 0.5, 2.6, site.floor, 0) || headroom(site.x + 0.5, site.z + 0.5, 3, site.floor, 4) < 4) {
+            return null;
+        }
+        // On the lip: open air towards the shaft 3–8 blocks away, at the level of the floor and the row under it.
+        boolean drop = false;
+        double na = frame.angle(site.x, site.z);
+        double nr = frame.radius(site.x, site.z);
+        for (int k = 3; k <= 8 && !drop; k++) {
+            int x = frame.blockX(na, nr - k);
+            int z = frame.blockZ(na, nr - k);
+            drop = !edge.solid(x, site.floor, z) && !edge.solid(x, site.floor + 1, z);
+        }
+        if (!drop) {
+            return null;
+        }
+        Nest n = new Nest();
+        n.cx = site.x;
+        n.cz = site.z;
+        n.floor = site.floor;
+        n.eggs = 1 + random.nextInt(2);
+        n.eggAngle = random.nextDouble() * Math.PI * 2;
+        n.x0 = site.x - 3;
+        n.x1 = site.x + 3;
+        n.z0 = site.z - 3;
+        n.z1 = site.z + 3;
+        n.d0 = site.floor - 2;
+        n.d1 = site.floor;
+        return n;
     }
 
     // ---------------------------------------------------------------- caves

@@ -1083,7 +1083,7 @@ also shows the current ascent and turns red.
       Textures of the six relics, the probe and the rappel rope by PixelLab (user request, 2026-12-17:
       `tools/pixellab.py sheet2`, 4 candidates each, `choices.json` "items2"); `tools/relics4.py` keeps script
       stand-ins in `tools/relics4/`. Picture: `docs/objets_couche1.png`.
-      `/abysse see <waterfall|stump|trunk|rope|sign|cache|camp>`: to the nearest sight of layer 1.
+      `/abysse see <waterfall|stump|trunk|rope|sign|cache|camp|nest>`: to the nearest sight of layer 1.
     - Pressure: none in layer 1 (the reserve stays full above d 1,350); flight stays blocked.
   - Steps 6 and 8, the curse softened (replaces the hearts, decay, rest and fatal rules of phase 4; the rest of phase 4
     stays: reference, ascent, layer margin, teleports, weak fields, warding box, Narehate, commands):
@@ -1106,6 +1106,17 @@ also shows the current ascent and turns red.
       for the red depth meter. The accessibility option still only softens the visuals.
     - Routes of layers 2–3 may climb 15 m above the deepest point reached (`RoutePlanner.maxClimb`, checked by the
       route test); layers 4–7 keep 6. The planner itself only goes down, so this is an allowance, not a change of path.
+  - Step 7, creatures of layer 1: Hammerbeak nests (`EdgeDecor.Nest`, 30 per world on the lip of floors of the
+    meadows and great cliffs, a quarter as often among the trunks: a bed of hay sunk into the ground, a rim of
+    mangrove roots, 1–2 turtle eggs, which never hatch on hay). `CreatureSpawner.nestSpawn`: every spawn cycle in layer 1
+    the nearest nest 16–64 blocks from a player (40 rows) gets a bird back while fewer than 2 fly within 12 blocks of it
+    (the bird takes the nest as its home); a few strays still come on the cliffs (wall weight 3, was 10). Silkfangs are
+    rare (weight 1 + 1, was 4 + 6, never two within 96 blocks). Meadows (d < 450): sheep (2–3) or rabbits (1–2), vanilla
+    animals (design decision: the series shows no grazing beast of its own in layer 1, and vanilla ones need no new
+    model), on grass only, at most 6 animals within 48 blocks. The Silkfang Matriarch is unchanged.
+    Tests: nests (≥ 20 per seed, hay on rock, air above, on an edge), free shaft (nothing solid at r 419 over layer 1,
+    3 seeds), plus the earlier ones (ways 25–40 min: 25.6–33.2 on 3 seeds; cliffs within 80; caches; still water;
+    chunk time 32 ms on average with routes and decor, limit 150). Version 1.4.0 (new worlds only).
 
 ## Progress
 | Phase | Status |

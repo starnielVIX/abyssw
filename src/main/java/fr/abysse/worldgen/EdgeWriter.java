@@ -76,6 +76,9 @@ final class EdgeWriter {
         DECOR.put(EdgeDecor.Part.LILY_PAD, Blocks.LILY_PAD.defaultBlockState());
         DECOR.put(EdgeDecor.Part.SPRAY, AbysseBlocks.WATERFALL_SPRAY.get().defaultBlockState());
         DECOR.put(EdgeDecor.Part.POT, Blocks.DECORATED_POT.defaultBlockState());
+        DECOR.put(EdgeDecor.Part.HAY, Blocks.HAY_BLOCK.defaultBlockState());
+        DECOR.put(EdgeDecor.Part.TWIGS, Blocks.MANGROVE_ROOTS.defaultBlockState());
+        DECOR.put(EdgeDecor.Part.EGG, Blocks.TURTLE_EGG.defaultBlockState());
         DECOR.put(EdgeDecor.Part.STEM, Blocks.MUSHROOM_STEM.defaultBlockState());
         DECOR.put(EdgeDecor.Part.CAP_BEIGE, Blocks.SMOOTH_SANDSTONE.defaultBlockState());
         DECOR.put(EdgeDecor.Part.CAP_BROWN, Blocks.BROWN_MUSHROOM_BLOCK.defaultBlockState());
