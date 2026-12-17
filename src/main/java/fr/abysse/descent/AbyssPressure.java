@@ -68,6 +68,11 @@ public final class AbyssPressure {
             return;
         }
         double depth = AbyssZone.depth(level, player.getY());
+        if (depth < AbyssLayer.EDGE.bottomDepth()) {
+            // No abyssal pressure in the first layer: the reserve stays full until the second.
+            reserve.refill(capacity());
+            return;
+        }
         double before = reserve.reserve();
         PressureReserve.Status status = reserve.tick(depth, capacity(), AbysseConfig.pressureRecharge(AbyssLayer.at(depth).number()));
         if (status == PressureReserve.Status.FINE) {

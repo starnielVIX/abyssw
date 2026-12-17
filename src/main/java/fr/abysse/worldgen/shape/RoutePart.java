@@ -33,7 +33,11 @@ public enum RoutePart {
     LADDER_NORTH(7),
     LADDER_SOUTH(7),
     LADDER_WEST(7),
-    LADDER_EAST(7);
+    LADDER_EAST(7),
+    /** Fixed rope of layer 1 (climbable, hangs in the air). */
+    ROPE(7),
+    /** Old frayed fixed rope (same use). */
+    WORN_ROPE(7);
 
     private final int priority;
 
@@ -46,7 +50,11 @@ public enum RoutePart {
     }
 
     public boolean isLadder() {
-        return priority == 7;
+        return priority == 7 && !isRope();
+    }
+
+    public boolean isRope() {
+        return this == ROPE || this == WORN_ROPE;
     }
 
     public boolean isAir() {

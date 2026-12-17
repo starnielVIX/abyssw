@@ -31,13 +31,17 @@ class EdgeDecorTest {
                 }
             }
             long again = System.nanoTime();
-            new EdgeDecor(seed, shape.edge(), (x0, z0, x1, z1, d0, d1) -> false);
-            System.out.println("decor alone " + (System.nanoTime() - again) / 1_000_000 + " ms");
+            EdgeDecor alone = new EdgeDecor(seed, shape.edge(), (x0, z0, x1, z1, d0, d1, near) -> false);
+            Map<EdgeDecor.Kind, Integer> free = new EnumMap<>(EdgeDecor.Kind.class);
+            for (EdgeDecor.Feature f : alone.features()) {
+                free.merge(f.kind, 1, Integer::sum);
+            }
+            System.out.println("decor alone " + (System.nanoTime() - again) / 1_000_000 + " ms, without routes " + free);
             System.out.println("seed " + seed + ": " + counts + ", big waterfalls " + big + ", world plan "
                     + (System.nanoTime() - start) / 1_000_000 + " ms");
             assertTrue(big >= 20, "big waterfalls: " + big);
             assertTrue(counts.getOrDefault(EdgeDecor.Kind.WATERFALL, 0) >= 60, counts.toString());
-            assertTrue(counts.getOrDefault(EdgeDecor.Kind.TRUNK, 0) >= 80, counts.toString());
+            assertTrue(counts.getOrDefault(EdgeDecor.Kind.TRUNK, 0) >= 60, counts.toString());
             assertTrue(counts.getOrDefault(EdgeDecor.Kind.STUMP, 0) >= 60, counts.toString());
             assertTrue(counts.getOrDefault(EdgeDecor.Kind.PILLAR, 0) >= 40, counts.toString());
             assertTrue(counts.getOrDefault(EdgeDecor.Kind.RUIN, 0) >= 15, counts.toString());

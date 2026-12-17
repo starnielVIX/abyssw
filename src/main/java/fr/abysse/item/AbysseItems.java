@@ -51,6 +51,10 @@ public final class AbysseItems {
     public static final DeferredItem<ExplorerNotebookItem> EXPLORER_NOTEBOOK = ITEMS.registerItem("explorer_notebook", ExplorerNotebookItem::new,
             properties -> properties.stacksTo(1));
 
+    /** Rappel rope sold in Orth: unrolls 32 blocks of climbing rope, pulled back up with an empty hand. */
+    public static final DeferredItem<RappelRopeItem> RAPPEL_ROPE = ITEMS.registerItem("rappel_rope", RappelRopeItem::new,
+            properties -> properties.stacksTo(16));
+
     private AbysseItems() {
     }
 
@@ -66,6 +70,7 @@ public final class AbysseItems {
                 event.accept(ICE_PICK);
                 event.accept(GRAPPLING_HOOK);
                 event.accept(EXPLORER_NOTEBOOK);
+                event.accept(RAPPEL_ROPE);
             }
         });
     }

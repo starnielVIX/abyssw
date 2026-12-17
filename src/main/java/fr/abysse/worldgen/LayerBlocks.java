@@ -132,6 +132,9 @@ final class LayerBlocks {
         route.put(RouteDress.SIGN, Blocks.SPRUCE_WALL_SIGN.defaultBlockState());
         route.put(RouteDress.SEEKERS_SIGN, Blocks.SPRUCE_WALL_SIGN.defaultBlockState());
         route.put(RouteDress.HANGING_ROOTS, Blocks.HANGING_ROOTS.defaultBlockState());
+        route.put(RouteDress.STAKE, Blocks.OAK_FENCE.defaultBlockState());
+        route.put(RouteDress.LIMIT_SIGN, Blocks.SPRUCE_SIGN.defaultBlockState());
+        route.put(RouteDress.WAY_SIGN, Blocks.SPRUCE_SIGN.defaultBlockState());
         for (LayerDecor.Part part : LayerDecor.Part.values()) {
             if (part != LayerDecor.Part.NONE && !decor.containsKey(part)) {
                 throw new IllegalStateException("No block for decoration " + part);

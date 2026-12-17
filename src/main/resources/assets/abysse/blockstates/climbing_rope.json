@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "worn=false,player=false": {"model": "abysse:block/climbing_rope"},
+    "worn=false,player=true": {"model": "abysse:block/climbing_rope"},
+    "worn=true,player=false": {"model": "abysse:block/climbing_rope_worn"},
+    "worn=true,player=true": {"model": "abysse:block/climbing_rope_worn"}
+  }
+}

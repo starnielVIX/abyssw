@@ -54,6 +54,7 @@ final class OrthTrades {
                     offers.add(sell(4, AbysseItems.EXPLORER_NOTEBOOK.get(), 1));
                     offers.add(sell(6, AbysseItems.DEPTH_METER.get(), 1));
                     offers.add(sell(1, Items.TORCH, 16));
+                    offers.add(sell(3, AbysseItems.RAPPEL_ROPE.get(), 1));
                 }
                 if (rank.atLeast(WhistleRank.BLUE)) {
                     offers.add(sell(10, AbysseItems.HEADLAMP.get(), 1));

@@ -221,6 +221,8 @@ fr.abysse
     │   ├── RoutePiece        abstract piece (polar bbox, world box, hull, part at a block); pieces:
     │   │                     WalkPiece (ledge/stairs/walkway/tunnel/bridge), LadderPiece, RoomPiece
     │   │                     (caves, camps), DiscPiece (caps, platforms), HollowStemPiece, MazePiece
+    │   ├── EdgeRoutes        layer 1 ways (step 4): entries, 4 main ways, meetings and galleries, camps, limit signs,
+    │   │                     fillers; RopePiece (fixed rope + stake), MarkerPiece (signs)
     │   ├── RoutePart         what a piece puts at a block (priority: ladders > openings > stems > air > floors)
     │   ├── Frame             polar frame (centre, θ0) ↔ block coordinates
     │   ├── EdgeTerrain       layer 1 (d 0–1375): 12–17 angular sectors of stacked tiers (floor + cliff, alcoves
@@ -1020,6 +1022,40 @@ also shows the current ascent and turns red.
     the bottom of the layer; 11 heights of drifting banks. Never collides (no blocks). Darkened at night. The client
     learns the centre of the Abyss from the synced attachment `abysse:abyss_centre` (`layer/AbyssCentre`).
     Textures by `tools/clouds.py` (tileable value noise).
+  - Step 4, routes (`EdgeRoutes`, pure, planned once per world after the chains below, ≈ 4 s for 3 seeds' worth of
+    probes each: mains ≈ 1.6 s, fillers ≈ 2.5 s):
+    - Entries: each pair of trailheads goes out to a rim gallery and along it to a merge point on the first floor
+      (within 150 m of depth, sign « way N »); 4 main ways start there, one per quarter (16 blocks of margin).
+    - A main way walks 6-block steps along its floor (path 3 wide in the meadows, else 2; dirt path, broken fences and
+      lanterns on the void side), then goes down by LADDER, ROPE, STAIRS or CAVE, never the same twice in a row
+      (weighted random order), turning back on every floor (no circling). Means, by the terrain found:
+      ladder (5–64) or fixed rope (10–60, a stake on the edge, 30 % worn ropes) from the edge of the floor, or
+      through a shelf where the floor below lies under it (rope through ≤ 12 rows, ladder chimney ≤ 60, from a short
+      tunnel into the foot of the cliff when needed); stairs = switchbacks on the face (legs of 12 blocks, 9 rows each)
+      or a straight stair tunnel; cave = switchbacks inside the rock, a pit/chimney through a shelf (≥ 8 rows) or a
+      sloping tunnel (≤ 1 row per block) to the nearest floor below, mostly in rock. A low step (1–4 rows) off the
+      front onto the floor in front is just walked. Ladder of last resort only if nothing fits (recorded as a fault;
+      none on the 3 test seeds).
+    - Pace: the length of each walk is steered so the expected time at depth d is linear from 0 at the merge point to
+      1,800 s at the last floor (walk 4.3 b/s, climb 3 b/s); seeds 42 / 123456789 / -987654321 give 25.8–31 min.
+      From d 1,050 the walker homes in on its J2 node and walks the last floor to it.
+    - Meetings: at d 400 (ways 1–2 and 3–4), 700 (2–3) and 950 (1–2, 3–4) both walkers head for their common quarter
+      edge; a gallery (tunnel, slope ≤ 0.9) joins the two nearest path points; signs « gallery to way N » at both ends.
+      5 galleries per seed.
+    - Camps (`RoomPiece` camp: lanterns, workbench, sign) cut into the back wall about every 300 m; the red whistle
+      limit sign (red text, « Limite du sifflet rouge », d) once each way passes 550 m.
+    - Fillers: along every tier front, every 20 blocks, a point not served by a way down within 60 blocks gets one
+      (rope, ladder, stairs, cave, then a short sloping tunnel), checked block by block against every piece already
+      planned (`touches`: two pieces may not put anything at the same or adjacent blocks, except at the filler's start).
+      Test: ≤ 1 % of the cliff edges over 15 m without a way down within 80 blocks (0.04–0.2 % on 3 seeds).
+    - Terrain changes made for the routes: a cliff too low for an alcove (< 16) where the next floor would be squeezed
+      against the shaft is raised to 16; 3 floors in 4 jut out at least 6 blocks past the cliff above (terraces);
+      a floor hidden under the one above stays under its span (front ≤ back − 8), so a shaft can always reach it.
+    - Blocks and items: `abysse:climbing_rope` (cross model, climbable through `isLadder`, no collision; WORN state for
+      the old ropes, PLAYER state for a rappel rope), `abysse:rappel_rope` (sold by the guild master from the red
+      whistle, 3 emeralds): used on a block face it unrolls 32 blocks of rope downward; right-click the rope to pull the
+      whole length back into the inventory. Textures by `tools/ropes.py` (PixelLab could redraw them).
+    - Pressure: none in layer 1 (the reserve stays full above d 1,350); flight stays blocked.
 
 ## Progress
 | Phase | Status |

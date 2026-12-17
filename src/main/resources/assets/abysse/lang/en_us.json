@@ -809,5 +809,13 @@
   "abysse.view.rim": "Rim houses",
   "block.abysse.waterfall_spray": "Waterfall Spray",
   "abysse.configuration.showAbyssClouds": "Clouds of the first layer",
-  "abysse.configuration.showAbyssClouds.tooltip": "The sea of clouds under you and the banks drifting round the shaft. Turn off to save a little rendering time."
+  "abysse.configuration.showAbyssClouds.tooltip": "The sea of clouds under you and the banks drifting round the shaft. Turn off to save a little rendering time.",
+  "block.abysse.climbing_rope": "Climbing Rope",
+  "item.abysse.rappel_rope": "Rappel Rope",
+  "item.abysse.rappel_rope.no_room": "No room to let the rope down here",
+  "abysse.sign.red_limit": "Red whistle limit",
+  "abysse.sign.red_limit.below": "Go no further",
+  "abysse.sign.way": "Way %s",
+  "abysse.sign.gallery": "Gallery to way %s",
+  "abysse.sign.orth": "Orth, up"
 }

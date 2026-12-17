@@ -53,7 +53,16 @@ public final class EdgeDecor {
 
     /** Whether a box (inclusive bounds) comes too close to a route. */
     public interface Clear {
-        boolean blocked(int x0, int z0, int x1, int z1, int d0, int d1);
+        /**
+         * Whether a route puts something at a block of the box where {@code near} holds (the feature has something
+         * within the margin of that block).
+         */
+        boolean blocked(int x0, int z0, int x1, int z1, int d0, int d1, Near near);
+    }
+
+    /** Whether a feature has something near a block. */
+    public interface Near {
+        boolean test(int x, int d, int z);
     }
 
     /** One planned feature: its bounding box and what it puts at a block inside it. */
@@ -81,7 +90,7 @@ public final class EdgeDecor {
         }
     }
 
-    private static final int ROUTE_MARGIN = 3;
+    private static final int ROUTE_MARGIN = 2;
 
     private final EdgeTerrain edge;
     private final Frame frame;
@@ -97,8 +106,8 @@ public final class EdgeDecor {
         this.clear = clear;
         long base = AbyssNoise.mix(abyssSeed ^ 0x4544474544454352L);
         planWaterfalls(base);
-        plan(base + 1, Kind.TRUNK, (int) Math.round(150 * scale), 6000);
-        plan(base + 2, Kind.STUMP, (int) Math.round(110 * scale), 6000);
+        plan(base + 1, Kind.TRUNK, (int) Math.round(150 * scale), 12000);
+        plan(base + 2, Kind.STUMP, (int) Math.round(110 * scale), 12000);
         plan(base + 3, Kind.PILLAR, (int) Math.round(70 * scale), 4000);
         plan(base + 4, Kind.RUIN, (int) Math.round(30 * scale), 3000);
         plan(base + 5, Kind.CAMP, (int) Math.round(18 * scale), 3000);
@@ -107,6 +116,20 @@ public final class EdgeDecor {
 
     public List<Feature> features() {
         return features;
+    }
+
+    /** Whether the feature puts anything within {@value #ROUTE_MARGIN} blocks of (x, d, z). */
+    private static boolean near(Feature f, int x, int d, int z) {
+        for (int nx = Math.max(f.x0, x - ROUTE_MARGIN); nx <= Math.min(f.x1, x + ROUTE_MARGIN); nx++) {
+            for (int nz = Math.max(f.z0, z - ROUTE_MARGIN); nz <= Math.min(f.z1, z + ROUTE_MARGIN); nz++) {
+                for (int nd = Math.max(f.d0, d - ROUTE_MARGIN); nd <= Math.min(f.d1, d + ROUTE_MARGIN); nd++) {
+                    if (f.at(nx, nd, nz) != Part.NONE) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
     }
 
     /** Features whose box meets the 16×16 column of chunk (cx, cz). */
@@ -147,7 +170,7 @@ public final class EdgeDecor {
             }
         }
         if (clear.blocked(f.x0 - ROUTE_MARGIN, f.z0 - ROUTE_MARGIN, f.x1 + ROUTE_MARGIN, f.z1 + ROUTE_MARGIN,
-                f.d0 - ROUTE_MARGIN, f.d1 + ROUTE_MARGIN)) {
+                f.d0 - ROUTE_MARGIN, f.d1 + ROUTE_MARGIN, (x, d, z) -> near(f, x, d, z))) {
             return false;
         }
         features.add(f);
@@ -186,7 +209,7 @@ public final class EdgeDecor {
         double front = tier.front;
         double r = switch (kind) {
             // Trunks and pillars stand near the front, where nothing hangs above them.
-            case TRUNK, PILLAR -> front + (6 + random.nextDouble() * 12) * scale;
+            case TRUNK, PILLAR -> front + (4 + random.nextDouble() * 16) * scale;
             case CAVE -> front;
             // A spring a short way back from the edge, above a lower floor that sticks out further.
             case WATERFALL -> front + (3 + random.nextDouble() * 22) * scale;

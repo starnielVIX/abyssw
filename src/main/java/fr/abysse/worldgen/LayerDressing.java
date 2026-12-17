@@ -19,6 +19,7 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.CrossCollisionBlock;
 import net.minecraft.world.level.block.SkullBlock;
+import net.minecraft.world.level.block.StandingSignBlock;
 import net.minecraft.world.level.block.WallSignBlock;
 import net.minecraft.world.level.block.entity.SignText;
 import net.minecraft.world.level.block.state.BlockState;
@@ -285,6 +286,8 @@ final class LayerDressing {
                         section.setBlockState(lx, ly, lz, state, false);
                         if (dress == RouteDress.SIGN || dress == RouteDress.SEEKERS_SIGN) {
                             chunk.setBlockEntityNbt(sign(new BlockPos(x, y, z), d, dress == RouteDress.SEEKERS_SIGN));
+                        } else if (dress == RouteDress.LIMIT_SIGN || dress == RouteDress.WAY_SIGN) {
+                            chunk.setBlockEntityNbt(waySign(new BlockPos(x, y, z), d, dress, routes.marker(x, d, z)));
                         } else if (dress == RouteDress.CACHE) {
                             chunk.setBlockEntityNbt(cache(new BlockPos(x, y, z), d));
                         }
@@ -367,8 +370,51 @@ final class LayerDressing {
                 Direction facing = Direction.getApproximateNearest(dx, 0.0, dz);
                 yield blocks.route.get(RouteDress.SIGN).setValue(WallSignBlock.FACING, facing);
             }
+            case LIMIT_SIGN, WAY_SIGN -> {
+                // The text faces the void, where the walker comes along the edge.
+                double dx = (x + 0.5) - world.location().centerX();
+                double dz = (z + 0.5) - world.location().centerZ();
+                double yaw = Math.toDegrees(Math.atan2(-dx, dz));
+                int rotation = Math.floorMod((int) Math.floor((yaw + 180.0) * 16.0 / 360.0 + 0.5), 16);
+                yield blocks.route.get(dress).setValue(StandingSignBlock.ROTATION, rotation);
+            }
             default -> blocks.route.get(dress);
         };
+    }
+
+    /** Block entity data of a sign of layer 1: the red whistle limit, or a way post (way number, gallery). */
+    private static CompoundTag waySign(BlockPos pos, int d, RouteDress dress, int[] marker) {
+        int way = marker == null ? 0 : marker[0] + 1;
+        List<Component> lines;
+        if (dress == RouteDress.LIMIT_SIGN) {
+            lines = List.of(
+                    Component.translatable("abysse.sign.red_limit"),
+                    Component.literal(d + " m"),
+                    Component.translatable("abysse.sign.red_limit.below"),
+                    Component.empty());
+        } else if (marker != null && marker[1] >= 0) {
+            lines = List.of(
+                    Component.translatable("abysse.sign.way", way),
+                    Component.literal(d + " m"),
+                    Component.translatable("abysse.sign.gallery", marker[1] + 1),
+                    Component.empty());
+        } else {
+            lines = List.of(
+                    Component.translatable("abysse.sign.way", way),
+                    Component.literal(d + " m"),
+                    Component.translatable("abysse.sign.orth"),
+                    Component.empty());
+        }
+        SignText text = new SignText(lines, lines, dress == RouteDress.LIMIT_SIGN ? DyeColor.RED : DyeColor.BLACK, false);
+        CompoundTag tag = new CompoundTag();
+        tag.putString("id", "minecraft:sign");
+        tag.putInt("x", pos.getX());
+        tag.putInt("y", pos.getY());
+        tag.putInt("z", pos.getZ());
+        tag.put("front_text", SignText.CODEC.encodeStart(NbtOps.INSTANCE, text).getOrThrow());
+        tag.put("back_text", SignText.CODEC.encodeStart(NbtOps.INSTANCE, text).getOrThrow());
+        tag.putBoolean("is_waxed", true);
+        return tag;
     }
 
     /** Index in {@link LayerBlocks#SIDES} of the support of a ladder (opposite to the way it faces). */

@@ -231,13 +231,22 @@ public final class EdgeTerrain {
                 h = remaining - 16;
             }
             h = Math.max(h, 10);
-            tier.height = h;
             int next = top + h;
             boolean last = next >= LAST_FLOOR;
             Zone nextZone = zone(next);
             double w = floorWidth(random, nextZone);
             double target = last ? 455 + random.nextDouble() * 25 : frontMin() + random.nextDouble() * (frontMax(nextZone) - frontMin());
+            if (!last && front - 6.0 >= frontMin() + 4.0 && random.nextDouble() < 0.75) {
+                // Mostly the next floor juts out past the cliff (a terrace below a terrace, not hidden under it).
+                target = Math.min(target, front - 6.0 - random.nextDouble() * Math.min(24.0, front - 10.0 - frontMin()));
+            }
             double needBack = Math.max(target + w, last ? 560 : 0);
+            if (needBack > front + 2 && h < 16 && remaining - 16 >= 16) {
+                // A cliff too low for an alcove would squeeze the next floor against the shaft: make it taller.
+                h = 16;
+                next = top + h;
+            }
+            tier.height = h;
             double nextBack;
             boolean undercut = (needBack > front + 2 || random.nextDouble() < chanceOfOverhang(tier.zone)) && h >= 16;
             if (undercut) {
@@ -251,6 +260,10 @@ public final class EdgeTerrain {
                 nextBack = front;
             }
             double nextFront = last ? Math.min(target, nextBack - 60) : Math.max(frontMin(), Math.min(target, nextBack - Math.max(3.0, Math.min(w, nextBack - frontMin()))));
+            if (!last && nextFront > front - 3.0) {
+                // A floor hidden under this one stays under its span, so a shaft through it can reach it.
+                nextFront = Math.max(frontMin(), Math.min(nextFront, back - 8.0));
+            }
             nextFront = Math.max(frontMin(), Math.min(nextFront, nextBack - 3.0));
             addLedges(random, tier, start, width);
             top = next;

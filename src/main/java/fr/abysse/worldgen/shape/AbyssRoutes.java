@@ -38,6 +38,7 @@ public final class AbyssRoutes {
     private final Map<Long, int[]> index = new HashMap<>();
 
     private final EdgeTerrain edge;
+    private final EdgeRoutes edgeRoutes;
     private final EdgeDecor edgeDecor;
 
     public AbyssRoutes(long abyssSeed, AbyssLocation location, IntToDoubleFunction voidRadius, double scale, EdgeTerrain.Rim rim) {
@@ -50,7 +51,10 @@ public final class AbyssRoutes {
         this.edge = new EdgeTerrain(abyssSeed, frame, scale, rim);
         this.planner = new RoutePlanner(seed, frame, voidRadius);
         planner.plan();
-        this.pieces = planner.pieces.toArray(new RoutePiece[0]);
+        this.edgeRoutes = new EdgeRoutes(seed, edge, frame, planner.trailheads, planner.j2);
+        List<RoutePiece> all = new ArrayList<>(planner.pieces);
+        all.addAll(edgeRoutes.pieces);
+        this.pieces = all.toArray(new RoutePiece[0]);
         Map<Long, List<Integer>> cells = new HashMap<>();
         for (int id = 0; id < pieces.length; id++) {
             RoutePiece piece = pieces[id];
@@ -66,7 +70,7 @@ public final class AbyssRoutes {
             index.put(entry.getKey(), entry.getValue().stream().mapToInt(Integer::intValue).toArray());
         }
         this.weakSpots = weakSpots(seed);
-        this.edgeDecor = new EdgeDecor(abyssSeed, edge, this::mayTouch);
+        this.edgeDecor = new EdgeDecor(abyssSeed, edge, this::touches);
     }
 
     /**
@@ -238,6 +242,54 @@ public final class AbyssRoutes {
         return false;
     }
 
+    /**
+     * Like {@link #mayTouch} but exact, for the decor plan: whether a piece puts anything at a block of the box where
+     * the decor has something near.
+     */
+    boolean touches(int x0, int z0, int x1, int z1, int d0, int d1, EdgeDecor.Near near) {
+        for (int cx = x0 >> 4; cx <= x1 >> 4; cx++) {
+            for (int cz = z0 >> 4; cz <= z1 >> 4; cz++) {
+                for (int cy = d0 >> 4; cy <= d1 >> 4; cy++) {
+                    int[] ids = index.get(key(cx, cy, cz));
+                    if (ids == null) {
+                        continue;
+                    }
+                    for (int id : ids) {
+                        RoutePiece p = pieces[id];
+                        if (p.x0 <= x1 && p.x1 >= x0 && p.z0 <= z1 && p.z1 >= z0 && p.dLo <= d1 && p.dHi >= d0
+                                && occupies(p, x0, z0, x1, z1, d0, d1, near)) {
+                            return true;
+                        }
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    /** Whether the piece puts anything (more than "leave as is") at a block of the box that the decor is near. */
+    private boolean occupies(RoutePiece p, int x0, int z0, int x1, int z1, int d0, int d1, EdgeDecor.Near near) {
+        int ax = Math.max(x0, p.x0);
+        int bx = Math.min(x1, p.x1);
+        int az = Math.max(z0, p.z0);
+        int bz = Math.min(z1, p.z1);
+        int ad = Math.max(d0, p.dLo);
+        int bd = Math.min(d1, p.dHi);
+        for (int x = ax; x <= bx; x++) {
+            for (int z = az; z <= bz; z++) {
+                double r = frame.radius(x, z);
+                double a = frame.angle(x, z);
+                for (int d = ad; d <= bd; d++) {
+                    RoutePart part = p.part(x, d, z, r, a);
+                    if (part != RoutePart.NONE && part != RoutePart.CLEAR && near.test(x, d, z)) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
     /** Whether the block lies in the room of a camp. */
     public boolean inCamp(int x, int d, int z) {
         return campId(x, d, z) >= 0;
@@ -289,6 +341,11 @@ public final class AbyssRoutes {
         List<int[]> result = new ArrayList<>();
         RoutePlanner.Node head = planner.trailheads[route];
         result.add(new int[] {frame.blockX(head.a(), head.r()), head.d(), frame.blockZ(head.a(), head.r())});
+        List<EdgeRoutes.Step> layer1 = new ArrayList<>(edgeRoutes.entries.get(route).subList(1, edgeRoutes.entries.get(route).size()));
+        layer1.addAll(edgeRoutes.mains.get(route / 2));
+        for (EdgeRoutes.Step step : layer1) {
+            result.add(new int[] {frame.blockX(step.a(), step.r()), step.d(), frame.blockZ(step.a(), step.r())});
+        }
         for (int chain : planner.routeChains[route]) {
             for (RoutePlanner.Node node : planner.chains.get(chain).nodes) {
                 result.add(new int[] {frame.blockX(node.a(), node.r()), node.d(), frame.blockZ(node.a(), node.r())});
@@ -315,7 +372,43 @@ public final class AbyssRoutes {
         return new int[] {point[0], point[1], point[2], yaw};
     }
 
-    /** The terraces of layer 1. */
+    /** Ways of layer 1 (planned over the terraces before the decor). */
+    EdgeRoutes edgeRoutes() {
+        return edgeRoutes;
+    }
+
+    /** What a sign of layer 1 at this block says: {main way, other way or -1}, or null if none stands there. */
+    public int[] marker(int x, int d, int z) {
+        int[] ids = cell(x, d, z);
+        if (ids == null) {
+            return null;
+        }
+        for (int id : ids) {
+            if (pieces[id] instanceof MarkerPiece marker && marker.x == x && marker.d == d && marker.z == z) {
+                return new int[] {marker.route, marker.info};
+            }
+        }
+        return null;
+    }
+
+    /** Points of interest of layer 1 for commands: {x, d, z} of the camps, limit signs, ropes, galleries. */
+    public List<int[]> layer1Camps() {
+        return List.copyOf(edgeRoutes.camps);
+    }
+
+    public List<int[]> layer1Limits() {
+        return List.copyOf(edgeRoutes.limits);
+    }
+
+    /** Ways down of layer 1 {x, top, z, bottom, means ordinal (0 path, 1 ladder, 2 rope, 3 stairs, 4 cave), main way or -1}. */
+    public List<int[]> layer1Descents() {
+        List<int[]> list = new ArrayList<>();
+        for (EdgeRoutes.Descent descent : edgeRoutes.descents) {
+            list.add(new int[] {descent.x(), descent.top(), descent.z(), descent.bottom(), descent.means().ordinal(), descent.route()});
+        }
+        return list;
+    }
+
     /** Decor of layer 1 (waterfalls, stumps, trunks, pillars, ruins, camps, caves), planned after the routes. */
     public EdgeDecor edgeDecor() {
         return edgeDecor;

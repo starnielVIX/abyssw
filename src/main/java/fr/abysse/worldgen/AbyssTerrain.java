@@ -84,6 +84,9 @@ public final class AbyssTerrain {
             case LADDER_SOUTH -> LADDER_SOUTH;
             case LADDER_WEST -> LADDER_WEST;
             case LADDER_EAST -> LADDER_EAST;
+            case ROPE -> fr.abysse.block.AbysseBlocks.CLIMBING_ROPE.get().defaultBlockState();
+            case WORN_ROPE -> fr.abysse.block.AbysseBlocks.CLIMBING_ROPE.get().defaultBlockState()
+                    .setValue(fr.abysse.block.ClimbingRopeBlock.WORN, true);
             case WATER -> WATER_SOURCE;
             case FRONT, CITY -> FRONT;
             case VOID, OUTSIDE, PATH -> AIR;

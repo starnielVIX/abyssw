@@ -64,6 +64,12 @@ public final class AbysseBlocks {
             BurntTorchBlock::new,
             p -> p.noCollision().instabreak().sound(SoundType.WOOD).pushReaction(net.minecraft.world.level.material.PushReaction.POPPED));
 
+    /** Rope hanging down a cliff (fixed ropes of layer 1, rappel ropes of the players): climbed like a ladder. */
+    public static final DeferredBlock<ClimbingRopeBlock> CLIMBING_ROPE = BLOCKS.registerBlock("climbing_rope",
+            ClimbingRopeBlock::new,
+            p -> p.mapColor(MapColor.WOOD).noCollision().noOcclusion().strength(0.4F).sound(SoundType.WOOL).noLootTable()
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.POPPED));
+
     /** Silk woven by the Silkfangs (layer 1): holds like a cobweb, rots after half a minute. */
     public static final DeferredBlock<SilkBlock> SILK = BLOCKS.registerBlock("silk",
             SilkBlock::new,
@@ -84,6 +90,7 @@ public final class AbysseBlocks {
     public static final DeferredItem<BlockItem> FRAGILE_CAP_ITEM = ITEMS.registerSimpleBlockItem(FRAGILE_CAP);
     public static final DeferredItem<BlockItem> BOUNCY_CAP_ITEM = ITEMS.registerSimpleBlockItem(BOUNCY_CAP);
     public static final DeferredItem<BlockItem> BURNT_TORCH_ITEM = ITEMS.registerSimpleBlockItem(BURNT_TORCH);
+    public static final DeferredItem<BlockItem> CLIMBING_ROPE_ITEM = ITEMS.registerSimpleBlockItem(CLIMBING_ROPE);
 
     private AbysseBlocks() {
     }
@@ -100,6 +107,7 @@ public final class AbysseBlocks {
                 event.accept(FRAGILE_CAP_ITEM);
                 event.accept(BOUNCY_CAP_ITEM);
                 event.accept(BURNT_TORCH_ITEM);
+                event.accept(CLIMBING_ROPE_ITEM);
             }
         });
     }

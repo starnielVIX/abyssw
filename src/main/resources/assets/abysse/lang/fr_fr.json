@@ -809,5 +809,13 @@
   "abysse.view.rim": "Maisons du bord",
   "block.abysse.waterfall_spray": "Embruns de cascade",
   "abysse.configuration.showAbyssClouds": "Nuages de la première couche",
-  "abysse.configuration.showAbyssClouds.tooltip": "La mer de nuages sous toi et les bancs qui dérivent autour du gouffre. Désactive-les pour gagner un peu de rendu."
+  "abysse.configuration.showAbyssClouds.tooltip": "La mer de nuages sous toi et les bancs qui dérivent autour du gouffre. Désactive-les pour gagner un peu de rendu.",
+  "block.abysse.climbing_rope": "Corde d'escalade",
+  "item.abysse.rappel_rope": "Corde de rappel",
+  "item.abysse.rappel_rope.no_room": "Pas la place de laisser filer la corde ici",
+  "abysse.sign.red_limit": "Limite du sifflet rouge",
+  "abysse.sign.red_limit.below": "N'allez pas plus loin",
+  "abysse.sign.way": "Voie %s",
+  "abysse.sign.gallery": "Galerie vers la voie %s",
+  "abysse.sign.orth": "Orth, en haut"
 }

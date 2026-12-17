@@ -34,7 +34,8 @@ class AbyssRoutesTest {
     }
 
     private static boolean passable(Material m) {
-        return m == Material.VOID || m == Material.PATH || ladder(m);
+        // A rope has no collision: the path goes through it.
+        return m == Material.VOID || m == Material.PATH || ladder(m) || m == Material.ROPE || m == Material.WORN_ROPE;
     }
 
     private static boolean standable(Material m) {
@@ -336,13 +337,18 @@ class AbyssRoutesTest {
         for (long seed : new long[] {42L, -987654321L, 123456789L}) {
             AbyssShape shape = new AbyssShape(seed, new AbyssLocation(0, 0), 1.0);
             double worst = Double.MAX_VALUE;
+            String which = "";
             for (RoutePiece piece : shape.routes().pieces()) {
                 for (int d = Math.max(0, piece.dLo); d <= piece.dHi; d += 4) {
                     double room = shape.shellRadius(d) - AbyssShape.SHELL_FRINGE - piece.rHi;
-                    worst = Math.min(worst, room);
+                    if (room < worst) {
+                        worst = room;
+                        which = piece.getClass().getSimpleName() + " " + piece.passage + " d " + piece.dLo + "–" + piece.dHi
+                                + " r " + (int) piece.rLo + "–" + (int) piece.rHi + " at " + piece.x0 + ", " + piece.z0;
+                    }
                 }
             }
-            assertTrue(worst > 0, "seed " + seed + ": a route piece reaches " + (-worst) + " blocks into the shell fringe");
+            assertTrue(worst > 0, "seed " + seed + ": a route piece reaches " + (-worst) + " blocks into the shell fringe: " + which);
         }
     }
 }

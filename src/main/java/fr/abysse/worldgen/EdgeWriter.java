@@ -217,6 +217,9 @@ final class EdgeWriter {
             return false;
         }
         boolean changed = false;
+        // The ways of layer 1 win over the dressing: no plant, vine or grass in their carved air, on their ropes.
+        fr.abysse.worldgen.shape.AbyssRoutes routes = shape.routes();
+        boolean ways = routes.mayTouch(x0, z0, x0 + 15, z0 + 15, segment.toDepth(yTop), segment.toDepth(yBottom));
         for (int lz = 0; lz < 16; lz++) {
             for (int lx = 0; lx < 16; lx++) {
                 double r = distance[lz * 16 + lx];
@@ -232,6 +235,9 @@ final class EdgeWriter {
                     }
                     EdgeDress.Part part = EdgeDress.at(edge, x, d, z);
                     if (part == EdgeDress.Part.NONE) {
+                        continue;
+                    }
+                    if (ways && routes.at(x, d, z, r) != fr.abysse.worldgen.shape.RoutePart.NONE) {
                         continue;
                     }
                     BlockState state = part == EdgeDress.Part.VINE ? vine(edge, x, d, z) : STATES.get(part);

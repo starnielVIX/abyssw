@@ -48,6 +48,9 @@ public final class AbyssShape {
         LADDER_SOUTH,
         LADDER_WEST,
         LADDER_EAST,
+        /** Fixed rope of layer 1, new and worn. */
+        ROPE,
+        WORN_ROPE,
         /** Anything of the Ido Front other than open air (see {@link IdoFront#at}). */
         FRONT,
         /** Anything of the ruined city of layer 6 other than its open air and its rock (see {@link AbyssCity#at}). */
@@ -73,6 +76,8 @@ public final class AbyssShape {
                 case LADDER_SOUTH -> LADDER_SOUTH;
                 case LADDER_WEST -> LADDER_WEST;
                 case LADDER_EAST -> LADDER_EAST;
+                case ROPE -> ROPE;
+                case WORN_ROPE -> WORN_ROPE;
             };
         }
     }

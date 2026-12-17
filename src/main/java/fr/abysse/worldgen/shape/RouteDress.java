@@ -44,6 +44,12 @@ public enum RouteDress {
     SEEKERS_SIGN(Target.AIR),
     /** Chest an explorer left against the back wall of a small cave (one cave in three). */
     CACHE(Target.AIR),
+    /** Stake (fence post) a fixed rope of layer 1 is tied to. */
+    STAKE(Target.AIR),
+    /** Standing sign: the limit of the red whistle (550 m) on the main routes of layer 1. */
+    LIMIT_SIGN(Target.AIR),
+    /** Standing way sign of layer 1: start of a main route, mouth of a gallery to another route. */
+    WAY_SIGN(Target.AIR),
     /** Roots hanging under the floor of a route. */
     HANGING_ROOTS(Target.OPEN);
 
