@@ -1,10 +1,10 @@
 # Abysse: test builds
 
-Download `abysse-1.5.0.jar` (button "Download raw file"), put it with GeckoLib (NeoForge, Minecraft 26.3) in the mods folder of NeoForge 26.3.0.119.
+Download `abysse-1.6.0.jar` (button "Download raw file"), put it with GeckoLib (NeoForge, Minecraft 26.3) in the mods folder of NeoForge 26.3.0.119.
 Create a NEW world (old worlds do not get the new terrain, routes and city). If you kept an old
 `config/abysse-startup.toml`, delete it: the old keys `holeRadius` and `distance` are now ignored.
 
-Version 1.5.0: layer 1 rebuilt (tiers, waterfalls, giant trunks, 4 ways of half an hour, relic caches, Hammerbeak nests, small trees, huts, stone arches, lakes with a spring and a landing stage, camps with a bed) and a softer curse. New world required.
+Version 1.6.0: layer 1 rebuilt (tiers, waterfalls, giant trunks, 4 ways of half an hour, relic caches, Hammerbeak nests, small trees, huts, stone arches, lakes with a spring and a landing stage, camps with a bed, watchtowers, digs, about 390 pots of low relics) and a softer curse. New world required.
 
 Version 1.3.1: fixes seen in game: the port and the mouth of its cove slope gently to the water, grassy hills,
 rusty tin roofs in the Lowtown, better views for /abysse orth mill|rim|wall|sea.
