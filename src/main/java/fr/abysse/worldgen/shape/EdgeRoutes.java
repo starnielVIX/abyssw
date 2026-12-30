@@ -898,6 +898,10 @@ final class EdgeRoutes {
             }
             int nf = (int) s[1];
             WalkPiece piece = walk(w.a, w.r, w.feet, na, s[0], nf, w.feet < edge.wideUntil() ? 3 : 2, RoutePlanner.Type.LEDGE);
+            if (!layer1 && !grounded(piece)) {
+                // Layer 2: the rim of the neck is ragged; a step whose middle hangs over the hole stops the walk.
+                break;
+            }
             if (w.route < 0 && hits(piece)) {
                 break;
             }
@@ -927,6 +931,27 @@ final class EdgeRoutes {
             }
         }
         return walked;
+    }
+
+    /** Whether there is ground (rock) under every block of the centre line of a walk, a row up or down allowed. */
+    private boolean grounded(WalkPiece piece) {
+        double length = piece.length();
+        for (double t = 0.5; t < length; t += 1.0) {
+            double u = t / length;
+            double a = piece.a0 + u * (piece.a1 - piece.a0);
+            double r = piece.r0 + u * (piece.r1 - piece.r0);
+            int x = frame.blockX(a, r);
+            int z = frame.blockZ(a, r);
+            int f = piece.feetAt(u);
+            boolean ok = false;
+            for (int d = f - 1; d <= f + 2 && !ok; d++) {
+                ok = edge.solid(x, d + 1, z) && !edge.solid(x, d, z);
+            }
+            if (!ok) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** A sign beside the path, on the side of the back wall. */
