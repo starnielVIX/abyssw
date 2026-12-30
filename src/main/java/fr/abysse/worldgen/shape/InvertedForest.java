@@ -38,14 +38,17 @@ public final class InvertedForest {
     }
 
     private final FunnelTerrain funnel;
+    /** The Seekers' Camp and its trunks: no tree of the forest comes near them. */
+    private final SeekersCamp camp;
     private final Frame frame;
     private final double scale;
     private final List<HangingTree> trees = new ArrayList<>();
     private final List<Feature> links = new ArrayList<>();
     private final List<List<Node>> chains = new ArrayList<>();
 
-    InvertedForest(long abyssSeed, FunnelTerrain funnel) {
+    InvertedForest(long abyssSeed, FunnelTerrain funnel, SeekersCamp camp) {
         this.funnel = funnel;
+        this.camp = camp;
         this.frame = funnel.frame();
         this.scale = funnel.scale();
         long base = AbyssNoise.mix(abyssSeed ^ 0x494E564552544544L);
@@ -267,6 +270,16 @@ public final class InvertedForest {
         int length = top - ceiling;
         if (length < 30) {
             return null;
+        }
+        // Keep clear of the camp: the clump, and the trunk every few rows.
+        if (camp.near(cx, top + clump * 0.4, cz, clump + 2)) {
+            return null;
+        }
+        for (int d = ceiling; d < top; d += 6) {
+            double u = (d - ceiling) / (double) (top - ceiling);
+            if (camp.near(tx + (cx - tx) * u, d, tz + (cz - tz) * u, trunk + 2)) {
+                return null;
+            }
         }
         HangingTree f = new HangingTree();
         f.salt = random.nextLong();

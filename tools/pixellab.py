@@ -307,6 +307,8 @@ def eggs(drawn):
         paint(f'narehate_{name}', f'{ASSETS}/textures/entity/narehate/{name}.png', 'crooked', i)
     for i, name in enumerate(plain.CITIZENS):
         paint(f'orth_{name}', f'{ASSETS}/textures/entity/orth/{name}.png', 'band', i)
+    for i, name in enumerate(plain.SEEKERS):
+        paint(f'seekers_{name}', f'{ASSETS}/textures/entity/seekers/{name}.png', 'band', i + 20)
 
 
 if __name__ == '__main__':

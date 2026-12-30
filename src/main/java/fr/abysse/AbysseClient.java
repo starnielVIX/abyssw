@@ -5,6 +5,8 @@ import fr.abysse.client.AbyssCurseClient;
 import fr.abysse.client.NarehateRenderer;
 import fr.abysse.client.MillSailsRenderer;
 import fr.abysse.client.OrthCitizenRenderer;
+import fr.abysse.client.SeekerRenderer;
+import fr.abysse.camp.Seekers;
 import fr.abysse.client.TownsfolkRenderer;
 import fr.abysse.town.Orth;
 import fr.abysse.client.CreatureRenderer;
@@ -52,6 +54,7 @@ public final class AbysseClient {
         modEventBus.addListener(EntityRenderersEvent.RegisterRenderers.class,
                 event -> {
                     event.registerEntityRenderer(Orth.CITIZEN.get(), OrthCitizenRenderer::new);
+                    event.registerEntityRenderer(Seekers.SEEKER.get(), SeekerRenderer::new);
                     event.registerEntityRenderer(Orth.TOWNSFOLK.get(), TownsfolkRenderer::new);
                     event.registerEntityRenderer(Orth.SAILS.get(), MillSailsRenderer::new);
                 });

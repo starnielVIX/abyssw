@@ -4,6 +4,9 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import fr.abysse.Abysse;
 import fr.abysse.config.AbysseClientConfig;
+import fr.abysse.depth.AbyssDimensions;
+import fr.abysse.depth.AbyssSegment;
+import fr.abysse.layer.ForestLight;
 import fr.abysse.layer.AbyssCentre;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -12,7 +15,6 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.LightCoordsUtil;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -23,6 +25,8 @@ import net.neoforged.neoforge.common.NeoForge;
  * from Orth already), and banks drifting slowly round the shaft at several depths. Textured
  * translucent quads submitted with the entity render types, so shader packs draw them too; the
  * texture scrolls and the banks turn for the animation. Rock in front of them hides them as usual.
+ * The sea of clouds comes back in the cavern of the inverted forest (layer 2), under the hanging trees, 60–120 m
+ * under the player and never below d {@link #FOREST_FLOOR}.
  */
 public final class AbyssClouds {
     private static final Identifier SEA_TEXTURE = Identifier.fromNamespaceAndPath(Abysse.MOD_ID, "textures/environment/abyss_clouds.png");
@@ -34,6 +38,9 @@ public final class AbyssClouds {
     private static final double TILE = 60.0;
     /** Blocks covered by one repeat of the sea texture. */
     private static final double SEA_SCALE = 220.0;
+    /** Lowest and highest depth of the sea of clouds of the inverted forest. */
+    private static final double FOREST_CLOUDS = 2200.0;
+    private static final double FOREST_FLOOR = 2540.0;
 
     /** Depth of the sea of clouds as drawn, eased towards its target each frame. */
     private static double seaDepth = Double.NaN;
@@ -49,7 +56,8 @@ public final class AbyssClouds {
     private static void onSubmit(SubmitCustomGeometryEvent event) {
         Minecraft mc = Minecraft.getInstance();
         ClientLevel level = mc.level;
-        if (level == null || mc.player == null || level.dimension() != Level.OVERWORLD || !AbysseClientConfig.SHOW_ABYSS_CLOUDS.getAsBoolean()) {
+        AbyssSegment segment = level == null ? null : AbyssDimensions.segmentOf(level.dimension());
+        if (segment == null || mc.player == null || !AbysseClientConfig.SHOW_ABYSS_CLOUDS.getAsBoolean()) {
             seaDepth = Double.NaN;
             return;
         }
@@ -65,8 +73,9 @@ public final class AbyssClouds {
             seaDepth = Double.NaN;
             return;
         }
-        double depth = 64.0 - camera.y;
-        if (depth > LAYER_END + 150) {
+        double depth = segment.toDepth(camera.y);
+        double forest = ForestLight.weight(depth) * Math.max(0.0, Math.min(1.0, (FOREST_FLOOR + 40 - depth) / 60.0));
+        if (depth > LAYER_END + 150 && forest <= 0.0) {
             seaDepth = Double.NaN;
             return;
         }
@@ -74,7 +83,8 @@ public final class AbyssClouds {
         double seconds = now / 1e9;
         double dt = lastNanos == 0 ? 0.05 : Math.min(0.25, (now - lastNanos) / 1e9);
         lastNanos = now;
-        double target = Math.max(140.0, Math.min(LAYER_END - 8.0, depth + 200.0));
+        double target = forest > 0.0 ? Math.max(FOREST_CLOUDS, Math.min(FOREST_FLOOR, depth + 90.0))
+                : Math.max(140.0, Math.min(LAYER_END - 8.0, depth + 200.0));
         if (Double.isNaN(seaDepth) || Math.abs(seaDepth - target) > 400) {
             seaDepth = target;
         } else {
@@ -82,19 +92,21 @@ public final class AbyssClouds {
         }
         // Daylight on the clouds: the sky darkens 0 (day) → 11 (night).
         float light = 1.0F - level.getSkyDarken() / 14.0F;
-        float fade = (float) Math.max(0.0, Math.min(1.0, (LAYER_END - 30 - depth) / 150.0));
+        float fade = (float) (forest > 0.0 ? forest : Math.max(0.0, Math.min(1.0, (LAYER_END - 30 - depth) / 150.0)));
         PoseStack poseStack = event.getPoseStack();
         if (fade > 0.0F) {
             RenderType sea = RenderTypes.entityTranslucent(SEA_TEXTURE);
             for (int layer = 0; layer < 3; layer++) {
-                double y = 64.0 - seaDepth + layer * 3.0;
+                double y = segment.toY(seaDepth) + layer * 3.0;
                 double drift = seconds * (0.6 + layer * 0.35);
                 double scale = SEA_SCALE * (1.0 + layer * 0.37);
                 float alpha = fade * (layer == 0 ? 0.95F : 0.7F);
                 submitSea(event, poseStack, sea, camera, cx, cz, y, drift, scale, layer, light, alpha);
             }
         }
-        submitBanks(event, poseStack, camera, cx, cz, depth, seconds, light);
+        if (segment.isOverworld()) {
+            submitBanks(event, poseStack, camera, cx, cz, depth, seconds, light);
+        }
     }
 
     private static void submitSea(SubmitCustomGeometryEvent event, PoseStack poseStack, RenderType type, Vec3 camera, double cx, double cz,

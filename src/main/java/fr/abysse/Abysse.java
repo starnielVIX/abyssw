@@ -21,6 +21,8 @@ import fr.abysse.layer.LayerTitles;
 import fr.abysse.relic.Relics;
 import fr.abysse.town.Orth;
 import fr.abysse.town.OrthTalk;
+import fr.abysse.camp.SeekerTalk;
+import fr.abysse.camp.Seekers;
 import fr.abysse.transition.AbyssForceField;
 import fr.abysse.transition.AbyssTransitions;
 import fr.abysse.village.NarehateCity;
@@ -65,12 +67,14 @@ public final class Abysse {
         fr.abysse.layer.AbyssCentre.register(modEventBus);
         NarehateCity.register(modEventBus);
         Orth.register(modEventBus);
+        Seekers.register(modEventBus);
         AbyssCreatures.register(modEventBus);
         AbysseTab.register(modEventBus);
         NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, event -> {
             AbysseCommands.register(event.getDispatcher());
             NarehateTalk.register(event.getDispatcher());
             OrthTalk.register(event.getDispatcher());
+            SeekerTalk.register(event.getDispatcher());
         });
     }
 }

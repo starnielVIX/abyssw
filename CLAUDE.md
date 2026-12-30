@@ -160,6 +160,9 @@ fr.abysse
 │   │                   rumours (innkeeper, by whistle), chat, trade, errands; the curator's guide book
 │   ├── OrthTrades      offers in emeralds drawn up per player from their whistle
 │   └── OrthQuests      4 errands (smith, harbour master, matron, curator), gated by whistle
+├── camp                 (layer 2, step 5) the Camp des Chercheurs: Seekers (entity abysse:seeker, 10 roles, attachment
+│                        abysse:seekers), SeekerTalk (/seekers <id> <choice>), SeekerQuests (7 errands, the moon whistle),
+│                        SeekerTrades; client/SeekerRenderer
 ├── elevator             (phase 6)
 │   ├── AbyssElevator   lever of the Ido Front: whistle + warning book read to the last page, ride, last-dive mark,
 │   │                   death above d 13,000, respawn at the last L6/L7 camp or the foot, resume at the foot on login
@@ -1159,6 +1162,63 @@ also shows the current ascent and turns red.
       the pot of a feature; the relic probe now finds any of them; `/abysse see tower|dig|relic`.
     - Tests: counts, ≥ 300 pots, 150–220 caches with ≥ 25 beside each way on average (26.8–29.3), every pot on solid
       ground with room above it, every ladder leaning on a solid block. Version 1.6.0 (new worlds only).
+
+- Layer 2 rebuilt (user prompt « refaire entièrement la couche 2 », 2026-12-30, 6 reference pictures in
+  `references/couche2/`, gitignored: giant leaves, the funnel from the sky, the inverted forest in violet mist, its
+  walkways, a hanging tree from below, the Seekers' Camp as a moss ball with brass portholes). Orth, the other layers,
+  the curse and the seams stay; the junctions at d 1,350 (J2) and 2,600 (J3) stay; the overlap d 1,841–2,096 stays a
+  function of d (identical in both dimensions).
+  - Step 1: the old layer 2 (huts, inverted trees, giant cups, old camp per route) is gone.
+  - Step 2, shape (`FunnelTerrain`, pure). User correction: « pas tant en entonnoir … plateaux de plus en plus
+    arbreux, en transition de la couche 1, puis ça se referme presque et débouche sur la forêt inversée ». So: terraces
+    open to the sky go on under the last floor of layer 1 (12–17 sectors, a few broad plateaus 50–100 wide among many
+    terraces 5–30, cliffs 10–40); the last tier of every sector is the rim of a narrow neck, radius `HOLE` 160
+    (d ≈ 1,955–1,990), widening below so the lowest plateaus overhang it; under ≥ 100 rows of rock the inverted forest,
+    a cavern of radius 600 whose ceiling (d 2,100–2,140) is the underside of the bowl, narrowing in seven rings of
+    ledges from d 2,340 to the opening of the Great Fault (radius 350 at d 2,600). Pictures: `docs/couche2_coupe.png`,
+    `docs/couche2_dessus.png` (`./gradlew test -PfunnelView --tests '*FunnelViewTest'`).
+  - Step 3, decor (`FunnelDress`, `FunnelDecor`, pure, planned once per world): dark jungle floor, mossy striped
+    cliffs, vines; 900 giant-leaf plants (twisted mossy trunk, round domed leaf with lighter veins, the lower ones
+    solid platforms), 2,400 jungle trees with buttress roots, 6,000 bushes, fallen trunks, 16 still brooks, trees
+    leaning over the rim and curtains of roots down the neck; clearings left by a noise.
+  - Step 4, inverted forest (`InvertedForest`, pure): ≈ 360 decorative hanging trees (r 215–560) plus four chains of
+    clumps, one per main way in its quarter of the circle, from r 235–265 under the plateaus down to d ≈ 2,385–2,400
+    (29–35 clumps a chain). A hanging tree: trunk of dark oak/spruce wood and moss 30–150 long and 3–8 thick (iron
+    chain below the end of the wood), a round clump 8–20 across with a flat mossy top (moss carpet, ferns, firefly
+    bushes) on a bowl of dark oak and azalea leaves with shroomlight specks, hanging roots under it, root fins at the
+    ceiling. A chain steps from clump to clump by JUMP (gap 2–4 measured on the true rims, drop 1–4), WALKWAY (planks
+    2 wide, 8–24 long, zigzag, rope rails, chains up to the ceiling, missing planks, rotten planks in the middle of
+    long ones) or ROPE (fixed rope 8–22 down from a stake), never the same means twice in a row; a chain that gets
+    stuck backtracks (up to 40 times). Trees keep away from the camp and its trunks.
+    Ambiance (client, `layer/ForestLight`, pure): from d 2,100 to 2,600 the fog colour follows the time of day,
+    green by day (0x6f9e6a), violet-pink at dusk and dawn (0xb07aa8), dark blue at night (0x1a2446), with denser
+    mist at night (fog distances × 1 − 0.45·n²) and fireflies (vanilla `ParticleTypes.FIREFLY`) around the player.
+    Only fog colour, fog distance and particles: no lighting hook, so it works with Iris/Oculus.
+    The sea of clouds of layer 1 (`AbyssClouds`) goes on in every segment: in the forest it lies 90 blocks under the
+    player, between d 2,200 and 2,540, and fades out at the floor of the layer.
+  - Step 5, the Camp des Chercheurs (`SeekersCamp`, pure; `CampWriter`): a moss ball about 40 across centred at
+    d 2,450 on the axis of the Abyss, hanging from four curved trunks (quadratic Bézier from the ceiling at r 205,
+    between the four chains) and iron cables. Skin of moss and azalea 1.3 thick with bumps, a plank shell with log
+    bands, five floors (h −14, −7, 0, 7, 13 from the centre) joined by a spiral stair round a central post and a lift
+    (a bubble column on soul sand in a glass tube from floor 1 to floor 5; it only goes up; a sign holds the water in
+    its doorway). Floor 1 store and workshop, 2 infirmary and kitchen, 3 dormitory of 10 beds, 4 maps and the chief's
+    office, 5 observatory with three brass telescopes through portholes. Outside: four doors with decks (the landing
+    platform to the east is the big one), balconies, brass portholes, two brick chimneys with campfires, antennas
+    (lightning rods, iron bars, end rods), roots and cave vines under it. It is a camp: `AbyssRoutes.inCamp` answers
+    for it, so its beds hold the spawn point and no creature spawns there.
+    Test: ball 36–46 wide, every place of work and every bed reached on foot from each of the four doors, every
+    floor reached, portholes, telescopes, chimneys, cables, stair, lift. Picture `docs/couche2_camp.png`
+    (two vertical slices and the five floor plans).
+    Seekers (`fr.abysse.camp`, same pattern as the citizens of Orth): ten own models from `tools/citizens.py`
+    (`SEEKERS`), spawned by the server when the camp is entity-ticking: Ottmar the chief, Doctor Liesel, Bram the
+    quartermaster, Kesse the artisan, Ilvane the cartographer, Pépin the cook, the lookouts Sorrel (east) and Maëlle
+    (west), Tavish the ferryman of the lift, Nilo the apprentice. By day at their place, at night at their bed; only
+    commands hurt them. Dialogue `/seekers <id> trade|chat|heal|quest|accept|give` (3 lines each); the doctor heals
+    to full health (never the cursed hearts); five trade (dearer than Orth). Seven errands: chief = the Weeper Mother
+    beaten with at least a blue whistle → the moon whistle (`Guild.setRank`) and 20 emeralds; doctor 16 glow berries;
+    quartermaster 10 leather; artisan 12 copper ingots (headlamp, spyglass); cartographer 8 paper → « Voies de la
+    forêt », the camp, its doors and the ways of layer 2 with coordinates; cook 16 mushrooms; apprentice one grade-4
+    relic (relic probe). Title « Camp des Chercheurs » on the first walk into it.
 
 ## Progress
 | Phase | Status |

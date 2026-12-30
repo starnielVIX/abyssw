@@ -38,6 +38,12 @@ public final class FunnelDecor {
     private final List<Feature> features = new ArrayList<>();
     private final Map<Long, List<Feature>> byChunk = new HashMap<>();
     private final InvertedForest inverted;
+    private final SeekersCamp camp;
+
+    /** The Seekers' Camp hanging in the middle of the cavern. */
+    public SeekersCamp camp() {
+        return camp;
+    }
 
     /** The hanging trees, walkways and ropes of the inverted forest. */
     public InvertedForest inverted() {
@@ -52,7 +58,8 @@ public final class FunnelDecor {
         long base = AbyssNoise.mix(abyssSeed ^ 0x46554E4E454C4445L);
         this.clearing = new AbyssNoise(AbyssNoise.mix(base + 1));
         this.grove = new AbyssNoise(AbyssNoise.mix(base + 2));
-        this.inverted = new InvertedForest(abyssSeed, funnel);
+        this.camp = new SeekersCamp(abyssSeed, funnel);
+        this.inverted = new InvertedForest(abyssSeed, funnel, camp);
         for (Feature f : inverted.features()) {
             index(f);
         }

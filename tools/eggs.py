@@ -20,6 +20,8 @@ CREATURES = [
 ]
 NAREHATES = ['pell', 'orrin', 'dagu', 'sesk', 'mauve', 'tilde', 'brann', 'quillo', 'ferrow', 'nusa']
 CITIZENS = ['guild_master', 'appraiser', 'curator', 'smith', 'innkeeper', 'matron', 'miller', 'harbour_master']
+SEEKERS = ['chief', 'doctor', 'quartermaster', 'artisan', 'cartographer', 'cook', 'lookout_east', 'lookout_west',
+           'ferryman', 'apprentice']
 
 # Egg outline: half-width per row (rows 1..14), narrower at the top.
 HALF = {1: 1.5, 2: 2.5, 3: 3.2, 4: 3.8, 5: 4.2, 6: 4.6, 7: 4.9, 8: 5.0, 9: 5.0, 10: 5.0, 11: 4.8, 12: 4.3, 13: 3.6, 14: 2.4}
@@ -98,6 +100,8 @@ def main():
         egg(f'narehate_{name}', f'{ASSETS}/textures/entity/narehate/{name}.png', 'crooked', i)
     for i, name in enumerate(CITIZENS):
         egg(f'orth_{name}', f'{ASSETS}/textures/entity/orth/{name}.png', 'band', i)
+    for i, name in enumerate(SEEKERS):
+        egg(f'seekers_{name}', f'{ASSETS}/textures/entity/seekers/{name}.png', 'band', i + 20)
 
 
 if __name__ == '__main__':

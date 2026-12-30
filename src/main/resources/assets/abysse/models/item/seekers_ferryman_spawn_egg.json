@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "abysse:item/seekers_ferryman_spawn_egg"
+  }
+}

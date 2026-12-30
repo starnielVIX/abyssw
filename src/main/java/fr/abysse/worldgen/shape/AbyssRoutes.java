@@ -300,7 +300,8 @@ public final class AbyssRoutes {
 
     /** Whether the block lies in the room of a camp, or in a bivouac of the layer 1 decor. */
     public boolean inCamp(int x, int d, int z) {
-        return campId(x, d, z) >= 0 || (edgeDecor != null && edgeDecor.inBivouac(x, d, z));
+        return campId(x, d, z) >= 0 || (edgeDecor != null && edgeDecor.inBivouac(x, d, z))
+                || (funnelDecor != null && funnelDecor.camp().contains(x, d, z));
     }
 
     /** Id of the camp piece whose room holds the block, or -1. */

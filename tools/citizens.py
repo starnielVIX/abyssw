@@ -181,6 +181,74 @@ RESIDENTS = {
 }
 
 
+# The Seekers of the camp in the inverted forest (model seekers/<role>): explorers of the guild in moss-green and
+# brown field clothes, goggles pushed up, brass and leather.
+SEEKERS = {
+    # The chief: a long dark green coat, a moon whistle, a grey beard, goggles on the brow.
+    'chief': dict(
+        palette=design(1, coat=(46, 70, 44), trousers=(52, 46, 38), hair=(150, 148, 140), whistle=(214, 214, 236),
+                       brass=(200, 160, 70), goggle=(120, 180, 190)),
+        hair='hair', hair_rows=2, brows='hair', legs='coat', trim='brass', cuff='brass',
+        body_extra=[cube(0, 16, -2.5, 1, 3, 1, 'whistle')],
+        head_extra=[cube(0, 21, -4.5, 6, 3, 1, 'hair'), cube(0, 27, -4.5, 8, 1, 1, 'goggle')]),
+    # The doctor: a white coat over green, a red band on the arm, round glasses.
+    'doctor': dict(
+        palette=design(3, coat=(232, 230, 220), trousers=(70, 90, 64), hair=(60, 40, 30), red=(170, 40, 40),
+                       glass=(200, 210, 214)),
+        hair='hair', hair_rows=3, cuff='red', chest=[(3, 0, 2, 11, 'trousers')],
+        head_extra=[cube(0, 25.5, -4.5, 8, 1, 1, 'glass')]),
+    # The quartermaster: a heavy brown jacket, straps of leather, a cap.
+    'quartermaster': dict(
+        palette=design(2, coat=(110, 80, 50), trousers=(70, 60, 48), hair=(40, 30, 24), strap=(70, 44, 26),
+                       cap=(80, 90, 60)),
+        hair='hair', hair_rows=1, brows='hair',
+        chest=[(1, 0, 1, 11, 'strap'), (6, 0, 1, 11, 'strap')],
+        head_extra=[cube(0, 30, 0, 8, 2, 8, 'cap'), cube(0, 30, -5, 6, 1, 2, 'cap')]),
+    # The artisan: bare arms, a leather apron with copper tools, a scarf on the head.
+    'artisan': dict(
+        palette=design(0, coat=(140, 110, 80), trousers=(64, 56, 48), hair=(120, 70, 40), leather=(100, 66, 38),
+                       copper=(200, 110, 70), scarf=(70, 100, 60)),
+        hair='hair', sleeve='skin', spots='copper',
+        body_extra=[cube(0, 6, -2.5, 6, 14, 1, 'leather', trim='copper')],
+        head_extra=[cube(0, 28, 0.5, 9, 3, 8, 'scarf')]),
+    # The cartographer: a blue-grey coat with many pockets, ink on the cuffs, a feather in the hat.
+    'cartographer': dict(
+        palette=design(3, coat=(80, 96, 110), trousers=(60, 60, 64), hair=(170, 130, 70), ink=(30, 30, 60),
+                       hat=(60, 50, 40), feather=(230, 230, 220)),
+        hair='hair', hair_rows=3, cuff='ink', chest=[(1, 3, 2, 2, 'ink'), (5, 3, 2, 2, 'ink'), (1, 7, 2, 2, 'ink'),
+                                                     (5, 7, 2, 2, 'ink')],
+        head_extra=[cube(0, 30, 0, 10, 1, 10, 'hat'), cube(0, 31, 0, 7, 2, 7, 'hat'), cube(3, 32, 2, 1, 4, 1, 'feather')]),
+    # The cook: a cream smock, a green apron, a round cap.
+    'cook': dict(
+        palette=design(2, coat=(222, 212, 186), trousers=(80, 70, 56), hair=(30, 24, 20), apron=(80, 110, 60),
+                       cap=(236, 232, 222)),
+        hair='hair', hair_rows=1, sleeve='coat', spots='apron',
+        body_extra=[cube(0, 6, -2.5, 6, 12, 1, 'apron')],
+        head_extra=[cube(0, 30, 0, 8, 3, 8, 'cap')]),
+    # The two lookouts: hooded capes of moss, a spyglass at the belt.
+    'lookout_east': dict(
+        palette=design(1, coat=(70, 100, 50), trousers=(56, 50, 40), hair=(90, 60, 40), brass=(200, 160, 70)),
+        hair='hair', legs='coat', trim='trousers', chest=[(6, 7, 1, 3, 'brass')],
+        head_extra=[cube(0, 26, 0.5, 9, 6, 8, 'coat')]),
+    'lookout_west': dict(
+        palette=design(0, coat=(96, 80, 110), trousers=(56, 50, 40), hair=(200, 170, 110), brass=(200, 160, 70)),
+        hair='hair', hair_rows=3, legs='coat', trim='trousers', chest=[(1, 7, 1, 3, 'brass')],
+        head_extra=[cube(0, 26, 0.5, 9, 6, 8, 'coat')]),
+    # The ferryman of the lift: oilskin and boots, a coil of rope across the chest.
+    'ferryman': dict(
+        palette=design(2, coat=(60, 90, 110), trousers=(50, 50, 56), hair=(30, 26, 22), rope=(186, 160, 110)),
+        hair='hair', hair_rows=1, brows='hair',
+        chest=[(1, 1, 1, 1, 'rope'), (2, 2, 1, 1, 'rope'), (3, 3, 1, 1, 'rope'), (4, 4, 1, 1, 'rope'),
+               (5, 5, 1, 1, 'rope'), (6, 6, 1, 1, 'rope')]),
+    # The apprentice: a red whistle, a short green jacket, unruly hair.
+    'apprentice': dict(
+        palette=design(3, coat=(90, 130, 70), trousers=(80, 64, 50), hair=(150, 80, 40), whistle=(200, 50, 40)),
+        hair='hair', hair_rows=3, brows='hair', cuff='trousers',
+        body_extra=[cube(0, 16, -2.5, 1, 3, 1, 'whistle')],
+        head_extra=[cube(0, 30, 0, 9, 2, 9, 'hair')]),
+}
+
+
 def paint(img, c, palette, rng):
     px = img.load()
     w, h, d = (max(1, int(round(s))) for s in c.size)
@@ -240,6 +308,8 @@ def main():
         write('orth', name, spec)
     for name, spec in RESIDENTS.items():
         write('townsfolk', name, spec)
+    for name, spec in SEEKERS.items():
+        write('seekers', name, spec)
 
 
 if __name__ == '__main__':

@@ -4,6 +4,8 @@ import fr.abysse.Abysse;
 import fr.abysse.creature.AbyssCreatures;
 import fr.abysse.town.Orth;
 import fr.abysse.town.OrthRole;
+import fr.abysse.camp.SeekerRole;
+import fr.abysse.camp.Seekers;
 import fr.abysse.village.NarehateCity;
 import fr.abysse.worldgen.shape.NarehateRole;
 import java.util.ArrayList;
@@ -30,7 +32,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The creative tab « Abysse »: every item of the mod, then a spawn egg for every creature and
- * boss, every dweller of « le Fanal » and every citizen of Orth.
+ * boss, every dweller of « le Fanal », every citizen of Orth and every Seeker of the camp.
  */
 public final class AbysseTab {
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(Abysse.MOD_ID);
@@ -52,6 +54,9 @@ public final class AbysseTab {
         }
         for (OrthRole role : OrthRole.values()) {
             EGGS.add(egg("orth_" + role.id(), Orth.CITIZEN::get, role.ordinal(), "entity.abysse.orth." + role.id()));
+        }
+        for (SeekerRole role : SeekerRole.values()) {
+            EGGS.add(egg("seekers_" + role.id(), Seekers.SEEKER::get, role.ordinal(), "entity.abysse.seekers." + role.id()));
         }
     }
 
