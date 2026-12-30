@@ -1,8 +1,10 @@
 # Abysse: test builds
 
-Download `abysse-1.6.0.jar` (button "Download raw file"), put it with GeckoLib (NeoForge, Minecraft 26.3) in the mods folder of NeoForge 26.3.0.119.
+Download `abysse-1.7.0.jar` (button "Download raw file"), put it with GeckoLib (NeoForge, Minecraft 26.3) in the mods folder of NeoForge 26.3.0.119.
 Create a NEW world (old worlds do not get the new terrain, routes and city). If you kept an old
 `config/abysse-startup.toml`, delete it: the old keys `holeRadius` and `distance` are now ignored.
+
+Version 1.7.0: layer 2 rebuilt (plateaus ever more wooded closing into a neck, giant leaves, the inverted forest of hanging trees in violet mist with walkways, the Seekers' Camp as a moss ball with ten seekers, four ways of about half an hour that all pass by the camp, inbyo dens, the great nest of the Weeper Mother, six forest relics in hollow trunks and clumps, sounds of each zone, no pressure in layer 2). New world required.
 
 Version 1.6.0: layer 1 rebuilt (tiers, waterfalls, giant trunks, 4 ways of half an hour, relic caches, Hammerbeak nests, small trees, huts, stone arches, lakes with a spring and a landing stage, camps with a bed, watchtowers, digs, about 390 pots of low relics) and a softer curse. New world required.
 
