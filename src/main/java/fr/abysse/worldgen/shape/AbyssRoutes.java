@@ -38,8 +38,10 @@ public final class AbyssRoutes {
     private final Map<Long, int[]> index = new HashMap<>();
 
     private final EdgeTerrain edge;
+    private final FunnelTerrain funnel;
     private final EdgeRoutes edgeRoutes;
     private final EdgeDecor edgeDecor;
+    private final FunnelDecor funnelDecor;
 
     public AbyssRoutes(long abyssSeed, AbyssLocation location, IntToDoubleFunction voidRadius, double scale, EdgeTerrain.Rim rim) {
         long seed = AbyssNoise.mix(abyssSeed ^ 0x726F75746573L);
@@ -49,6 +51,7 @@ public final class AbyssRoutes {
         this.front = new IdoFront(frame, voidRadius);
         this.city = new AbyssCity(seed, frame, voidRadius, front);
         this.edge = new EdgeTerrain(abyssSeed, frame, scale, rim);
+        this.funnel = new FunnelTerrain(abyssSeed, frame, scale, rim);
         this.planner = new RoutePlanner(seed, frame, voidRadius);
         planner.plan();
         this.edgeRoutes = new EdgeRoutes(seed, edge, frame, planner.trailheads, planner.j2);
@@ -75,6 +78,7 @@ public final class AbyssRoutes {
             ways.add(main.stream().map(step -> new double[] {step.a(), step.r(), step.d()}).toList());
         }
         this.edgeDecor = new EdgeDecor(abyssSeed, edge, this::touches, ways);
+        this.funnelDecor = new FunnelDecor(abyssSeed, funnel, this::touches);
     }
 
     /**
@@ -416,6 +420,16 @@ public final class AbyssRoutes {
     /** Decor of layer 1 (waterfalls, stumps, trunks, pillars, ruins, camps, caves), planned after the routes. */
     public EdgeDecor edgeDecor() {
         return edgeDecor;
+    }
+
+    /** The decor of layer 2: giant leaves, jungle, brooks, the rim of the hole. */
+    public FunnelDecor funnelDecor() {
+        return funnelDecor;
+    }
+
+    /** The funnel forest and the inverted forest of layer 2. */
+    public FunnelTerrain funnel() {
+        return funnel;
     }
 
     public EdgeTerrain edge() {

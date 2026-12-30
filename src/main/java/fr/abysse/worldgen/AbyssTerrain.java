@@ -170,6 +170,7 @@ public final class AbyssTerrain {
         }
         changedSurface |= EdgeWriter.dress(chunk, world, segment, distance);
         changedSurface |= EdgeWriter.decorate(chunk, world, segment);
+        changedSurface |= FunnelWriter.dress(chunk, world, segment, distance);
         FrontWriter.blockEntities(chunk, world, segment);
         CityWriter.blockEntities(chunk, world, segment);
         LayerDressing.dress(chunk, world, segment, mask, distance);

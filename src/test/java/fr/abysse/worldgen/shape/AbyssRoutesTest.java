@@ -243,7 +243,7 @@ class AbyssRoutesTest {
                 camps.addAll(planner.chains.get(id).camps);
             }
             assertTrue(camps.size() >= 30, "route " + route + " has " + camps.size() + " camps");
-            assertTrue(camps.get(0) <= EdgeTerrain.BOTTOM + 600, "first camp at " + camps.get(0));
+            assertTrue(camps.get(0) <= RoutePlanner.J3_DEPTH + 600, "first camp at " + camps.get(0));
             for (int k = 1; k < camps.size(); k++) {
                 int gap = camps.get(k) - camps.get(k - 1);
                 // The elevator gap (12,390 → 13,050) is not walked; no camp inside an overlap zone (256 m).

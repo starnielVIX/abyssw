@@ -121,16 +121,22 @@ class AbyssShapeTest {
                 for (int angle = 0; angle < 360; angle += 15) {
                     double c = Math.cos(Math.toRadians(angle));
                     double n = Math.sin(Math.toRadians(angle));
-                    int vx = l.centerX() + (int) (c * 400);
-                    int vz = l.centerZ() + (int) (n * 400);
+                    boolean funnel = d >= FunnelTerrain.TOP && d < FunnelTerrain.END;
+                    // In layer 2 the plateaus of the bowl come in to the hole: only the shaft is always open.
+                    double open = funnel ? s.funnel().shaft(d) - 2 : 400;
+                    int vx = l.centerX() + (int) (c * open);
+                    int vz = l.centerZ() + (int) (n * open);
                     assertEquals(Material.VOID, s.sample(vx, d, vz), "void at d=" + d);
-                    double rock = d < EdgeTerrain.END ? s.edge().maxWall(d) + 4.0 : s.voidRadius(d) + AbyssShape.WALL_AMPLITUDE + AbyssShape.ROCK_THICKNESS / 2.0;
+                    double rock = d < EdgeTerrain.END ? s.edge().maxWall(d) + 4.0
+                            : funnel ? s.funnel().maxWall(d) + 4.0
+                            : s.voidRadius(d) + AbyssShape.WALL_AMPLITUDE + AbyssShape.ROCK_THICKNESS / 2.0;
                     int rx = l.centerX() + (int) (c * rock);
                     int rz = l.centerZ() + (int) (n * rock);
                     Material deep = s.sample(rx, d, rz);
                     assertTrue(deep == Material.ROCK || deep == Material.SHELL || deep == Material.PATH || deep == Material.PATH_FLOOR, "rock at d=" + d + " got " + deep);
-                    int ox = l.centerX() + (int) (c * 1000);
-                    int oz = l.centerZ() + (int) (n * 1000);
+                    double out = Math.max(1000, s.shellRadius(d) + 12);
+                    int ox = l.centerX() + (int) (c * out);
+                    int oz = l.centerZ() + (int) (n * out);
                     assertEquals(Material.OUTSIDE, s.sample(ox, d, oz));
                 }
             }

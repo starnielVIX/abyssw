@@ -6,11 +6,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * PURE JAVA large decorations of the walls, planned once per world like the routes: jungle trees
- * growing out of the wall of layer 2 and turning up to the light, trees of the inverted forest
- * turning down into the void, and the giant cups of layer 4 (a long stem out of the wall, then
- * a bowl of hot water, some with a steam vent at the bottom), abandoned huts on decks
- * hanging from the wall of the inverted forest.
+ * PURE JAVA large decorations of the walls, planned once per world like the routes: the giant cups
+ * of layer 4 (a long stem out of the wall, then a bowl of hot water, some with a steam vent at the
+ * bottom). Layer 2 has its own decor (the funnel forest and the inverted forest).
  *
  * <p>Each decoration is a function of the global position, so it is written the same way in
  * every dimension that shows it. None comes closer than {@link #ROUTE_CLEARANCE} blocks to a
@@ -19,20 +17,14 @@ import java.util.Map;
 public final class LayerDecor {
     /** What a decoration puts at a block. */
     public enum Part {
-        NONE,
-        JUNGLE_LOG_X, JUNGLE_LOG_Y, JUNGLE_LOG_Z, JUNGLE_LEAVES,
-        DARK_LOG_X, DARK_LOG_Y, DARK_LOG_Z, AZALEA_LEAVES, FLOWERING_AZALEA_LEAVES,
-        CUP_STEM, CUP_BOWL, HOT_WATER, STEAM_VENT,
-        HUT_FLOOR, HUT_WALL, HUT_ROOF,
-        /** Chest left in a hut (one in two), with explorers' loot. */
-        CHEST;
+        NONE, CUP_STEM, CUP_BOWL, HOT_WATER, STEAM_VENT;
 
         public boolean solid() {
-            return this != NONE && this != HOT_WATER && this != JUNGLE_LEAVES && this != AZALEA_LEAVES && this != FLOWERING_AZALEA_LEAVES;
+            return this != NONE && this != HOT_WATER;
         }
     }
 
-    public enum Kind { JUNGLE_TREE, INVERTED_TREE, GIANT_CUP, HUT }
+    public enum Kind { GIANT_CUP }
 
     static final int ROUTE_CLEARANCE = 3;
     /** Height of a decoration cell along the wall (metres). */
@@ -115,10 +107,7 @@ public final class LayerDecor {
     }
 
     private static final Band[] BANDS = {
-            new Band(Kind.JUNGLE_TREE, 1380, 2080, 0.35),
-            new Band(Kind.INVERTED_TREE, 2110, 2580, 0.55),
             new Band(Kind.GIANT_CUP, 7040, 11960, 0.22),
-            new Band(Kind.HUT, 2120, 2580, 0.05),
     };
 
     private List<Feature> plan(AbyssShape shape) {
@@ -173,44 +162,17 @@ public final class LayerDecor {
         double armRadius;
         double crownA;
         double crownB;
-        boolean vent = false;
-        switch (kind) {
-            case JUNGLE_TREE -> {
-                reach = 2 + unit(h, 3) * 3;
-                dEnd = dArm - 9 - (int) (unit(h, 4) * 9);
-                armRadius = unit(h, 5) < 0.5 ? 0.8 : 1.25;
-                crownA = 3.5 + unit(h, 6) * 1.5;
-                crownB = 2.5 + unit(h, 7);
-            }
-            case INVERTED_TREE -> {
-                reach = 3 + unit(h, 3) * 4;
-                dEnd = dArm + 8 + (int) (unit(h, 4) * 11);
-                armRadius = unit(h, 5) < 0.6 ? 0.8 : 1.25;
-                crownA = 3.5 + unit(h, 6) * 2;
-                crownB = 2.0 + unit(h, 7);
-            }
-            case GIANT_CUP -> {
-                crownA = 4 + Math.floor(unit(h, 6) * 5);
-                crownB = 0;
-                reach = crownA + 2 + unit(h, 3) * 4;
-                dEnd = dArm - 3 - (int) (unit(h, 4) * 6);
-                armRadius = unit(h, 5) < 0.5 ? 0.8 : 1.25;
-                vent = unit(h, 8) < 0.5;
-            }
-            case HUT -> {
-                // Deck 7 wide; crownA = length of the post hanging under it.
-                reach = 7;
-                dEnd = dArm;
-                armRadius = 3.5;
-                crownA = 4 + Math.floor(unit(h, 6) * 5);
-                crownB = 0;
-            }
-            default -> throw new IllegalStateException();
-        }
+        boolean vent;
+        crownA = 4 + Math.floor(unit(h, 6) * 5);
+        crownB = 0;
+        reach = crownA + 2 + unit(h, 3) * 4;
+        dEnd = dArm - 3 - (int) (unit(h, 4) * 6);
+        armRadius = unit(h, 5) < 0.5 ? 0.8 : 1.25;
+        vent = unit(h, 8) < 0.5;
         double r1 = wall - reach;
         double cx = location.centerX();
         double cz = location.centerZ();
-        double spread = kind == Kind.HUT ? 5 : Math.max(crownA, armRadius) + 1;
+        double spread = Math.max(crownA, armRadius) + 1;
         double ax0 = cx + ux * r0;
         double az0 = cz + uz * r0;
         double ax1 = cx + ux * r1;
@@ -219,26 +181,8 @@ public final class LayerDecor {
         int x1 = (int) Math.ceil(Math.max(ax0, ax1) + spread);
         int z0 = (int) Math.floor(Math.min(az0, az1) - spread);
         int z1 = (int) Math.ceil(Math.max(az0, az1) + spread);
-        int d0;
-        int d1;
-        switch (kind) {
-            case JUNGLE_TREE -> {
-                d0 = (int) Math.floor(dEnd - crownB - 1);
-                d1 = dArm + 1;
-            }
-            case INVERTED_TREE -> {
-                d0 = dArm - 1;
-                d1 = (int) Math.ceil(dEnd + 1 + crownB + 1);
-            }
-            case HUT -> {
-                d0 = dArm - 5;
-                d1 = dArm + (int) crownA + 1;
-            }
-            default -> {
-                d0 = dEnd - 4;
-                d1 = dArm + 1;
-            }
-        }
+        int d0 = dEnd - 4;
+        int d1 = dArm + 1;
         return new Feature(kind, cx, cz, ux, uz, r0, r1, dArm, dEnd, armRadius, crownA, crownB, vent, h, x0, x1, z0, z1, d0, d1);
     }
 
@@ -297,85 +241,7 @@ public final class LayerDecor {
         double endZ = f.armZ(f.r1);
         double fromEnd = Math.hypot(px - endX, pz - endZ);
         boolean xMajor = Math.abs(f.ux) >= Math.abs(f.uz);
-        return switch (f.kind) {
-            case JUNGLE_TREE, INVERTED_TREE -> tree(f, x, d, z, along, across, fromEnd, xMajor);
-            case GIANT_CUP -> cup(f, d, along, across, fromEnd, xMajor);
-            case HUT -> hut(f, x, d, z, along, across);
-        };
-    }
-
-    /** Hash of a block of a decoration, in [0, 1). */
-    private static double noise(Feature f, int x, int d, int z) {
-        return unit(f.salt + x * 31L + z * 17L, d);
-    }
-
-    /**
-     * Whether the block is the chest left in the middle of a hut: one block on the floor, at
-     * the centre of the room, in one feature out of two, never over a hole of the floor.
-     */
-    private static boolean chest(Feature f, int x, int d, int z, double centre, double holes) {
-        return d == f.dArm - 1 && unit(f.salt, 9) < 0.5
-                && x == (int) Math.floor(f.armX(centre)) && z == (int) Math.floor(f.armZ(centre))
-                && noise(f, x, f.dArm, z) >= holes;
-    }
-
-    /**
-     * Abandoned hut on a plank deck hanging from the wall of the inverted forest: planks missing
-     * in the deck, the walls and the roof, a door on the wall side, a post hanging under the void end.
-     */
-    private Part hut(Feature f, int x, int d, int z, double along, double across) {
-        int floor = f.dArm;
-        double centre = f.r1 + 3.5;
-        if (chest(f, x, d, z, centre, 0.12)) {
-            return Part.CHEST;
-        }
-        double n = noise(f, x, d, z);
-        if (d == floor && along <= f.r0 && along >= f.r1 - 0.5 && across <= f.armRadius) {
-            return n < 0.12 ? Part.NONE : Part.HUT_FLOOR;
-        }
-        double a = Math.abs(along - centre);
-        double ring = Math.max(a, across);
-        if (d < floor && d >= floor - 3 && ring > 1.5 && ring <= 2.5) {
-            boolean door = along > centre && across <= 0.5 && d >= floor - 2;
-            boolean window = across > 1.5 && a <= 0.5 && d == floor - 2;
-            return door || window || n < 0.15 ? Part.NONE : Part.HUT_WALL;
-        }
-        if (d == floor - 4 && ring <= 2.5) {
-            return n < 0.25 ? Part.NONE : Part.HUT_ROOF;
-        }
-        if (d > floor && d <= floor + f.crownA && Math.abs(along - (f.r1 + 0.5)) <= 0.5 && across <= 0.5) {
-            return Part.DARK_LOG_Y;
-        }
-        return Part.NONE;
-    }
-
-    private Part tree(Feature f, int x, int d, int z, double along, double across, double fromEnd, boolean xMajor) {
-        boolean jungle = f.kind == Kind.JUNGLE_TREE;
-        // Arm: from inside the rock out to the elbow, one or two blocks thick.
-        int armThickness = f.armRadius > 1 ? 2 : 1;
-        if (along <= f.r0 && along >= f.r1 - 0.5 && across <= f.armRadius && d <= f.dArm && d > f.dArm - armThickness) {
-            return jungle ? (xMajor ? Part.JUNGLE_LOG_X : Part.JUNGLE_LOG_Z) : (xMajor ? Part.DARK_LOG_X : Part.DARK_LOG_Z);
-        }
-        int up = Math.min(f.dArm, f.dEnd);
-        int down = Math.max(f.dArm, f.dEnd);
-        if (fromEnd <= f.armRadius && d >= up && d <= down) {
-            return jungle ? Part.JUNGLE_LOG_Y : Part.DARK_LOG_Y;
-        }
-        // Crown around the end of the trunk: above it for a jungle tree, below for an inverted one.
-        double crownD = jungle ? f.dEnd : f.dEnd + 1 + f.crownB * 0.5;
-        double dd = (d + 0.5 - crownD) / f.crownB;
-        double e = (fromEnd * fromEnd) / (f.crownA * f.crownA) + dd * dd;
-        if (e <= 1.0) {
-            double edge = unit(f.salt + x * 31L + z * 17L, d);
-            if (e > 0.6 && edge < 0.35) {
-                return Part.NONE;
-            }
-            if (jungle) {
-                return Part.JUNGLE_LEAVES;
-            }
-            return edge > 0.8 ? Part.FLOWERING_AZALEA_LEAVES : Part.AZALEA_LEAVES;
-        }
-        return Part.NONE;
+        return cup(f, d, along, across, fromEnd, xMajor);
     }
 
     private Part cup(Feature f, int d, double along, double across, double fromEnd, boolean xMajor) {

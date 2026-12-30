@@ -17,8 +17,6 @@ public enum RouteDress {
     ROOTED_DIRT(Target.FLOOR),
     /** Mark chiselled in a wall of a labyrinth by the explorers. */
     MARK(Target.FLOOR),
-    /** Plank of a bridge that gives way a moment after being stepped on. */
-    ROTTEN_PLANKS(Target.PLANKS),
     BOUNCY_CAP(Target.CAP),
     FRAGILE_CAP(Target.CAP),
     /** Hot water sunk into the top of a cap. */
@@ -40,8 +38,6 @@ public enum RouteDress {
     SKULL(Target.AIR),
     /** Wall sign at a camp, facing the void. */
     SIGN(Target.AIR),
-    /** Sign of the Seekers' Camp. */
-    SEEKERS_SIGN(Target.AIR),
     /** Chest an explorer left against the back wall of a small cave (one cave in three). */
     CACHE(Target.AIR),
     /** Stake (fence post) a fixed rope of layer 1 is tied to. */

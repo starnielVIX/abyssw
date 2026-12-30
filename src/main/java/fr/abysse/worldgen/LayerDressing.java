@@ -77,8 +77,8 @@ final class LayerDressing {
                             continue;
                         }
                         int d = segment.toDepth(y);
-                        if (d >= 0 && d < EdgeTerrain.END) {
-                            // Layer 1 is dressed by EdgeWriter.
+                        if (d >= 0 && d < fr.abysse.worldgen.shape.FunnelTerrain.END) {
+                            // Layer 1 is dressed by EdgeWriter, layer 2 by FunnelWriter.
                             continue;
                         }
                         BlockState state = null;
@@ -233,9 +233,6 @@ final class LayerDressing {
                             part = LayerDecor.Part.CUP_BOWL;
                         }
                         section.setBlockState(lx, ly, lz, blocks.decor.get(part), false);
-                        if (part == LayerDecor.Part.CHEST) {
-                            chunk.setBlockEntityNbt(cache(new BlockPos(x0 + lx, y, z0 + lz), d));
-                        }
                         written = true;
                     }
                 }
@@ -284,8 +281,8 @@ final class LayerDressing {
                         }
                         BlockState state = routeState(routes, blocks, world, dress, part, x, d, z, r);
                         section.setBlockState(lx, ly, lz, state, false);
-                        if (dress == RouteDress.SIGN || dress == RouteDress.SEEKERS_SIGN) {
-                            chunk.setBlockEntityNbt(sign(new BlockPos(x, y, z), d, dress == RouteDress.SEEKERS_SIGN));
+                        if (dress == RouteDress.SIGN) {
+                            chunk.setBlockEntityNbt(sign(new BlockPos(x, y, z), d));
                         } else if (dress == RouteDress.LIMIT_SIGN || dress == RouteDress.WAY_SIGN) {
                             chunk.setBlockEntityNbt(waySign(new BlockPos(x, y, z), d, dress, routes.marker(x, d, z)));
                         } else if (dress == RouteDress.CACHE) {
@@ -327,7 +324,7 @@ final class LayerDressing {
 
     /** Whether a dressing in the air of the route has what it stands on (a wall sign hangs on the wall). */
     private static boolean standing(AbyssRoutes routes, RouteDress dress, int x, int d, int z, double r) {
-        if (dress == RouteDress.SIGN || dress == RouteDress.SEEKERS_SIGN) {
+        if (dress == RouteDress.SIGN) {
             return true;
         }
         if (dress == RouteDress.LANTERN) {
@@ -364,7 +361,7 @@ final class LayerDressing {
                 double dz = world.location().centerZ() - (z + 0.5);
                 yield blocks.route.get(RouteDress.CACHE).setValue(ChestBlock.FACING, Direction.getApproximateNearest(dx, 0.0, dz));
             }
-            case SIGN, SEEKERS_SIGN -> {
+            case SIGN -> {
                 double dx = world.location().centerX() - (x + 0.5);
                 double dz = world.location().centerZ() - (z + 0.5);
                 Direction facing = Direction.getApproximateNearest(dx, 0.0, dz);
@@ -446,9 +443,9 @@ final class LayerDressing {
     }
 
     /** Block entity data of a camp sign: "Camp", the depth, the layer. Waxed, so nobody edits it. */
-    private static CompoundTag sign(BlockPos pos, int d, boolean seekers) {
+    private static CompoundTag sign(BlockPos pos, int d) {
         List<Component> lines = List.of(
-                Component.translatable(seekers ? "abysse.sign.seekers_camp" : "abysse.sign.camp"),
+                Component.translatable("abysse.sign.camp"),
                 Component.literal(d + " m"),
                 Component.translatable("abysse.layer." + AbyssLayer.at(d).number()),
                 Component.empty());

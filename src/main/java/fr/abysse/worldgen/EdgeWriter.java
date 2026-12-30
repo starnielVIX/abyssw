@@ -154,6 +154,24 @@ final class EdgeWriter {
         DECOR.put(EdgeDecor.Part.LADDER, Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.SOUTH));
         DECOR.put(EdgeDecor.Part.FENCE, Blocks.SPRUCE_FENCE.defaultBlockState());
         DECOR.put(EdgeDecor.Part.STONE_BRICKS, Blocks.STONE_BRICKS.defaultBlockState());
+        // Layer 2: the giant leaves are wool and moss (veins), their trunks dark oak with bare patches.
+        DECOR.put(EdgeDecor.Part.LEAF_GREEN, Blocks.WOOL.pick(net.minecraft.world.item.DyeColor.GREEN).defaultBlockState());
+        DECOR.put(EdgeDecor.Part.LEAF_DARK, Blocks.DYED_TERRACOTTA.pick(net.minecraft.world.item.DyeColor.GREEN).defaultBlockState());
+        DECOR.put(EdgeDecor.Part.STRIPPED_WOOD, Blocks.STRIPPED_OAK_WOOD.defaultBlockState());
+        DECOR.put(EdgeDecor.Part.VINE_N, Blocks.VINE.defaultBlockState().setValue(VineBlock.NORTH, true));
+        DECOR.put(EdgeDecor.Part.VINE_E, Blocks.VINE.defaultBlockState().setValue(VineBlock.EAST, true));
+        DECOR.put(EdgeDecor.Part.VINE_S, Blocks.VINE.defaultBlockState().setValue(VineBlock.SOUTH, true));
+        DECOR.put(EdgeDecor.Part.VINE_W, Blocks.VINE.defaultBlockState().setValue(VineBlock.WEST, true));
+        DECOR.put(EdgeDecor.Part.LOG_X, Blocks.JUNGLE_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
+        DECOR.put(EdgeDecor.Part.HANGING_ROOTS, Blocks.HANGING_ROOTS.defaultBlockState());
+        DECOR.put(EdgeDecor.Part.SHROOMLIGHT, Blocks.SHROOMLIGHT.defaultBlockState());
+        DECOR.put(EdgeDecor.Part.ROOTED_DIRT, Blocks.ROOTED_DIRT.defaultBlockState());
+        DECOR.put(EdgeDecor.Part.FERN, Blocks.FERN.defaultBlockState());
+        DECOR.put(EdgeDecor.Part.FIREFLY_BUSH, Blocks.FIREFLY_BUSH.defaultBlockState());
+        DECOR.put(EdgeDecor.Part.CHAIN, Blocks.IRON_CHAIN.defaultBlockState());
+        DECOR.put(EdgeDecor.Part.ROTTEN_PLANKS, AbysseBlocks.ROTTEN_PLANKS.get().defaultBlockState());
+        DECOR.put(EdgeDecor.Part.ROPE, AbysseBlocks.CLIMBING_ROPE.get().defaultBlockState());
+        DECOR.put(EdgeDecor.Part.LOG_Z, Blocks.JUNGLE_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.Z));
     }
 
     private EdgeWriter() {
@@ -166,10 +184,17 @@ final class EdgeWriter {
     static boolean decorate(ChunkAccess chunk, AbyssWorld world, AbyssSegment segment) {
         EdgeDecor decor = world.shape().routes().edgeDecor();
         ChunkPos pos = chunk.getPos();
-        java.util.List<EdgeDecor.Feature> features = decor.inChunk(pos.x(), pos.z());
+        boolean changed = write(chunk, segment, decor.inChunk(pos.x(), pos.z()), decor);
+        changed |= write(chunk, segment, world.shape().routes().funnelDecor().inChunk(pos.x(), pos.z()), null);
+        return changed;
+    }
+
+    /** Writes features held by this chunk; {@code ivy} finds the faces of the IVY part (none without it). */
+    static boolean write(ChunkAccess chunk, AbyssSegment segment, java.util.List<EdgeDecor.Feature> features, EdgeDecor ivy) {
         if (features.isEmpty()) {
             return false;
         }
+        ChunkPos pos = chunk.getPos();
         int x0 = pos.getMinBlockX();
         int z0 = pos.getMinBlockZ();
         boolean changed = false;
@@ -190,7 +215,7 @@ final class EdgeWriter {
                         if (part == EdgeDecor.Part.NONE) {
                             continue;
                         }
-                        BlockState state = part == EdgeDecor.Part.IVY ? ivy(decor, x, d, z) : DECOR.get(part);
+                        BlockState state = part == EdgeDecor.Part.IVY ? (ivy == null ? null : ivy(ivy, x, d, z)) : DECOR.get(part);
                         if (state == null) {
                             continue;
                         }

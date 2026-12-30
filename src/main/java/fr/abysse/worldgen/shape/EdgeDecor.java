@@ -21,7 +21,11 @@ import java.util.SplittableRandom;
  * or other water, so nothing flows when the chunk is written.
  */
 public final class EdgeDecor {
-    public enum Kind { WATERFALL, STUMP, TRUNK, PILLAR, RUIN, CAMP, CAVE, CACHE, NEST, TREE, HUT, ARCH, LAKE, BIVOUAC, TOWER, DIG }
+    public enum Kind {
+        WATERFALL, STUMP, TRUNK, PILLAR, RUIN, CAMP, CAVE, CACHE, NEST, TREE, HUT, ARCH, LAKE, BIVOUAC, TOWER, DIG,
+        // Layer 2 (FunnelDecor).
+        GIANT_LEAF, JUNGLE_TREE, RIM_TREE, SHRUB, FALLEN_TRUNK, BROOK, ROOT_CURTAIN, HANGING_TREE, WALKWAY, FIXED_ROPE
+    }
 
     public enum Part {
         NONE, CLEAR, AIR, WATER, FALLING_WATER, SEAGRASS, LILY_PAD, SPRAY,
@@ -33,7 +37,10 @@ public final class EdgeDecor {
         CAMPFIRE_OUT, TENT, BARREL, SEAT_LOG, POT, HAY, TWIGS, EGG,
         LOG_OAK, LOG_BIRCH, LEAVES_OAK, LEAVES_BIRCH, LEAVES_SPRUCE, PLANKS, ROOF_E, ROOF_W, ROOF_TOP,
         DOOR_LOWER, DOOR_UPPER, LANTERN, LANTERN_HANGING, WORKBENCH, BED_FOOT, BED_HEAD, CAMPFIRE_LIT, POST, COBWEB,
-        LADDER, FENCE, STONE_BRICKS;
+        LADDER, FENCE, STONE_BRICKS,
+        // Layer 2.
+        LEAF_GREEN, LEAF_DARK, STRIPPED_WOOD, VINE_N, VINE_E, VINE_S, VINE_W, LOG_X, LOG_Z, HANGING_ROOTS,
+        SHROOMLIGHT, ROOTED_DIRT, FERN, FIREFLY_BUSH, CHAIN, ROTTEN_PLANKS, ROPE;
 
         /** Parts whose block faces a direction: turned with their feature ({@link Feature#turns}). */
         public boolean oriented() {
@@ -47,7 +54,8 @@ public final class EdgeDecor {
         public boolean soft() {
             return switch (this) {
                 case CLEAR, LILY_PAD, SPRAY, MOSS_CARPET, RED_MUSHROOM, BROWN_MUSHROOM, LEAVES_AZALEA, LEAVES_DARK_OAK,
-                        LEAVES_JUNGLE, IVY, GRASS_TUFT, LEAVES_OAK, LEAVES_BIRCH, LEAVES_SPRUCE -> true;
+                        LEAVES_JUNGLE, IVY, GRASS_TUFT, LEAVES_OAK, LEAVES_BIRCH, LEAVES_SPRUCE, LEAF_GREEN, LEAF_DARK,
+                        VINE_N, VINE_E, VINE_S, VINE_W -> true;
                 default -> false;
             };
         }
@@ -57,7 +65,8 @@ public final class EdgeDecor {
             return switch (this) {
                 case NONE, CLEAR, AIR, WATER, FALLING_WATER, SEAGRASS, LILY_PAD, SPRAY, MOSS_CARPET, RED_MUSHROOM, BROWN_MUSHROOM,
                         IVY, GRASS_TUFT, CAMPFIRE_OUT, TWIGS, EGG, DOOR_LOWER, DOOR_UPPER, LANTERN, LANTERN_HANGING,
-                        CAMPFIRE_LIT, COBWEB, POST, BED_FOOT, BED_HEAD, LADDER, FENCE -> false;
+                        CAMPFIRE_LIT, COBWEB, POST, BED_FOOT, BED_HEAD, LADDER, FENCE, VINE_N, VINE_E, VINE_S, VINE_W, HANGING_ROOTS,
+                        FERN, FIREFLY_BUSH, CHAIN, ROPE -> false;
                 default -> true;
             };
         }

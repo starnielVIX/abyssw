@@ -151,11 +151,6 @@ final class WalkPiece extends RoutePiece {
             }
             return RouteDress.NONE;
         }
-        if (rel == 1 && floor == RoutePart.PLANKS) {
-            // Some long bridges have a band of rotten planks across the middle: keep walking.
-            boolean rotten = passage == RoutePlanner.Type.BRIDGES && sag > 0 && (salt & 1) == 0;
-            return rotten && Math.abs(u - 0.5) * length <= 1.0 ? RouteDress.ROTTEN_PLANKS : RouteDress.NONE;
-        }
         if (rel == floorRows + 1) {
             boolean rooted = (zone == RouteDress.JUNGLE || zone == RouteDress.INVERTED_FOREST)
                     && passage != RoutePlanner.Type.TUNNEL;

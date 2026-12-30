@@ -150,6 +150,7 @@ public final class AbyssShape {
     private final AbyssRoutes routes;
     private final RingTerrain ring;
     private final EdgeTerrain edge;
+    private final FunnelTerrain funnel;
 
     /**
      * @param abyssSeed seed derived from the world seed
@@ -200,6 +201,7 @@ public final class AbyssShape {
             }
         });
         this.edge = routes.edge();
+        this.funnel = routes.funnel();
         this.ring = new RingTerrain(abyssSeed, location, scale, voidRadius(0));
         List<int[]> heads = new ArrayList<>();
         for (int route = 0; route < AbyssRoutes.COUNT; route++) {
@@ -231,10 +233,19 @@ public final class AbyssShape {
      * (d &gt; 20,000) the void is closed.
      */
     static double rawRadius(int d) {
-        if (d < 1350) {
+        if (d <= 1450) {
+            // Layer 1 (its terraces are EdgeTerrain); kept 100 m into layer 2 so the merge points at d 1350 stay at 500.
             return 500;
-        } else if (d < 2600) {
-            return lerp((d - 1350) / 1250.0, 500, 450);
+        } else if (d < 1960) {
+            // Layer 2 (FunnelTerrain): the plateaus close in towards the neck.
+            return lerp((d - 1450) / 510.0, 500, FunnelTerrain.HOLE);
+        } else if (d < FunnelTerrain.CEILING) {
+            // The neck over the inverted forest is the free shaft.
+            return FunnelTerrain.HOLE;
+        } else if (d < FunnelTerrain.STEPS_TOP) {
+            return FunnelTerrain.CAVERN;
+        } else if (d < FunnelTerrain.END) {
+            return lerp(Math.min(1.0, (d - FunnelTerrain.STEPS_TOP) / (double) (FunnelTerrain.END - 100 - FunnelTerrain.STEPS_TOP)), FunnelTerrain.CAVERN, 350);
         } else if (d < 7000) {
             return 350;
         } else if (d < 12000) {
@@ -279,6 +290,16 @@ public final class AbyssShape {
         float shell = voidRadius(d) + WALL_AMPLITUDE + ROCK_THICKNESS;
         if (d >= 0 && d < EdgeTerrain.END) {
             shell = (float) Math.max(shell, edge.maxWall(d) + EDGE_ROCK);
+            // The last rows of layer 1 close over the wider bowl of layer 2: the shell steps out to meet it.
+            shell = (float) Math.max(shell, funnel.maxWall(FunnelTerrain.TOP) + EDGE_ROCK - 2.0 * (FunnelTerrain.TOP - d));
+        } else if (d >= FunnelTerrain.TOP && d < FunnelTerrain.END) {
+            shell = (float) (funnel.maxWall(d) + EDGE_ROCK);
+            // The first rows close under the wider last floors of layer 1: the shell steps in from theirs.
+            int top = FunnelTerrain.TOP;
+            shell = (float) Math.max(shell, edge.maxWall(top - 1) + EDGE_ROCK - 2.0 * (d - top + 1));
+            // ... and steps back out to the shell of layer 3 over its last rows.
+            int end = FunnelTerrain.END;
+            shell = (float) Math.max(shell, voidRadius(end) + WALL_AMPLITUDE + ROCK_THICKNESS - 2.0 * (end - d));
         }
         return shell;
     }
@@ -286,6 +307,11 @@ public final class AbyssShape {
     /** The terraces of layer 1. */
     public EdgeTerrain edge() {
         return edge;
+    }
+
+    /** The funnel forest and the inverted forest of layer 2. */
+    public FunnelTerrain funnel() {
+        return funnel;
     }
 
     public int shellThickness(int d) {
@@ -353,6 +379,12 @@ public final class AbyssShape {
                 return r >= shellRadius + shellThickness(d) ? Material.OUTSIDE : Material.SHELL;
             }
             return edge.solid(x, d, z) ? rock(x, d, z, r, shellRadius) : Material.VOID;
+        }
+        if (d >= FunnelTerrain.TOP && d < FunnelTerrain.END) {
+            if (r >= shellRadius) {
+                return r >= shellRadius + shellThickness(d) ? Material.OUTSIDE : Material.SHELL;
+            }
+            return funnel.solid(x, d, z) ? rock(x, d, z, r, shellRadius) : Material.VOID;
         }
         if (r < shellRadius && d >= SEA_FLOOR && d < SEA_FLOOR_BOTTOM) {
             return rock(x, d, z, r, shellRadius);
@@ -445,6 +477,27 @@ public final class AbyssShape {
                 return Region.ALL_ROCK;
             }
             return edge.classify(x0, z0, x1, z1, d0, d1);
+        }
+        if (d1 >= FunnelTerrain.TOP && d0 < FunnelTerrain.END) {
+            if (d0 < FunnelTerrain.TOP || d1 >= FunnelTerrain.END) {
+                return Region.MIXED;
+            }
+            if (rMax >= shellMinAll - SHELL_FRINGE) {
+                return Region.MIXED;
+            }
+            double free = Double.MAX_VALUE;
+            double wall = 0;
+            for (int d = d0; d <= d1; d++) {
+                free = Math.min(free, funnel.shaft(d));
+                wall = Math.max(wall, funnel.maxWall(d));
+            }
+            if (rMax < free - 1) {
+                return Region.ALL_VOID;
+            }
+            if (rMin > wall + 1) {
+                return Region.ALL_ROCK;
+            }
+            return funnel.classify(x0, z0, x1, z1, d0, d1);
         }
         double shellLow = shellMinAll;
         if (d0 >= SEA_FLOOR && d1 < SEA_FLOOR_BOTTOM) {

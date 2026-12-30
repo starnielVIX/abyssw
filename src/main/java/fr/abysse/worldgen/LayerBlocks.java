@@ -94,29 +94,15 @@ final class LayerBlocks {
                 .setValue(SpeleothemBlock.TIP_DIRECTION, Direction.DOWN).setValue(SpeleothemBlock.THICKNESS, SpeleothemThickness.TIP);
         dripstoneFrustum = dripstoneTip.setValue(SpeleothemBlock.THICKNESS, SpeleothemThickness.FRUSTUM);
 
-        decor.put(LayerDecor.Part.JUNGLE_LOG_X, log(Blocks.JUNGLE_LOG, Direction.Axis.X));
-        decor.put(LayerDecor.Part.JUNGLE_LOG_Y, log(Blocks.JUNGLE_LOG, Direction.Axis.Y));
-        decor.put(LayerDecor.Part.JUNGLE_LOG_Z, log(Blocks.JUNGLE_LOG, Direction.Axis.Z));
-        decor.put(LayerDecor.Part.JUNGLE_LEAVES, leaves(Blocks.JUNGLE_LEAVES));
-        decor.put(LayerDecor.Part.DARK_LOG_X, log(Blocks.DARK_OAK_LOG, Direction.Axis.X));
-        decor.put(LayerDecor.Part.DARK_LOG_Y, log(Blocks.DARK_OAK_LOG, Direction.Axis.Y));
-        decor.put(LayerDecor.Part.DARK_LOG_Z, log(Blocks.DARK_OAK_LOG, Direction.Axis.Z));
-        decor.put(LayerDecor.Part.AZALEA_LEAVES, leaves(Blocks.AZALEA_LEAVES));
-        decor.put(LayerDecor.Part.FLOWERING_AZALEA_LEAVES, leaves(Blocks.FLOWERING_AZALEA_LEAVES));
         decor.put(LayerDecor.Part.CUP_STEM, Blocks.MUSHROOM_STEM.defaultBlockState());
         decor.put(LayerDecor.Part.CUP_BOWL, Blocks.BROWN_MUSHROOM_BLOCK.defaultBlockState());
         decor.put(LayerDecor.Part.HOT_WATER, Blocks.WATER.defaultBlockState());
         decor.put(LayerDecor.Part.STEAM_VENT, AbysseBlocks.STEAM_VENT.get().defaultBlockState());
-        decor.put(LayerDecor.Part.HUT_FLOOR, Blocks.SPRUCE_PLANKS.defaultBlockState());
-        decor.put(LayerDecor.Part.HUT_WALL, Blocks.DARK_OAK_PLANKS.defaultBlockState());
-        decor.put(LayerDecor.Part.HUT_ROOF, Blocks.MOSS_BLOCK.defaultBlockState());
-        decor.put(LayerDecor.Part.CHEST, Blocks.CHEST.defaultBlockState());
 
         route.put(RouteDress.DIRT_PATH, Blocks.DIRT_PATH.defaultBlockState());
         route.put(RouteDress.COARSE_DIRT, Blocks.COARSE_DIRT.defaultBlockState());
         route.put(RouteDress.ROOTED_DIRT, Blocks.ROOTED_DIRT.defaultBlockState());
         route.put(RouteDress.MARK, Blocks.CHISELED_DEEPSLATE.defaultBlockState());
-        route.put(RouteDress.ROTTEN_PLANKS, AbysseBlocks.ROTTEN_PLANKS.get().defaultBlockState());
         route.put(RouteDress.BOUNCY_CAP, AbysseBlocks.BOUNCY_CAP.get().defaultBlockState());
         route.put(RouteDress.FRAGILE_CAP, AbysseBlocks.FRAGILE_CAP.get().defaultBlockState());
         route.put(RouteDress.HOT_WATER, Blocks.WATER.defaultBlockState());
@@ -130,7 +116,6 @@ final class LayerBlocks {
         route.put(RouteDress.SKULL, Blocks.SKELETON_SKULL.defaultBlockState());
         route.put(RouteDress.CACHE, Blocks.CHEST.defaultBlockState());
         route.put(RouteDress.SIGN, Blocks.SPRUCE_WALL_SIGN.defaultBlockState());
-        route.put(RouteDress.SEEKERS_SIGN, Blocks.SPRUCE_WALL_SIGN.defaultBlockState());
         route.put(RouteDress.HANGING_ROOTS, Blocks.HANGING_ROOTS.defaultBlockState());
         route.put(RouteDress.STAKE, Blocks.OAK_FENCE.defaultBlockState());
         route.put(RouteDress.LIMIT_SIGN, Blocks.SPRUCE_SIGN.defaultBlockState());

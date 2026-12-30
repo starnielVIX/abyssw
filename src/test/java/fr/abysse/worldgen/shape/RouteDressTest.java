@@ -66,7 +66,9 @@ class RouteDressTest {
         System.out.println("route dressing: " + counts);
         for (RouteDress kind : RouteDress.values()) {
             // Fences, lanterns and caches were the dressing of the old layer 1 trail; layer 1 is tested by the edge tests.
-            if (kind != RouteDress.NONE && kind != RouteDress.FENCE && kind != RouteDress.LANTERN && kind != RouteDress.CACHE) {
+            // Vines and lying trunks dress the ways of layer 2, which are planned with the inverted forest (FunnelRoutes).
+            boolean layer2 = kind == RouteDress.VINE || kind == RouteDress.LOG_X || kind == RouteDress.LOG_Z;
+            if (kind != RouteDress.NONE && kind != RouteDress.FENCE && kind != RouteDress.LANTERN && kind != RouteDress.CACHE && !layer2) {
                 assertTrue(counts.getOrDefault(kind, 0) > 0, "no " + kind);
             }
         }
@@ -115,20 +117,6 @@ class RouteDressTest {
         }
         RouteDress below = routes.dressAt(x, d + 1, z, r(x, z));
         return below == RouteDress.CUP_FLOOR || below == RouteDress.STEAM_VENT;
-    }
-
-    @Test
-    void everyInvertedForestRouteHasItsSeekersCamp() {
-        int camps = 0;
-        for (RoutePiece piece : SHAPE.routes().pieces()) {
-            if (piece instanceof RoomPiece room && room.seekers) {
-                camps++;
-                assertTrue(room.feet >= RoutePlanner.SEEKERS_CAMP - 20 && room.feet < RoutePlanner.SEEKERS_CAMP + 120,
-                        "Seekers' Camp at " + room.feet);
-            }
-        }
-        // Four routes cross layer 2.
-        assertEquals(4, camps);
     }
 
     @Test

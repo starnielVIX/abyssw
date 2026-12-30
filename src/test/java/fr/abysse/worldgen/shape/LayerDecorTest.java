@@ -17,10 +17,7 @@ class LayerDecorTest {
         for (LayerDecor.Feature f : DECOR.features()) {
             counts.merge(f.kind(), 1, Integer::sum);
         }
-        assertTrue(counts.getOrDefault(LayerDecor.Kind.JUNGLE_TREE, 0) > 200, counts.toString());
-        assertTrue(counts.getOrDefault(LayerDecor.Kind.INVERTED_TREE, 0) > 200, counts.toString());
         assertTrue(counts.getOrDefault(LayerDecor.Kind.GIANT_CUP, 0) > 500, counts.toString());
-        assertTrue(counts.getOrDefault(LayerDecor.Kind.HUT, 0) > 20, counts.toString());
     }
 
     @Test
@@ -55,51 +52,5 @@ class LayerDecorTest {
             }
         }
         assertTrue(checked > 10);
-    }
-
-    @Test
-    void treesReachIntoTheVoid() {
-        int reaching = 0;
-        int trees = 0;
-        for (LayerDecor.Feature f : DECOR.features()) {
-            if (f.kind() == LayerDecor.Kind.GIANT_CUP) {
-                continue;
-            }
-            trees++;
-            int x = (int) Math.floor(f.armX(f.r1()));
-            int z = (int) Math.floor(f.armZ(f.r1()));
-            if (SHAPE.sample(x, f.dEnd(), z) == AbyssShape.Material.VOID) {
-                reaching++;
-            }
-        }
-        assertTrue(reaching > trees * 0.8, reaching + " / " + trees);
-    }
-
-    /** About half the mill ruins and huts hold one chest, standing on their floor. */
-    @Test
-    void hutsHoldChests() {
-        int features = 0;
-        int withChest = 0;
-        for (LayerDecor.Feature f : DECOR.features()) {
-            if (f.kind() != LayerDecor.Kind.HUT) {
-                continue;
-            }
-            features++;
-            int chests = 0;
-            for (int x = f.x0(); x <= f.x1(); x++) {
-                for (int z = f.z0(); z <= f.z1(); z++) {
-                    for (int d = f.d0(); d <= f.d1(); d++) {
-                        if (DECOR.at(x, d, z) == LayerDecor.Part.CHEST) {
-                            chests++;
-                            LayerDecor.Part below = DECOR.at(x, d + 1, z);
-                            assertTrue(below == LayerDecor.Part.HUT_FLOOR || below.name().contains("LOG"), "chest over " + below);
-                        }
-                    }
-                }
-            }
-            assertTrue(chests <= 1, "chests in one feature: " + chests);
-            withChest += chests;
-        }
-        assertTrue(withChest > features / 4 && withChest < features * 3 / 4, withChest + " chests in " + features + " ruins and huts");
     }
 }

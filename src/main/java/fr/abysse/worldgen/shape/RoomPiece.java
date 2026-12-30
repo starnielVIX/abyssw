@@ -17,8 +17,6 @@ final class RoomPiece extends RoutePiece {
     final int height;
     final boolean ellipse;
     final boolean camp;
-    /** Whether this camp is the Seekers' Camp of its route (its sign says so). */
-    boolean seekers;
 
     RoomPiece(double a, double r, int feet, double halfS, double halfQ, int height, boolean ellipse, boolean camp) {
         this.a = a;
@@ -61,7 +59,7 @@ final class RoomPiece extends RoutePiece {
         }
         // A sign on the back wall, between the workbench and a lantern.
         boolean sign = q > halfQ - 1.0 && q <= halfQ && Math.abs(s - 2.0) <= 0.5;
-        return sign ? (seekers ? RouteDress.SEEKERS_SIGN : RouteDress.SIGN) : RouteDress.NONE;
+        return sign ? RouteDress.SIGN : RouteDress.NONE;
     }
 
     @Override

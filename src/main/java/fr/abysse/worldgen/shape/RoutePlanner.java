@@ -34,10 +34,9 @@ final class RoutePlanner {
     static final int TRAILHEADS = 8;
     static final int L5_END = 12390;
     static final int L6_START = 13050;
-    static final int FOREST_TOP = 1950;
     static final int CAMP_SPACING = 390;
-    /** Depth of the Seekers' Camp: every route of the inverted forest has its camp there, with a deck. */
-    static final int SEEKERS_CAMP = 2450;
+    /** Depth of the merge points at the top of layer 3 (the entrance of the Great Fault), where the routes of layer 2 end. */
+    static final int J3_DEPTH = 2600;
     /** Layers 1–7: top, bottom (of the walking), route length of the design table, number of routes. */
     static final int[] TOP = {AbyssRoutes.START_DEPTH, 1350, 2600, 7000, 12000, L6_START, 15500};
     static final int[] BOTTOM = {1350, 2600, 7000, 12000, L5_END, 15500, AbyssRoutes.END_DEPTH};
@@ -61,12 +60,12 @@ final class RoutePlanner {
 
     /** Kinds of passages. */
     enum Type {
-        LEDGE, WALKWAY, STAIRS, CAVE, LADDER, TUNNEL, BRIDGES, MAZE, CAPS, HOLLOW_STEM, CAMP;
+        LEDGE, WALKWAY, STAIRS, CAVE, LADDER, TUNNEL, MAZE, CAPS, HOLLOW_STEM, CAMP;
 
         /** Goes into the rock or out over the void: resets the quarter-turn count. */
         boolean radial() {
             return switch (this) {
-                case WALKWAY, CAVE, TUNNEL, BRIDGES, MAZE, CAPS, HOLLOW_STEM -> true;
+                case WALKWAY, CAVE, TUNNEL, MAZE, CAPS, HOLLOW_STEM -> true;
                 default -> false;
             };
         }
@@ -142,6 +141,8 @@ final class RoutePlanner {
     final Node[] trailheads = new Node[TRAILHEADS];
     /** Merge points at the top of layer 2, where the routes of layer 1 end. */
     Node[] j2;
+    /** Merge points at the top of layer 3, where the routes of layer 2 end and the chains below start. */
+    Node[] j3;
 
     RoutePlanner(long seed, Frame frame, IntToDoubleFunction voidRadius) {
         this.seed = seed;
@@ -156,6 +157,10 @@ final class RoutePlanner {
         Node[] j2 = new Node[4];
         for (int k = 0; k < 4; k++) {
             j2[k] = snap(-Math.PI + (k + 0.5) * width2 / 4, 1350, 2.0);
+        }
+        Node[] j3 = new Node[4];
+        for (int k = 0; k < 4; k++) {
+            j3[k] = snap(-Math.PI + (k + 0.5) * width2 / 4, J3_DEPTH, 2.0);
         }
         Node[] j4 = new Node[2];
         for (int k = 0; k < 2; k++) {
@@ -173,11 +178,12 @@ final class RoutePlanner {
             trailheads[i] = snap(lo + width2 / 16, AbyssRoutes.START_DEPTH, 6.0);
         }
         this.j2 = j2;
+        this.j3 = j3;
         for (int k = 0; k < 4; k++) {
             double lo = -Math.PI + k * width2 / 4;
             Chain chain = new Chain(chains.size(), lo, lo + width2 / 4, j4[k / 2]);
             chains.add(chain);
-            walk(chain, j2[k]);
+            walk(chain, j3[k]);
         }
         for (int k = 0; k < 2; k++) {
             double lo = -Math.PI + k * Math.PI;
@@ -214,9 +220,7 @@ final class RoutePlanner {
     static List<Type> types(int d) {
         return switch (layer(d)) {
             case 0 -> List.of(Type.LEDGE, Type.WALKWAY, Type.STAIRS, Type.CAVE, Type.LADDER);
-            case 1 -> d < FOREST_TOP
-                    ? List.of(Type.LEDGE, Type.TUNNEL, Type.STAIRS, Type.LADDER)
-                    : List.of(Type.BRIDGES, Type.LEDGE, Type.LADDER, Type.STAIRS);
+            case 1 -> throw new IllegalArgumentException("layer 2 has its own routes (FunnelRoutes): d " + d);
             case 2 -> List.of(Type.MAZE, Type.LEDGE, Type.TUNNEL, Type.LADDER);
             case 3 -> List.of(Type.CAPS, Type.HOLLOW_STEM, Type.LEDGE, Type.STAIRS);
             case 4 -> List.of(Type.LEDGE, Type.TUNNEL, Type.STAIRS, Type.LADDER, Type.WALKWAY);
@@ -234,7 +238,6 @@ final class RoutePlanner {
         WEIGHTS.put(Type.CAVE, 1.0);
         WEIGHTS.put(Type.LADDER, 1.2);
         WEIGHTS.put(Type.TUNNEL, 2.0);
-        WEIGHTS.put(Type.BRIDGES, 3.0);
         WEIGHTS.put(Type.MAZE, 3.0);
         WEIGHTS.put(Type.CAPS, 4.0);
         WEIGHTS.put(Type.HOLLOW_STEM, 1.5);
@@ -317,9 +320,9 @@ final class RoutePlanner {
             down.length = 1.0;
             commit(w, down);
         }
-        if (start.equals(cityGate)) {
-            // The wall noise may stand between the ring and the start: a short gate cut straight
-            // in from where the void is sure to be open.
+        if (start.equals(cityGate) || start.d() == J3_DEPTH) {
+            // The wall noise may stand between the ring (or the entrance of the Great Fault) and the
+            // start: a short gate cut straight in from where the void is sure to be open.
             Passage gate = new Passage(Type.TUNNEL);
             double r0 = voidRadius.applyAsDouble(start.d()) - AbyssShape.WALL_AMPLITUDE - 2.0;
             gate.pieces.add(new WalkPiece(start.a(), r0, start.d(), start.a(), start.r(), start.d(), 3, 3, 1, RoutePart.FLOOR, 0, false));
@@ -741,16 +744,8 @@ final class RoutePlanner {
         double r = node.r() + 1.5 + halfQ;
         RoomPiece room = new RoomPiece(node.a(), r, node.d(), 5.0, halfQ, 4, false, true);
         room.isolated = true;
-        boolean seekers = node.d() >= SEEKERS_CAMP - 20 && node.d() < SEEKERS_CAMP + 120
-                && w.chain.camps.stream().noneMatch(c -> c >= SEEKERS_CAMP - 20);
-        room.seekers = seekers;
         passage.pieces.add(room);
-        if (seekers) {
-            // A plank deck in front of the alcove, on a trunk: the Seekers' Camp.
-            double radius = 6.0;
-            passage.pieces.add(new DiscPiece(frame, node.a(), node.r() - radius + 1.0, node.d(), radius, 1, RoutePart.PLANKS,
-                    RoutePart.TRUNK, node.d() + 2, node.d() + 2 + w.between(12, 24)));
-        } else if (layer(node.d()) == 3) {
+        if (layer(node.d()) == 3) {
             // A big rest cup in front of the alcove.
             double radius = w.uniform(8, 12);
             passage.pieces.add(new DiscPiece(frame, node.a(), node.r() - radius + 1.0, node.d(), radius, 2, RoutePart.CAP,
@@ -776,9 +771,6 @@ final class RoutePlanner {
         w.last = last;
         w.chain.camps.add(node.d());
         int next = node.d() + CAMP_SPACING - 20 + w.random.nextInt(40);
-        if (node.d() < SEEKERS_CAMP - 100 && next > SEEKERS_CAMP) {
-            next = SEEKERS_CAMP;
-        }
         w.nextCamp = nextCamp(next);
         return true;
     }
@@ -793,7 +785,6 @@ final class RoutePlanner {
             case CAVE -> cave(w);
             case LADDER -> ladder(w, layer(w.at.d()) == 0 ? w.between(10, 30) : w.between(8, 30));
             case TUNNEL -> tunnel(w, w.uniform(30, 60), w.slope(0.3));
-            case BRIDGES -> bridges(w);
             case MAZE -> maze(w);
             case CAPS -> caps(w);
             case HOLLOW_STEM -> hollowStem(w, w.between(10, 30));
@@ -937,77 +928,6 @@ final class RoutePlanner {
         passage.nodes.add(new Node(a3, r3, d3, Type.TUNNEL));
         passage.length = len + 10 + 2 * rho;
         return passage;
-    }
-
-    /**
-     * Inverted forest (layer 2): plank bridges out over the void from tree to tree, platforms
-     * around the trunks, a rope ladder down the last trunk, a bridge back to the wall.
-     */
-    private Passage bridges(Walker w) {
-        Passage passage = new Passage(Type.BRIDGES);
-        Node from = w.at;
-        int count = w.between(2, 4);
-        double[] pa = new double[count];
-        double[] pr = new double[count];
-        int[] pf = new int[count];
-        double a = from.a() + w.sigma * w.uniform(8, 12) / from.r();
-        int f = from.d();
-        for (int i = 0; i < count; i++) {
-            f += w.between(0, 1);
-            pa[i] = a;
-            pr[i] = w.r(f, -w.uniform(10, 22));
-            pf[i] = f;
-            a += w.sigma * w.uniform(14, 22) / pr[i];
-        }
-        double previousA = from.a();
-        double previousR = from.r();
-        int previousD = from.d();
-        for (int i = 0; i < count; i++) {
-            passage.pieces.add(new DiscPiece(frame, pa[i], pr[i], pf[i], 4.0, 1, RoutePart.PLANKS, RoutePart.TRUNK, pf[i] - 14, pf[i] + 22));
-            double[] in = edge(pa[i], pr[i], previousA, previousR);
-            passage.pieces.add(bridge(previousA, previousR, previousD, in[0], in[1], pf[i]));
-            passage.nodes.add(new Node(in[0], in[1], pf[i], Type.BRIDGES));
-            passage.length += Math.hypot((in[0] - previousA) * pr[i], in[1] - previousR);
-            if (i + 1 < count) {
-                double[] out = edge(pa[i], pr[i], pa[i + 1], pr[i + 1]);
-                previousA = out[0];
-                previousR = out[1];
-                previousD = pf[i];
-            }
-        }
-        // Rope ladder down the last trunk to a lower platform.
-        int last = count - 1;
-        DiscPiece top = (DiscPiece) passage.pieces.get(passage.pieces.size() - 2);
-        int[] axis = frame.radialAxis(pa[last], false);
-        int lx = top.columnX + 2 * axis[0];
-        int lz = top.columnZ + 2 * axis[1];
-        int drop = w.between(6, 12);
-        int lower = pf[last] + drop;
-        passage.pieces.add(new LadderPiece(frame, lx, lz, -axis[0], -axis[1], pf[last], lower, false));
-        passage.nodes.add(new Node(frame.angle(lx, lz), frame.radius(lx, lz), pf[last], Type.LADDER));
-        passage.nodes.add(new Node(frame.angle(lx, lz), frame.radius(lx, lz), lower, Type.LADDER));
-        passage.pieces.add(new DiscPiece(frame, pa[last], pr[last], lower, 4.0, 1, RoutePart.PLANKS, RoutePart.TRUNK, lower - 4, lower + 10));
-        int endD = lower + w.between(0, 1);
-        double endA = pa[last] + w.sigma * w.uniform(10, 16) / pr[last];
-        double endR = w.r(endD, 1.0);
-        double[] out = edge(pa[last], pr[last], endA, endR);
-        passage.pieces.add(bridge(out[0], out[1], lower, endA, endR, endD));
-        passage.nodes.add(new Node(endA, endR, endD, Type.BRIDGES));
-        passage.length += Math.hypot((endA - out[0]) * endR, endR - out[1]);
-        return passage;
-    }
-
-    /** Point 3.2 blocks from the centre of a platform (clear of its 3×3 trunk), towards (a, r). */
-    private static double[] edge(double ca, double cr, double a, double r) {
-        double s = (a - ca) * cr;
-        double q = r - cr;
-        double len = Math.max(1e-6, Math.hypot(s, q));
-        return new double[] {ca + s / len * 3.2 / cr, cr + q / len * 3.2};
-    }
-
-    private static WalkPiece bridge(double a0, double r0, int d0, double a1, double r1, int d1) {
-        double length = Math.hypot((a1 - a0) * (r0 + r1) / 2.0, r1 - r0);
-        return new WalkPiece(a0, r0, d0, a1, r1, d1, 2, 3, 1, RoutePart.PLANKS, length >= 8 ? 1 : 0, length >= 6);
     }
 
     /** Labyrinth in the rock of the Great Fault (layer 3). */

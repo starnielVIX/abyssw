@@ -151,6 +151,8 @@ tasks.named('test', Test) {
     systemProperty 'abysse.docs', file('docs').absolutePath
     // ./gradlew test -PedgeView --tests '*EdgeViewTest' draws the cross-section and top views of layer 1 into docs/.
     systemProperty 'abysse.edgeView', project.hasProperty('edgeView') ? 'true' : 'false'
+    // ./gradlew test -PfunnelView --tests '*FunnelViewTest' draws the cross-section and top view of layer 2 into docs/.
+    systemProperty 'abysse.funnelView', project.hasProperty('funnelView') ? 'true' : 'false'
 }
 
 // This block of code expands all declared replace properties in the specified resource targets.
