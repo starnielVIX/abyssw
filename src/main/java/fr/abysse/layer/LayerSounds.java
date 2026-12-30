@@ -19,6 +19,8 @@ public final class LayerSounds {
             "ambient.cliffs.loop", "ambient.cliffs.additions",
             "ambient.jungle.loop", "ambient.jungle.additions",
             "ambient.inverted_forest.loop",
+            "ambient.plateaus.day", "ambient.plateaus.night", "ambient.rim", "ambient.neck",
+            "ambient.canopy.day", "ambient.canopy.night", "ambient.camp",
             "ambient.great_fault.loop", "ambient.great_fault.additions",
             "ambient.goblet.loop", "ambient.goblet.additions",
             "ambient.sea_of_corpses.loop", "ambient.sea_of_corpses.additions",

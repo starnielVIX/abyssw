@@ -47,6 +47,10 @@ public final class SeekersCamp {
     public record Spot(String role, int[] work, int[] bed) {
     }
 
+    /** The deck outside door k (world centre x, z of its half disc, floor row, radius, direction of the door). */
+    public record Deck(double x, double z, int floor, double radius, int dirX, int dirZ) {
+    }
+
     private final Frame frame;
     private final int cx;
     private final int cz;
@@ -59,6 +63,7 @@ public final class SeekersCamp {
     private final List<Spot> spots = new ArrayList<>();
     /** Feet just outside each of the four doors of the landing hall, on its deck (world x, d, z). */
     private final List<int[]> landings = new ArrayList<>();
+    private final List<Deck> decks = new ArrayList<>();
     private final List<int[]> beds = new ArrayList<>();
     /** Points along the four hanging trunks (world x, d, z, radius) for the spacing of the forest. */
     private final List<double[]> trunkPoints = new ArrayList<>();
@@ -172,6 +177,31 @@ public final class SeekersCamp {
 
     public List<int[]> landings() {
         return landings;
+    }
+
+    /** The four door decks, in the order of {@link #DOORS} (null where a door could not be cut). */
+    public List<Deck> decks() {
+        return decks;
+    }
+
+    /**
+     * Opens the railing of a deck where a walkway or a rope of the forest comes in: no fence post nor lantern within
+     * 1.5 blocks of (x, z) on the deck at row {@code floor}.
+     */
+    void gate(int x, int floor, int z) {
+        for (int lx = x - cx - 2; lx <= x - cx + 2; lx++) {
+            for (int lz = z - cz - 2; lz <= z - cz + 2; lz++) {
+                if (sq(lx + 0.5 - (x - cx + 0.5)) + sq(lz + 0.5 - (z - cz + 0.5)) > 2.3) {
+                    continue;
+                }
+                for (int h = CENTRE - floor + 1; h <= CENTRE - floor + 2; h++) {
+                    Part p = get(lx, h, lz);
+                    if (p == Part.FENCE || p == Part.LANTERN) {
+                        clear(lx, h, lz);
+                    }
+                }
+            }
+        }
     }
 
     /** Heads of every bed (world x, d, z). */
@@ -780,10 +810,14 @@ public final class SeekersCamp {
             double uz = DOORS[k][1];
             int[] start = cut(FLOORS[0], ux, uz, 2);
             if (start == null) {
+                decks.add(null);
                 continue;
             }
             // The landing platform (x+) is the broad one.
-            int[] centre = deck(FLOORS[0], ux, uz, start, k == 0 ? 8.0 : 4.5, true);
+            double radius = k == 0 ? 8.0 : 4.5;
+            int[] centre = deck(FLOORS[0], ux, uz, start, radius, true);
+            decks.add(new Deck(cx + start[0] + ux * radius * 0.6, cz + start[2] + uz * radius * 0.6, CENTRE - FLOORS[0],
+                    radius, DOORS[k][0], DOORS[k][1]));
             int[] landing = new int[] {(int) Math.floor(centre[0] + ux * (k == 0 ? 4 : 2)), centre[1], (int) Math.floor(centre[2] + uz * (k == 0 ? 4 : 2))};
             landings.add(world(landing));
         }

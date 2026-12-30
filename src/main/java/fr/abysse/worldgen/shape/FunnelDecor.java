@@ -26,6 +26,10 @@ public final class FunnelDecor {
     public static final int FALLEN = 150;
     public static final int BROOKS = 16;
     public static final int ROOT_CURTAINS = 70;
+    /** Inbyo territories on the plateaus. */
+    public static final int DENS = 24;
+    /** Hollow dead trunks with a pot of relics inside, on the plateaus. */
+    public static final int HOLLOW_TRUNKS = 36;
 
     private static final int BATCH = 512;
 
@@ -50,7 +54,7 @@ public final class FunnelDecor {
         return inverted;
     }
 
-    public FunnelDecor(long abyssSeed, FunnelTerrain funnel, EdgeDecor.Clear clear) {
+    public FunnelDecor(long abyssSeed, FunnelTerrain funnel, EdgeDecor.Clear clear, SeekersCamp camp, InvertedForest inverted) {
         this.funnel = funnel;
         this.frame = funnel.frame();
         this.scale = funnel.scale();
@@ -58,16 +62,18 @@ public final class FunnelDecor {
         long base = AbyssNoise.mix(abyssSeed ^ 0x46554E4E454C4445L);
         this.clearing = new AbyssNoise(AbyssNoise.mix(base + 1));
         this.grove = new AbyssNoise(AbyssNoise.mix(base + 2));
-        this.camp = new SeekersCamp(abyssSeed, funnel);
-        this.inverted = new InvertedForest(abyssSeed, funnel, camp);
+        this.camp = camp;
+        this.inverted = inverted;
         for (Feature f : inverted.features()) {
             index(f);
         }
         plan(base + 10, Kind.BROOK, BROOKS, 6000);
         plan(base + 11, Kind.ROOT_CURTAIN, ROOT_CURTAINS, 6000);
         plan(base + 12, Kind.RIM_TREE, RIM_TREES, 12000);
+        plan(base + 17, Kind.INBYO_DEN, DENS, 12000);
+        plan(base + 18, Kind.HOLLOW_TRUNK, HOLLOW_TRUNKS, 20000);
         plan(base + 15, Kind.FALLEN_TRUNK, FALLEN, 12000);
-        plan(base + 13, Kind.GIANT_LEAF, LEAVES, 150000);
+        plan(base + 13, Kind.GIANT_LEAF, LEAVES, 300000);
         plan(base + 14, Kind.JUNGLE_TREE, JUNGLE, 80000);
         plan(base + 16, Kind.SHRUB, SHRUBS, 80000);
     }
@@ -297,6 +303,8 @@ public final class FunnelDecor {
             case RIM_TREE -> random -> jungleTree(random, true);
             case SHRUB -> this::shrub;
             case FALLEN_TRUNK -> this::fallen;
+            case INBYO_DEN -> this::den;
+            case HOLLOW_TRUNK -> this::hollow;
             case BROOK -> this::brook;
             case ROOT_CURTAIN -> this::roots;
             default -> throw new IllegalArgumentException(kind.name());
@@ -921,6 +929,186 @@ public final class FunnelDecor {
         f.d1 = site.floor - 1;
         f.footprint(f.x0, f.z0, f.x1, f.z1);
         return f;
+    }
+
+    // ---------------------------------------------------------------- Inbyo dens
+
+    /**
+     * The home of an Inbyo on a plateau: a disc of trampled rooted dirt, a ring of broken branches round it, twigs and
+     * a bed of hay in the middle. The creature spawner brings an Inbyo back to its den.
+     */
+    public static final class Den extends Plant {
+        double cx;
+        double cz;
+        int floor;
+        double radius;
+        long salt;
+
+        Den() {
+            super(Kind.INBYO_DEN);
+        }
+
+        @Override
+        public int[] spot() {
+            return new int[] {(int) Math.floor(cx), floor - 1, (int) Math.floor(cz)};
+        }
+
+        @Override
+        public Part at(int x, int d, int z) {
+            double dist = Math.hypot(x + 0.5 - cx, z + 0.5 - cz);
+            if (d == floor && dist <= radius && hash(salt, x, d, z) < 0.7) {
+                return Part.ROOTED_DIRT;
+            }
+            if (d != floor - 1) {
+                return Part.NONE;
+            }
+            if (Math.abs(dist - radius - 0.5) <= 0.5 && hash(salt + 1, x, d, z) < 0.5) {
+                double t = Math.atan2(z + 0.5 - cz, x + 0.5 - cx);
+                // Branches lie along the ring.
+                return Math.abs(Math.sin(t)) > Math.abs(Math.cos(t)) ? Part.LOG_X : Part.LOG_Z;
+            }
+            if (dist < 1.6) {
+                return Part.HAY;
+            }
+            if (dist < radius && hash(salt + 2, x, d, z) < 0.15) {
+                return Part.TWIGS;
+            }
+            return Part.NONE;
+        }
+    }
+
+    private Plant den(SplittableRandom random) {
+        Site site = site(random, (FunnelTerrain.HOLE + 20) * scale, (FunnelTerrain.BOWL - 15) * scale);
+        if (site == null || site.headroom < 6) {
+            return null;
+        }
+        Den f = new Den();
+        f.salt = random.nextLong();
+        f.floor = site.floor;
+        f.radius = 3.5 + random.nextDouble() * 1.5;
+        f.cx = site.x + 0.5;
+        f.cz = site.z + 0.5;
+        if (!flat(f.cx, f.cz, f.radius + 1, site.floor, 0) || headroom(f.cx, f.cz, f.radius + 1, site.floor, 4) < 4) {
+            return null;
+        }
+        int reach = (int) Math.ceil(f.radius) + 2;
+        f.x0 = site.x - reach;
+        f.x1 = site.x + reach;
+        f.z0 = site.z - reach;
+        f.z1 = site.z + reach;
+        f.d0 = site.floor - 1;
+        f.d1 = site.floor;
+        f.footprint(f.x0, f.z0, f.x1, f.z1);
+        return f;
+    }
+
+    // ---------------------------------------------------------------- hollow trunks
+
+    /**
+     * A dead trunk standing on a plateau, hollow inside: a ring of jungle logs 5–6 across with a ragged top, a gap at
+     * the foot to crawl in, moss on the floor and a pot of relics in the middle.
+     */
+    public static final class HollowTrunk extends Plant {
+        int cx;
+        int cz;
+        int floor;
+        int height;
+        double radius;
+        double door;
+        long salt;
+
+        HollowTrunk() {
+            super(Kind.HOLLOW_TRUNK);
+        }
+
+        @Override
+        public int[] spot() {
+            return new int[] {cx + (int) Math.round(Math.cos(door) * (radius + 1.5)), floor - 1, cz + (int) Math.round(Math.sin(door) * (radius + 1.5))};
+        }
+
+        @Override
+        public int[] relic() {
+            return new int[] {cx, floor - 1, cz};
+        }
+
+        @Override
+        public Part at(int x, int d, int z) {
+            double dx = x - cx;
+            double dz = z - cz;
+            double dist = Math.sqrt(dx * dx + dz * dz);
+            int h = floor - d;
+            if (h < 1 || dist > radius + 0.5) {
+                return h == 0 && dist <= radius - 0.5 ? Part.ROOTED_DIRT : Part.NONE;
+            }
+            if (dist > radius - 0.9) {
+                // The wall: ragged at the top, open at the foot towards the door.
+                int top = height - (int) (hash(salt, x, 0, z) * 3);
+                if (h > top) {
+                    return Part.NONE;
+                }
+                if (h <= 2 && Math.abs(RoutePiece.wrap(Math.atan2(dz, dx) - door)) * radius < 1.1) {
+                    return Part.AIR;
+                }
+                return hash(salt + 1, x, d, z) < 0.15 ? Part.MOSS_BLOCK : Part.LOG_JUNGLE;
+            }
+            if (h == 1 && x == cx && z == cz) {
+                return Part.POT;
+            }
+            if (h == 1) {
+                return hash(salt + 2, x, d, z) < 0.5 ? Part.MOSS_CARPET : Part.AIR;
+            }
+            return h <= height - 2 ? Part.AIR : Part.NONE;
+        }
+    }
+
+    private Plant hollow(SplittableRandom random) {
+        Site site = site(random, (FunnelTerrain.HOLE + 15) * scale, (FunnelTerrain.BOWL - 10) * scale);
+        if (site == null || site.headroom < 14) {
+            return null;
+        }
+        HollowTrunk f = new HollowTrunk();
+        f.salt = random.nextLong();
+        f.cx = site.x;
+        f.cz = site.z;
+        f.floor = site.floor;
+        f.radius = 2.4 + random.nextDouble() * 0.7;
+        f.height = 6 + random.nextInt(6);
+        f.door = random.nextDouble() * Math.PI * 2;
+        if (!flat(f.cx + 0.5, f.cz + 0.5, f.radius + 2, site.floor, 0)) {
+            return null;
+        }
+        int reach = (int) Math.ceil(f.radius) + 1;
+        f.x0 = site.x - reach;
+        f.x1 = site.x + reach;
+        f.z0 = site.z - reach;
+        f.z1 = site.z + reach;
+        f.d0 = site.floor - f.height;
+        f.d1 = site.floor;
+        f.footprint(f.x0, f.z0, f.x1, f.z1);
+        return f;
+    }
+
+    /** Every pot of relics of layer 2 {x, d, z}: the hollow trunks of the plateaus and the caches in the clumps (the
+     * trees of the inverted forest are among the features). */
+    public List<int[]> relics() {
+        List<int[]> list = new ArrayList<>();
+        for (Feature f : features) {
+            if (f.relic() != null) {
+                list.add(f.relic());
+            }
+        }
+        return list;
+    }
+
+    /** Dens of the Inbyos: feet on the hay (x, d, z). */
+    public List<int[]> dens() {
+        List<int[]> out = new ArrayList<>();
+        for (Feature f : features) {
+            if (f instanceof Den den) {
+                out.add(den.spot());
+            }
+        }
+        return out;
     }
 
     // ---------------------------------------------------------------- brooks

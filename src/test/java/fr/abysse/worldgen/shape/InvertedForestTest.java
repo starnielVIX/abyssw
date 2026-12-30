@@ -32,18 +32,23 @@ class InvertedForestTest {
                     sb.append(n.from()).append('@').append(n.d()).append(' ');
                 }
                 System.out.println("seed " + seed + " chain " + c + ": " + chain.size() + " clumps: " + sb);
-                if (chain.isEmpty()) {
-                    continue;
+                assertTrue(forest.arrived(c), "seed " + seed + " chain " + c + " never reaches the camp: stops at "
+                        + chain.get(chain.size() - 1).d());
+                assertTrue(forest.ledge(c) != null, "seed " + seed + " chain " + c + ": the way out of the camp never reaches the ledges");
+                List<InvertedForest.Node> lower = forest.lowerChains().get(c);
+                // Node 0 is the deck of the camp, where the walk rests: the bridge out may follow the bridge in.
+                for (int i = 1; i < lower.size(); i++) {
+                    assertTrue(lower.get(i).d() >= lower.get(i - 1).d(), "the way below the camp goes down");
+                    if (i < 2) {
+                        continue;
+                    }
+                    assertNotEquals(lower.get(i - 1).from(), lower.get(i).from(), "same means twice in a row below the camp");
                 }
-                assertTrue(chain.get(chain.size() - 1).d() >= InvertedForest.CHAIN_BOTTOM - 25,
-                        "seed " + seed + " chain " + c + " stops at " + chain.get(chain.size() - 1).d());
                 for (int i = 1; i < chain.size(); i++) {
                     InvertedForest.Node a = chain.get(i - 1);
                     InvertedForest.Node b = chain.get(i);
                     assertTrue(b.d() >= a.d(), "the chain goes down");
-                    if (i > 1) {
-                        assertNotEquals(chain.get(i - 1).from(), b.from(), "same means twice in a row");
-                    }
+                    assertNotEquals(chain.get(i - 1).from(), b.from(), "same means twice in a row");
                     if (b.from() == InvertedForest.Means.JUMP) {
                         double gap = InvertedForest.jumpGap(a.tree(), b.tree());
                         assertTrue(gap <= InvertedForest.MAX_JUMP + 0.5, "jump of " + gap);

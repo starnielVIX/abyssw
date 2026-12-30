@@ -116,6 +116,15 @@ final class WalkPiece extends RoutePiece {
         return floor;
     }
 
+    /** Index of this piece among the {@code pieceCount} pieces a long walk was cut into (0 of 1 when whole). */
+    private int pieceIndex;
+    private int pieceCount = 1;
+
+    void stretch(int index, int count) {
+        pieceIndex = index;
+        pieceCount = count;
+    }
+
     @Override
     RouteDress dress(int x, int d, int z, double r, double a, Frame frame) {
         int zone = RouteDress.zone(d0);
@@ -155,6 +164,20 @@ final class WalkPiece extends RoutePiece {
             boolean rooted = (zone == RouteDress.JUNGLE || zone == RouteDress.INVERTED_FOREST)
                     && passage != RoutePlanner.Type.TUNNEL;
             return rooted && (RouteDress.block(salt, x, d, z) & 3) == 0 ? RouteDress.HANGING_ROOTS : RouteDress.NONE;
+        }
+        // A walk cut into short pieces (the ways of the plateaus): the place along the whole walk decides.
+        boolean wholeInner = pieceCount > 1 && length * pieceCount >= 10.0 && (pieceIndex + u) * length > 4.0
+                && (pieceCount - pieceIndex - u) * length > 4.0;
+        if (zone == RouteDress.JUNGLE && passage == RoutePlanner.Type.LEDGE && pieceCount > 1 && wholeInner && along && lq > 0.3 && rel == 0) {
+            // A trunk lying along one side of a path of the plateaus, three blocks long, about one walk piece in three.
+            long t = AbyssNoise.mix(salt + 0x7F4A7C15L);
+            int start = (int) Math.floorMod(t, Math.max(1L, (long) length - 3));
+            if (Math.floorMod(t >>> 20, 3L) == 0 && step >= start && step < start + 3) {
+                int dx = frame.blockX(a1, r1) - frame.blockX(a0, r0);
+                int dz = frame.blockZ(a1, r1) - frame.blockZ(a0, r0);
+                return Math.abs(dx) >= Math.abs(dz) ? RouteDress.LOG_X : RouteDress.LOG_Z;
+            }
+            return RouteDress.NONE;
         }
         if (!inner) {
             return RouteDress.NONE;

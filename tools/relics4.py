@@ -140,7 +140,8 @@ def relic_probe():
     return img
 
 
-os.makedirs(ITEMS, exist_ok=True)
-for name, draw in (("relic_probe", relic_probe), ("warm_stone", warm_stone), ("echo_shell", echo_shell), ("weighted_feather", weighted_feather),
-                   ("mist_pearl", mist_pearl), ("muffled_bell", muffled_bell), ("ancient_coin", ancient_coin)):
-    draw().save(ITEMS + name + ".png")
+if __name__ == "__main__":
+    os.makedirs(ITEMS, exist_ok=True)
+    for name, draw in (("relic_probe", relic_probe), ("warm_stone", warm_stone), ("echo_shell", echo_shell), ("weighted_feather", weighted_feather),
+                       ("mist_pearl", mist_pearl), ("muffled_bell", muffled_bell), ("ancient_coin", ancient_coin)):
+        draw().save(ITEMS + name + ".png")

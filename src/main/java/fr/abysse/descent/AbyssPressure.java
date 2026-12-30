@@ -68,8 +68,8 @@ public final class AbyssPressure {
             return;
         }
         double depth = AbyssZone.depth(level, player.getY());
-        if (depth < AbyssLayer.EDGE.bottomDepth()) {
-            // No abyssal pressure in the first layer: the reserve stays full until the second.
+        if (depth < AbyssLayer.FOREST_OF_TEMPTATION.bottomDepth()) {
+            // No abyssal pressure in the first two layers: the reserve stays full until the Great Fault.
             reserve.refill(capacity());
             return;
         }

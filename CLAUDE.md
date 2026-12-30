@@ -1219,6 +1219,41 @@ also shows the current ascent and turns red.
     quartermaster 10 leather; artisan 12 copper ingots (headlamp, spyglass); cartographer 8 paper → « Voies de la
     forêt », the camp, its doors and the ways of layer 2 with coordinates; cook 16 mushrooms; apprentice one grade-4
     relic (relic probe). Title « Camp des Chercheurs » on the first walk into it.
+  - Step 6, routes, pressure, creatures, relics.
+    - Ways (4 main ways, one per quarter, each 25–40 min from J2 to J3; seeds 42 / 123456789 / -987654321: 25.2–34.6):
+      plateaus by `EdgeRoutes` (same walker as layer 1: walkOn / stepOut / descend, never the same means twice; walks up
+      to 360 blocks, pace steered to 1,800 s at the rim); a long walk along the rim to the neck when the walker ends far
+      from its landing (`alongRim`); the neck = a tunnel, a ladder down its wall and a fixed rope to the first clump.
+      Then the upper chain of the inverted forest steers towards the camp (`InvertedForest.Goal`: circles at r 270–330
+      while still high, swings ±0.55 rad, level jumps allowed, then a long bridge, up to 230 blocks, onto the deck of
+      door (k + shift) % 4 of the camp): every main way passes by the Seekers' Camp. Below it the lower chain leaves the
+      deck by a second bridge to a clump at r 225–265 and steps down to a ledge of the rings (the first ring whose top
+      lies ≥ 45 under the deck); from there `Terraces.rings` lets the layer-1 walker go down the seven rings of ledges
+      to J3 (d 2,600). Pace = plateaus + 60 s rest at the camp + bridges at 4.3 b/s + ropes at 3 b/s + jumps 2 s.
+      A way may climb up to 15 m (`RoutePlanner.maxClimb`, from the curse step).
+    - Pressure: none in layers 1 and 2 (the reserve stays full above d 2,600); flight stays blocked, the shaft deadly.
+    - Creatures: Corpse-Weepers d 1,350–2,600 (their voice lures as before: words heard in the chat, calls for help);
+      Hammerbeaks d 1,350–2,000 as the flying predators of the plateaus; Inbyos live in territories: 24 dens on the
+      plateaus (`FunnelDecor.Den`: rooted dirt, a ring of lying logs, hay and twigs) and `CreatureSpawner.denSpawn`
+      brings one back to the nearest den 16–64 blocks from a player while none is within 20 of it; peaceful vanilla
+      parrots (2–3) or an ocelot on the plateaus (design decision: no peaceful creature of the series fits, vanilla
+      ones need no model), at most 6 within 48 blocks. The Weeper Mother is unchanged but has a great nest in the
+      inverted forest (`InvertedForest.bossNest`: a clump 19–20 across beside a chain, a walkway to it, a ring of dark
+      oak wood with a gate, hay, twigs, eggs): her band is now d 2,100–2,600 and within 40 blocks (24 rows) of the
+      nest she comes out of it (`BossEncounters.nest`).
+    - Relics: six new curiosities with no power (fourth grade: Feuille murmurante, Ambre de sève, Anneau de racine,
+      Flûte creuse; third grade: Boussole du crépuscule, Graine de canopée), loot table `abysse:chests/forest_cache`
+      (fourth grade three times as likely). Pots: 36 hollow dead trunks on the plateaus (`FunnelDecor.HollowTrunk`, a
+      ring of jungle logs 5–6 across with a ragged top and a door at the foot, the pot inside) and a pot under a mound
+      of azalea leaves on one clump in four along the chains: 65–72 per world (test 60–80). Corpse-Weepers and Inbyos
+      killed by a player drop one 5 % of the time. The relic probe now works in every segment and finds these pots.
+      Textures: dusk compass, sap amber, canopy seed, whisper leaf by PixelLab Pixen (`tools/pixellab.py pixen3`,
+      one generation each: the trial account had 4 generations left, too few for a sheet); root ring and hollow
+      flute drawn by `tools/relics_forest.py`.
+    - Lying trunks along the paths of the plateaus (a walk cut into 8-block pieces knows its place in the whole walk,
+      `WalkPiece.stretch`), vines on the ladders of the plateaus.
+    - `/abysse see leaf|rim|underside|walkway|seekers|den|greatnest|hollow|clumpcache` go to the sights of layer 2 (in
+      segment_1 below d 2,000).
 
 ## Progress
 | Phase | Status |

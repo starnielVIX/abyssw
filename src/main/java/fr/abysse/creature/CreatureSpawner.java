@@ -81,6 +81,12 @@ public final class CreatureSpawner {
                 return;
             }
         }
+        if (layer == 2 && level.dimension() == Level.OVERWORLD && d < PLATEAUS_END) {
+            // Layer 2, the plateaus: each inbyo keeps its den, parrots and ocelots live in the jungle.
+            if (denSpawn(level, player, random) || (random.nextInt(3) == 0 && jungleSpawn(level, player, random))) {
+                return;
+            }
+        }
         int cap = 2 + (layer + 1) / 2;
         if (level.getEntitiesOfClass(AbyssCreature.class, new AABB(player.blockPosition()).inflate(48.0), c -> !(c instanceof AbyssBoss)).size() >= cap) {
             return;
@@ -168,6 +174,68 @@ public final class CreatureSpawner {
         bird.snapTo(best.getX() + 0.5, best.getY(), best.getZ() + 0.5, random.nextFloat() * 360.0F, 0.0F);
         bird.finalizeSpawn(level, level.getCurrentDifficultyAt(best), EntitySpawnReason.NATURAL, null);
         level.addFreshEntity(bird);
+        return true;
+    }
+
+    /** Plateaus of layer 2, above the neck. */
+    static final int PLATEAUS_END = 2000;
+
+    /**
+     * The nearest Inbyo den 16–64 blocks from the player (within 40 rows) gets its inbyo back if none is within 20
+     * blocks of it; the inbyo takes the den as its home. Returns whether one came.
+     */
+    private static boolean denSpawn(ServerLevel level, ServerPlayer player, RandomSource random) {
+        AbyssWorld world = AbyssZone.world(level.getServer());
+        if (world == null || level.getDifficulty() == Difficulty.PEACEFUL) {
+            return false;
+        }
+        BlockPos best = null;
+        double bestDistance = Double.MAX_VALUE;
+        for (int[] den : world.shape().routes().funnelDecor().dens()) {
+            double horizontal = Math.hypot(den[0] + 0.5 - player.getX(), den[2] + 0.5 - player.getZ());
+            int y = 64 - den[1];
+            if (horizontal < 16 || horizontal > 64 || Math.abs(y - player.getY()) > 40 || horizontal >= bestDistance) {
+                continue;
+            }
+            best = new BlockPos(den[0], y, den[2]);
+            bestDistance = horizontal;
+        }
+        if (best == null || !level.hasChunkAt(best)
+                || !level.getEntities(AbyssCreatures.INBYO.get(), new AABB(best).inflate(20.0), e -> true).isEmpty()) {
+            return false;
+        }
+        Inbyo inbyo = AbyssCreatures.INBYO.get().create(level, EntitySpawnReason.NATURAL);
+        if (inbyo == null) {
+            return false;
+        }
+        inbyo.snapTo(best.getX() + 0.5, best.getY(), best.getZ() + 0.5, random.nextFloat() * 360.0F, 0.0F);
+        inbyo.finalizeSpawn(level, level.getCurrentDifficultyAt(best), EntitySpawnReason.NATURAL, null);
+        level.addFreshEntity(inbyo);
+        return true;
+    }
+
+    /** Parrots (2–3) or an ocelot on the plateaus of layer 2, while few live near the player. */
+    private static boolean jungleSpawn(ServerLevel level, ServerPlayer player, RandomSource random) {
+        if (level.getEntitiesOfClass(Animal.class, new AABB(player.blockPosition()).inflate(48.0), a -> true).size() >= MEADOW_CAP) {
+            return false;
+        }
+        BlockPos at = find(level, player.blockPosition(), 20, 40, Placement.GROUND, 1, 2, random, 16, 8);
+        if (at == null) {
+            return false;
+        }
+        boolean parrots = random.nextInt(3) != 0;
+        EntityType<? extends Animal> type = parrots ? EntityTypes.PARROT : EntityTypes.OCELOT;
+        int count = parrots ? 2 + random.nextInt(2) : 1;
+        for (int i = 0; i < count; i++) {
+            Animal animal = type.create(level, EntitySpawnReason.NATURAL);
+            if (animal == null) {
+                return false;
+            }
+            animal.snapTo(at.getX() + 0.5 + (i == 0 ? 0 : random.nextInt(3) - 1), at.getY(), at.getZ() + 0.5 + (i == 0 ? 0 : random.nextInt(3) - 1),
+                    random.nextFloat() * 360.0F, 0.0F);
+            animal.finalizeSpawn(level, level.getCurrentDifficultyAt(at), EntitySpawnReason.NATURAL, null);
+            level.addFreshEntity(animal);
+        }
         return true;
     }
 

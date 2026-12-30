@@ -110,10 +110,14 @@ public final class AbyssCreatures {
         CreatureSpawner.add(new CreatureSpawner.Spawn(SILKFANG, 200, 1400, 1, CreatureSpawner.Placement.GROUND, 2, 1, 1, 1, 16, 40, 96));
         CreatureSpawner.add(new CreatureSpawner.Spawn(SILKFANG, 200, 1400, 1, CreatureSpawner.Placement.WALL, 1, 1, 1, 1, 16, 40, 96));
         BossEncounters.lair(new BossEncounters.Lair(1, SILKFANG_MATRIARCH, 800, 1300, CreatureSpawner.Placement.GROUND, 3, 2));
-        // Layer 2: weepers roost in flocks among the trees, the inbyo keeps its patch of ground.
+        // Layer 2: weepers roost in flocks among the trees and the hanging clumps, hammerbeaks hunt over the plateaus;
+        // each inbyo keeps its den (CreatureSpawner.denSpawn), a few stray on the clumps of the inverted forest.
         CreatureSpawner.add(new CreatureSpawner.Spawn(CORPSE_WEEPER, 1350, 2600, 10, CreatureSpawner.Placement.AIR, 1, 1, 2, 3));
-        CreatureSpawner.add(new CreatureSpawner.Spawn(INBYO, 1350, 2450, 6, CreatureSpawner.Placement.GROUND, 2, 2, 1, 1));
-        BossEncounters.lair(new BossEncounters.Lair(2, WEEPER_ALPHA, 1700, 2500, CreatureSpawner.Placement.AIR, 2, 2));
+        CreatureSpawner.add(new CreatureSpawner.Spawn(HAMMERBEAK, 1350, 2000, 4, CreatureSpawner.Placement.AIR, 1, 1, 1, 1));
+        CreatureSpawner.add(new CreatureSpawner.Spawn(INBYO, 1350, 2450, 1, CreatureSpawner.Placement.GROUND, 2, 2, 1, 1));
+        // The Weeper Mother keeps to her great nest in the inverted forest and rises out of it when a walker comes near.
+        BossEncounters.lair(new BossEncounters.Lair(2, WEEPER_ALPHA, 2100, 2600, CreatureSpawner.Placement.AIR, 2, 2));
+        BossEncounters.nest(2, world -> world.shape().routes().funnelDecor().inverted().bossNest());
         // Layer 3: the madokajack sails the void of the fault, neritantans graze the ledges, the amakagame
         // waits on the ledges and in the tunnels; the splitjaw haunts the middle of the fault.
         CreatureSpawner.add(new CreatureSpawner.Spawn(MADOKAJACK, 2600, 7000, 4, CreatureSpawner.Placement.AIR, 3, 2, 1, 1));

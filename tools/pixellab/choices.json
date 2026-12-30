@@ -40,5 +40,11 @@
   "ancient_coin": 22,
   "relic_probe": 27,
   "rappel_rope": 29
- }
+ },
+ "pixen3": [
+  "dusk_compass",
+  "sap_amber",
+  "canopy_seed",
+  "whisper_leaf"
+ ]
 }

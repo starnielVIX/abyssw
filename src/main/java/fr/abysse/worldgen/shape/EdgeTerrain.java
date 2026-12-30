@@ -32,7 +32,7 @@ import java.util.SplittableRandom;
  * worked out once and kept in a small per-thread cache, so sampling and box classification cost
  * a few array lookups.
  */
-public final class EdgeTerrain {
+public final class EdgeTerrain implements Terraces {
     /** Depth of the feet on the last floor, where layer 2 begins. */
     public static final int BOTTOM = 1350;
     /** Top rock row of the last floor. */
@@ -693,5 +693,52 @@ public final class EdgeTerrain {
 
     double scale() {
         return scale;
+    }
+
+    // ---------------------------------------------------------------- Terraces
+
+    @Override
+    public double shaft(int d) {
+        return shaft;
+    }
+
+    @Override
+    public int end() {
+        return END;
+    }
+
+    @Override
+    public int lastFloor(int x, int z) {
+        return LAST_FLOOR;
+    }
+
+    @Override
+    public int wideUntil() {
+        return MEADOWS_END;
+    }
+
+    @Override
+    public double sectorStart(int i) {
+        return sectors[i].start;
+    }
+
+    @Override
+    public int tierCount(int i) {
+        return sectors[i].tiers.length;
+    }
+
+    @Override
+    public double tierFront(int i, int t) {
+        return sectors[i].tiers[t].front;
+    }
+
+    @Override
+    public int tierTop(int i, int t) {
+        return sectors[i].tiers[t].top;
+    }
+
+    @Override
+    public int sectorAt(int x, int z) {
+        return column(x, z).sector();
     }
 }

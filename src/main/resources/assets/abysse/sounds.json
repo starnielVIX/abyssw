@@ -1381,5 +1381,561 @@
       }
     ],
     "subtitle": "subtitles.abysse.entity.abyss_heart.special"
+  },
+  "ambient.plateaus.day": {
+    "sounds": [
+      {
+        "name": "minecraft:mob/parrot/idle1",
+        "pitch": 0.72,
+        "volume": 0.35,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "minecraft:mob/parrot/idle2",
+        "pitch": 0.72,
+        "volume": 0.35,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "minecraft:mob/parrot/idle3",
+        "pitch": 0.72,
+        "volume": 0.35,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "minecraft:mob/parrot/idle4",
+        "pitch": 0.72,
+        "volume": 0.35,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "minecraft:mob/parrot/idle5",
+        "pitch": 0.72,
+        "volume": 0.35,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "minecraft:mob/parrot/idle6",
+        "pitch": 0.72,
+        "volume": 0.35,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "minecraft:block/poplar_leaves/ambient1",
+        "pitch": 0.85,
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:block/poplar_leaves/ambient2",
+        "pitch": 0.85,
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:block/poplar_leaves/ambient3",
+        "pitch": 0.85,
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:block/poplar_leaves/ambient4",
+        "pitch": 0.85,
+        "volume": 0.5
+      }
+    ],
+    "subtitle": "subtitles.abysse.ambient.plateaus.day"
+  },
+  "ambient.plateaus.night": {
+    "sounds": [
+      {
+        "name": "minecraft:mob/frog/idle1",
+        "pitch": 0.75,
+        "volume": 0.3
+      },
+      {
+        "name": "minecraft:mob/frog/idle2",
+        "pitch": 0.75,
+        "volume": 0.3
+      },
+      {
+        "name": "minecraft:mob/frog/idle3",
+        "pitch": 0.75,
+        "volume": 0.3
+      },
+      {
+        "name": "minecraft:mob/frog/idle4",
+        "pitch": 0.75,
+        "volume": 0.3
+      },
+      {
+        "name": "minecraft:mob/frog/idle5",
+        "pitch": 0.75,
+        "volume": 0.3
+      },
+      {
+        "name": "minecraft:mob/frog/idle6",
+        "pitch": 0.75,
+        "volume": 0.3
+      },
+      {
+        "name": "minecraft:mob/frog/idle7",
+        "pitch": 0.75,
+        "volume": 0.3
+      },
+      {
+        "name": "minecraft:mob/frog/idle8",
+        "pitch": 0.75,
+        "volume": 0.3
+      },
+      {
+        "name": "minecraft:block/firefly_bush/firefly_bush1",
+        "pitch": 0.9,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:block/firefly_bush/firefly_bush2",
+        "pitch": 0.9,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:block/firefly_bush/firefly_bush3",
+        "pitch": 0.9,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:block/firefly_bush/firefly_bush4",
+        "pitch": 0.9,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:block/firefly_bush/firefly_bush5",
+        "pitch": 0.9,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:block/firefly_bush/firefly_bush6",
+        "pitch": 0.9,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:block/firefly_bush/firefly_bush7",
+        "pitch": 0.9,
+        "volume": 0.6
+      }
+    ],
+    "subtitle": "subtitles.abysse.ambient.plateaus.night"
+  },
+  "ambient.rim": {
+    "sounds": [
+      {
+        "name": "minecraft:block/dry_grass/wind1",
+        "pitch": 0.5,
+        "volume": 0.9
+      },
+      {
+        "name": "minecraft:block/dry_grass/wind2",
+        "pitch": 0.5,
+        "volume": 0.9
+      },
+      {
+        "name": "minecraft:block/dry_grass/wind3",
+        "pitch": 0.5,
+        "volume": 0.9
+      },
+      {
+        "name": "minecraft:block/dry_grass/wind4",
+        "pitch": 0.5,
+        "volume": 0.9
+      },
+      {
+        "name": "minecraft:block/dry_grass/wind5",
+        "pitch": 0.5,
+        "volume": 0.9
+      },
+      {
+        "name": "minecraft:block/dry_grass/wind6",
+        "pitch": 0.5,
+        "volume": 0.9
+      },
+      {
+        "name": "minecraft:block/dry_grass/wind7",
+        "pitch": 0.5,
+        "volume": 0.9
+      },
+      {
+        "name": "minecraft:block/dry_grass/wind8",
+        "pitch": 0.5,
+        "volume": 0.9
+      },
+      {
+        "name": "minecraft:ambient/cave/cave13",
+        "pitch": 0.6,
+        "volume": 0.25
+      },
+      {
+        "name": "minecraft:ambient/cave/cave4",
+        "pitch": 0.6,
+        "volume": 0.25
+      }
+    ],
+    "subtitle": "subtitles.abysse.ambient.rim"
+  },
+  "ambient.neck": {
+    "sounds": [
+      {
+        "name": "minecraft:block/pointed_dripstone/drip_water1",
+        "pitch": 0.75,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:block/pointed_dripstone/drip_water2",
+        "pitch": 0.75,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:block/pointed_dripstone/drip_water3",
+        "pitch": 0.75,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:block/pointed_dripstone/drip_water4",
+        "pitch": 0.75,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:block/pointed_dripstone/drip_water5",
+        "pitch": 0.75,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:block/pointed_dripstone/drip_water6",
+        "pitch": 0.75,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:block/pointed_dripstone/drip_water7",
+        "pitch": 0.75,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:block/pointed_dripstone/drip_water8",
+        "pitch": 0.75,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:block/pointed_dripstone/drip_water9",
+        "pitch": 0.75,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:block/pointed_dripstone/drip_water10",
+        "pitch": 0.75,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:block/pointed_dripstone/drip_water11",
+        "pitch": 0.75,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:ambient/cave/cave1",
+        "pitch": 0.55,
+        "volume": 0.3
+      },
+      {
+        "name": "minecraft:ambient/cave/cave8",
+        "pitch": 0.55,
+        "volume": 0.3
+      },
+      {
+        "name": "minecraft:ambient/cave/cave16",
+        "pitch": 0.55,
+        "volume": 0.3
+      },
+      {
+        "name": "minecraft:block/chain/step1",
+        "pitch": 0.55,
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:block/chain/step2",
+        "pitch": 0.55,
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:block/chain/step3",
+        "pitch": 0.55,
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:block/chain/step4",
+        "pitch": 0.55,
+        "volume": 0.5
+      }
+    ],
+    "subtitle": "subtitles.abysse.ambient.neck"
+  },
+  "ambient.canopy.day": {
+    "sounds": [
+      {
+        "name": "minecraft:ambient/nether/warped_forest/creak1",
+        "pitch": 0.6,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:ambient/nether/warped_forest/creak2",
+        "pitch": 0.6,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:ambient/nether/warped_forest/creak3",
+        "pitch": 0.6,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:ambient/nether/warped_forest/creak4",
+        "pitch": 0.6,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:ambient/nether/warped_forest/creak5",
+        "pitch": 0.6,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:block/chain/step1",
+        "pitch": 0.5,
+        "volume": 0.45
+      },
+      {
+        "name": "minecraft:block/chain/step2",
+        "pitch": 0.5,
+        "volume": 0.45
+      },
+      {
+        "name": "minecraft:block/chain/step3",
+        "pitch": 0.5,
+        "volume": 0.45
+      },
+      {
+        "name": "minecraft:block/chain/step4",
+        "pitch": 0.5,
+        "volume": 0.45
+      },
+      {
+        "name": "minecraft:block/chain/step5",
+        "pitch": 0.5,
+        "volume": 0.45
+      },
+      {
+        "name": "minecraft:block/chain/step6",
+        "pitch": 0.5,
+        "volume": 0.45
+      },
+      {
+        "name": "minecraft:block/hanging_roots/step1",
+        "pitch": 0.7,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:block/hanging_roots/step2",
+        "pitch": 0.7,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:block/hanging_roots/step3",
+        "pitch": 0.7,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:block/hanging_roots/step4",
+        "pitch": 0.7,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:block/hanging_roots/step5",
+        "pitch": 0.7,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:block/hanging_roots/step6",
+        "pitch": 0.7,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:block/creaking_heart/idle/creaking_heart_idle1",
+        "pitch": 0.8,
+        "volume": 0.35
+      },
+      {
+        "name": "minecraft:block/creaking_heart/idle/creaking_heart_idle2",
+        "pitch": 0.8,
+        "volume": 0.35
+      },
+      {
+        "name": "minecraft:block/creaking_heart/idle/creaking_heart_idle3",
+        "pitch": 0.8,
+        "volume": 0.35
+      },
+      {
+        "name": "minecraft:block/creaking_heart/idle/creaking_heart_idle4",
+        "pitch": 0.8,
+        "volume": 0.35
+      }
+    ],
+    "subtitle": "subtitles.abysse.ambient.canopy.day"
+  },
+  "ambient.canopy.night": {
+    "sounds": [
+      {
+        "name": "minecraft:block/firefly_bush/firefly_bush1",
+        "pitch": 0.8,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:block/firefly_bush/firefly_bush2",
+        "pitch": 0.8,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:block/firefly_bush/firefly_bush3",
+        "pitch": 0.8,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:block/firefly_bush/firefly_bush4",
+        "pitch": 0.8,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:block/firefly_bush/firefly_bush5",
+        "pitch": 0.8,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:block/firefly_bush/firefly_bush6",
+        "pitch": 0.8,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:block/firefly_bush/firefly_bush7",
+        "pitch": 0.8,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:ambient/nether/warped_forest/creak1",
+        "pitch": 0.5,
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:ambient/nether/warped_forest/creak2",
+        "pitch": 0.5,
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:ambient/nether/warped_forest/creak3",
+        "pitch": 0.5,
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:ambient/nether/warped_forest/creak4",
+        "pitch": 0.5,
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:ambient/nether/warped_forest/creak5",
+        "pitch": 0.5,
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:mob/creaking/creaking_idle1",
+        "pitch": 0.6,
+        "volume": 0.2
+      },
+      {
+        "name": "minecraft:mob/creaking/creaking_idle2",
+        "pitch": 0.6,
+        "volume": 0.2
+      },
+      {
+        "name": "minecraft:mob/creaking/creaking_idle3",
+        "pitch": 0.6,
+        "volume": 0.2
+      }
+    ],
+    "subtitle": "subtitles.abysse.ambient.canopy.night"
+  },
+  "ambient.camp": {
+    "sounds": [
+      {
+        "name": "minecraft:block/campfire/crackle1",
+        "pitch": 0.9,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:block/campfire/crackle2",
+        "pitch": 0.9,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:block/campfire/crackle3",
+        "pitch": 0.9,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:block/campfire/crackle4",
+        "pitch": 0.9,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:block/campfire/crackle5",
+        "pitch": 0.9,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:block/campfire/crackle6",
+        "pitch": 0.9,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:mob/villager/idle1",
+        "pitch": 0.85,
+        "volume": 0.2
+      },
+      {
+        "name": "minecraft:mob/villager/idle2",
+        "pitch": 0.85,
+        "volume": 0.2
+      },
+      {
+        "name": "minecraft:mob/villager/idle3",
+        "pitch": 0.85,
+        "volume": 0.2
+      },
+      {
+        "name": "minecraft:item/book/open_flip1",
+        "pitch": 0.9,
+        "volume": 0.4
+      },
+      {
+        "name": "minecraft:item/book/open_flip2",
+        "pitch": 0.9,
+        "volume": 0.4
+      },
+      {
+        "name": "minecraft:block/bubble_column/upwards_ambient1",
+        "pitch": 0.8,
+        "volume": 0.35
+      },
+      {
+        "name": "minecraft:block/bubble_column/upwards_ambient2",
+        "pitch": 0.8,
+        "volume": 0.35
+      },
+      {
+        "name": "minecraft:block/bubble_column/upwards_ambient3",
+        "pitch": 0.8,
+        "volume": 0.35
+      }
+    ],
+    "subtitle": "subtitles.abysse.ambient.camp"
   }
 }

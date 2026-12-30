@@ -123,7 +123,31 @@ public final class Relics {
     public static final DeferredItem<Item> ANCIENT_COIN = plain("ancient_coin", RelicGrade.FOURTH,
             properties -> properties.stacksTo(16).rarity(Rarity.UNCOMMON));
 
+    /*
+     * The relics of the forest of layer 2 (rebuilt, step 6): curiosities with no power, hidden in the clumps of the
+     * inverted forest and in hollow trunks of the plateaus, now and then carried by a weeper or an inbyo.
+     */
+    /** Whisper Leaf: a dry leaf that rustles like a low voice. */
+    public static final DeferredItem<Item> WHISPER_LEAF = plain("whisper_leaf", RelicGrade.FOURTH,
+            properties -> properties.stacksTo(16).rarity(Rarity.UNCOMMON));
+    /** Sap Amber: hardened sap with an insect that still glows. */
+    public static final DeferredItem<Item> SAP_AMBER = plain("sap_amber", RelicGrade.FOURTH,
+            properties -> properties.stacksTo(16).rarity(Rarity.UNCOMMON));
+    /** Root Ring: a petrified root curled into a ring. */
+    public static final DeferredItem<Item> ROOT_RING = plain("root_ring", RelicGrade.FOURTH,
+            properties -> properties.stacksTo(16).rarity(Rarity.UNCOMMON));
+    /** Hollow Flute: a flute without holes that plays one note. */
+    public static final DeferredItem<Item> HOLLOW_FLUTE = plain("hollow_flute", RelicGrade.FOURTH,
+            properties -> properties.stacksTo(16).rarity(Rarity.UNCOMMON));
+
     // ------------------------------------------------------------------ third grade
+
+    /** Dusk Compass: its needle always points down. */
+    public static final DeferredItem<Item> DUSK_COMPASS = plain("dusk_compass", RelicGrade.THIRD,
+            properties -> properties.stacksTo(16).rarity(Rarity.UNCOMMON));
+    /** Canopy Seed: a seed of a giant leaf that never sprouts. */
+    public static final DeferredItem<Item> CANOPY_SEED = plain("canopy_seed", RelicGrade.THIRD,
+            properties -> properties.stacksTo(16).rarity(Rarity.UNCOMMON));
 
     /** Ever-Full Flask: a meal of water and salt that comes back every five minutes. */
     public static final DeferredItem<RelicItem> EVER_FULL_FLASK = relic("ever_full_flask", RelicGrade.THIRD,

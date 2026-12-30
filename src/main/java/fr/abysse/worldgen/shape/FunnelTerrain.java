@@ -664,6 +664,11 @@ public final class FunnelTerrain {
         return column(x, z).sector.rim();
     }
 
+    /** Inner radius of the ring of ledges k (its front, over the void). */
+    double ledgeRadius(int k) {
+        return stepRadius[k];
+    }
+
     /** Depths of the rings of ledges (STEPS + 1 values, the last is {@link #END}). */
     int[] stepTops() {
         return stepTop.clone();

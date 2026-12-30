@@ -11,7 +11,7 @@ import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
  * Pictures of layer 2 for the docs: {@code ./gradlew test -PfunnelView --tests '*FunnelViewTest'} writes
  * {@code docs/couche2_coupe.png} (three vertical slices from the centre of the hole to the rock, d 1,300 to 2,700, one
  * pixel per block) and {@code docs/couche2_dessus.png} (the bowl seen from the sky: the first block under the open air
- * from the surface down, one pixel per two blocks), seed 42.
+ * from the surface down, one pixel per two blocks) and {@code docs/couche2_routes.png} (the ways, see {@link #routes}), seed 42.
  */
 class FunnelViewTest {
     private static final long SEED = 42L;
@@ -69,6 +69,89 @@ class FunnelViewTest {
         }
         ImageIO.write(cut, "png", new File(docs, "couche2_coupe.png"));
         top(shape, funnel, docs);
+        routes(shape, funnel, docs);
+    }
+
+    /**
+     * {@code docs/couche2_routes.png}: the ways of layer 2 from the sky, one pixel per block (r ≤ 600): the plateaus
+     * in green shades, the paths and ladders of the plateaus and of the rings in orange, the chains of clumps in
+     * yellow (bridges as lines), the camp in white, pots of relics in red, inbyo dens in brown, the great nest in magenta.
+     */
+    private static void routes(AbyssShape shape, FunnelTerrain funnel, File docs) throws IOException {
+        Frame frame = funnel.frame();
+        int size = 1200;
+        double cx = frame.centerX() - size / 2.0;
+        double cz = frame.centerZ() - size / 2.0;
+        BufferedImage image = new BufferedImage(size, size, BufferedImage.TYPE_INT_RGB);
+        for (int py = 0; py < size; py++) {
+            for (int px = 0; px < size; px++) {
+                int x = (int) Math.floor(cx + px);
+                int z = (int) Math.floor(cz + py);
+                FunnelTerrain.Column c = funnel.column(x, z);
+                int rgb = 0x14101a;
+                if (c.floor() >= 0) {
+                    double t = (c.floor() - FunnelTerrain.TOP) / (double) (2000 - FunnelTerrain.TOP);
+                    rgb = scale(0x4a9030, 1.0 - 0.6 * t);
+                }
+                image.setRGB(px, py, rgb);
+            }
+        }
+        AbyssRoutes routes = shape.routes();
+        java.util.List<RoutePiece> pieces = new java.util.ArrayList<>(routes.plateauRoutes().pieces);
+        pieces.addAll(routes.wallRoutes().pieces);
+        for (RoutePiece piece : pieces) {
+            if (piece.dHi < FunnelTerrain.TOP) {
+                continue;
+            }
+            fill(image, piece.x0 - cx, piece.z0 - cz, piece.x1 - cx, piece.z1 - cz, piece.dLo >= FunnelTerrain.STEPS_TOP ? 0xff9a3c : 0xffb060);
+        }
+        for (java.util.List<InvertedForest.Node> chain : routes.funnelDecor().inverted().chains()) {
+            for (int i = 1; i < chain.size(); i++) {
+                InvertedForest.Node a = chain.get(i - 1);
+                InvertedForest.Node b = chain.get(i);
+                line(image, a.x() - cx, a.z() - cz, b.x() - cx, b.z() - cz, b.from() == InvertedForest.Means.WALKWAY ? 0xffe14a : 0xc8b030);
+            }
+        }
+        SeekersCamp camp = routes.funnelDecor().camp();
+        dot(image, camp.centreX() - cx, camp.centreZ() - cz, 20, 0xffffff);
+        for (int[] pot : routes.funnelDecor().relics()) {
+            dot(image, pot[0] - cx, pot[2] - cz, 3, 0xff3030);
+        }
+        for (int[] den : routes.funnelDecor().dens()) {
+            dot(image, den[0] - cx, den[2] - cz, 4, 0x8a5a2a);
+        }
+        int[] nest = routes.funnelDecor().inverted().bossNest();
+        if (nest != null) {
+            dot(image, nest[0] - cx, nest[2] - cz, 7, 0xff40ff);
+        }
+        ImageIO.write(image, "png", new File(docs, "couche2_routes.png"));
+    }
+
+    private static void fill(BufferedImage image, double x0, double z0, double x1, double z1, int rgb) {
+        for (int px = (int) Math.max(0, x0); px <= Math.min(image.getWidth() - 1, x1); px++) {
+            for (int py = (int) Math.max(0, z0); py <= Math.min(image.getHeight() - 1, z1); py++) {
+                image.setRGB(px, py, rgb);
+            }
+        }
+    }
+
+    private static void line(BufferedImage image, double x0, double z0, double x1, double z1, int rgb) {
+        int n = (int) Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(z1 - z0))) + 1;
+        for (int i = 0; i <= n; i++) {
+            double t = i / (double) n;
+            fill(image, x0 + (x1 - x0) * t - 0.5, z0 + (z1 - z0) * t - 0.5, x0 + (x1 - x0) * t + 0.5, z0 + (z1 - z0) * t + 0.5, rgb);
+        }
+    }
+
+    private static void dot(BufferedImage image, double x, double z, double radius, int rgb) {
+        for (int px = (int) (x - radius); px <= x + radius; px++) {
+            for (int py = (int) (z - radius); py <= z + radius; py++) {
+                if (px >= 0 && py >= 0 && px < image.getWidth() && py < image.getHeight()
+                        && (px - x) * (px - x) + (py - z) * (py - z) <= radius * radius) {
+                    image.setRGB(px, py, rgb);
+                }
+            }
+        }
     }
 
     private static boolean isOpen(AbyssShape.Material material) {

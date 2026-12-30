@@ -3,7 +3,10 @@ package fr.abysse.creature;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import fr.abysse.Abysse;
+import fr.abysse.depth.AbyssDimensions;
+import fr.abysse.depth.AbyssSegment;
 import fr.abysse.descent.AbyssZone;
+import fr.abysse.worldgen.AbyssWorld;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
@@ -68,6 +71,28 @@ public final class BossEncounters {
         LAIRS.add(lair);
     }
 
+    /** Bosses that keep to a nest: the feet in the nest (x, d, z) for a world, or null. */
+    private static final java.util.Map<Integer, java.util.function.Function<AbyssWorld, int[]>> NESTS = new java.util.HashMap<>();
+    /** A player must come this close to a nest (horizontally, and in rows) to rouse its boss. */
+    private static final double NEST_REACH = 40.0;
+
+    /** The boss of a layer only comes out of its nest, when a player comes near it. */
+    static void nest(int layer, java.util.function.Function<AbyssWorld, int[]> where) {
+        NESTS.put(layer, where);
+    }
+
+    /** The nest of the boss of a layer as a block position in this level, or null. */
+    private static @Nullable BlockPos nestOf(ServerLevel level, Lair lair) {
+        java.util.function.Function<AbyssWorld, int[]> where = NESTS.get(lair.layer());
+        AbyssWorld world = AbyssZone.world(level.getServer());
+        AbyssSegment segment = AbyssDimensions.segmentOf(level.dimension());
+        if (where == null || world == null || segment == null) {
+            return null;
+        }
+        int[] spot = where.apply(world);
+        return spot == null ? null : new BlockPos(spot[0], segment.toY(spot[1]), spot[2]);
+    }
+
     static void register(IEventBus modEventBus) {
         ATTACHMENTS.register(modEventBus);
         NeoForge.EVENT_BUS.addListener(PlayerTickEvent.Post.class, BossEncounters::onPlayerTick);
@@ -109,7 +134,14 @@ public final class BossEncounters {
         if (near(player, lair)) {
             return;
         }
-        begin(player, lair);
+        if (NESTS.containsKey(lair.layer())) {
+            BlockPos nest = nestOf(level, lair);
+            if (nest == null || Math.hypot(nest.getX() + 0.5 - player.getX(), nest.getZ() + 0.5 - player.getZ()) > NEST_REACH
+                    || Math.abs(nest.getY() - player.getY()) > 24) {
+                return;
+            }
+        }
+        begin(player, lair, true);
     }
 
     /** Whether a boss of the lair's layer is already within 96 blocks of the player. */
@@ -118,10 +150,14 @@ public final class BossEncounters {
     }
 
     /** Brings the boss of a lair to a player now; false if no place was found for it. */
-    static boolean begin(ServerPlayer player, Lair lair) {
+    static boolean begin(ServerPlayer player, Lair lair, boolean fromNest) {
         ServerLevel level = player.level();
-        // The boss must come out where it sees its prey, never in a closed cave behind the rock.
-        BlockPos at = null;
+        // The boss must come out where it sees its prey, never in a closed cave behind the rock; a boss with a nest
+        // rises out of it.
+        BlockPos at = fromNest && NESTS.containsKey(lair.layer()) ? nestOf(level, lair) : null;
+        if (at != null) {
+            at = at.above(2);
+        }
         for (int round = 0; round < 6 && at == null; round++) {
             BlockPos place = CreatureSpawner.find(level, player.blockPosition(), 10, 18, lair.placement(), lair.width(), lair.height(), player.getRandom(), 32, 24);
             if (place != null && level.clip(new ClipContext(Vec3.atCenterOf(place.above()), player.getEyePosition(), ClipContext.Block.COLLIDER,
@@ -151,7 +187,7 @@ public final class BossEncounters {
         for (Lair lair : LAIRS) {
             if (lair.layer() == layer) {
                 // Never two bosses of one layer at once (the encounter of the depth band may have begun).
-                return near(player, lair) ? false : begin(player, lair);
+                return near(player, lair) ? false : begin(player, lair, false);
             }
         }
         return false;

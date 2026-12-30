@@ -66,9 +66,8 @@ class RouteDressTest {
         System.out.println("route dressing: " + counts);
         for (RouteDress kind : RouteDress.values()) {
             // Fences, lanterns and caches were the dressing of the old layer 1 trail; layer 1 is tested by the edge tests.
-            // Vines and lying trunks dress the ways of layer 2, which are planned with the inverted forest (FunnelRoutes).
-            boolean layer2 = kind == RouteDress.VINE || kind == RouteDress.LOG_X || kind == RouteDress.LOG_Z;
-            if (kind != RouteDress.NONE && kind != RouteDress.FENCE && kind != RouteDress.LANTERN && kind != RouteDress.CACHE && !layer2) {
+            // Vines on the ladders and lying trunks on the paths dress the ways down the plateaus of layer 2.
+            if (kind != RouteDress.NONE && kind != RouteDress.FENCE && kind != RouteDress.LANTERN && kind != RouteDress.CACHE) {
                 assertTrue(counts.getOrDefault(kind, 0) > 0, "no " + kind);
             }
         }

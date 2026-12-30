@@ -230,7 +230,7 @@ final class EdgeWriter {
                         }
                         section.setBlockState(x & 15, y & 15, z & 15, state, false);
                         if (part == EdgeDecor.Part.POT) {
-                            chunk.setBlockEntityNbt(relicPot(new BlockPos(x, y, z)));
+                            chunk.setBlockEntityNbt(relicPot(new BlockPos(x, y, z), f.kind.forest() ? FOREST_CACHE_LOOT_TABLE : RELIC_CACHE_LOOT_TABLE));
                         }
                         changed = true;
                     }
@@ -243,14 +243,17 @@ final class EdgeWriter {
     /** Loot of the relic caches of layer 1: one relic of the fourth grade. */
     static final String RELIC_CACHE_LOOT_TABLE = "abysse:chests/relic_cache";
 
+    /** Loot of the caches of the forest of layer 2: one of its six relics (fourth or third grade). */
+    static final String FOREST_CACHE_LOOT_TABLE = "abysse:chests/forest_cache";
+
     /** Block entity data of the pot of a relic cache: its loot table, seeded by the place. */
-    private static CompoundTag relicPot(BlockPos pos) {
+    private static CompoundTag relicPot(BlockPos pos, String table) {
         CompoundTag tag = new CompoundTag();
         tag.putString("id", "minecraft:decorated_pot");
         tag.putInt("x", pos.getX());
         tag.putInt("y", pos.getY());
         tag.putInt("z", pos.getZ());
-        tag.putString("LootTable", RELIC_CACHE_LOOT_TABLE);
+        tag.putString("LootTable", table);
         tag.putLong("LootTableSeed", (pos.getX() * 0x632BE59BD9B4E019L) ^ (pos.getZ() * 0x85157AF5L) ^ ((long) pos.getY() << 40));
         return tag;
     }

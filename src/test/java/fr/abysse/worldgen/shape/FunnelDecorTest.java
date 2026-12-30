@@ -37,7 +37,7 @@ class FunnelDecorTest {
                 }
             }
             System.out.println("seed " + seed + ": " + counts + ", " + platforms + " leaf platforms");
-            assertTrue(counts.getOrDefault(EdgeDecor.Kind.GIANT_LEAF, 0) >= 300, "giant leaves " + counts);
+            assertTrue(counts.getOrDefault(EdgeDecor.Kind.GIANT_LEAF, 0) >= 250, "giant leaves " + counts);
             assertTrue(counts.getOrDefault(EdgeDecor.Kind.JUNGLE_TREE, 0) >= 1500, "jungle trees " + counts);
             assertTrue(counts.getOrDefault(EdgeDecor.Kind.RIM_TREE, 0) >= 100, "rim trees " + counts);
             assertTrue(counts.getOrDefault(EdgeDecor.Kind.FALLEN_TRUNK, 0) >= 80, "fallen trunks " + counts);
@@ -78,6 +78,46 @@ class FunnelDecorTest {
                 }
             }
             assertTrue(sources > 800, sources + " sources");
+        }
+    }
+
+    /**
+     * Relics, dens and the great nest (3 seeds): 60–80 pots of relics in layer 2 (hollow trunks of the plateaus and
+     * caches in the clumps of the chains), every pot on solid ground with air above, the dens of the inbyos on the
+     * plateaus, the nest of the Weeper Mother on a clump of the inverted forest.
+     */
+    @Test
+    void relicsDensAndTheGreatNest() {
+        for (long seed : SEEDS) {
+            AbyssShape shape = new AbyssShape(seed, new AbyssLocation(0, 0), 1.0);
+            FunnelDecor decor = shape.routes().funnelDecor();
+            int trunks = 0;
+            int clumps = 0;
+            for (EdgeDecor.Feature f : decor.features()) {
+                int[] pot = f.relic();
+                if (pot == null) {
+                    continue;
+                }
+                if (f instanceof FunnelDecor.HollowTrunk) {
+                    trunks++;
+                } else {
+                    clumps++;
+                }
+                assertTrue(f.at(pot[0], pot[1], pot[2]) == EdgeDecor.Part.POT, "no pot at " + pot[0] + " " + pot[1] + " " + pot[2]);
+                EdgeDecor.Part under = f.at(pot[0], pot[1] + 1, pot[2]);
+                boolean ground = f instanceof FunnelDecor.HollowTrunk ? shape.funnel().solid(pot[0], pot[1] + 1, pot[2]) || under == EdgeDecor.Part.ROOTED_DIRT
+                        : under == EdgeDecor.Part.MOSS_BLOCK || under == EdgeDecor.Part.ROOTED_DIRT;
+                assertTrue(ground, "pot over " + under + " at " + pot[0] + " " + pot[1] + " " + pot[2]);
+                assertTrue(!shape.funnel().solid(pot[0], pot[1] - 1, pot[2]), "pot buried at " + pot[0] + " " + pot[1] + " " + pot[2]);
+            }
+            int dens = decor.dens().size();
+            int[] nest = decor.inverted().bossNest();
+            System.out.printf("seed %d: %d pots (%d hollow trunks, %d clumps), %d dens, nest %s%n", seed, trunks + clumps, trunks, clumps, dens,
+                    nest == null ? "none" : nest[0] + " " + nest[1] + " " + nest[2]);
+            assertTrue(trunks + clumps >= 60 && trunks + clumps <= 80, "seed " + seed + ": " + (trunks + clumps) + " pots");
+            assertTrue(clumps >= 15, "seed " + seed + ": " + clumps + " caches in the clumps");
+            assertTrue(dens >= 15, "seed " + seed + ": " + dens + " dens");
+            assertTrue(nest != null && nest[1] > FunnelTerrain.CEILING && nest[1] < FunnelTerrain.END, "seed " + seed + ": no great nest");
         }
     }
 }

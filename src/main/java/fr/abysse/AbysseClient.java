@@ -42,6 +42,7 @@ public final class AbysseClient {
         GearClient.register(modEventBus);
         fr.abysse.client.ProbeClient.register(modEventBus);
         fr.abysse.client.AbyssClouds.register();
+        fr.abysse.client.ForestSoundsClient.register();
         fr.abysse.client.compat.DistantHorizonsCompat.register();
         // The cabin itself is invisible: its floor and glass are block displays riding it.
         modEventBus.addListener(EntityRenderersEvent.RegisterRenderers.class,

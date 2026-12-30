@@ -210,4 +210,20 @@ class SeekersCampTest {
             default -> 0xe060e0;
         };
     }
+
+    /** The camp is a camp for the rules (spawn point, no creature spawn) on every bed, place of work and landing. */
+    @Test
+    void theWholeCampIsSafe() {
+        AbyssRoutes routes = new AbyssShape(42L, new AbyssLocation(0, 0), 1.0).routes();
+        java.util.List<int[]> places = new java.util.ArrayList<>(camp.beds());
+        for (SeekersCamp.Spot spot : camp.spots()) {
+            places.add(spot.work());
+            places.add(spot.bed());
+        }
+        places.addAll(camp.landings());
+        for (int[] p : places) {
+            assertTrue(routes.inCamp(p[0], p[1], p[2]), "not in camp: " + p[0] + " " + p[1] + " " + p[2]);
+        }
+        assertTrue(!routes.inCamp(camp.centreX() + 60, SeekersCamp.CENTRE, camp.centreZ()), "camp reaches too far");
+    }
 }

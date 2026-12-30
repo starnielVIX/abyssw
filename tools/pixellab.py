@@ -5,6 +5,9 @@ Run from the repository root:
     python3 tools/pixellab.py frames  # downloads the candidates of that sheet again (free)
     python3 tools/pixellab.py sheet2  # second sheet (layer 1 rebuild): small relics, relic probe, rappel rope
     python3 tools/pixellab.py frames2 # downloads the candidates of the second sheet again (free)
+    python3 tools/pixellab.py sheet3  # third sheet (layer 2 rebuild): the six relics of the forest
+    python3 tools/pixellab.py frames3 # downloads the candidates of the third sheet again (free)
+    python3 tools/pixellab.py pixen3 <names>  # one Pixen picture per relic of the forest (1 generation each)
     python3 tools/pixellab.py tiles   # block textures, one 32x32 surface each (1 generation each)
     python3 tools/pixellab.py apply   # writes the chosen pictures into the textures of the mod (free)
 
@@ -71,6 +74,16 @@ ITEMS2 = {
     'ancient_coin': 'worn pale silver coin with a faded symbol',
     'relic_probe': 'brass dowsing rod with a wooden grip and a small round dial with a red needle at the tip',
     'rappel_rope': 'coil of brown climbing rope with a loose end',
+}
+
+# Third sheet (layer 2 rebuild, 2026-12-30): the six relics of the forest, four candidates each ("items3").
+ITEMS3 = {
+    'whisper_leaf': 'dry curled golden brown leaf with pale glowing veins',
+    'sap_amber': 'drop of orange amber with a tiny glowing green insect inside',
+    'root_ring': 'ring made of a twisted dark petrified root',
+    'hollow_flute': 'short pale wooden flute without finger holes, carved with spirals',
+    'dusk_compass': 'small round brass compass with a violet glass face and a needle pointing down',
+    'canopy_seed': 'large green seed shaped like a folded leaf, with a mossy tuft',
 }
 
 
@@ -142,6 +155,18 @@ def frames(folder='sheet'):
     for i, url in enumerate(detail['frame_urls']):
         download(url).save(f'{RAW}/{folder}/{i:02d}.png')
     print('saved', len(detail['frame_urls']), 'frames of object', object_id)
+
+
+def pixen(folder, items, names):
+    """One Pixen picture per item at 16x16 (1 generation each): cheaper than a sheet when few generations are left."""
+    os.makedirs(f'{RAW}/{folder}', exist_ok=True)
+    for name in names:
+        res = request('POST', '/create-image-pixen', {
+            'description': f'item icon of an explorer in a fantasy adventure game, {items[name]}, centered, readable at 16 pixels',
+            'image_size': {'width': 16, 'height': 16}, 'no_background': True, 'view': 'side', 'outline': 'single color black outline',
+            'detail': 'medium detail'})
+        decode(res['image']).save(f'{RAW}/{folder}/{name}.png')
+        print('drew', name)
 
 
 def tiles():
@@ -240,6 +265,10 @@ def apply():
             image.save(f'{ASSETS}/textures/{folder}/{name}.png')
     for name, frame in choices.get('items2', {}).items():
         Image.open(f'{RAW}/sheet2/{frame:02d}.png').convert('RGBA').save(f'{ASSETS}/textures/item/{name}.png')
+    for name in choices.get('pixen3', []):
+        Image.open(f'{RAW}/pixen3/{name}.png').convert('RGBA').save(f'{ASSETS}/textures/item/{name}.png')
+    for name, frame in choices.get('items3', {}).items():
+        Image.open(f'{RAW}/sheet3/{frame:02d}.png').convert('RGBA').save(f'{ASSETS}/textures/item/{name}.png')
     for name in TILES:
         seamless(Image.open(f'{RAW}/tiles/{name}.png').convert('RGBA')).save(f'{ASSETS}/textures/block/{name}.png')
 
@@ -313,4 +342,6 @@ def eggs(drawn):
 
 if __name__ == '__main__':
     {'sheet': sheet, 'frames': frames, 'tiles': tiles, 'apply': apply,
-     'sheet2': lambda: sheet('sheet2', ITEMS2, 4, []), 'frames2': lambda: frames('sheet2')}[sys.argv[1]]()
+     'sheet2': lambda: sheet('sheet2', ITEMS2, 4, []), 'frames2': lambda: frames('sheet2'),
+     'pixen3': lambda: pixen('pixen3', ITEMS3, sys.argv[2:]),
+     'sheet3': lambda: sheet('sheet3', ITEMS3, int(sys.argv[2]) if len(sys.argv) > 2 else 4, []), 'frames3': lambda: frames('sheet3')}[sys.argv[1]]()

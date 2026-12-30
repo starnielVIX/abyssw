@@ -24,7 +24,13 @@ public final class EdgeDecor {
     public enum Kind {
         WATERFALL, STUMP, TRUNK, PILLAR, RUIN, CAMP, CAVE, CACHE, NEST, TREE, HUT, ARCH, LAKE, BIVOUAC, TOWER, DIG,
         // Layer 2 (FunnelDecor).
-        GIANT_LEAF, JUNGLE_TREE, RIM_TREE, SHRUB, FALLEN_TRUNK, BROOK, ROOT_CURTAIN, HANGING_TREE, WALKWAY, FIXED_ROPE
+        GIANT_LEAF, JUNGLE_TREE, RIM_TREE, SHRUB, FALLEN_TRUNK, BROOK, ROOT_CURTAIN, HANGING_TREE, WALKWAY, FIXED_ROPE, INBYO_DEN,
+        HOLLOW_TRUNK;
+
+        /** Kinds of layer 2: their pots hold the relics of the forest. */
+        public boolean forest() {
+            return ordinal() >= GIANT_LEAF.ordinal();
+        }
     }
 
     public enum Part {

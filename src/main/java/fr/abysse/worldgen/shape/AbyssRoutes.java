@@ -40,6 +40,10 @@ public final class AbyssRoutes {
     private final EdgeTerrain edge;
     private final FunnelTerrain funnel;
     private final EdgeRoutes edgeRoutes;
+    /** Ways down the plateaus of layer 2, from J2 to the rim of the neck. */
+    private final EdgeRoutes plateauRoutes;
+    /** Ways down the rings of ledges at the bottom of layer 2, from the end of the lower chains to J3. */
+    private final EdgeRoutes wallRoutes;
     private final EdgeDecor edgeDecor;
     private final FunnelDecor funnelDecor;
 
@@ -55,8 +59,29 @@ public final class AbyssRoutes {
         this.planner = new RoutePlanner(seed, frame, voidRadius);
         planner.plan();
         this.edgeRoutes = new EdgeRoutes(seed, edge, frame, planner.trailheads, planner.j2);
+        SeekersCamp camp = new SeekersCamp(abyssSeed, funnel);
+        InvertedForest inverted = new InvertedForest(abyssSeed, funnel, camp);
+        int[][] landings = new int[EdgeRoutes.MAINS][];
+        for (int k = 0; k < EdgeRoutes.MAINS && k < inverted.chains().size(); k++) {
+            List<InvertedForest.Node> chain = inverted.chains().get(k);
+            if (!chain.isEmpty()) {
+                landings[k] = new int[] {chain.get(0).x(), chain.get(0).d(), chain.get(0).z()};
+            }
+        }
+        this.plateauRoutes = new EdgeRoutes(seed, Terraces.funnel(edge, funnel), frame, planner.j2, PLATEAU_SECONDS, funnel, landings, null);
+        RoutePlanner.Node[] ledges = new RoutePlanner.Node[EdgeRoutes.MAINS];
+        int[] tops = funnel.stepTops();
+        for (int k = 0; k < EdgeRoutes.MAINS; k++) {
+            int[] at = inverted.ledge(k);
+            ledges[k] = at != null
+                    ? new RoutePlanner.Node(frame.angle(at[0], at[2]), frame.radius(at[0], at[2]), at[1], RoutePlanner.Type.LEDGE)
+                    : new RoutePlanner.Node(InvertedForest.quarter(k), funnel.ledgeRadius(5) + 6, tops[5] - 1, RoutePlanner.Type.LEDGE);
+        }
+        this.wallRoutes = new EdgeRoutes(seed + 1, Terraces.rings(funnel), frame, ledges, WALL_SECONDS, funnel, null, planner.j3);
         List<RoutePiece> all = new ArrayList<>(planner.pieces);
         all.addAll(edgeRoutes.pieces);
+        all.addAll(plateauRoutes.pieces);
+        all.addAll(wallRoutes.pieces);
         this.pieces = all.toArray(new RoutePiece[0]);
         Map<Long, List<Integer>> cells = new HashMap<>();
         for (int id = 0; id < pieces.length; id++) {
@@ -78,7 +103,7 @@ public final class AbyssRoutes {
             ways.add(main.stream().map(step -> new double[] {step.a(), step.r(), step.d()}).toList());
         }
         this.edgeDecor = new EdgeDecor(abyssSeed, edge, this::touches, ways);
-        this.funnelDecor = new FunnelDecor(abyssSeed, funnel, this::touches);
+        this.funnelDecor = new FunnelDecor(abyssSeed, funnel, this::touches, camp, inverted);
     }
 
     /**
@@ -379,6 +404,22 @@ public final class AbyssRoutes {
         int[] next = best + 1 < list.size() ? list.get(best + 1) : point;
         int yaw = (int) Math.round(Math.toDegrees(Math.atan2(-(next[0] - point[0]), next[2] - point[2])));
         return new int[] {point[0], point[1], point[2], yaw};
+    }
+
+    /** Walking time steered for down the plateaus of layer 2, from J2 to the rim of the neck. */
+    static final double PLATEAU_SECONDS = 1800.0;
+
+    /** Walking time steered for down the rings of ledges, from the lower chains to J3. */
+    static final double WALL_SECONDS = 600.0;
+
+    /** Ways down the rings of ledges at the bottom of layer 2. */
+    EdgeRoutes wallRoutes() {
+        return wallRoutes;
+    }
+
+    /** Ways of the plateaus of layer 2. */
+    EdgeRoutes plateauRoutes() {
+        return plateauRoutes;
     }
 
     /** Ways of layer 1 (planned over the terraces before the decor). */

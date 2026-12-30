@@ -1,6 +1,8 @@
 package fr.abysse.item;
 
-import fr.abysse.worldgen.AbyssChunkGenerator;
+import fr.abysse.depth.AbyssDimensions;
+import fr.abysse.depth.AbyssSegment;
+import fr.abysse.descent.AbyssZone;
 import fr.abysse.worldgen.AbyssWorld;
 import fr.abysse.worldgen.shape.EdgeDecor;
 import net.minecraft.core.BlockPos;
@@ -14,7 +16,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
@@ -49,21 +50,24 @@ public class RelicProbeItem extends Item {
 
     /** Distance to the nearest pot of relics (cache, hut, camp, ruin, tower, dig) still there, or NaN if none is within reach. */
     private static double nearest(ServerLevel level, Player player) {
-        if (level != level.getServer().overworld()) {
+        AbyssSegment segment = AbyssDimensions.segmentOf(level.dimension());
+        AbyssWorld world = AbyssZone.world(level.getServer());
+        if (segment == null || world == null) {
             return Double.NaN;
         }
-        ChunkGenerator generator = level.getChunkSource().getGenerator();
-        if (!(generator instanceof AbyssChunkGenerator abyssGenerator)) {
-            return Double.NaN;
-        }
-        AbyssWorld world = abyssGenerator.abyss(level.getChunkSource().randomState());
+        // Layer 1, the plateaus and the hidden caches of the inverted forest (its trees are features of the funnel decor).
+        java.util.List<EdgeDecor.Feature> features = new java.util.ArrayList<>(world.shape().routes().edgeDecor().features());
+        features.addAll(world.shape().routes().funnelDecor().features());
         double best = Double.NaN;
-        for (EdgeDecor.Feature feature : world.shape().routes().edgeDecor().features()) {
+        for (EdgeDecor.Feature feature : features) {
             int[] spot = feature.relic();
             if (spot == null) {
                 continue;
             }
-            BlockPos pos = new BlockPos(spot[0], 64 - spot[1], spot[2]);
+            BlockPos pos = new BlockPos(spot[0], segment.toY(spot[1]), spot[2]);
+            if (!level.isInsideBuildHeight(pos.getY())) {
+                continue;
+            }
             double distance = Math.sqrt(pos.distToCenterSqr(player.position()));
             if (distance > REACH || !Double.isNaN(best) && distance >= best) {
                 continue;

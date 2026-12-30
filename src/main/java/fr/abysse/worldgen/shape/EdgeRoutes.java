@@ -2,8 +2,10 @@ package fr.abysse.worldgen.shape;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.SplittableRandom;
 
 /**
@@ -74,7 +76,15 @@ final class EdgeRoutes {
     /** Where a rule had to be broken (expected empty). */
     final List<String> faults = new ArrayList<>();
 
-    private final EdgeTerrain edge;
+    private final Terraces edge;
+    /** Depth where the ways start (time 0 of the pace). */
+    private final int startDepth;
+    /** Walking time steered for, from the start to the last floor. */
+    private final double targetSeconds;
+    /** Layer 1: entries from the trailheads, meetings and galleries, the red whistle limit. Else the plateaus of layer 2. */
+    private final boolean layer1;
+    /** Whether the main ways end with a walk to a target node (layer 1, and the rings at the bottom of layer 2). */
+    private boolean finishes;
     private final Frame frame;
     private final long seed;
     private final Map<Long, List<RoutePiece>> grid = new HashMap<>();
@@ -83,6 +93,10 @@ final class EdgeRoutes {
         this.seed = seed;
         this.edge = edge;
         this.frame = frame;
+        this.startDepth = AbyssRoutes.START_DEPTH;
+        this.targetSeconds = TARGET_SECONDS;
+        this.layer1 = true;
+        this.finishes = true;
         double quarter = Math.PI / 2.0;
         double[] entrySeconds = new double[MAINS];
         for (int k = 0; k < MAINS; k++) {
@@ -110,7 +124,215 @@ final class EdgeRoutes {
         timing = String.format("mains %d ms, galleries %d ms, fillers %d ms", (t1 - t0) / 1000000, (t2 - t1) / 1000000, (t3 - t2) / 1000000);
     }
 
+    /**
+     * The ways down the plateaus of layer 2: one main way per quarter from each node at the top of the layer, down to
+     * the last floor (the rim of the neck), steered to take about {@code seconds}; then ways down everywhere.
+     */
+    EdgeRoutes(long seed, Terraces terraces, Frame frame, RoutePlanner.Node[] starts, double pace, FunnelTerrain funnel,
+            int[][] landings, RoutePlanner.Node[] targets) {
+        this.seed = seed;
+        this.edge = terraces;
+        this.frame = frame;
+        this.startDepth = starts[0].d();
+        this.targetSeconds = pace;
+        this.layer1 = false;
+        this.finishes = targets != null;
+        double quarter = Math.PI / 2.0;
+        long t0 = System.nanoTime();
+        for (int k = 0; k < MAINS; k++) {
+            mains.add(new ArrayList<>());
+            entries.add(new ArrayList<>());
+        }
+        for (int k = 0; k < MAINS; k++) {
+            double lo = -Math.PI + k * quarter;
+            Step start = new Step(starts[k].a(), starts[k].r(), starts[k].d(), Means.ENTRY);
+            Walker walker = new Walker(k, lo + QUARTER_MARGIN / 300.0, lo + quarter - QUARTER_MARGIN / 300.0, start, 0);
+            if (targets != null) {
+                // Down the rings of ledges to the node where layer 3 begins.
+                main(walker, targets[k]);
+                if (walker.feet != targets[k].d()) {
+                    faults.add("way " + (k + 1) + ": stops at d " + walker.feet + " above its node");
+                }
+                seconds[k] = walker.time;
+                continue;
+            }
+            RoutePlanner.Node rim = landings[k] == null ? null : rimTarget(landings[k], funnel);
+            main(walker, rim);
+            if (landings[k] == null) {
+                faults.add("way " + (k + 1) + ": no chain of clumps below");
+            } else if (rim == null) {
+                faults.add("way " + (k + 1) + ": no rim above its first clump");
+            } else if (!onLastFloor(walker) || !(neck(walker, landings[k], funnel) || alongRim(walker, landings[k]) && neck(walker, landings[k], funnel))) {
+                faults.add("way " + (k + 1) + ": no way through the neck to the first clump");
+            }
+            seconds[k] = walker.time;
+        }
+        long t1 = System.nanoTime();
+        fillers();
+        long t2 = System.nanoTime();
+        timing = String.format("mains %d ms, fillers %d ms", (t1 - t0) / 1000000, (t2 - t1) / 1000000);
+    }
+
     String timing = "";
+
+    // ---------------------------------------------------------------- layer 2: through the neck
+
+    /** The point of the rim (last floor) above a landing on the first clump of a chain, or null. */
+    private RoutePlanner.Node rimTarget(int[] landing, FunnelTerrain funnel) {
+        double a = frame.angle(landing[0], landing[2]);
+        int rim = funnel.rimTop(frame.blockX(a, 175), frame.blockZ(a, 175));
+        return new RoutePlanner.Node(a, 175, rim - 1, RoutePlanner.Type.LEDGE);
+    }
+
+    /**
+     * From the rim down to the first clump of the inverted forest: a stair tunnel (or a cave when the last way down was
+     * stairs) into the wall of the neck, out to the radius of the clump and down in switchbacks inside the rock, a ladder
+     * in a shaft down to the ceiling of the cavern, then a rope from the ceiling onto the clump.
+     */
+    private boolean neck(Walker w, int[] landing, FunnelTerrain funnel) {
+        int x = landing[0];
+        int z = landing[2];
+        int ceiling = funnel.column(x, z).cavernTop();
+        if (ceiling < 0) {
+            return false;
+        }
+        double ar = frame.angle(x, z);
+        double rr = frame.radius(x, z);
+        Means tunnel = w.last == Means.STAIRS ? Means.CAVE : Means.STAIRS;
+        RoutePlanner.Type type = tunnel == Means.STAIRS ? RoutePlanner.Type.STAIRS : RoutePlanner.Type.TUNNEL;
+        int foot = ceiling - 14;
+        int drop = foot - w.feet;
+        if (drop < 8) {
+            return false;
+        }
+        for (int attempt = 0; attempt < 6; attempt++) {
+            double rz = Math.max(212.0, rr - 22.0 - attempt * 5.0);
+            int side = (attempt % 2 == 0) == (RoutePiece.wrap(w.a - ar) > 0) ? 1 : -1;
+            double swing = 20.0 / rz;
+            // Corners of the way: out from the rim, along to the switchbacks, back and forth, then to the shaft.
+            List<double[]> corners = new ArrayList<>();
+            corners.add(new double[] {w.a, w.r});
+            corners.add(new double[] {w.a, rz});
+            double length = (rz - w.r) + Math.abs(RoutePiece.wrap(ar + side * swing - w.a)) * rz;
+            corners.add(new double[] {ar + side * swing, rz});
+            double last = Math.hypot(rr - rz, swing * rz);
+            int legs = 0;
+            while ((length + legs * 40.0 + last) * 0.8 < drop && legs < 12) {
+                legs++;
+            }
+            for (int l = 1; l <= legs; l++) {
+                double r = rz + (l % 2) * 4.0;
+                double[] prev = corners.get(corners.size() - 1);
+                corners.add(new double[] {prev[0], r});
+                corners.add(new double[] {ar + side * (l % 2 == 1 ? -swing : swing), r});
+            }
+            corners.add(new double[] {ar, rr});
+            double total = 0;
+            for (int c = 1; c < corners.size(); c++) {
+                total += length(corners.get(c - 1)[0], corners.get(c - 1)[1], corners.get(c)[0], corners.get(c)[1]);
+            }
+            List<RoutePiece> list = new ArrayList<>();
+            double walked = 0;
+            int d0 = w.feet;
+            int[] depths = new int[corners.size()];
+            depths[0] = w.feet;
+            for (int c = 1; c < corners.size(); c++) {
+                double[] p = corners.get(c - 1);
+                double[] q = corners.get(c);
+                double len = length(p[0], p[1], q[0], q[1]);
+                walked += len;
+                int d1 = c == corners.size() - 1 ? foot : w.feet + (int) Math.round(drop * walked / total);
+                if (len >= 0.5) {
+                    walks(list, p[0], p[1], d0, q[0], q[1], d1, 2, type);
+                }
+                d0 = d1;
+                depths[c] = d1;
+            }
+            double[] out = outward(x, z);
+            LadderPiece ladder = new LadderPiece(frame, x, z, (int) out[0], (int) out[1], foot, ceiling - 1, true);
+            RopePiece rope = new RopePiece(frame, x, z, x, z, ceiling - 2, landing[1], false);
+            if (list.size() < 2 || !inRock(list, funnel, w.feet + 4) || !solidColumn(x, z, foot + 1, ceiling - 1) || cutsFloor(list.subList(1, list.size()), w)) {
+                continue;
+            }
+            // The first piece leaves the end of the walk along the rim: it may touch it.
+            boolean clear = true;
+            for (RoutePiece piece : list.subList(1, list.size())) {
+                clear &= !hits(piece);
+            }
+            if (!clear || hits(ladder) || hits(rope)) {
+                continue;
+            }
+            list.add(ladder);
+            list.add(rope);
+            commit(list);
+            w.time += total / WALK_SPEED + (landing[1] - foot) / CLIMB_SPEED;
+            for (int c = 1; c < corners.size() - 1; c++) {
+                w.steps.add(new Step(corners.get(c)[0], corners.get(c)[1], depths[c], tunnel));
+            }
+            w.moveTo(ar, rr, foot, tunnel);
+            w.moveTo(ar, rr, ceiling - 1, Means.LADDER);
+            w.moveTo(ar, rr, landing[1], Means.ROPE);
+            w.last = Means.ROPE;
+            descents.add(new Descent(frame.blockX(corners.get(0)[0], corners.get(0)[1]), d0 - drop, frame.blockZ(corners.get(0)[0], corners.get(0)[1]),
+                    foot, tunnel, w.route));
+            descents.add(new Descent(x, foot, z, ceiling - 1, Means.LADDER, w.route));
+            descents.add(new Descent(x, ceiling - 1, z, landing[1], Means.ROPE, w.route));
+            return true;
+        }
+        return false;
+    }
+
+    /** Walks along the rim towards the angle of a landing (when the way down the neck from afar found no room). */
+    private boolean alongRim(Walker w, int[] landing) {
+        double ar = frame.angle(landing[0], landing[2]);
+        double before = Math.abs(RoutePiece.wrap(ar - w.a));
+        for (int legs = 0; legs < 8 && Math.abs(RoutePiece.wrap(ar - w.a)) * w.r > 25; legs++) {
+            w.sigma = RoutePiece.wrap(ar - w.a) > 0 ? 1 : -1;
+            if (walkOn(w, Math.min(120.0, Math.abs(RoutePiece.wrap(ar - w.a)) * w.r - 15)) < STEP) {
+                break;
+            }
+        }
+        return Math.abs(RoutePiece.wrap(ar - w.a)) < before - 0.02;
+    }
+
+    /** Unit step from (x, z) away from the axis, along the larger of the two axes. */
+    private double[] outward(int x, int z) {
+        double ox = x + 0.5 - frame.centerX();
+        double oz = z + 0.5 - frame.centerZ();
+        return Math.abs(ox) > Math.abs(oz) ? new double[] {Math.signum(ox), 0} : new double[] {0, Math.signum(oz)};
+    }
+
+    /** Whether the rock column (x, z) is whole from row d0 to d1. */
+    private boolean solidColumn(int x, int z, int d0, int d1) {
+        for (int d = d0; d <= d1; d++) {
+            if (!edge.solid(x, d, z)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** Whether the walks, below row {@code from}, keep a roof of rock over their headroom and stay out of the cavern. */
+    private boolean inRock(List<RoutePiece> list, FunnelTerrain funnel, int from) {
+        for (RoutePiece piece : list) {
+            if (!(piece instanceof WalkPiece walk)) {
+                continue;
+            }
+            int[] mid = {(walk.x0 + walk.x1) / 2, (walk.z0 + walk.z1) / 2};
+            int feet = (walk.dLo + walk.dHi) / 2;
+            if (feet < from) {
+                continue;
+            }
+            if (!solid(frame.angle(mid[0], mid[1]), frame.radius(mid[0], mid[1]), feet - 3)) {
+                return false;
+            }
+            int top = funnel.column(mid[0], mid[1]).cavernTop();
+            if (top >= 0 && feet > top - 8) {
+                return false;
+            }
+        }
+        return true;
+    }
 
     // ---------------------------------------------------------------- probes
 
@@ -132,7 +354,7 @@ final class EdgeRoutes {
 
     /** First rock row of the column at or below {@code from}, within {@code max} rows, or MIN_VALUE. */
     private int floorBelow(int x, int z, int from, int max) {
-        for (int d = from; d <= from + max && d < EdgeTerrain.END; d++) {
+        for (int d = from; d <= from + max && d < edge.end(); d++) {
             if (edge.solid(x, d, z)) {
                 return d;
             }
@@ -144,7 +366,7 @@ final class EdgeRoutes {
     private double frontOf(double a, double r, int row) {
         double q = r;
         int g = row;
-        for (int i = 0; i < 160 && q > edge.shaft(); i++) {
+        for (int i = 0; i < 160 && q > edge.shaft(row); i++) {
             int next = surface(a, q - 0.5, g - 2, g + 2);
             if (next == Integer.MIN_VALUE || Math.abs(next - row) > 3) {
                 break;
@@ -212,8 +434,10 @@ final class EdgeRoutes {
         for (int i = 0; i < n; i++) {
             double t0 = i / (double) n;
             double t1 = (i + 1) / (double) n;
-            list.add(walk(a0 + (a1 - a0) * t0, r0 + (r1 - r0) * t0, (int) Math.round(d0 + (d1 - d0) * t0),
-                    a0 + (a1 - a0) * t1, r0 + (r1 - r0) * t1, (int) Math.round(d0 + (d1 - d0) * t1), width, type));
+            WalkPiece piece = walk(a0 + (a1 - a0) * t0, r0 + (r1 - r0) * t0, (int) Math.round(d0 + (d1 - d0) * t0),
+                    a0 + (a1 - a0) * t1, r0 + (r1 - r0) * t1, (int) Math.round(d0 + (d1 - d0) * t1), width, type);
+            piece.stretch(i, n);
+            list.add(piece);
         }
     }
 
@@ -260,6 +484,9 @@ final class EdgeRoutes {
      * the floor and under it, so nothing is left to stand on), except under the feet of the walker where it steps
      * off (within 2.5 blocks, below its feet).
      */
+    /** Pieces {@link #cutsFloor} ignores. */
+    private Set<RoutePiece> spared = Set.of();
+
     private boolean cutsFloor(List<RoutePiece> list, Walker w) {
         int sx = frame.blockX(w.a, w.r);
         int sz = frame.blockZ(w.a, w.r);
@@ -279,6 +506,9 @@ final class EdgeRoutes {
                             continue;
                         }
                         for (RoutePiece other : near) {
+                            if (spared.contains(other)) {
+                                continue;
+                            }
                             RoutePart there = other.containsWorld(x, d, z) ? other.part(x, d, z, r, a) : RoutePart.NONE;
                             if (there == RoutePart.FLOOR || there == RoutePart.PLANKS || there == RoutePart.CAP) {
                                 return true;
@@ -484,6 +714,9 @@ final class EdgeRoutes {
         double time;
         int nextCamp;
         boolean limit;
+        /** Number of planned pieces at the start of the previous round (walk + way down) and of this one. */
+        int descentMark;
+        int loopMark;
 
         Walker(int route, double lo, double hi, Step start, double time) {
             this.route = route;
@@ -509,7 +742,10 @@ final class EdgeRoutes {
     }
 
     /** +1 or -1 when the walker is on its way to a meeting with a neighbour way (towards that edge), else 0. */
-    private static int meeting(Walker w) {
+    private int meeting(Walker w) {
+        if (!layer1) {
+            return 0;
+        }
         for (int[] m : MEETINGS) {
             if (w.feet >= m[0] - 90 && w.feet <= m[0] + 10) {
                 if (w.route == m[1]) {
@@ -524,20 +760,77 @@ final class EdgeRoutes {
     }
 
     /** Expected time at feet depth d for the target pace. */
-    private static double expected(int d) {
-        return TARGET_SECONDS * (d - AbyssRoutes.START_DEPTH) / (double) (EdgeTerrain.LAST_FLOOR - 1 - AbyssRoutes.START_DEPTH);
+    private double expected(Walker w, int d) {
+        return targetSeconds * (d - startDepth) / (double) (lastFloor(w) - 1 - startDepth);
+    }
+
+    /** Whether the walker stands on the last floor (in layer 2 a hill of the rim may raise the feet a few rows). */
+    private boolean onLastFloor(Walker w) {
+        return w.feet >= lastFloor(w) - 1 - (layer1 ? 0 : 6);
+    }
+
+    /** Layer 2: walks on along the floor both ways, trying every means of going down every 12 blocks. */
+    private boolean search(Walker w) {
+        // Out of a slot or a pocket: straight in towards the shaft along the same floor first.
+        for (double in = 6; in <= 40; in += 2) {
+            double[] s = stand(w.a, w.r - in, w.feet, 2);
+            if (s == null || Math.abs((int) s[1] - w.feet) > 2 || s[0] >= w.r - 3) {
+                continue;
+            }
+            List<RoutePiece> list = new ArrayList<>();
+            walks(list, w.a, w.r, w.feet, w.a, s[0], (int) s[1], 2, RoutePlanner.Type.LEDGE);
+            // The way down that led into the pocket may be passed under (it ends here anyway).
+            spared = new HashSet<>(pieces.subList(Math.min(w.descentMark, pieces.size()), pieces.size()));
+            boolean cuts = cutsFloor(list, w);
+            spared = Set.of();
+            if (cuts) {
+                continue;
+            }
+            commit(list);
+            w.time += (w.r - s[0]) / WALK_SPEED;
+            w.moveTo(w.a, s[0], (int) s[1], Means.PATH);
+            if (stepOut(w) || descend(w)) {
+                return true;
+            }
+            break;
+        }
+        for (int turn = 0; turn < 2; turn++) {
+            for (int i = 0; i < 16; i++) {
+                if (walkOn(w, 12.0) < STEP) {
+                    break;
+                }
+                if (stepOut(w) || descend(w)) {
+                    return true;
+                }
+                for (Means means : new Means[] {Means.ROPE, Means.LADDER}) {
+                    if (w.last != means && tryDown(w, means, true)) {
+                        return true;
+                    }
+                }
+            }
+            w.sigma = -w.sigma;
+        }
+        return false;
+    }
+
+    /** Top row of the last floor under the walker. */
+    private int lastFloor(Walker w) {
+        return edge.lastFloor(frame.blockX(w.a, w.r), frame.blockZ(w.a, w.r));
     }
 
     private void main(Walker w, RoutePlanner.Node target) {
         int guard = 0;
-        while (w.feet < EdgeTerrain.LAST_FLOOR - 1 && guard++ < 600) {
-            if (w.feet >= 1050) {
+        while (!onLastFloor(w) && guard++ < 600) {
+            w.descentMark = w.loopMark;
+            w.loopMark = pieces.size();
+            if (target != null && w.feet >= (layer1 ? 1050 : startDepth + (int) ((lastFloor(w) - startDepth) * 0.6))) {
                 double toward = target.a() - w.a;
                 if (Math.abs(toward) * w.r > 30) {
                     w.sigma = toward > 0 ? 1 : -1;
                 }
             }
-            double wanted = Math.max(18.0, Math.min(220.0, (expected(w.feet + 25) - w.time - 12.0) * WALK_SPEED));
+            // Layer 2 has fewer, broader floors than layer 1: longer walks on each.
+            double wanted = Math.max(18.0, Math.min(layer1 ? 220.0 : 360.0, (expected(w, w.feet + 25) - w.time - 12.0) * WALK_SPEED));
             int meet = meeting(w);
             if (meet != 0) {
                 // Towards the edge shared with the neighbour way, to meet it there.
@@ -571,6 +864,9 @@ final class EdgeRoutes {
                     down = tryDown(w, means, true);
                 }
             }
+            if (!down && !layer1) {
+                down = search(w);
+            }
             if (!down) {
                 down = emergency(w);
             }
@@ -580,7 +876,9 @@ final class EdgeRoutes {
             }
             w.sigma = -w.sigma;
         }
-        finish(w, target);
+        if (finishes) {
+            finish(w, target);
+        }
     }
 
     private boolean relaxed;
@@ -599,7 +897,7 @@ final class EdgeRoutes {
                 break;
             }
             int nf = (int) s[1];
-            WalkPiece piece = walk(w.a, w.r, w.feet, na, s[0], nf, w.feet < EdgeTerrain.MEADOWS_END ? 3 : 2, RoutePlanner.Type.LEDGE);
+            WalkPiece piece = walk(w.a, w.r, w.feet, na, s[0], nf, w.feet < edge.wideUntil() ? 3 : 2, RoutePlanner.Type.LEDGE);
             if (w.route < 0 && hits(piece)) {
                 break;
             }
@@ -617,7 +915,7 @@ final class EdgeRoutes {
             walked += piece.length();
             w.moveTo(na, s[0], nf, Means.PATH);
             if (w.route >= 0) {
-                if (!w.limit && w.feet >= LIMIT_DEPTH) {
+                if (layer1 && !w.limit && w.feet >= LIMIT_DEPTH) {
                     w.limit = marker(w.a, w.r, w.feet, RouteDress.LIMIT_SIGN, w.route, -1);
                     if (w.limit) {
                         limits.add(new int[] {frame.blockX(w.a, w.r), w.feet, frame.blockZ(w.a, w.r), w.route});
@@ -737,7 +1035,7 @@ final class EdgeRoutes {
             if (a2 < w.lo || a2 > w.hi) {
                 continue;
             }
-            for (double r2 = edge.shaft() + 12; r2 <= w.r + (main ? 130 : 80); r2 += dr) {
+            for (double r2 = edge.shaft(w.feet) + 12; r2 <= w.r + (main ? 130 : 80); r2 += dr) {
                 int g = surface(a2, r2, w.feet + 9, w.feet + 70);
                 if (g == Integer.MIN_VALUE) {
                     continue;
@@ -1029,7 +1327,7 @@ final class EdgeRoutes {
 
     /** Along the last floor to the merge point of layer 2. */
     private void finish(Walker w, RoutePlanner.Node target) {
-        if (w.feet != EdgeTerrain.LAST_FLOOR - 1) {
+        if (target == null || !onLastFloor(w)) {
             return;
         }
         int guard = 0;
@@ -1153,24 +1451,23 @@ final class EdgeRoutes {
 
     /** Every cliff of {@value #TALL_CLIFF} m or more gets a way down at least every {@value #FILLER_SPACING} blocks. */
     private void fillers() {
-        EdgeTerrain.Sector[] sectors = edge.sectors();
-        for (int si = 0; si < sectors.length; si++) {
-            EdgeTerrain.Sector sector = sectors[si];
-            double start = sector.start;
-            double end = si + 1 < sectors.length ? sectors[si + 1].start : sectors[0].start + Math.PI * 2.0;
+        int count = edge.sectorCount();
+        for (int si = 0; si < count; si++) {
+            double start = edge.sectorStart(si);
+            double end = si + 1 < count ? edge.sectorStart(si + 1) : edge.sectorStart(0) + Math.PI * 2.0;
             SplittableRandom random = new SplittableRandom(AbyssNoise.mix(seed + 0x46494CL * (si + 1)));
-            for (int t = 1; t + 1 < sector.tiers.length; t++) {
-                EdgeTerrain.Tier tier = sector.tiers[t];
-                double step = 20.0 / tier.front;
+            // Layer 1: tier 0 is the rim under the town (the entries serve it); layer 2: the first plateau needs fillers too.
+            for (int t = layer1 ? 1 : 0; t + 1 < edge.tierCount(si); t++) {
+                double tierFront = edge.tierFront(si, t);
+                double step = 20.0 / tierFront;
                 for (double a = start + step / 2; a < end; a += step) {
                     double wa = RoutePiece.wrap(a);
-                    double[] s = stand(wa, tier.front + 3.0, tier.top - 1, 8);
+                    double[] s = stand(wa, tierFront + 3.0, edge.tierTop(si, t) - 1, 8);
                     if (s == null) {
                         continue;
                     }
                     int feet = (int) s[1];
-                    EdgeTerrain.Column column = edge.column(frame.blockX(wa, s[0]), frame.blockZ(wa, s[0]));
-                    if (column.sector() != sector.id) {
+                    if (edge.sectorAt(frame.blockX(wa, s[0]), frame.blockZ(wa, s[0])) != si) {
                         continue;
                     }
                     double front = s[2];

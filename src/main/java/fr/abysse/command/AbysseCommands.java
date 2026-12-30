@@ -26,6 +26,10 @@ import fr.abysse.worldgen.shape.AbyssCity;
 import fr.abysse.worldgen.shape.CityVillage;
 import fr.abysse.worldgen.shape.AbyssRoutes;
 import fr.abysse.worldgen.shape.EdgeDecor;
+import fr.abysse.worldgen.shape.FunnelDecor;
+import fr.abysse.worldgen.shape.FunnelTerrain;
+import fr.abysse.worldgen.shape.InvertedForest;
+import fr.abysse.worldgen.shape.SeekersCamp;
 import fr.abysse.config.AbysseConfig;
 import fr.abysse.creature.BossEncounters;
 import fr.abysse.curse.AbyssCurse;
@@ -698,7 +702,8 @@ public final class AbysseCommands {
 
     /** Sights of layer 1 for {@code /abysse see}. */
     private static final List<String> SIGHTS = List.of("waterfall", "stump", "trunk", "rope", "sign", "cache", "camp", "nest", "tree",
-            "hut", "arch", "lake", "bivouac", "tower", "dig", "relic");
+            "hut", "arch", "lake", "bivouac", "tower", "dig", "relic", "leaf", "rim", "underside", "walkway", "seekers", "den",
+            "greatnest", "hollow", "clumpcache");
 
     /**
      * Goes to the nearest sight of layer 1 of a kind: a big waterfall (its foot), a hollow stump, a giant trunk,
@@ -755,6 +760,50 @@ public final class AbysseCommands {
             case "nest" -> spots.addAll(routes.edgeDecor().nests());
             case "relic" -> spots.addAll(routes.edgeDecor().relics());
             case "camp" -> spots.addAll(routes.layer1Camps());
+            // Layer 2: the top of a giant leaf, the rim of the neck, a clump under the bowl, a walkway of the inverted
+            // forest, a landing of the Seekers' Camp, an inbyo den, the nest of the Weeper Mother, a hollow trunk of
+            // the plateaus with its pot, a pot hidden in a clump.
+            case "leaf", "hollow", "clumpcache" -> {
+                for (EdgeDecor.Feature f : routes.funnelDecor().features()) {
+                    if (sight.equals("leaf") && f instanceof FunnelDecor.GiantLeaf leaf && leaf.leafTop() != null) {
+                        int[] top = leaf.leafTop();
+                        spots.add(new int[] {top[0], top[1] - 1, top[2]});
+                    } else if (sight.equals("hollow") && f instanceof FunnelDecor.HollowTrunk) {
+                        spots.add(f.spot());
+                    } else if (sight.equals("clumpcache") && f instanceof InvertedForest.HangingTree && f.relic() != null) {
+                        int[] pot = f.relic();
+                        spots.add(new int[] {pot[0] + 1, pot[1], pot[2]});
+                    }
+                }
+            }
+            case "rim" -> {
+                FunnelTerrain funnel = routes.funnel();
+                SeekersCamp camp = routes.funnelDecor().camp();
+                for (int i = 0; i < 32; i++) {
+                    double a = i * Math.PI / 16;
+                    int x = camp.centreX() + (int) Math.round(Math.cos(a) * (FunnelTerrain.HOLE + 10));
+                    int z = camp.centreZ() + (int) Math.round(Math.sin(a) * (FunnelTerrain.HOLE + 10));
+                    spots.add(new int[] {x, funnel.rimTop(x, z) - 1, z});
+                }
+            }
+            case "underside", "walkway" -> {
+                for (List<InvertedForest.Node> chain : routes.funnelDecor().inverted().chains()) {
+                    for (int i = 0; i < chain.size(); i++) {
+                        InvertedForest.Node node = chain.get(i);
+                        if (sight.equals("underside") ? i == 0 : node.from() == InvertedForest.Means.WALKWAY) {
+                            spots.add(new int[] {node.x(), node.d(), node.z()});
+                        }
+                    }
+                }
+            }
+            case "seekers" -> spots.addAll(routes.funnelDecor().camp().landings());
+            case "den" -> spots.addAll(routes.funnelDecor().dens());
+            case "greatnest" -> {
+                int[] nest = routes.funnelDecor().inverted().bossNest();
+                if (nest != null) {
+                    spots.add(nest);
+                }
+            }
             default -> {
                 source.sendFailure(Component.translatable("commands.abysse.see.unknown", String.join(", ", SIGHTS)));
                 return 0;
@@ -765,11 +814,16 @@ public final class AbysseCommands {
             return 0;
         }
         Vec3 at = source.getPosition();
-        double depth = 64 - at.y;
+        AbyssSegment here = AbyssDimensions.segmentOf(source.getLevel().dimension());
+        double depth = here == null ? 64 - at.y : here.toDepth(at.y);
         int[] best = spots.stream().min(Comparator.comparingDouble(c -> Math.pow(c[0] + 0.5 - at.x, 2)
                 + Math.pow(c[1] - depth, 2) + Math.pow(c[2] + 0.5 - at.z, 2))).orElseThrow();
-        ServerLevel level = source.getServer().overworld();
-        BlockPos stand = standNear(level, new BlockPos(best[0], 64 - best[1], best[2]));
+        AbyssSegment segment = AbyssDepth.canonicalSegment(best[1]);
+        ServerLevel level = source.getServer().getLevel(AbyssDimensions.key(segment));
+        if (level == null) {
+            return 0;
+        }
+        BlockPos stand = standNear(level, new BlockPos(best[0], segment.toY(best[1]), best[2]));
         AbyssCurse.settleLater(entity);
         entity.teleport(new TeleportTransition(level, Vec3.atBottomCenterOf(stand), Vec3.ZERO, entity.getYRot(), 10.0F,
                 TeleportTransition.DO_NOTHING));

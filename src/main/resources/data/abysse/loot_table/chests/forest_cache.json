@@ -1,0 +1,41 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "abysse:whisper_leaf",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "abysse:sap_amber",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "abysse:root_ring",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "abysse:hollow_flute",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "abysse:dusk_compass",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "abysse:canopy_seed",
+          "weight": 1
+        }
+      ]
+    }
+  ],
+  "random_sequence": "abysse:chests/forest_cache"
+}
