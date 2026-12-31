@@ -205,14 +205,21 @@ final class EdgeRoutes {
         if (drop < 8) {
             return false;
         }
-        for (int attempt = 0; attempt < 6; attempt++) {
-            double rz = Math.max(212.0, rr - 22.0 - attempt * 5.0);
-            int side = (attempt % 2 == 0) == (RoutePiece.wrap(w.a - ar) > 0) ? 1 : -1;
+        double[] leans = {0.0, 6.0, -6.0, 15.0, -15.0, 30.0, -30.0};
+        for (int attempt = 0; attempt < 90; attempt++) {
+            int k = attempt % 6;
+            // A second round lets the first leg pass within 5 blocks of where it leaves the rim; the last one does not
+            // look at it at all (a way through the neck is needed whatever it costs).
+            neckRoom = attempt < 42 ? 6.25 : attempt < 84 ? 25.0 : -1.0;
+            // Out from the rim straight, else leaning 6, 15 or 30 blocks one way or the other (away from the path it came by).
+            double lean = (attempt >= 84 ? 0.0 : leans[(attempt % 42) / 6]) / w.r;
+            double rz = Math.max(212.0, rr - 22.0 - k * 5.0);
+            int side = (k % 2 == 0) == (RoutePiece.wrap(w.a - ar) > 0) ? 1 : -1;
             double swing = 20.0 / rz;
             // Corners of the way: out from the rim, along to the switchbacks, back and forth, then to the shaft.
             List<double[]> corners = new ArrayList<>();
             corners.add(new double[] {w.a, w.r});
-            corners.add(new double[] {w.a, rz});
+            corners.add(new double[] {w.a + lean, rz});
             double length = (rz - w.r) + Math.abs(RoutePiece.wrap(ar + side * swing - w.a)) * rz;
             corners.add(new double[] {ar + side * swing, rz});
             double last = Math.hypot(rr - rz, swing * rz);
@@ -251,7 +258,7 @@ final class EdgeRoutes {
             double[] out = outward(x, z);
             LadderPiece ladder = new LadderPiece(frame, x, z, (int) out[0], (int) out[1], foot, ceiling - 1, true);
             RopePiece rope = new RopePiece(frame, x, z, x, z, ceiling - 2, landing[1], false);
-            if (list.size() < 2 || !inRock(list, funnel, w.feet + 4) || !solidColumn(x, z, foot + 1, ceiling - 1) || cutsFloor(list.subList(1, list.size()), w)) {
+            if (list.size() < 2 || !inRock(list, funnel, w.feet + 4) || !solidColumn(x, z, foot + 1, ceiling - 1) || cutsFloor(list.subList(1, list.size()), w) || !layer1 && firstCuts(list, w)) {
                 continue;
             }
             // The first piece leaves the end of the walk along the rim: it may touch it.
@@ -280,6 +287,19 @@ final class EdgeRoutes {
             return true;
         }
         return false;
+    }
+
+    /** Whether the first leg of the way down the neck cuts a floor further than 5 blocks from where it leaves the rim. */
+    private boolean firstCuts(List<RoutePiece> list, Walker w) {
+        if (neckRoom < 0) {
+            return false;
+        }
+        startRoom = neckRoom;
+        rockFloors = true;
+        boolean cuts = cutsFloor(list.subList(0, 1), w);
+        rockFloors = false;
+        startRoom = 6.25;
+        return cuts;
     }
 
     /** Walks along the rim towards the angle of a landing (when the way down the neck from afar found no room). */
@@ -487,6 +507,12 @@ final class EdgeRoutes {
     /** Pieces {@link #cutsFloor} ignores. */
     private Set<RoutePiece> spared = Set.of();
 
+    /** Squared distance around the walker within which a new passage may open below the feet (it steps off there). */
+    private double startRoom = 6.25;
+    private double neckRoom = 6.25;
+    /** Whether a new passage must also spare the rock a path walks on (the first leg down the neck). */
+    private boolean rockFloors;
+
     private boolean cutsFloor(List<RoutePiece> list, Walker w) {
         int sx = frame.blockX(w.a, w.r);
         int sz = frame.blockZ(w.a, w.r);
@@ -499,7 +525,7 @@ final class EdgeRoutes {
                     }
                     double r = frame.radius(x, z);
                     double a = frame.angle(x, z);
-                    boolean start = (x - sx) * (x - sx) + (z - sz) * (z - sz) <= 6.25;
+                    boolean start = (x - sx) * (x - sx) + (z - sz) * (z - sz) <= startRoom;
                     for (int d = piece.dLo; d <= piece.dHi; d++) {
                         RoutePart own = piece.part(x, d, z, r, a);
                         if (!open(own) || !open(piece.part(x, d + 1, z, r, a)) || start && d > w.feet) {
@@ -511,6 +537,11 @@ final class EdgeRoutes {
                             }
                             RoutePart there = other.containsWorld(x, d, z) ? other.part(x, d, z, r, a) : RoutePart.NONE;
                             if (there == RoutePart.FLOOR || there == RoutePart.PLANKS || there == RoutePart.CAP) {
+                                return true;
+                            }
+                            // Layer 2: nor through the rock a path walks on (a tunnel's floor is the rock itself).
+                            if (rockFloors && there == RoutePart.NONE && other.containsWorld(x, d - 1, z)
+                                    && open(other.part(x, d - 1, z, r, a))) {
                                 return true;
                             }
                         }
@@ -898,7 +929,7 @@ final class EdgeRoutes {
             }
             int nf = (int) s[1];
             WalkPiece piece = walk(w.a, w.r, w.feet, na, s[0], nf, w.feet < edge.wideUntil() ? 3 : 2, RoutePlanner.Type.LEDGE);
-            if (!layer1 && !grounded(piece)) {
+            if (!layer1 && w.feet < FunnelTerrain.CEILING && !grounded(piece)) {
                 // Layer 2: the rim of the neck is ragged; a step whose middle hangs over the hole stops the walk.
                 break;
             }

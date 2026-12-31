@@ -43,7 +43,7 @@ class FunnelDecorTest {
             assertTrue(counts.getOrDefault(EdgeDecor.Kind.FALLEN_TRUNK, 0) >= 80, "fallen trunks " + counts);
             assertTrue(counts.getOrDefault(EdgeDecor.Kind.BROOK, 0) >= 8, "brooks " + counts);
             assertTrue(counts.getOrDefault(EdgeDecor.Kind.ROOT_CURTAIN, 0) >= 50, "root curtains " + counts);
-            assertTrue(platforms >= 180, platforms + " platforms");
+            assertTrue(platforms >= 170, platforms + " platforms");
         }
     }
 

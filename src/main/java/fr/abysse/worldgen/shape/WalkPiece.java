@@ -168,10 +168,12 @@ final class WalkPiece extends RoutePiece {
         // A walk cut into short pieces (the ways of the plateaus): the place along the whole walk decides.
         boolean wholeInner = pieceCount > 1 && length * pieceCount >= 10.0 && (pieceIndex + u) * length > 4.0
                 && (pieceCount - pieceIndex - u) * length > 4.0;
-        if (zone == RouteDress.JUNGLE && passage == RoutePlanner.Type.LEDGE && pieceCount > 1 && wholeInner && along && lq > 0.3 && rel == 0) {
-            // A trunk lying along one side of a path of the plateaus, three blocks long, about one walk piece in three.
+        if (zone == RouteDress.JUNGLE && passage == RoutePlanner.Type.LEDGE && (pieceCount > 1 ? wholeInner : length >= 5.0 && length < 10.0)
+                && along && lq > 0.3 && rel == 0) {
+            // A trunk lying along one side of a path of the plateaus, three blocks long, about one walk piece in three
+            // (a short step of a walk on its own keeps one block clear at each end).
             long t = AbyssNoise.mix(salt + 0x7F4A7C15L);
-            int start = (int) Math.floorMod(t, Math.max(1L, (long) length - 3));
+            int start = pieceCount > 1 ? (int) Math.floorMod(t, Math.max(1L, (long) length - 3)) : 1;
             if (Math.floorMod(t >>> 20, 3L) == 0 && step >= start && step < start + 3) {
                 int dx = frame.blockX(a1, r1) - frame.blockX(a0, r0);
                 int dz = frame.blockZ(a1, r1) - frame.blockZ(a0, r0);
