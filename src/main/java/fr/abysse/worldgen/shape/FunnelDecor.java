@@ -73,7 +73,7 @@ public final class FunnelDecor {
         plan(base + 17, Kind.INBYO_DEN, DENS, 12000);
         plan(base + 18, Kind.HOLLOW_TRUNK, HOLLOW_TRUNKS, 20000);
         plan(base + 15, Kind.FALLEN_TRUNK, FALLEN, 12000);
-        plan(base + 13, Kind.GIANT_LEAF, LEAVES, 300000);
+        plan(base + 13, Kind.GIANT_LEAF, LEAVES, 450000);
         plan(base + 14, Kind.JUNGLE_TREE, JUNGLE, 80000);
         plan(base + 16, Kind.SHRUB, SHRUBS, 80000);
     }
