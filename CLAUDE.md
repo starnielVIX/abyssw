@@ -1254,6 +1254,27 @@ also shows the current ascent and turns red.
       `WalkPiece.stretch`), vines on the ladders of the plateaus.
     - `/abysse see leaf|rim|underside|walkway|seekers|den|greatnest|hollow|clumpcache` go to the sights of layer 2 (in
       segment_1 below d 2,000).
+    - Fixes of the walker found by the step-8 tests: the first plateau of layer 2 gets fillers too; on the plateaus a
+      step whose centre line has no rock under it (the ragged rim of the neck) stops the walk (`grounded`, only above the
+      ceiling of the forest: on the rings it made a way too short); the first leg of the way down the neck (outward,
+      under the rim) may not carve the rock floor of the ramp the walker came by (`firstCuts`), so it leans out 6, 15 or
+      30 blocks, then is allowed within 5 blocks of the rim, and only as a last resort ignores it. Lying trunks: a short
+      step of a plateau walk (5–10 blocks) may carry one, a block clear at each end.
+    - Giant-leaf platforms: 450,000 tries (the ways of the plateaus take more room); the test asks for ≥ 170 platforms
+      (177 on the poorest seed).
+  - Step 7, sounds (`layer/ForestSounds`, pure; `client/ForestSoundsClient`): one sound every 5–9 s played 6–20 blocks
+    from the player (3–11 in the camp), by place: plateaus (parrots, poplar leaves, frogs, fireflies by day; dry grass
+    wind and cave sounds at night), rim (wind, drips), neck (drips, chain), canopy of the inverted forest (warped forest
+    creaks, hanging roots, the creaking heart by day; the creaking at night), camp (campfire, voices, pages, the bubbles
+    of the lift). Vanilla events re-pitched in sounds.json (`ambient.plateaus.day|night`, `ambient.rim`,
+    `ambient.neck`, `ambient.canopy.day|night`, `ambient.camp`), subtitles fr/en. Only the client plays them.
+  - Step 8, checks (full build, seeds 42 / 123456789 / -987654321): ways 25.2–31.9 min, every one by the camp; no
+    stretch where one cannot stand; cliffs over 15 with no way down within 80 blocks ≤ 1 % (`ForestCliffsTest`:
+    1 / 3 / 0 points of ~3,100; rings 0); seams identical; no spawn in the camp (`SeekersCampTest`); 65–72 pots;
+    still water only; chunk of layer 2 (shape + dressing + decor) 25.6 ms on average (`FunnelTimingTest`, limit 150).
+    Pictures: `docs/couche2_coupe.png`, `docs/couche2_dessus.png`, `docs/couche2_camp.png`, `docs/couche2_routes.png`
+    (ways from the sky: pieces, clump chains in yellow, camp, pots in red, dens in brown, the great nest in pink).
+    Version 1.7.2 (new worlds only).
 
 ## Progress
 | Phase | Status |
@@ -1269,6 +1290,7 @@ also shows the current ascent and turns red.
 | 8 Relics, whistles, gear, Orth | ✅ 8a gear (depth meter with ascent, headlamp, ice pick, grappling hook, notebook); 8b 15 relics + caches + boss loot; 8c guild ranks and whistles; 8d Orth (town, 8 citizens, trades, dialogue, rumours, 4 errands, museum, spawnAtOrth). Checked in game (seed 42): town, platform, pier over the sea, footbridges, citizens at work and home at night, registration, blue whistle for 5 relics, directions, trade, rumours, the smith's errand, museum frames, spawn and respawn at Orth. Tests: 90. Missing: in-game check by the user |
 | S2 Series 2 (2026-12-10) | ✅ ElevenLabs creature sounds (1.1.2); PixelLab textures for items, blocks, eggs (1.1.1); step 0 world icon, step 1 hole 1 km (config key), step 2 ring mountain + open sea, step 3 ring city (6 tests; checked in game seed 42: square, buildings, map, signs, tunnel, mill sails, 8 citizens, 16 relic frames, inhabitants, no monster at night; city chunk 1.35 ms avg / 19 ms max on the server, plan 0.35 ms avg in the test). Tests: 99 |
 | S3 Orth rebuilt (2026-12-16) | ✅ island, dense town (≈ 7,800 houses, 4 quarters), landmarks, South walls, port, map `docs/carte_orth.png`; tests: 106; 1.3.2 (checked in game). Missing: in-game check by the user |
+| L2 Layer 2 rebuilt (2026-12-30) | ✅ steps 1–8: plateaus, neck, inverted forest, Seekers' Camp, ways by the camp, creatures, 6 relics, sounds; pictures in docs/; 1.7.2. Missing: in-game check by the user |
 | 9 Balancing, release | 🚧 release prep done: version 1.0.0, description 1 km, README (install, memory). Balancing waits for the user's playtest feedback |
 
 ## Phase 1 measurements (2026-12-08, cloud container, dedicated server, 8 GB heap)
