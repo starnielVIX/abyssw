@@ -1,0 +1,64 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "abysse:still_hourglass",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "abysse:bone_key",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "abysse:vein_shard",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "abysse:spiral_shell",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "abysse:pale_plume",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "abysse:fault_lens",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 0,
+        "max": 2
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:bone",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:amethyst_shard",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:string",
+          "weight": 2
+        }
+      ]
+    }
+  ]
+}

@@ -1338,6 +1338,41 @@ also shows the current ascent and turns red.
     - Timing: 111 ms per chunk of layer 3 on average (`FaultNetworkTest`, limit 150), 3 seeds.
     - Pictures: `docs/couche3/` (horizontal slices, vertical slice, a cast view from the void, `chemins.png` = the wall
       unrolled with the four itineraries), by a probe outside the repository.
+  - Step 3, Neritantans: peaceful, in groups; they flee a sprinting player within 12 blocks or an upright one within 5
+    (the whole group, 7 s) down the network (`FaultNetwork.nextDown`), so they lead the way without meaning to. Hunted
+    for food. Tamed with sweet or glow berries (1 in 3): then it guides its owner to the next junction down and waits for
+    them within 6 blocks; an empty hand toggles waiting; a tamed one never despawns. Their 1×1 holes are decor only.
+  - Step 4, Madokajacks: nests (stone cups with hay, bones, eggs) every 100–200 m of descent on the face, seen from the
+    windows; `CreatureSpawner.faultNestSpawn` keeps up to 2 near each nest within 128 blocks of a player. `FaultSky`: a
+    player outside the rock (in the open, at or beyond the wall face) hears the wings after 1 s; after 3 s a madokajack
+    (one nearby, or one rising out of the void) snatches them and carries them 14 blocks out over the void (deadly).
+    They never enter the tunnels (`Madokajack.inOpen`). Not in creative, spectator or peaceful.
+  - Step 5, the wreck (`FaultShip`, pure; `FaultWriter.ship`; `creature/ShipBattle`): a pirate ship of 84 blocks (95 with
+    the bowsprit) at d 3,000, at an angle and bow direction drawn from the seed, lying along the wall in a long vault cut
+    into the rock and open on the void (`FaultNetwork.ShipCavern`). It is sunk in the rock up to its deck (about half of
+    the ship below the rock line) and lists 8° towards the wall: hull of spruce, keel of dark oak, a hold with a lower
+    deck, barrels and a ladder under a hatch, stove-in planks and cobwebs on the rock side, three masts (one broken)
+    with torn black sails, broken rails with gangways on the rock side, lanterns, the captain's cabin at the stern.
+    Two ways come in, one at each end of the vault, from the two storey junctions nearest the ends (`shipGates`): a
+    winding tunnel 3 rows high, with a worn rope down a shaft when the junction is more than 4 rows above or below.
+    Test: from both gates a walker reaches the deck (3 seeds); hull 70–90 long; 30–75 % of the ship in the rock.
+    - Crimson Splitjaw: its lair is the wreck (band d 2,960–3,030, it comes out above the deck when a player comes within
+      40 blocks, `BossEncounters.nest`). Phases: above 60 % of its health as before (dives every third attack); under
+      60 % bar purple, dives every second attack, faster strafes; under 25 % bar white, dives after every attack, bites
+      ×1.25. Music while it lives and the player is on the wreck: `abysse:music.splitjaw` = the vanilla end « boss » track
+      at pitch 0.9 (sent to that player only, stopped when the fight ends or they leave). The madokajacks leave the vault
+      alone (`FaultSky` ignores players aboard).
+    - The cabin (door, walls, chest) can be neither opened, broken nor blown up by a player who has not beaten the serpent
+      (creative excepted). The captain's chest then gives once per player (attachment `abysse:ship_looted`, kept on
+      death): a relic of the second grade (by the player's id), « Journal de bord du capitaine Orvane » (5 pages, fr/en),
+      24 gold ingots, 2 gold blocks, 18 emeralds, 4 diamonds, 12 amethyst shards.
+  - Step 6, relics of the third grade: six curiosities with no power (Sablier figé, Clé d'os, Éclat de veine rouge,
+    Coquille spirale, Rémige pâle, Lentille de faille; textures by `tools/relics_fault.py`), loot table
+    `abysse:chests/fault_relic` (one of the six, 0–2 bones, amethyst or string). 70 walled niches per world
+    (`FaultNetwork.niches`, test 60–80): half beside tunnels of the four itineraries, the rest in any tunnel, at least
+    36 blocks apart: a decorated pot in a one-block hollow of the wall at floor level, behind a block of gravel (soft
+    in the hard rock of the fault), every other face of the pot rock, the way in front standable. The relic probe finds
+    them; `/abysse see faultrelic|ship`.
 
 ## Progress
 | Phase | Status |
@@ -1354,7 +1389,7 @@ also shows the current ascent and turns red.
 | S2 Series 2 (2026-12-10) | ✅ ElevenLabs creature sounds (1.1.2); PixelLab textures for items, blocks, eggs (1.1.1); step 0 world icon, step 1 hole 1 km (config key), step 2 ring mountain + open sea, step 3 ring city (6 tests; checked in game seed 42: square, buildings, map, signs, tunnel, mill sails, 8 citizens, 16 relic frames, inhabitants, no monster at night; city chunk 1.35 ms avg / 19 ms max on the server, plan 0.35 ms avg in the test). Tests: 99 |
 | S3 Orth rebuilt (2026-12-16) | ✅ island, dense town (≈ 7,800 houses, 4 quarters), landmarks, South walls, port, map `docs/carte_orth.png`; tests: 106; 1.3.2 (checked in game). Missing: in-game check by the user |
 | L2 Layer 2 rebuilt (2026-12-30) | ✅ steps 1–8: plateaus, neck, inverted forest, Seekers' Camp, ways by the camp, creatures, 6 relics, sounds; pictures in docs/; 1.7.2; passage from layer 1 smoothed (jungle trees from 950 m, blended colours), 1.7.3. Missing: in-game check by the user |
-| L3 Layer 3 rebuilt (2027-01-01) | 🚧 steps 1–2 done (cave network, natural caves, bend, refuges, hard rock, crawls, map); steps 3–8 to do |
+| L3 Layer 3 rebuilt (2027-01-01) | 🚧 steps 1–6 done (cave network, natural caves, bend, refuges, hard rock, crawls, map, neritantan guides, deadly outside, pirate wreck and its boss, 70 relic niches with six relics of the third grade); steps 7–8 to do |
 | 9 Balancing, release | 🚧 release prep done: version 1.0.0, description 1 km, README (install, memory). Balancing waits for the user's playtest feedback |
 
 ## Phase 1 measurements (2026-12-08, cloud container, dedicated server, 8 GB heap)

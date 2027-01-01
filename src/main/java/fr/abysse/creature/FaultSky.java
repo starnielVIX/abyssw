@@ -74,6 +74,10 @@ final class FaultSky {
             return false;
         }
         AbyssShape shape = world.shape();
+        // The cavern of the wreck is open on the void, but the madokajacks leave the serpent's lair alone.
+        if (world.shape().routes().fault().ship.aboard(player.getX(), d, player.getZ())) {
+            return false;
+        }
         double r = shape.location().distance(player.getX(), player.getZ());
         return r < shape.voidRadius(d) + shape.wallOffset(player.getBlockX(), d, player.getBlockZ()) + 1.5;
     }

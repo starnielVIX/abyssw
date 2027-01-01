@@ -1937,5 +1937,16 @@
       }
     ],
     "subtitle": "subtitles.abysse.ambient.camp"
+  },
+  "music.splitjaw": {
+    "sounds": [
+      {
+        "name": "minecraft:music/game/end/boss",
+        "stream": true,
+        "pitch": 0.9,
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.abysse.music.splitjaw"
   }
 }

@@ -147,6 +147,26 @@ public final class Relics {
     public static final DeferredItem<Item> CANOPY_SEED = plain("canopy_seed", RelicGrade.THIRD,
             properties -> properties.stacksTo(16).rarity(Rarity.UNCOMMON));
 
+    // Curiosities of the Great Fault (layer 3): no power, hidden in walled niches of its tunnels.
+    /** Still Hourglass: its sand hangs halfway and never falls. */
+    public static final DeferredItem<Item> STILL_HOURGLASS = plain("still_hourglass", RelicGrade.THIRD,
+            properties -> properties.stacksTo(16).rarity(Rarity.UNCOMMON));
+    /** Bone Key: carved from one bone, it fits no lock anyone has found. */
+    public static final DeferredItem<Item> BONE_KEY = plain("bone_key", RelicGrade.THIRD,
+            properties -> properties.stacksTo(16).rarity(Rarity.UNCOMMON));
+    /** Vein Shard: a splinter of the red veins of the fault, warm to the touch. */
+    public static final DeferredItem<Item> VEIN_SHARD = plain("vein_shard", RelicGrade.THIRD,
+            properties -> properties.stacksTo(16).rarity(Rarity.UNCOMMON));
+    /** Spiral Shell: a sea shell turning the wrong way, found far from any sea. */
+    public static final DeferredItem<Item> SPIRAL_SHELL = plain("spiral_shell", RelicGrade.THIRD,
+            properties -> properties.stacksTo(16).rarity(Rarity.UNCOMMON));
+    /** Pale Plume: a flight feather that falls upwards when let go in the dark. */
+    public static final DeferredItem<Item> PALE_PLUME = plain("pale_plume", RelicGrade.THIRD,
+            properties -> properties.stacksTo(16).rarity(Rarity.UNCOMMON));
+    /** Fault Lens: a disc of clear stone; through it the rock looks thinner. */
+    public static final DeferredItem<Item> FAULT_LENS = plain("fault_lens", RelicGrade.THIRD,
+            properties -> properties.stacksTo(16).rarity(Rarity.UNCOMMON));
+
     /** Ever-Full Flask: a meal of water and salt that comes back every five minutes. */
     public static final DeferredItem<RelicItem> EVER_FULL_FLASK = relic("ever_full_flask", RelicGrade.THIRD,
             properties -> properties.stacksTo(1).rarity(Rarity.UNCOMMON), 5 * 60 * 20, Relics::drink);

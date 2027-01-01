@@ -67,6 +67,29 @@ public class CrimsonSplitjaw extends AbyssBoss {
         this.setNoGravity(true);
     }
 
+    /**
+     * Phase of the fight on the wreck: 1 above 60 % of its health; 2 (bar purple) dives into the rock every second
+     * attack and strafes faster; 3 under 25 % (bar white) strikes from the rock every attack and bites harder.
+     */
+    int phase() {
+        float part = this.getHealth() / this.getMaxHealth();
+        return part > 0.6F ? 1 : part > 0.25F ? 2 : 3;
+    }
+
+    private int shownPhase = 1;
+
+    @Override
+    protected void customServerAiStep(ServerLevel level) {
+        super.customServerAiStep(level);
+        int now = phase();
+        if (now != shownPhase) {
+            shownPhase = now;
+            barColor(now == 2 ? net.minecraft.world.BossEvent.BossBarColor.PURPLE : net.minecraft.world.BossEvent.BossBarColor.WHITE);
+            specialSound(3.0F);
+            level.sendParticles(ParticleTypes.CRIMSON_SPORE, getX(), getY() + 0.7, getZ(), 60, 1.5, 1.0, 1.5, 0.05);
+        }
+    }
+
     public static AttributeSupplier.Builder attributes() {
         return Mob.createMobAttributes()
                 .add(Attributes.MAX_HEALTH, 170.0)
@@ -162,7 +185,7 @@ public class CrimsonSplitjaw extends AbyssBoss {
 
     /** The bite of the strafe: bleeding wounds. */
     private void bite(ServerLevel level, LivingEntity target, float scale) {
-        if (target.hurtServer(level, this.damageSources().mobAttack(this), (float) this.getAttributeValue(Attributes.ATTACK_DAMAGE) * scale)) {
+        if (target.hurtServer(level, this.damageSources().mobAttack(this), (float) this.getAttributeValue(Attributes.ATTACK_DAMAGE) * scale * (phase() == 3 ? 1.25F : 1.0F))) {
             act("attack");
             this.playSound(CreatureSounds.get(creature(), CreatureSounds.Kind.ATTACK), 2.0F, this.getVoicePitch());
             target.addEffect(new MobEffectInstance(MobEffects.WITHER, 80, 1), this);
@@ -280,7 +303,7 @@ public class CrimsonSplitjaw extends AbyssBoss {
                     boolean walledIn = stuck > 30;
                     if (walledIn || timer > 70 + getRandom().nextInt(40)) {
                         attacks++;
-                        if ((walledIn || attacks % 3 == 0) && (wall = face(position().add(0, 0.7, 0), 20.0, 0.0)) != null) {
+                        if ((walledIn || attacks % (4 - phase()) == 0) && (wall = face(position().add(0, 0.7, 0), 20.0, 0.0)) != null) {
                             next(Mode.DIVE);
                             specialSound(2.5F);
                             act("special");
@@ -294,7 +317,7 @@ public class CrimsonSplitjaw extends AbyssBoss {
                     }
                 }
                 case STRAFE -> {
-                    getMoveControl().setWantedPosition(aim.x, aim.y, aim.z, 1.6);
+                    getMoveControl().setWantedPosition(aim.x, aim.y, aim.z, phase() == 1 ? 1.6 : 2.0);
                     if (!bitten && getBoundingBox().inflate(0.5).intersects(target.getBoundingBox())) {
                         bite(level, target, 1.0F);
                         bitten = true;

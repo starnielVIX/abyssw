@@ -700,7 +700,7 @@ public final class AbysseCommands {
     private static final List<String> SIGHTS = List.of("waterfall", "stump", "trunk", "rope", "sign", "cache", "camp", "nest", "tree",
             "hut", "arch", "lake", "bivouac", "tower", "dig", "relic", "leaf", "rim", "underside", "walkway", "seekers", "den",
             "greatnest", "hollow", "clumpcache", "refuge", "hall", "cavity", "crevasse", "window", "faultnest", "faultpot", "mark",
-            "faultway");
+            "faultway", "faultrelic", "ship");
 
     /**
      * Goes to the nearest sight of layer 1 of a kind: a big waterfall (its foot), a hollow stump, a giant trunk,
@@ -811,6 +811,11 @@ public final class AbysseCommands {
             case "faultpot" -> spots.addAll(routes.fault().pots());
             case "mark" -> spots.addAll(routes.fault().marks());
             case "faultway" -> spots.addAll(routes.fault().entries());
+            case "faultrelic" -> routes.fault().niches().forEach(n -> spots.add(new int[] {2 * n[3] - n[0], n[1], 2 * n[4] - n[2]}));
+            case "ship" -> {
+                double[] p = routes.fault().ship.centre();
+                spots.add(new int[] {(int) Math.floor(p[0]), routes.fault().ship.deckRow - 1, (int) Math.floor(p[1])});
+            }
             default -> {
                 source.sendFailure(Component.translatable("commands.abysse.see.unknown", String.join(", ", SIGHTS)));
                 return 0;

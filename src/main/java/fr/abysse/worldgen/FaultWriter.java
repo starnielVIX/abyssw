@@ -22,6 +22,10 @@ import net.minecraft.world.level.block.TurtleEggBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import fr.abysse.worldgen.shape.FaultShip;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.LadderBlock;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 
@@ -62,6 +66,8 @@ final class FaultWriter {
 
     /** Loot of the relic pots of layer 3 (cavities and skeletons of explorers). */
     static final String FAULT_CACHE_LOOT_TABLE = "abysse:chests/fault_cache";
+    /** One of the six curiosities of the Great Fault (third grade), with a few bones. */
+    static final String FAULT_RELIC_LOOT_TABLE = "abysse:chests/fault_relic";
     /** Loot of the chests of the refuges. */
     static final String REFUGE_LOOT_TABLE = "abysse:chests/explorer_cache";
 
@@ -91,6 +97,48 @@ final class FaultWriter {
             changed |= skin(chunk, shape, fault, segment, index, sy, x0, z0, distance);
         }
         changed |= furniture(chunk, fault, segment, x0, z0);
+        changed |= ship(chunk, fault.ship, segment, x0, z0);
+        return changed;
+    }
+
+    /** Loot of the captain's chest is given by {@code fr.abysse.creature.ShipRewards}: the chest itself stays empty. */
+    private static boolean ship(ChunkAccess chunk, FaultShip ship, AbyssSegment segment, int x0, int z0) {
+        if (ship.x1 < x0 || ship.x0 > x0 + 15 || ship.z1 < z0 || ship.z0 > z0 + 15) {
+            return false;
+        }
+        double[] along = ship.along();
+        Direction bow = Math.abs(along[0]) > Math.abs(along[1]) ? (along[0] > 0 ? Direction.EAST : Direction.WEST)
+                : (along[1] > 0 ? Direction.SOUTH : Direction.NORTH);
+        boolean changed = false;
+        for (int x = Math.max(x0, ship.x0); x <= Math.min(x0 + 15, ship.x1); x++) {
+            for (int z = Math.max(z0, ship.z0); z <= Math.min(z0 + 15, ship.z1); z++) {
+                for (int d = ship.dLo; d <= ship.dHi; d++) {
+                    int code = ship.block(x, d, z);
+                    if (code == FaultShip.NONE) {
+                        continue;
+                    }
+                    BlockState state = switch (code) {
+                        case FaultShip.AIR -> Blocks.AIR.defaultBlockState();
+                        case FaultShip.HULL -> Blocks.SPRUCE_PLANKS.defaultBlockState();
+                        case FaultShip.KEEL -> Blocks.DARK_OAK_PLANKS.defaultBlockState();
+                        case FaultShip.DECK -> Blocks.SPRUCE_PLANKS.defaultBlockState();
+                        case FaultShip.MAST -> Blocks.DARK_OAK_LOG.defaultBlockState();
+                        case FaultShip.SAIL -> Blocks.WOOL.pick(DyeColor.BLACK).defaultBlockState();
+                        case FaultShip.RAIL -> Blocks.DARK_OAK_FENCE.defaultBlockState();
+                        case FaultShip.CABIN -> Blocks.DARK_OAK_PLANKS.defaultBlockState();
+                        case FaultShip.DOOR_LOW, FaultShip.DOOR_HIGH -> Blocks.DARK_OAK_DOOR.defaultBlockState()
+                                .setValue(DoorBlock.FACING, bow)
+                                .setValue(DoorBlock.HALF, code == FaultShip.DOOR_LOW ? DoubleBlockHalf.LOWER : DoubleBlockHalf.UPPER);
+                        case FaultShip.CHEST -> Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, bow);
+                        case FaultShip.LANTERN -> Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, false);
+                        case FaultShip.LADDER -> Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, bow);
+                        case FaultShip.BARREL -> Blocks.BARREL.defaultBlockState();
+                        default -> Blocks.COBWEB.defaultBlockState();
+                    };
+                    changed |= force(chunk, segment, x, d, z, state);
+                }
+            }
+        }
         return changed;
     }
 
@@ -304,6 +352,17 @@ final class FaultWriter {
         for (int[] p : fault.pots()) {
             if (inChunk(chunk, segment, p[0], p[1], p[2]) && put(chunk, segment, p[0], p[1], p[2], POT)) {
                 chunk.setBlockEntityNbt(lootTag("minecraft:decorated_pot", new BlockPos(p[0], segment.toY(p[1]), p[2]), FAULT_CACHE_LOOT_TABLE));
+                changed = true;
+            }
+        }
+        // Relic niches: a pot walled in behind a block of gravel.
+        for (int[] n : fault.niches()) {
+            if (inChunk(chunk, segment, n[3], n[1], n[4])) {
+                changed |= force(chunk, segment, n[3], n[1], n[4], Blocks.GRAVEL.defaultBlockState());
+            }
+            if (inChunk(chunk, segment, n[0], n[1], n[2])) {
+                force(chunk, segment, n[0], n[1], n[2], POT);
+                chunk.setBlockEntityNbt(lootTag("minecraft:decorated_pot", new BlockPos(n[0], segment.toY(n[1]), n[2]), FAULT_RELIC_LOOT_TABLE));
                 changed = true;
             }
         }

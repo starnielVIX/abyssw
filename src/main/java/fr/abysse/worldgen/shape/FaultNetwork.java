@@ -224,6 +224,30 @@ public final class FaultNetwork {
         }
     }
 
+    /** The cavern of the wreck ({@link FaultShip#cavern}): its vault of air and the rock floor of its ledges. */
+    static final class ShipCavern extends Element {
+        private final FaultShip ship;
+
+        ShipCavern(FaultShip ship) {
+            this.ship = ship;
+            this.x0 = ship.x0;
+            this.x1 = ship.x1;
+            this.z0 = ship.z0;
+            this.z1 = ship.z1;
+            this.dLo = ship.dLo;
+            this.dHi = ship.dHi;
+        }
+
+        @Override
+        Part part(int x, int d, int z) {
+            return switch (ship.cavern(x, d, z)) {
+                case 1 -> Part.AIR;
+                case 2 -> Part.FLOOR;
+                default -> Part.NONE;
+            };
+        }
+    }
+
     /**
      * A straight piece of tunnel between two block centres (feet rows f0 → f1, at most {@link #SLOPE} apart per
      * block), {@code half} blocks to each side of its line and {@code rows} high; a forced floor under it where it
@@ -686,6 +710,8 @@ public final class FaultNetwork {
     /** Angle and depth of the ship; nodes near it left out (its cavern is dug by the ship). */
     final double shipA;
     final List<Node> shipGates = new ArrayList<>();
+    /** The wreck of the pirate ship at d {@link #SHIP_DEPTH}. */
+    public final FaultShip ship;
     private Element[] all;
     /** Seed of the shape noises of the tunnels. */
     private final long shapeSalt;
@@ -731,6 +757,10 @@ public final class FaultNetwork {
         List<double[]> ship = List.of(new double[] {shipA - shipHalf, shipA + shipHalf, SHIP_DEPTH - 50, SHIP_DEPTH + 70});
         reserved.addAll(ship);
         caves.keepAngle(shipA - shipHalf - 0.02, shipA + shipHalf + 0.02, SHIP_DEPTH - 60, SHIP_DEPTH + 80);
+        // The keel line a few blocks in front of the furthest wall, so the rock side of the hull is always in the stone.
+        this.ship = new FaultShip(this.seed, frame, shipA, voidRadius.applyAsDouble(SHIP_DEPTH) + AbyssShape.WALL_AMPLITUDE - 6,
+                random.nextBoolean() ? 1 : -1);
+        elements.add(new ShipCavern(this.ship));
 
         Node[][][] grid = new Node[levels][columns][2];
         List<Crevasse> slots = planCrevasses(random, reserved, mid);
@@ -840,7 +870,7 @@ public final class FaultNetwork {
         // Ways down between storeys, as few as the walking time allows.
         descents(random, grid, slots, reserved);
         // Ship gates: the nodes of the storeys at the ship depth nearest its ends, on both sides.
-        shipGates(grid, mid);
+        shipGates(random, grid, mid);
         // Four itineraries, refuges along them, then the rooms and the dressing.
         itineraries(j3, j4);
         refuges(random);
@@ -863,6 +893,133 @@ public final class FaultNetwork {
         index.clear();
         index();
         toBottom();
+        relicNiches(random);
+    }
+
+    /** Walled niches of relics {potX, d, potZ, plugX, plugZ}: a pot behind one block of gravel in a tunnel wall. */
+    final List<int[]> niches = new ArrayList<>();
+    /** Niches per world, and the least distance between two of them. */
+    static final int NICHES = 70;
+    private static final int NICHE_SPACING = 36;
+
+    private boolean rock(int x, int d, int z) {
+        return net(x, d, z) == Part.NONE && !caves.air(x, d, z)
+                && frame.radius(x, z) > voidRadius.applyAsDouble(d) + AbyssShape.WALL_AMPLITUDE + 2 && !ship.contains(x, d, z);
+    }
+
+    /**
+     * Relic niches: half of them beside the ways of the itineraries, the rest in any tunnel of the network. Each one is a
+     * one-block hollow in the wall at floor level, closed by gravel (soft in the hard rock of the fault), holding a pot;
+     * every other block round the pot is rock, the plug touches the air of the tunnel.
+     */
+    private void relicNiches(SplittableRandom random) {
+        java.util.Set<Edge> onWays = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+        for (List<Node> path : itineraries) {
+            for (int p = 0; p + 1 < path.size(); p++) {
+                Edge e = edgeBetween(path.get(p), path.get(p + 1));
+                if (e != null && e.way == Way.TUNNEL) {
+                    onWays.add(e);
+                }
+            }
+        }
+        java.util.Set<Edge> seen = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+        List<Edge> ways = new ArrayList<>(onWays);
+        List<Edge> others = new ArrayList<>();
+        for (Node n : nodes) {
+            for (Edge e : n.edges) {
+                if (e.active && e.way == Way.TUNNEL && !onWays.contains(e) && seen.add(e)) {
+                    others.add(e);
+                }
+            }
+        }
+        for (int pass = 0; pass < 2; pass++) {
+            List<Edge> pool = pass == 0 ? ways : others;
+            int goal = pass == 0 ? NICHES / 2 : NICHES;
+            for (int tries = 0; tries < 4000 && niches.size() < goal && !pool.isEmpty(); tries++) {
+                Edge e = pool.get(random.nextInt(pool.size()));
+                Element element = e.elements.get(random.nextInt(e.elements.size()));
+                if (!(element instanceof Tube tube) || tube.rows < 2 || tube.length < 4) {
+                    continue;
+                }
+                int[] niche = niche(tube, random.nextBoolean() ? 1 : -1);
+                if (niche == null) {
+                    continue;
+                }
+                boolean far = true;
+                for (int[] other : niches) {
+                    if (Math.abs(other[0] - niche[0]) + Math.abs(other[1] - niche[1]) + Math.abs(other[2] - niche[2]) < NICHE_SPACING) {
+                        far = false;
+                        break;
+                    }
+                }
+                if (far) {
+                    niches.add(niche);
+                }
+            }
+        }
+    }
+
+    /** A niche off the middle of a tube on one side, or null where the wall does not allow it. */
+    private int[] niche(Tube tube, int side) {
+        double cx = (tube.ax + tube.bx) / 2;
+        double cz = (tube.az + tube.bz) / 2;
+        double nx = -(tube.bz - tube.az) / tube.length * side;
+        double nz = (tube.bx - tube.ax) / tube.length * side;
+        int bx = (int) Math.floor(cx);
+        int bz = (int) Math.floor(cz);
+        // The floor row of the way here: the lowest open block of the column at the centre.
+        int f = Integer.MIN_VALUE;
+        for (int d = Math.min(tube.f0, tube.f1) - 3; d <= Math.max(tube.f0, tube.f1) + 2; d++) {
+            if (net(bx, d, bz) == Part.AIR && net(bx, d + 1, bz).solid()) {
+                f = d;
+                break;
+            }
+        }
+        if (f == Integer.MIN_VALUE) {
+            return null;
+        }
+        int lastX = bx;
+        int lastZ = bz;
+        for (double t = 0.5; t <= 6.0; t += 0.5) {
+            int x = (int) Math.floor(cx + nx * t);
+            int z = (int) Math.floor(cz + nz * t);
+            if (x == lastX && z == lastZ) {
+                continue;
+            }
+            if (!rock(x, f, z)) {
+                if (net(x, f, z) != Part.AIR) {
+                    return null;
+                }
+                lastX = x;
+                lastZ = z;
+                continue;
+            }
+            // The plug: a wall block with the way's air before it; the pot one block further, walled all round.
+            if (Math.abs(x - lastX) + Math.abs(z - lastZ) != 1 || !rock(x, f + 1, z)
+                    || !net(lastX, f + 1, lastZ).solid() || caves.air(lastX, f + 1, lastZ)) {
+                return null;
+            }
+            int px = x + (x - lastX);
+            int pz = z + (z - lastZ);
+            if (!rock(px, f, pz) || !rock(px, f + 1, pz) || !rock(px, f - 1, pz)) {
+                return null;
+            }
+            int[][] around = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+            for (int[] a : around) {
+                int ax = px + a[0];
+                int az = pz + a[1];
+                if (!(ax == x && az == z) && !rock(ax, f, az)) {
+                    return null;
+                }
+            }
+            return new int[] {px, f, pz, x, z};
+        }
+        return null;
+    }
+
+    /** The relic niches {potX, d, potZ, plugX, plugZ}. */
+    public List<int[]> niches() {
+        return List.copyOf(niches);
     }
 
     static int levelDepth(int j) {
@@ -1014,6 +1171,12 @@ public final class FaultNetwork {
      */
     private List<Element> winding(SplittableRandom random, double ax, double az, int fa, double bx, double bz, int fb,
                                   double half, boolean crawl, double[] seconds) {
+        return winding(random, ax, az, fa, bx, bz, fb, half, crawl, seconds, 2);
+    }
+
+    /** The same with {@code rows} of walking room (3 for the ways to the wreck: room to step up where the floor heaves). */
+    private List<Element> winding(SplittableRandom random, double ax, double az, int fa, double bx, double bz, int fb,
+                                  double half, boolean crawl, double[] seconds, int rows) {
         List<Element> tubes = new ArrayList<>();
         double dx = bx - ax;
         double dz = bz - az;
@@ -1063,7 +1226,7 @@ public final class FaultNetwork {
             boolean low = p == crawlAt;
             int f0 = pf[p];
             int f1 = pf[p + 1];
-            Tube tube = new Tube(px[p], pz[p], f0, px[p + 1], pz[p + 1], f1, low ? 0.75 : half, low ? 1 : 2, false, true, shapeSalt);
+            Tube tube = new Tube(px[p], pz[p], f0, px[p + 1], pz[p + 1], f1, low ? 0.75 : half, low ? 1 : rows, false, true, shapeSalt);
             tubes.add(tube);
             double len = Math.sqrt(tube.length * tube.length + (f1 - f0) * (f1 - f0));
             total += len / (low ? CRAWL : WALK);
@@ -1580,7 +1743,7 @@ public final class FaultNetwork {
         }
     }
 
-    private void shipGates(Node[][][] grid, double mid) {
+    private void shipGates(SplittableRandom random, Node[][][] grid, double mid) {
         for (int side = -1; side <= 1; side += 2) {
             double a = wrapA(shipA + side * 78.0 / mid);
             Node best = null;
@@ -1603,6 +1766,25 @@ public final class FaultNetwork {
             }
             if (best != null) {
                 shipGates.add(best);
+                // A winding tunnel from the gate to the ledge at that end of the cavern.
+                double[] landing = ship.landing(side);
+                double ax = best.x + 0.5;
+                double az = best.z + 0.5;
+                if (Math.abs(SHIP_DEPTH - best.d) <= 4) {
+                    elements.addAll(winding(random, ax, az, best.d, landing[0], landing[1], SHIP_DEPTH, 1.5, false, new double[1], 3));
+                } else {
+                    // A level tunnel from the gate to a shaft 10 blocks short of the ledge (a worn rope in it), then the
+                    // last stretch on the level of the deck.
+                    double dx = ax - landing[0];
+                    double dz = az - landing[1];
+                    double len = Math.max(1e-6, Math.hypot(dx, dz));
+                    int sx = (int) Math.floor(landing[0] + dx / len * 10.0);
+                    int sz = (int) Math.floor(landing[1] + dz / len * 10.0);
+                    elements.addAll(winding(random, ax, az, best.d, sx + 0.5, sz + 0.5, best.d, 1.5, false, new double[1], 3));
+                    elements.add(new Shaft(sx, sz, Math.min(best.d, SHIP_DEPTH), Math.max(best.d, SHIP_DEPTH), 0, 0, Part.ROPE));
+                    elements.addAll(winding(random, sx + 0.5, sz + 0.5, SHIP_DEPTH, landing[0], landing[1], SHIP_DEPTH, 1.5, false,
+                            new double[1], 3));
+                }
             }
         }
     }

@@ -77,6 +77,21 @@ public class RelicProbeItem extends Item {
             }
             best = distance;
         }
+        // The walled niches of the Great Fault.
+        for (int[] niche : world.shape().routes().fault().niches()) {
+            BlockPos pos = new BlockPos(niche[0], segment.toY(niche[1]), niche[2]);
+            if (!level.isInsideBuildHeight(pos.getY())) {
+                continue;
+            }
+            double distance = Math.sqrt(pos.distToCenterSqr(player.position()));
+            if (distance > REACH || !Double.isNaN(best) && distance >= best) {
+                continue;
+            }
+            if (level.isLoaded(pos) && !level.getBlockState(pos).is(Blocks.DECORATED_POT)) {
+                continue;
+            }
+            best = distance;
+        }
         return best;
     }
 }

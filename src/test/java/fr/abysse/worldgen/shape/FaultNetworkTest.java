@@ -201,6 +201,148 @@ class FaultNetworkTest {
             for (FaultNetwork.Node gate : fault.shipGates) {
                 assertTrue(dist[gate.id] < Double.MAX_VALUE, "seed " + SEEDS[i] + ": ship gate " + gate.id + " cut off");
                 assertTrue(Math.abs(gate.d - FaultNetwork.SHIP_DEPTH) <= 40);
+                int[] deck = walkToDeck(shape(i), fault.ship, gate);
+                assertTrue(deck != null, "seed " + SEEDS[i] + ": no walk from ship gate " + gate.id + " to the deck");
+            }
+            // The wreck: a hull 70–90 long, sunk in the rock up to its deck (about half of the ship below the rock
+            // line), a cabin with its door and chest.
+            FaultShip ship = fault.ship;
+            double uMin = Double.MAX_VALUE;
+            double uMax = -Double.MAX_VALUE;
+            int hull = 0;
+            int buried = 0;
+            for (int x = ship.x0; x <= ship.x1; x++) {
+                for (int z = ship.z0; z <= ship.z1; z++) {
+                    for (int d = ship.dLo; d <= ship.dHi; d++) {
+                        int code = ship.block(x, d, z);
+                        if (code == FaultShip.NONE || code == FaultShip.AIR || code == FaultShip.SAIL) {
+                            continue;
+                        }
+                        if (code == FaultShip.HULL || code == FaultShip.KEEL || code == FaultShip.DECK) {
+                            uMin = Math.min(uMin, ship.u(x, z));
+                            uMax = Math.max(uMax, ship.u(x, z));
+                        }
+                        hull++;
+                        if (shape(i).sample(x, d, z) == Material.ROCK) {
+                            buried++;
+                        }
+                    }
+                }
+            }
+            double length = uMax - uMin;
+            assertTrue(length >= 70 && length <= 90, "seed " + SEEDS[i] + ": ship length " + length);
+            double share = buried / (double) hull;
+            assertTrue( share >= 0.3 && share <= 0.75, "seed " + SEEDS[i] + ": ship in the rock " + share);
+            assertTrue(ship.chest() != null && ship.door() != null, "seed " + SEEDS[i] + ": cabin");
+        }
+    }
+
+    /** Whether the block is walkable air at the wreck (network air, or the air the wreck puts there). */
+    private static boolean shipPassable(AbyssShape shape, FaultShip ship, int x, int d, int z) {
+        int code = ship.block(x, d, z);
+        if (code != FaultShip.NONE) {
+            return code == FaultShip.AIR || code == FaultShip.LADDER || code == FaultShip.DOOR_LOW || code == FaultShip.DOOR_HIGH
+                    || code == FaultShip.SAIL || code == FaultShip.LANTERN || code == FaultShip.COBWEB;
+        }
+        return passable(shape.sample(x, d, z));
+    }
+
+    private static boolean shipSolid(AbyssShape shape, FaultShip ship, int x, int d, int z) {
+        int code = ship.block(x, d, z);
+        if (code != FaultShip.NONE) {
+            return code != FaultShip.AIR && code != FaultShip.SAIL && code != FaultShip.COBWEB && code != FaultShip.LANTERN;
+        }
+        return standable(shape.sample(x, d, z));
+    }
+
+    /** A walk (steps up of 1, drops of 3) from a gate of the ship to its deck; the deck block reached, or null. */
+    private static int[] walkToDeck(AbyssShape shape, FaultShip ship, FaultNetwork.Node gate) {
+        java.util.ArrayDeque<int[]> queue = new java.util.ArrayDeque<>();
+        java.util.Set<Long> seen = new java.util.HashSet<>();
+        for (int dd = -3; dd <= 3; dd++) {
+            int d = gate.d + dd;
+            if (shipPassable(shape, ship, gate.x, d, gate.z) && shipPassable(shape, ship, gate.x, d - 1, gate.z)
+                    && shipSolid(shape, ship, gate.x, d + 1, gate.z)) {
+                queue.add(new int[] {gate.x, d, gate.z});
+            }
+        }
+        // Diagonal steps too (a climber reaches the rope in the middle of a shaft across the corner of its open pit),
+        // when both blocks beside the corner leave room for the body.
+        int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}, {1, 1}, {1, -1}, {-1, 1}, {-1, -1}};
+        while (!queue.isEmpty() && seen.size() < 400_000) {
+            int[] p = queue.poll();
+            long key = ((long) (p[0] & 0xFFFFF) << 40) | ((long) (p[1] & 0xFFFFF) << 20) | (p[2] & 0xFFFFF);
+            if (!seen.add(key)) {
+                continue;
+            }
+            if (ship.block(p[0], p[1] + 1, p[2]) == FaultShip.DECK) {
+                return p;
+            }
+            // Up or down a rope or a ladder.
+            for (int dd = -1; dd <= 1; dd += 2) {
+                Material here = shape.sample(p[0], p[1] + (dd < 0 ? 0 : 1), p[2]);
+                if ((ladder(here) || here == Material.ROPE || here == Material.WORN_ROPE)
+                        && shipPassable(shape, ship, p[0], p[1] + dd, p[2]) && shipPassable(shape, ship, p[0], p[1] + dd - 1, p[2])) {
+                    queue.add(new int[] {p[0], p[1] + dd, p[2]});
+                }
+            }
+            for (int[] dir : dirs) {
+                int x = p[0] + dir[0];
+                int z = p[2] + dir[1];
+                if (Math.abs(x - gate.x) > 200 || Math.abs(z - gate.z) > 200) {
+                    continue;
+                }
+                if (dir[0] != 0 && dir[1] != 0 && !(shipPassable(shape, ship, p[0] + dir[0], p[1], p[2]) && shipPassable(shape, ship, p[0] + dir[0], p[1] - 1, p[2])
+                        && shipPassable(shape, ship, p[0], p[1], p[2] + dir[1]) && shipPassable(shape, ship, p[0], p[1] - 1, p[2] + dir[1]))) {
+                    continue;
+                }
+                for (int dd = -1; dd <= 3; dd++) {
+                    int d = p[1] + dd;
+                    boolean clear = shipPassable(shape, ship, x, d, z) && shipPassable(shape, ship, x, d - 1, z)
+                            && (dd >= 0 || shipPassable(shape, ship, p[0], p[1] - 2, p[2]));
+                    Material feet = shape.sample(x, d, z);
+                    if (clear && (shipSolid(shape, ship, x, d + 1, z) || feet == Material.ROPE || feet == Material.WORN_ROPE || ladder(feet))) {
+                        queue.add(new int[] {x, d, z});
+                        break;
+                    }
+                    if (!clear) {
+                        if (dd >= 0) {
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    @Test
+    void relicNichesAreWalledIn() {
+        for (int i = 0; i < SEEDS.length; i++) {
+            AbyssShape shape = shape(i);
+            List<int[]> niches = shape.routes().fault().niches();
+            assertTrue(niches.size() >= 60 && niches.size() <= 80, "seed " + SEEDS[i] + ": " + niches.size() + " niches");
+            for (int[] n : niches) {
+                int px = n[0];
+                int d = n[1];
+                int pz = n[2];
+                // The pot: rock all round but for the plug, rock above and below.
+                assertEquals(Material.ROCK, shape.sample(px, d, pz), "pot place");
+                assertEquals(Material.ROCK, shape.sample(px, d - 1, pz), "above the pot");
+                assertEquals(Material.ROCK, shape.sample(px, d + 1, pz), "under the pot");
+                int[][] around = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+                for (int[] a : around) {
+                    if (px + a[0] == n[3] && pz + a[1] == n[4]) {
+                        continue;
+                    }
+                    assertEquals(Material.ROCK, shape.sample(px + a[0], d, pz + a[1]), "beside the pot");
+                }
+                // The plug touches the way: the block before it (away from the pot) is air with a floor.
+                int wx = 2 * n[3] - px;
+                int wz = 2 * n[4] - pz;
+                assertEquals(1, Math.abs(n[3] - px) + Math.abs(n[4] - pz), "plug next to the pot");
+                assertTrue(passable(shape.sample(wx, d, wz)) && standable(shape.sample(wx, d + 1, wz)),
+                        "seed " + SEEDS[i] + ": niche at " + px + " " + d + " " + pz + " off the way");
             }
         }
     }

@@ -124,7 +124,10 @@ public final class AbyssCreatures {
         CreatureSpawner.add(new CreatureSpawner.Spawn(MADOKAJACK, 2600, 7000, 1, CreatureSpawner.Placement.AIR, 3, 2, 1, 1));
         CreatureSpawner.add(new CreatureSpawner.Spawn(NERITANTAN, 2600, 7000, 7, CreatureSpawner.Placement.GROUND, 1, 1, 2, 3));
         CreatureSpawner.add(new CreatureSpawner.Spawn(AMAKAGAME, 2600, 7000, 5, CreatureSpawner.Placement.GROUND, 1, 1, 1, 1));
-        BossEncounters.lair(new BossEncounters.Lair(3, CRIMSON_SPLITJAW, 4000, 6800, CreatureSpawner.Placement.AIR, 2, 2));
+        // The serpent keeps to the wreck of the pirate ship (d 3,000) and comes out over its deck.
+        BossEncounters.lair(new BossEncounters.Lair(3, CRIMSON_SPLITJAW, fr.abysse.worldgen.shape.FaultNetwork.SHIP_DEPTH - 40,
+                fr.abysse.worldgen.shape.FaultNetwork.SHIP_DEPTH + 30, CreatureSpawner.Placement.AIR, 2, 2));
+        BossEncounters.nest(3, ShipBattle::lair);
         // Layer 4: shroombears doze on the caps, the deceptors hide in the field of eternal flowers, the kazura
         // hangs under the caps and in the hollow stems; the orb piercer rolls on the great caps.
         CreatureSpawner.add(new CreatureSpawner.Spawn(SHROOMBEAR, 7000, 12000, 6, CreatureSpawner.Placement.GROUND, 2, 2, 1, 1));
@@ -184,6 +187,7 @@ public final class AbyssCreatures {
         ENTITIES.register(modEventBus);
         CreatureSounds.register(modEventBus);
         BossEncounters.register(modEventBus);
+        ShipBattle.register(modEventBus);
         CreatureSpawner.register();
         FaultSky.register();
         Voices.register();

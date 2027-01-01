@@ -102,6 +102,11 @@ public abstract class AbyssBoss extends AbyssCreature implements Enemy {
         }
     }
 
+    /** Colour of the boss bar (a boss changes it when it enters a new phase). */
+    protected void barColor(BossEvent.BossBarColor color) {
+        bar.setColor(color);
+    }
+
     @Override
     public void die(DamageSource source) {
         super.die(source);
