@@ -425,9 +425,9 @@ public final class FaultNetwork {
                     }
                 }
             }
-            // Above the walking room the dome gives way to the floor of a tunnel passing through it (a ledge across the
-            // hall), so no way loses its floor over a room.
-            return d < f - 3 ? Part.VAULT : Part.AIR;
+            // Above the two rows where one walks the dome gives way to the floor of a tunnel passing through it (a
+            // natural bridge across the hall), so no way loses its floor over a room.
+            return d < f - 1 ? Part.VAULT : Part.AIR;
         }
     }
 
