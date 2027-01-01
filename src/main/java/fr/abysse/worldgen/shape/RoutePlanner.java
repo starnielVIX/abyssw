@@ -23,7 +23,7 @@ import java.util.function.IntToDoubleFunction;
  *
  * <p>A route is a sequence of passages taken from the list of its layer, never the same type twice
  * in a row: ledges along the wall, ladders, stairs, caves, tunnels, walkways, plank bridges between
- * trees (layer 2), labyrinths (layer 3), giant mushroom caps and hollow stems (layer 4). A route
+ * trees (layer 2), the cave network of layer 3 (FaultNetwork), giant mushroom caps and hollow stems (layer 4). A route
  * never goes more than a quarter turn around the shaft in the same direction without going into
  * the rock or out over the void; at the edge of its sector it turns back, below what it already
  * built (every piece is checked against the pieces already placed). The walking speed of descent

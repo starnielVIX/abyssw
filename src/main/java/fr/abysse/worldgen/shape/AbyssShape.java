@@ -103,7 +103,7 @@ public final class AbyssShape {
     static final int WALL_CALM_TO = 300;
     static final int WALL_ROUGH_FROM = 800;
     /**
-     * Thickness of rock behind the furthest wall position: room for the tunnels, camps and labyrinths
+     * Thickness of rock behind the furthest wall position: room for the tunnels, camps and the cave network of layer 3
      * of the routes, no more (beyond it nobody goes, and every block of it costs generation time).
      */
     public static final int ROCK_THICKNESS = 64;

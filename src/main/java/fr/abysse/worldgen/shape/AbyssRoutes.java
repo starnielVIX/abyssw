@@ -9,7 +9,7 @@ import java.util.function.IntToDoubleFunction;
 /**
  * The routes of the Abyss: {@link #COUNT} trails that start on the island and merge going down,
  * laid out once per world by {@link RoutePlanner} as a list of pieces (paths, ladders, rooms,
- * platforms, mushroom caps, labyrinths), and looked up block by block through a spatial index.
+ * platforms, mushroom caps; the cave network of layer 3 is its own FaultNetwork), and looked up block by block through a spatial index.
  *
  * <p>Everything is a pure function of the seed, the centre and the void radius, like the rest of
  * the shape, so routes are identical on both sides of every seam.
@@ -113,7 +113,7 @@ public final class AbyssRoutes {
     /**
      * Weak-field spots: rare places along the walls where the curse does not act. One every
      * 600–1200 m of descent on each chain, on a stretch of the route against the wall (never in
-     * a labyrinth, on a ladder or inside a hollow stem).
+     * the cave network of layer 3, on a ladder or inside a hollow stem).
      */
     private int[][] weakSpots(long seed) {
         List<int[]> spots = new ArrayList<>();

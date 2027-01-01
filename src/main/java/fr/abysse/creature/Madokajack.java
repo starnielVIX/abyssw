@@ -29,7 +29,7 @@ import org.jspecify.annotations.Nullable;
  * Madokajack (layer 3, the Great Fault): a vast eyeless raptor with a hooked bone skull and four
  * wings that sails the void of the fault. It hunts what walks in the open: a player on a ledge with
  * open sky above is snatched in its talons, lifted eight blocks and dropped. Striking it hard
- * enough (6 damage) while carried makes it let go at once; in the tunnels of the labyrinth it
+ * enough (6 damage) while carried makes it let go at once; in the tunnels of the Great Fault it
  * cannot reach anyone. It also takes the neritantans of the ledges. It is the predator that
  * carries away whoever falls too far down the shaft ({@link #rise}).
  */

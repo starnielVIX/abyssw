@@ -9,7 +9,7 @@ public enum RoutePart {
     NONE(0),
     /** Air that clears terrain only: never cuts another route piece (headroom over caps and platforms). */
     CLEAR(1),
-    /** Rock walking surface, corbel under a ledge, walls of a labyrinth. */
+    /** Rock walking surface, corbel under a ledge, walls of a tunnel. */
     FLOOR(2),
     /** Wooden walking surface (walkways, bridges, platforms). */
     PLANKS(2),

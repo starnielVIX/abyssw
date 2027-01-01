@@ -3,7 +3,7 @@ package fr.abysse.worldgen.shape;
 import java.util.List;
 
 /**
- * One building block of a route: a stretch of path, a ladder, a room, a platform, a labyrinth...
+ * One building block of a route: a stretch of path, a ladder, a room, a platform...
  *
  * <p>Pieces work in the polar frame of the Abyss: {@code a} is the angle around the centre,
  * relative to the routes' reference angle and in (-π, π]; {@code r} the absolute distance from the

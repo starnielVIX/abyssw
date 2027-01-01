@@ -15,7 +15,7 @@ public enum RouteDress {
     DIRT_PATH(Target.FLOOR),
     COARSE_DIRT(Target.FLOOR),
     ROOTED_DIRT(Target.FLOOR),
-    /** Mark chiselled in a wall of a labyrinth by the explorers. */
+    /** Mark chiselled in a wall by the explorers. */
     MARK(Target.FLOOR),
     BOUNCY_CAP(Target.CAP),
     FRAGILE_CAP(Target.CAP),

@@ -699,7 +699,8 @@ public final class AbysseCommands {
     /** Sights of layer 1 for {@code /abysse see}. */
     private static final List<String> SIGHTS = List.of("waterfall", "stump", "trunk", "rope", "sign", "cache", "camp", "nest", "tree",
             "hut", "arch", "lake", "bivouac", "tower", "dig", "relic", "leaf", "rim", "underside", "walkway", "seekers", "den",
-            "greatnest", "hollow", "clumpcache");
+            "greatnest", "hollow", "clumpcache", "refuge", "hall", "cavity", "crevasse", "window", "faultnest", "faultpot", "mark",
+            "faultway");
 
     /**
      * Goes to the nearest sight of layer 1 of a kind: a big waterfall (its foot), a hollow stump, a giant trunk,
@@ -800,6 +801,16 @@ public final class AbysseCommands {
                     spots.add(nest);
                 }
             }
+            // Layer 3, the cave network of the Great Fault.
+            case "refuge" -> spots.addAll(routes.fault().rooms(fr.abysse.worldgen.shape.FaultNetwork.Kind.REFUGE));
+            case "hall" -> spots.addAll(routes.fault().rooms(fr.abysse.worldgen.shape.FaultNetwork.Kind.HALL));
+            case "cavity" -> spots.addAll(routes.fault().rooms(fr.abysse.worldgen.shape.FaultNetwork.Kind.CAVITY));
+            case "crevasse" -> spots.addAll(routes.fault().crevasseTops());
+            case "window" -> spots.addAll(routes.fault().windows());
+            case "faultnest" -> spots.addAll(routes.fault().nestTops());
+            case "faultpot" -> spots.addAll(routes.fault().pots());
+            case "mark" -> spots.addAll(routes.fault().marks());
+            case "faultway" -> spots.addAll(routes.fault().entries());
             default -> {
                 source.sendFailure(Component.translatable("commands.abysse.see.unknown", String.join(", ", SIGHTS)));
                 return 0;
