@@ -1334,6 +1334,9 @@ also shows the current ascent and turns red.
       first 800 m of the four itineraries, a junction about every 60 m, one line in four left « ??? », each way stopping
       at 3,100–3,400 m.
     - `/abysse see refuge|hall|cavity|crevasse|window|faultnest|faultpot|mark|faultway`.
+    - Entrances (J3) and exits (J4): a straight piece with a floor from outside the furthest void to two blocks into the
+      real face of the wall, then a winding cave 3 rows high to the rock of the network (user, seeing it in game: the
+      whole mouth was one straight square corridor).
     - Light: no lighting hook (Iris/Oculus); only the windows and some halls are lit (lichen, lanterns of refuges).
     - Timing: 111 ms per chunk of layer 3 on average (`FaultNetworkTest`, limit 150), 3 seeds.
     - Pictures: `docs/couche3/` (horizontal slices, vertical slice, a cast view from the void, `chemins.png` = the wall
@@ -1347,18 +1350,22 @@ also shows the current ascent and turns red.
     player outside the rock (in the open, at or beyond the wall face) hears the wings after 1 s; after 3 s a madokajack
     (one nearby, or one rising out of the void) snatches them and carries them 14 blocks out over the void (deadly).
     They never enter the tunnels (`Madokajack.inOpen`). Not in creative, spectator or peaceful.
-  - Step 5, the wreck (`FaultShip`, pure; `FaultWriter.ship`; `creature/ShipBattle`): a pirate ship of 84 blocks (95 with
-    the bowsprit) at d 3,000, at an angle and bow direction drawn from the seed, lying along the wall in a long vault cut
-    into the rock and open on the void (`FaultNetwork.ShipCavern`). It is sunk in the rock up to its deck (about half of
-    the ship below the rock line) and lists 8° towards the wall: hull of spruce, keel of dark oak, a hold with a lower
-    deck, barrels and a ladder under a hatch, stove-in planks and cobwebs on the rock side, three masts (one broken)
-    with torn black sails, broken rails with gangways on the rock side, lanterns, the captain's cabin at the stern.
-    Two ways come in, one at each end of the vault, from the two storey junctions nearest the ends (`shipGates`): a
-    winding tunnel 3 rows high, with a worn rope down a shaft when the junction is more than 4 rows above or below.
-    Seen in game (seed 42) the hull was buried to the deck on both sides: the vault now has a trench along the void side
-    of the hull down to the keel (that side stands free, the wall side stays buried, stove-in planks face the void) and
-    a rough roof (lattice noise). Test: from both gates a walker reaches the deck (3 seeds); hull 70–90 long; 30–75 % of
-    the hull and keel in the rock. In-game pictures: `docs/couche3/jeu/`.
+  - Step 5, the wreck (`FaultShip`, pure; `FaultWriter.ship`; `creature/ShipBattle`). User (2027-01-01, after the
+    in-game pictures, pointing at `paroi_vue_du_dessus.jpg`): « la proue doit être à l'extérieur de la paroi ». So a
+    pirate ship of 84 blocks (95 with the bowsprit) at d 3,000 that rammed the wall stern first: its axis points out
+    into the void 22–38° off the straight line out, swung to one side by the seed; the middle of the deck sits 4 blocks
+    behind the real face of the wall at that angle (`rim.wall`, three passes), so the stern half (hull below the deck
+    and the captain's cabin) is in the stone and the bow half juts out over the void with its bowsprit. Hull of spruce,
+    keel of dark oak, a hold with a lower deck, barrels and a ladder under a hatch, stove-in planks and cobwebs, three
+    masts (one broken) with torn black sails, broken rails, lanterns; lists 8°. `FaultNetwork.ShipCavern` = a rough
+    vault over the deck from the stern out through the face (taller towards the mouth), a gash round the hull of the
+    fore half (it stands free wherever the wall bulges) and two ledges of rock floor along the buried half. Single
+    blocks (masts, ladder, door, chest, lanterns) are pinned to the block holding their point: a thin band across a
+    slanting axis can miss every block (the chest and door were missing on one seed). Two ways come in, one to each
+    ledge (gangways in the rails there), from the storey junction nearest 60 blocks beyond it along the wall: a winding
+    tunnel 3 rows high, with a worn rope down a shaft when the junction is more than 4 rows above or below. Test: from
+    both gates a walker reaches the deck (3 seeds); hull 70–90 long; 30–75 % of the hull and keel in the rock.
+    In-game pictures: `docs/couche3/jeu/`.
     - Crimson Splitjaw: its lair is the wreck (band d 2,960–3,030, it comes out above the deck when a player comes within
       40 blocks, `BossEncounters.nest`). Phases: above 60 % of its health as before (dives every third attack); under
       60 % bar purple, dives every second attack, faster strafes; under 25 % bar white, dives after every attack, bites

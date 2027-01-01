@@ -2,14 +2,14 @@ package fr.abysse.worldgen.shape;
 
 /**
  * PURE JAVA: the wreck of a pirate ship in the Great Fault, at d {@link FaultNetwork#SHIP_DEPTH}. An explorers' ship of
- * old, hauled down the fault and run aground in a cavern of the wall: 84 blocks long, lying along the wall with its keel
- * and its rock side sunk in the stone up to the deck ("half in the rock"), listing towards the wall; three masts (one
- * broken), torn black sails, a hold under a hatch with a ladder, a bowsprit over the void and the captain's cabin at the
- * stern (its door stays shut while the Crimson Splitjaw lives). The cavern is a long vault over the whole deck, open on
- * the void, with a rock ledge at each end where the tunnels of the network come in; the seed chooses which way the bow
- * points.
+ * old that rammed the wall stern first and stuck there: 84 blocks long, its stern half driven into the rock (the hull
+ * below the deck buried, the captain's cabin in a vault of the stone), its bow half jutting out over the void at an
+ * angle to the wall, with its bowsprit, as the wrecks seen on the wall from above. Listing a little; three masts (one
+ * broken), torn black sails, a hold under a hatch with a ladder. The vault over the stern half runs out through the
+ * face where the ship went in; two ledges of rock run along the buried half, one each side, where the tunnels of the
+ * network come in; the seed chooses the angle and on which side of the axis the bow swings.
  *
- * <p>Local frame: {@code u} along the wall (bow towards {@code +u·bow}), {@code v} across it (positive into the rock),
+ * <p>Local frame: {@code u} along the ship ({@code u·bow} towards the bow, i.e. out into the void), {@code v} across it,
  * {@code h} up from the deck ({@code h = 0} is the row of the deck planks, one stands at {@code h = 1}, i.e.
  * d = {@link FaultNetwork#SHIP_DEPTH}).
  */
@@ -37,19 +37,24 @@ public final class FaultShip {
     private static final double DRAUGHT = 7.5;
     /** List towards the wall, radians. */
     private static final double LIST = Math.toRadians(8.0);
-    /** Ledges at both ends of the cavern, where the tunnels come in: |u| up to here. */
+    /** Reach of the wreck along its axis (the bowsprit included). */
     static final double END = 56.0;
+    /** Half width of the vault over the buried half. */
+    private static final double VAULT = 19.0;
     private static final double[] MASTS = {-22.0, 0.0, 21.0};
     private static final int[] MAST_TOPS = {20, 28, 11};
 
     private final long seed;
-    /** Centre of the deck (world), unit vectors along (t) and across (n, into the rock) the wall. */
+    /** Middle of the deck (world), unit vectors along (t, t·bow towards the bow) and across (n) the ship. */
     final double cx;
     final double cz;
     final double tx;
     final double tz;
     final double nx;
     final double nz;
+    /** Along the wall, towards growing angles (to tell the two ledges apart). */
+    private final double wx;
+    private final double wz;
     /** +1 or −1: which way the bow points along u. */
     final int bow;
     public final int deckRow;
@@ -65,10 +70,19 @@ public final class FaultShip {
         this.cx = frame.x(angle, radius);
         this.cz = frame.z(angle, radius);
         double a = frame.theta0() + angle;
-        this.nx = Math.cos(a);
-        this.nz = Math.sin(a);
-        this.tx = -nz;
-        this.tz = nx;
+        // Into the rock (outwards from the centre of the Abyss) and along the wall.
+        double ix = Math.cos(a);
+        double iz = Math.sin(a);
+        this.wx = -iz;
+        this.wz = ix;
+        // The bow points out of the wall, 22–38° off the straight line out, swung to one side or the other.
+        double swing = Math.toRadians(22.0 + new java.util.SplittableRandom(seed ^ 0x53484950L).nextDouble() * 16.0);
+        double ax = -ix * Math.cos(swing) + bow * wx * Math.sin(swing);
+        double az = -iz * Math.cos(swing) + bow * wz * Math.sin(swing);
+        this.tx = ax * bow;
+        this.tz = az * bow;
+        this.nx = tz;
+        this.nz = -tx;
         this.bow = bow;
         this.deckRow = FaultNetwork.SHIP_DEPTH + 1;
         double reach = END + 24.0;
@@ -78,6 +92,21 @@ public final class FaultShip {
         this.z1 = (int) Math.ceil(cz + reach);
         this.dLo = deckRow - 36;
         this.dHi = deckRow + 12;
+        double[] door = point(-28.0 * bow, 0.0);
+        this.doorU = u((int) Math.floor(door[0]), (int) Math.floor(door[1])) * bow;
+    }
+
+    /** u (towards the bow) of the middle of the door block: the front wall of the cabin runs through it. */
+    private final double doorU;
+
+    /**
+     * Whether (x, z) is the one block holding the local point (u towards the bow, v): single-block things (masts, the
+     * ladder, the door, the chest, lanterns) are pinned to a block, since a thin band across a slanting axis can miss
+     * every block.
+     */
+    private boolean pin(int x, int z, double u, double v) {
+        double[] p = point(u * bow, v);
+        return x == (int) Math.floor(p[0]) && z == (int) Math.floor(p[1]);
     }
 
     double u(int x, int z) {
@@ -98,9 +127,16 @@ public final class FaultShip {
         return new double[] {cx + u * tx + v * nx, cz + u * tz + v * nz};
     }
 
-    /** Where the tunnel of one end comes in (on the ledge): {x, z}, feet at d {@link FaultNetwork#SHIP_DEPTH}. */
+    /**
+     * Where a tunnel comes in, on the ledge beside the buried half ({x, z}, feet at d {@link FaultNetwork#SHIP_DEPTH}):
+     * side +1 is the ledge further along growing angles, −1 the other.
+     */
     double[] landing(int side) {
-        return point(side * (END - 2.0), 6.0);
+        double[] p = point(-22.0 * bow, BEAM + 5.0);
+        double[] q = point(-22.0 * bow, -(BEAM + 5.0));
+        double dp = (p[0] - cx) * wx + (p[1] - cz) * wz;
+        double dq = (q[0] - cx) * wx + (q[1] - cz) * wz;
+        return side * dp >= side * dq ? p : q;
     }
 
     boolean contains(int x, int d, int z) {
@@ -118,46 +154,38 @@ public final class FaultShip {
     }
 
     /**
-     * The cavern of the wreck, for the network: 1 = air, 2 = rock floor (the ledges and the rock beside the deck),
-     * 0 = not the cavern. Only above the deck: below it the rock holds the hull.
+     * The cavern of the wreck, for the network: 1 = air, 2 = rock floor (the ledges beside the buried half), 0 = not the
+     * cavern. A vault over the deck from the stern out through the face of the wall (its mouth), a gash round the hull
+     * of the fore half so that it stands free wherever the wall bulges; the hull of the stern half stays in the rock.
      */
     int cavern(int x, int d, int z) {
-        double u = u(x, z);
-        double au = Math.abs(u);
-        if (au > END + 2) {
+        double ua = u(x, z) * bow;
+        if (ua < -HALF_LENGTH - 7 || ua > END + 24) {
             return 0;
         }
         double v = v(x, z);
+        if (Math.abs(v) > VAULT + 6) {
+            return 0;
+        }
         int h = deckRow - d;
-        // A long vault: an ellipse across (v, h), closing at both ends.
-        double shrink = au <= END - 14 ? 1.0 : Math.sqrt(Math.max(0, 1 - Math.pow((au - (END - 14)) / 16.0, 2)));
-        double rv = 20.0 * shrink;
-        double rh = 17.0 * Math.max(shrink, 0.35);
-        // On the void side the vault runs straight out through the wall (the mouth), whatever the wall does there.
-        double ev = (Math.max(v, -10.0) - 4.0) / Math.max(rv, 6.0);
-        double eh = (h - 13.0) / rh;
-        // A rough vault: the rock bulges in and hollows out by a few blocks, like the caves round it.
+        // The vault closes round the stern; it grows taller towards the mouth.
+        double back = -HALF_LENGTH - 2.0;
+        double shrink = ua >= back ? 1.0 : Math.sqrt(Math.max(0, 1 - Math.pow((ua - back) / 5.0, 2)));
+        double rh = 15.0 + Math.max(0, Math.min(10.0, (ua + 20.0) * 0.4));
+        double ch = rh * 0.55;
+        double ev = v / Math.max(VAULT * shrink, 1.0);
+        double eh = (h - ch) / (rh * Math.max(shrink, 0.3));
         double rough = FaultCaves.lattice(seed + 11, x, d, z, 6, 5) * 0.32 + FaultCaves.lattice(seed + 12, x, d, z, 3, 3) * 0.12;
-        boolean inside = ev * ev + eh * eh <= 1.0 + rough && h >= 1 && v > -60 && (rv >= 6.0 || au <= END);
-        if (inside) {
+        if (h >= 1 && shrink > 0 && ev * ev + eh * eh <= 1.0 + rough) {
             return 1;
         }
-        // The void side of the hull stands free down to its keel (the rock side stays buried): a trench along the
-        // ship, a little wider than its beam, with the rock floor under the keel.
-        if (au <= HALF_LENGTH + 3 && v < 0.5 && v > -(beam(u * bow) + 4.0) && h <= 0 && h >= -(int) Math.ceil(draught(u * bow) + 1.0)) {
+        // The fore half stands free down to its keel.
+        if (ua > -4 && Math.abs(v) <= BEAM + 3 && h <= 0 && h >= -(int) Math.ceil(DRAUGHT + 2.0)) {
             return 1;
         }
-        // The ledges at the ends, one row of rock floor under the air, and the rock floor beside the deck.
-        if (h == 0 && v > -2 && v < 12 && au <= END) {
-            double evf = (v - 4.0) / Math.max(rv, 6.0);
-            double ehf = (1 - 13.0) / rh;
-            if (evf * evf + ehf * ehf <= 1.0) {
-                return 2;
-            }
-        }
-        // Headroom on the ledges where the vault closes in.
-        if (au > END - 14 && au <= END && h >= 1 && h <= 4 && v > -2 && v < 12) {
-            return 1;
+        // The ledges beside the buried half: a row of rock floor under the vault.
+        if (h == 0 && ua <= -2 && ua >= back && Math.abs(v) <= BEAM + 8) {
+            return 2;
         }
         return 0;
     }
@@ -190,7 +218,7 @@ public final class FaultShip {
         double b = beam(u);
         double k = draught(u);
         for (int m = 0; m < MASTS.length; m++) {
-            if (Math.abs(u - MASTS[m]) < 0.6 && Math.abs(v) < 0.8 && h > -k + 1 && h <= MAST_TOPS[m]) {
+            if (pin(x, z, MASTS[m], 0.0) && h > -k + 1 && h <= MAST_TOPS[m]) {
                 return MAST;
             }
             // Torn sails in front of each whole mast, yards at the top.
@@ -211,10 +239,10 @@ public final class FaultShip {
             }
             if (Math.abs(v) > width - 1.2 || h < -k + 1.2) {
                 // A keel of dark wood, and gaps stove in on the rock side where she struck.
-                boolean stove = v < -2 && FaultCaves.lattice(seed + 7, x, d, z, 5, 4) > 0.45;
+                boolean stove = v < -2 && u > -4 && FaultCaves.lattice(seed + 7, x, d, z, 5, 4) > 0.45;
                 return stove ? COBWEB : h < -k + 1.2 ? KEEL : HULL;
             }
-            if (Math.abs(u + 4) < 0.6 && Math.abs(v) < 0.6 && h > -4.5) {
+            if (pin(x, z, -4.0, 0.0) && h > -4.5) {
                 return LADDER;
             }
             if (Math.round(h) == -4) {
@@ -234,27 +262,28 @@ public final class FaultShip {
                 return NONE;
             }
             if (u > -6 && u < -2 && Math.abs(v) < 1.6) {
-                return Math.abs(u + 4) < 0.6 && Math.abs(v) < 0.6 ? LADDER : AIR;
+                return pin(x, z, -4.0, 0.0) ? LADDER : AIR;
             }
             return DECK;
         }
         // The captain's cabin at the stern.
-        if (u < -27.5 && u > -HALF_LENGTH + 2 && Math.abs(v) <= b - 0.6) {
-            boolean wall = u > -28.5 || u < -HALF_LENGTH + 3 || Math.abs(v) > b - 1.6;
+        if (u < doorU + 0.5 && u > -HALF_LENGTH + 2 && Math.abs(v) <= b - 0.6) {
+            boolean door = pin(x, z, -28.0, 0.0);
+            boolean wall = door || u > doorU - 0.5 || u < -HALF_LENGTH + 3 || Math.abs(v) > b - 1.6;
             int hr = (int) Math.round(h);
             if (hr >= 6) {
                 return hr == 6 ? CABIN : NONE;
             }
             if (wall) {
-                if (u > -28.5 && Math.abs(v) < 0.6 && hr <= 2) {
+                if (door && hr <= 2) {
                     return hr == 1 ? DOOR_LOW : DOOR_HIGH;
                 }
                 return CABIN;
             }
-            if (hr == 1 && Math.abs(u + 36) < 0.6 && Math.abs(v) < 0.6) {
+            if (hr == 1 && pin(x, z, -36.0, 0.0)) {
                 return CHEST;
             }
-            if (hr == 5 && Math.abs(u + 32) < 0.6 && Math.abs(v) < 0.6) {
+            if (hr == 5 && pin(x, z, -32.0, 0.0)) {
                 return LANTERN;
             }
             return AIR;
@@ -264,14 +293,14 @@ public final class FaultShip {
             return NONE;
         }
         if (Math.round(h) == 1 && Math.abs(v) > b - 1.0) {
-            // Gangways on the rock side, where the ledge of the cavern runs along the hull; elsewhere a broken rail.
-            boolean gangway = v > 0 && (Math.abs(Math.abs(u) - 12.0) < 1.6 || Math.abs(u - 24.0) < 1.6);
+            // Gangways on both sides of the buried half, where the ledges run along the hull; elsewhere a broken rail.
+            boolean gangway = Math.abs(u + 12.0) < 1.6 || Math.abs(u + 22.0) < 1.6;
             return gangway || ((hash >>> 40) & 7) == 0 ? AIR : RAIL;
         }
         if (Math.round(h) == 1 && ((hash >>> 12) & 127) == 3) {
             return BARREL;
         }
-        if (Math.round(h) == 2 && Math.abs(v) < 0.6 && (Math.abs(u - 10) < 0.6 || Math.abs(u + 12) < 0.6)) {
+        if (Math.round(h) == 2 && (pin(x, z, 10.0, 0.0) || pin(x, z, -12.0, 0.0))) {
             return LANTERN;
         }
         return AIR;
@@ -324,7 +353,8 @@ public final class FaultShip {
     public boolean aboard(double x, double d, double z) {
         int bx = (int) Math.floor(x);
         int bz = (int) Math.floor(z);
-        return Math.abs(u(bx, bz)) <= END && Math.abs(v(bx, bz) - 2) <= 22 && d <= deckRow + 10 && d >= deckRow - 30;
+        double ua = u(bx, bz) * bow;
+        return ua >= -HALF_LENGTH - 7 && ua <= END && Math.abs(v(bx, bz)) <= VAULT + 3 && d <= deckRow + 10 && d >= deckRow - 30;
     }
 
     /** Along vector (which way the bow points), for the door and stairs facing: {tx·bow, tz·bow}. */

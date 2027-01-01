@@ -757,8 +757,13 @@ public final class FaultNetwork {
         List<double[]> ship = List.of(new double[] {shipA - shipHalf, shipA + shipHalf, SHIP_DEPTH - 50, SHIP_DEPTH + 70});
         reserved.addAll(ship);
         caves.keepAngle(shipA - shipHalf - 0.02, shipA + shipHalf + 0.02, SHIP_DEPTH - 60, SHIP_DEPTH + 80);
-        // The keel line a few blocks in front of the furthest wall, so the rock side of the hull is always in the stone.
-        this.ship = new FaultShip(this.seed, frame, shipA, voidRadius.applyAsDouble(SHIP_DEPTH) + AbyssShape.WALL_AMPLITUDE - 6,
+        // The middle of the deck 4 blocks behind the face of the wall at that angle: the stern half in the stone, the bow
+        // half out over the void.
+        double face = voidRadius.applyAsDouble(SHIP_DEPTH);
+        for (int k = 0; k < 3; k++) {
+            face = rim.wall((int) Math.floor(frame.x(shipA, face)), SHIP_DEPTH, (int) Math.floor(frame.z(shipA, face)));
+        }
+        this.ship = new FaultShip(this.seed, frame, shipA, face + 4.0,
                 random.nextBoolean() ? 1 : -1);
         elements.add(new ShipCavern(this.ship));
 
@@ -1437,8 +1442,15 @@ public final class FaultNetwork {
             }
         }
         int fm = merge.d();
-        // The mouth: a straight piece from outside the furthest void to the rock, with a floor under it.
+        // The mouth: a straight piece with a floor under it from outside the furthest void to two blocks into the face
+        // of the wall there, then a winding cave to the rock of the network.
         double[] outside = point(merge.a(), -AbyssShape.WALL_AMPLITUDE - 3.0, fm);
+        double face = voidRadius.applyAsDouble(fm);
+        for (int k = 0; k < 3; k++) {
+            face = rim.wall((int) Math.floor(frame.x(merge.a(), face)), fm, (int) Math.floor(frame.z(merge.a(), face)));
+        }
+        double lipRho = Math.min(face - voidRadius.applyAsDouble(fm) + 2.0, IN - 4.0);
+        double[] lip = point(merge.a(), lipRho, fm);
         double[] inside = point(merge.a(), IN + 4, fm);
         Node gateNode = new Node(nodes.size(), in ? -1 : levels, -1, 0, merge.a(), r - voidRadius.applyAsDouble(fm), fm,
                 frame.blockX(merge.a(), r), frame.blockZ(merge.a(), r));
@@ -1448,16 +1460,20 @@ public final class FaultNetwork {
         List<Element> parts = new ArrayList<>();
         double[] seconds = new double[1];
         Tube mouth;
+        SplittableRandom bend = new SplittableRandom(seed + fm * 31L);
+        double cave = Math.hypot(inside[0] - lip[0], inside[1] - lip[1]);
         if (in) {
-            mouth = new Tube(outside[0], outside[1], fm, inside[0], inside[1], fm, 1.1, 3, true, true);
+            mouth = new Tube(outside[0], outside[1], fm, lip[0], lip[1], fm, 1.1, 3, true, true);
             parts.add(mouth);
+            parts.addAll(winding(bend, lip[0], lip[1], fm, inside[0], inside[1], fm, 1.5, false, new double[1], 3));
             parts.addAll(approach(new SplittableRandom(seed + fm), inside[0], inside[1], fm, target.x + 0.5, target.z + 0.5, target.d, seconds));
         } else {
-            mouth = new Tube(inside[0], inside[1], fm, outside[0], outside[1], fm, 1.1, 3, true, true);
+            mouth = new Tube(lip[0], lip[1], fm, outside[0], outside[1], fm, 1.1, 3, true, true);
             parts.addAll(approach(new SplittableRandom(seed + fm), target.x + 0.5, target.z + 0.5, target.d, inside[0], inside[1], fm, seconds));
+            parts.addAll(winding(bend, inside[0], inside[1], fm, lip[0], lip[1], fm, 1.5, false, new double[1], 3));
             parts.add(mouth);
         }
-        double time = mouth.length / WALK + seconds[0];
+        double time = (mouth.length + cave) / WALK + seconds[0];
         if (in) {
             link(gateNode, target, Way.GATE, time, parts);
         } else {
@@ -1745,7 +1761,8 @@ public final class FaultNetwork {
 
     private void shipGates(SplittableRandom random, Node[][][] grid, double mid) {
         for (int side = -1; side <= 1; side += 2) {
-            double a = wrapA(shipA + side * 78.0 / mid);
+            double[] ledge = ship.landing(side);
+            double a = wrapA(frame.angle((int) Math.floor(ledge[0]), (int) Math.floor(ledge[1])) + side * 60.0 / mid);
             Node best = null;
             double bestD = Double.MAX_VALUE;
             for (int j = 0; j < levels; j++) {
