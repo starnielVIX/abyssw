@@ -189,8 +189,8 @@ fr.abysse
 │   │                   NeoForge GLIDING_FLIGHT + CREATIVE_FLIGHT forced off (synced ⇒ client agrees)
 │   ├── FreeFall        PURE JAVA free-fall state machine (40 safe, gusts to 120, predator ≤ 180)
 │   ├── AbyssShaft      applies FreeFall: gust push + wall damage, darkness + sounds, kill, impact
-│   ├── PressureReserve PURE JAVA reserve of metres of descent, refill per layer, overdraft damage
-│   ├── AbyssPressure   attachment abysse:pressure (saved, full after respawn), slowness + darkness, damage
+│   ├── FaultRock       layer 3 rock: ~8 s a block, explosion-proof, player-placed blocks tracked per chunk
+│   ├── FaultCrawl      layer 3 crawls: crouch facing a 1-high gap → swimming pose
 │   ├── AbyssCamps      PlayerSetSpawnEvent: in the Abyss a spawn point only holds inside a camp
 │   └── SeaRules        Sea of Corpses: swimmers dragged to death < 10 s, boats sunk, placed blocks torn away,
 │                       sea floor/walls/Front unbreakable
@@ -1295,6 +1295,50 @@ also shows the current ascent and turns red.
     never leaves the quarter of its way; the plateau pace is steered to 2,100 s (a way came out at 24.2 min).
     Version 1.7.3 (new worlds only).
 
+- Layer 3 rebuilt (user prompt « refaire les chemins de la couche 3 », 2027-01-01, reference pictures in
+  `references/couche3/`, gitignored; replaces everything earlier about the routes, creatures, boss and relics of layer 3;
+  the wall and void look, the other layers, Orth, the curse and the seams stay; junctions J3 (d 2,600) and J4 (7,000) stay).
+  - Step 1: the old ways of layer 3 (labyrinths, ledges, tunnels of the planner, `MazePiece`) are gone; the abyssal
+    pressure was removed from the whole mod (d6386d6).
+  - Step 2, the cave network (`FaultNetwork`, pure, planned once per world, ≈ 40 s; `FaultWriter` dresses it):
+    - Plan: storeys every few metres of the fault in a band from the void edge to 80–120 blocks into the rock
+      (`IN`..`DEEP`), columns of junctions round the circle in three rock layers; ways between them: TUNNEL along a storey
+      (2 high, 1–3 wide, never straight > 15: pieces ≤ 15 that turn), DESCENT to the next storey (the side alternates: a
+      descent never leaves a junction on the side the previous one came in, so no run of them lines up into one long
+      slope), SHAFT (ladder or worn rope), CREVASSE (a deep crack with zigzag ledges, no spiral), crawls (1 high,
+      ≤ 8 long, 8 % of tunnels), GATE to J3/J4. Dead ends (stubs up or down), loops and forks come from the graph.
+      Rooms: Neritantan cavities 6–20 (hay floor, rims, 1×1 holes that are dead ends, decor only), halls 25–60 every
+      150–250 m of descent (some lit by glow lichen), refuges every ~500 m on each itinerary (bed, chest with
+      `abysse:chests/explorer_cache`, lantern, workbench; a camp: spawn point holds, no creature spawns).
+      Windows open onto the void (crooked, 3 pieces); explorers' marks (burnt torches, ropes, skulls), some leading
+      nowhere.
+    - Four itineraries (Dijkstra from the entries to the exits with a penalty on shared edges), none climbing more than
+      15 above its lowest point, 55.9–58.6 min on 3 seeds (shortest 55.9–56.0; asked 45–60). The test walks each one
+      block by block: one can stand everywhere, never more than a few blocks in the open.
+    - Natural look (user: « pas en tourniquet », « génération de grottes … custom », « le réseau caché ne doit pas être
+      visible », « pas très naturel »): `FaultCaves` carves our own noise caves through the band (spaghetti, noodles,
+      caverns on a 4×8×4 trilinear grid, ≈ 6 % air; not the vanilla generator), kept out of refuges, the ship and the
+      floors of the ways; the tunnels of the plan are shaped like them (width, roof and floor noise per block: bulges,
+      narrows, domes, heaves); and `Warp` bends the plan: every junction is moved by a smooth 2D field (±22 sideways, ±7
+      up and down, waves of 50–200 blocks, zero round J3/J4), so the storeys undulate and the ways curve. A first try
+      bent the world block by block: it broke one-block details (ladders, holes) and tripled the chunk time.
+    - Rock: the writer dresses the rock round the air in pale sandstone (sandstone, smooth sandstone, white terracotta,
+      calcite) crossed by slanting red/brown veins; floors of gravel, coarse dirt, dry grass, leaf litter, bones.
+      `FaultRock`: natural rock of d 2,600–7,000 takes about 8 s a block with the best pickaxe (speed held to 8 after
+      enchantments and effects, slower with worse tools) and explosions leave it whole; blocks a player placed there
+      (attachment `abysse:placed` per chunk, saved and synced so the client predicts the same time) break normally.
+      Known limit: a placed block pushed by a piston becomes hard.
+    - Crawls (`FaultCrawl`): on the ground in layer 3, crouching in front of a gap one block high forces the swimming
+      pose (both sides) until there is room to stand; a hint in the action bar otherwise (every 20 s).
+    - Cartographer: Ilvane (Seekers' Camp) sells « Carte de la Faille (incomplète) » for 12 emeralds: a book with the
+      first 800 m of the four itineraries, a junction about every 60 m, one line in four left « ??? », each way stopping
+      at 3,100–3,400 m.
+    - `/abysse see refuge|hall|cavity|crevasse|window|faultnest|faultpot|mark|faultway`.
+    - Light: no lighting hook (Iris/Oculus); only the windows and some halls are lit (lichen, lanterns of refuges).
+    - Timing: 111 ms per chunk of layer 3 on average (`FaultNetworkTest`, limit 150), 3 seeds.
+    - Pictures: `docs/couche3/` (horizontal slices, vertical slice, a cast view from the void, `chemins.png` = the wall
+      unrolled with the four itineraries), by a probe outside the repository.
+
 ## Progress
 | Phase | Status |
 |---|---|
@@ -1310,6 +1354,7 @@ also shows the current ascent and turns red.
 | S2 Series 2 (2026-12-10) | ✅ ElevenLabs creature sounds (1.1.2); PixelLab textures for items, blocks, eggs (1.1.1); step 0 world icon, step 1 hole 1 km (config key), step 2 ring mountain + open sea, step 3 ring city (6 tests; checked in game seed 42: square, buildings, map, signs, tunnel, mill sails, 8 citizens, 16 relic frames, inhabitants, no monster at night; city chunk 1.35 ms avg / 19 ms max on the server, plan 0.35 ms avg in the test). Tests: 99 |
 | S3 Orth rebuilt (2026-12-16) | ✅ island, dense town (≈ 7,800 houses, 4 quarters), landmarks, South walls, port, map `docs/carte_orth.png`; tests: 106; 1.3.2 (checked in game). Missing: in-game check by the user |
 | L2 Layer 2 rebuilt (2026-12-30) | ✅ steps 1–8: plateaus, neck, inverted forest, Seekers' Camp, ways by the camp, creatures, 6 relics, sounds; pictures in docs/; 1.7.2; passage from layer 1 smoothed (jungle trees from 950 m, blended colours), 1.7.3. Missing: in-game check by the user |
+| L3 Layer 3 rebuilt (2027-01-01) | 🚧 steps 1–2 done (cave network, natural caves, bend, refuges, hard rock, crawls, map); steps 3–8 to do |
 | 9 Balancing, release | 🚧 release prep done: version 1.0.0, description 1 km, README (install, memory). Balancing waits for the user's playtest feedback |
 
 ## Phase 1 measurements (2026-12-08, cloud container, dedicated server, 8 GB heap)
