@@ -51,6 +51,8 @@ public final class Abysse {
         AbyssFlight.register();
         AbyssShaft.register();
         SeaRules.register();
+        fr.abysse.descent.FaultRock.register(modEventBus);
+        fr.abysse.descent.FaultCrawl.register();
         fr.abysse.transition.SegmentViewDistance.register();
         AbyssCamps.register();
         AbysseBlocks.register(modEventBus);

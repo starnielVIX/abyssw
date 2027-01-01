@@ -998,5 +998,6 @@
   "subtitles.abysse.ambient.canopy.day": "Creaking trunks",
   "subtitles.abysse.ambient.canopy.night": "Fireflies and creaks",
   "subtitles.abysse.ambient.camp": "Camp life",
-  "commands.abysse.info.rules": "Rules of the Abyss: %s"
+  "commands.abysse.info.rules": "Rules of the Abyss: %s",
+  "abysse.fault.crawl": "Crouch facing the gap to crawl through"
 }

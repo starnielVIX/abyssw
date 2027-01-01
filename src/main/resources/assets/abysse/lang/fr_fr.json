@@ -998,5 +998,6 @@
   "subtitles.abysse.ambient.canopy.day": "Troncs qui grincent",
   "subtitles.abysse.ambient.canopy.night": "Lucioles et craquements",
   "subtitles.abysse.ambient.camp": "Vie du camp",
-  "commands.abysse.info.rules": "Règles de l'Abysse : %s"
+  "commands.abysse.info.rules": "Règles de l'Abysse : %s",
+  "abysse.fault.crawl": "Accroupis-toi face au passage pour ramper"
 }
