@@ -120,7 +120,8 @@ public final class AbyssCreatures {
         BossEncounters.nest(2, world -> world.shape().routes().funnelDecor().inverted().bossNest());
         // Layer 3: the madokajack sails the void of the fault, neritantans graze the ledges, the amakagame
         // waits on the ledges and in the tunnels; the splitjaw haunts the middle of the fault.
-        CreatureSpawner.add(new CreatureSpawner.Spawn(MADOKAJACK, 2600, 7000, 4, CreatureSpawner.Placement.AIR, 3, 2, 1, 1));
+        // Madokajacks live at their nests (CreatureSpawner.faultNestSpawn); a few strays sail the void.
+        CreatureSpawner.add(new CreatureSpawner.Spawn(MADOKAJACK, 2600, 7000, 1, CreatureSpawner.Placement.AIR, 3, 2, 1, 1));
         CreatureSpawner.add(new CreatureSpawner.Spawn(NERITANTAN, 2600, 7000, 7, CreatureSpawner.Placement.GROUND, 1, 1, 2, 3));
         CreatureSpawner.add(new CreatureSpawner.Spawn(AMAKAGAME, 2600, 7000, 5, CreatureSpawner.Placement.GROUND, 1, 1, 1, 1));
         BossEncounters.lair(new BossEncounters.Lair(3, CRIMSON_SPLITJAW, 4000, 6800, CreatureSpawner.Placement.AIR, 2, 2));
@@ -184,6 +185,7 @@ public final class AbyssCreatures {
         CreatureSounds.register(modEventBus);
         BossEncounters.register(modEventBus);
         CreatureSpawner.register();
+        FaultSky.register();
         Voices.register();
         modEventBus.addListener(EntityAttributeCreationEvent.class, event -> {
             for (Kind<?> kind : ALL) {

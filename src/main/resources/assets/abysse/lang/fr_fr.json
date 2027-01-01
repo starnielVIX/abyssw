@@ -1008,5 +1008,6 @@
   "abysse.seekers.faultmap.end": "… je ne suis pas allée plus bas.",
   "abysse.neritantan.tamed": "Le neritantan te fait confiance : il te montrera le chemin vers le bas.",
   "abysse.neritantan.wait": "Le neritantan t'attend ici.",
-  "abysse.neritantan.guide": "Le neritantan reprend la descente."
+  "abysse.neritantan.guide": "Le neritantan reprend la descente.",
+  "abysse.fault.wings": "Des battements d'ailes au-dessus du vide… rentre dans la roche !"
 }

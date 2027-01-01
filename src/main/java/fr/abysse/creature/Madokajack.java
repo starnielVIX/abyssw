@@ -35,7 +35,7 @@ import org.jspecify.annotations.Nullable;
  */
 public class Madokajack extends AbyssCreature implements Enemy {
     /** Ticks a prey is carried before it is dropped. */
-    private static final int CARRY = 60;
+    private static final int CARRY = 70;
     /** Damage taken while carrying that makes it let go. */
     private static final float LET_GO = 6.0F;
     /** Height the prey is carried up before the drop. */
@@ -46,6 +46,8 @@ public class Madokajack extends AbyssCreature implements Enemy {
     private float struck;
     private int snatchCooldown = 40;
     private Vec3 liftTo = Vec3.ZERO;
+    /** Sent at a player outside the rock: the prey is carried out over the void. */
+    private boolean outward;
     /** Shaft predator: the falling player it closes in on (never saved). */
     private @Nullable UUID shaftPrey;
     private Vec3 shaftOffset = Vec3.ZERO;
@@ -176,12 +178,34 @@ public class Madokajack extends AbyssCreature implements Enemy {
         }
     }
 
+    /** Whether it is free to hunt (not carrying, not the shaft predator). */
+    boolean free() {
+        return prey == null && shaftPrey == null && this.isAlive();
+    }
+
+    /** Sent at a player who stayed outside the rock ({@link FaultSky}): dives at once. */
+    void hunt(LivingEntity target) {
+        this.setTarget(target);
+        this.snatchCooldown = 0;
+        this.outward = true;
+    }
+
     private void grab(LivingEntity target) {
         prey = target;
         carried = 0;
         struck = 0.0F;
         Vec3 ahead = this.getLookAngle().multiply(1, 0, 1);
         Vec3 away = ahead.lengthSqr() < 0.01 ? Vec3.ZERO : ahead.normalize().scale(4.0);
+        if (outward && this.level() instanceof ServerLevel level) {
+            // Out over the void, far enough from the wall that the drop is a fall down the fault.
+            fr.abysse.worldgen.AbyssWorld world = fr.abysse.descent.AbyssZone.world(level.getServer());
+            if (world != null) {
+                Vec3 in = new Vec3(world.shape().location().centerX() + 0.5 - target.getX(), 0,
+                        world.shape().location().centerZ() + 0.5 - target.getZ());
+                away = in.lengthSqr() < 0.01 ? away : in.normalize().scale(14.0);
+            }
+        }
+        outward = false;
         liftTo = target.position().add(away).add(0, LIFT, 0);
         act("special");
         specialSound(3.0F);

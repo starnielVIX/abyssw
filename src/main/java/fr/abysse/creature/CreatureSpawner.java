@@ -87,6 +87,10 @@ public final class CreatureSpawner {
                 return;
             }
         }
+        if (layer == 3 && faultNestSpawn(level, player, random)) {
+            // Layer 3: the madokajacks live at their nests on the face of the fault.
+            return;
+        }
         int cap = 2 + (layer + 1) / 2;
         if (level.getEntitiesOfClass(AbyssCreature.class, new AABB(player.blockPosition()).inflate(48.0), c -> !(c instanceof AbyssBoss)).size() >= cap) {
             return;
@@ -168,6 +172,44 @@ public final class CreatureSpawner {
             return false;
         }
         Hammerbeak bird = AbyssCreatures.HAMMERBEAK.get().create(level, EntitySpawnReason.NATURAL);
+        if (bird == null) {
+            return false;
+        }
+        bird.snapTo(best.getX() + 0.5, best.getY(), best.getZ() + 0.5, random.nextFloat() * 360.0F, 0.0F);
+        bird.finalizeSpawn(level, level.getCurrentDifficultyAt(best), EntitySpawnReason.NATURAL, null);
+        level.addFreshEntity(bird);
+        return true;
+    }
+
+    /** Madokajacks around one nest of the fault at most. */
+    private static final int PER_FAULT_NEST = 2;
+
+    /**
+     * The nearest madokajack nest of the Great Fault 24–128 blocks from the player (within 60 rows) gets a madokajack back
+     * above it if fewer than {@link #PER_FAULT_NEST} fly within 32 blocks of it. Returns whether one came.
+     */
+    private static boolean faultNestSpawn(ServerLevel level, ServerPlayer player, RandomSource random) {
+        AbyssWorld world = AbyssZone.world(level.getServer());
+        fr.abysse.depth.AbyssSegment segment = fr.abysse.depth.AbyssDimensions.segmentOf(level.dimension());
+        if (world == null || segment == null || level.getDifficulty() == Difficulty.PEACEFUL) {
+            return false;
+        }
+        BlockPos best = null;
+        double bestDistance = Double.MAX_VALUE;
+        for (int[] nest : world.shape().routes().fault().nestTops()) {
+            double horizontal = Math.hypot(nest[0] + 0.5 - player.getX(), nest[2] + 0.5 - player.getZ());
+            int y = segment.toY(nest[1]);
+            if (horizontal < 24 || horizontal > 128 || Math.abs(y - player.getY()) > 60 || horizontal >= bestDistance) {
+                continue;
+            }
+            best = new BlockPos(nest[0], y + 3, nest[2]);
+            bestDistance = horizontal;
+        }
+        if (best == null || !level.hasChunkAt(best)
+                || level.getEntities(AbyssCreatures.MADOKAJACK.get(), new AABB(best).inflate(32.0), e -> true).size() >= PER_FAULT_NEST) {
+            return false;
+        }
+        Madokajack bird = AbyssCreatures.MADOKAJACK.get().create(level, EntitySpawnReason.NATURAL);
         if (bird == null) {
             return false;
         }
