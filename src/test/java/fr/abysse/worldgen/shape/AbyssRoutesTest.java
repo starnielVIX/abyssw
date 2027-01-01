@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test;
 /**
  * Checks the route network on the real terrain function, on three seeds: every recorded point
  * can be stood on, every stretch of path can be walked, passages follow the rules of the design
- * (no repeated type, quarter turns, sectors, lengths per layer, camps), labyrinths are solvable
+ * (no repeated type, quarter turns, sectors, lengths per layer, camps)
  * and mushroom jumps are feasible.
  */
 class AbyssRoutesTest {
@@ -203,19 +203,11 @@ class AbyssRoutesTest {
     }
 
     @Test
-    void labyrinthsAndCapsAreFeasible() {
-        int mazes = 0;
+    void capsAreFeasible() {
         int caps = 0;
         for (int i = 0; i < SEEDS.length; i++) {
             RoutePiece[] pieces = shape(i).routes().pieces();
             for (int k = 0; k < pieces.length; k++) {
-                if (pieces[k] instanceof MazePiece maze) {
-                    assertTrue(maze.solvable());
-                    for (int level = 0; level < maze.nl; level++) {
-                        assertTrue(maze.maxRun(level) <= MazePiece.MAX_RUN);
-                    }
-                    mazes++;
-                }
                 // Consecutive caps of one chain: a jump.
                 if (k > 0 && pieces[k] instanceof DiscPiece cap && cap.surface == RoutePart.CAP
                         && pieces[k - 1] instanceof DiscPiece previous && previous.surface == RoutePart.CAP) {
@@ -228,7 +220,6 @@ class AbyssRoutesTest {
                 }
             }
         }
-        assertTrue(mazes > 50, mazes + " labyrinths");
         assertTrue(caps > 100, caps + " jumps");
     }
 

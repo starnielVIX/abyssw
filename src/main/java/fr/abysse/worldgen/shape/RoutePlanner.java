@@ -40,7 +40,7 @@ final class RoutePlanner {
     /** Layers 1–7: top, bottom (of the walking), route length of the design table, number of routes. */
     static final int[] TOP = {AbyssRoutes.START_DEPTH, 1350, 2600, 7000, 12000, L6_START, 15500};
     static final int[] BOTTOM = {1350, 2600, 7000, 12000, L5_END, 15500, AbyssRoutes.END_DEPTH};
-    static final double[] LENGTH = {11000, 10000, 18000, 20000, 4700, 14700, 22000};
+    static final double[] LENGTH = {11000, 10000, 13000, 20000, 4700, 14700, 22000};
     static final int[] ROUTES = {8, 4, 4, 2, 2, 1, 1};
     static final double[] WIDTH = {3, 3, 2, 3, 3, 3, 2};
     /** Blocks kept free between a route and the edge of its sector. */
@@ -60,12 +60,12 @@ final class RoutePlanner {
 
     /** Kinds of passages. */
     enum Type {
-        LEDGE, WALKWAY, STAIRS, CAVE, LADDER, TUNNEL, MAZE, CAPS, HOLLOW_STEM, CAMP;
+        LEDGE, WALKWAY, STAIRS, CAVE, LADDER, TUNNEL, CAPS, HOLLOW_STEM, CAMP;
 
         /** Goes into the rock or out over the void: resets the quarter-turn count. */
         boolean radial() {
             return switch (this) {
-                case WALKWAY, CAVE, TUNNEL, MAZE, CAPS, HOLLOW_STEM -> true;
+                case WALKWAY, CAVE, TUNNEL, CAPS, HOLLOW_STEM -> true;
                 default -> false;
             };
         }
@@ -143,6 +143,8 @@ final class RoutePlanner {
     Node[] j2;
     /** Merge points at the top of layer 3, where the routes of layer 2 end and the chains below start. */
     Node[] j3;
+    /** Merge points at the top of layer 4, where the itineraries of the cave network of layer 3 end. */
+    Node[] j4;
 
     RoutePlanner(long seed, Frame frame, IntToDoubleFunction voidRadius) {
         this.seed = seed;
@@ -179,11 +181,13 @@ final class RoutePlanner {
         }
         this.j2 = j2;
         this.j3 = j3;
+        this.j4 = j4;
+        // Layer 3 has no path: its four chains are itineraries through the cave network (FaultNetwork), filled in
+        // by layOut once the network is planned.
         for (int k = 0; k < 4; k++) {
             double lo = -Math.PI + k * width2 / 4;
             Chain chain = new Chain(chains.size(), lo, lo + width2 / 4, j4[k / 2]);
             chains.add(chain);
-            walk(chain, j3[k]);
         }
         for (int k = 0; k < 2; k++) {
             double lo = -Math.PI + k * Math.PI;
@@ -196,6 +200,27 @@ final class RoutePlanner {
         walk(last, s7);
         for (int i = 0; i < TRAILHEADS; i++) {
             routeChains[i] = new int[] {i / 2, 4 + i / 4, 6};
+        }
+    }
+
+    /**
+     * The chains of layer 3: the four itineraries of the cave network, from J3 to J4, with the depths of their
+     * refuges as camps and their walking time as length.
+     */
+    void layOut(FaultNetwork fault) {
+        for (int k = 0; k < 4; k++) {
+            Chain chain = chains.get(k);
+            chain.nodes.add(j3[k]);
+            List<FaultNetwork.Node> path = fault.itineraries.get(k);
+            for (int p = 1; p + 1 < path.size(); p++) {
+                FaultNetwork.Node n = path.get(p);
+                chain.nodes.add(new Node(frame.angle(n.x, n.z), frame.radius(n.x, n.z), n.d, Type.TUNNEL));
+                if (n.kind() == FaultNetwork.Kind.REFUGE) {
+                    chain.camps.add(n.d);
+                }
+            }
+            chain.nodes.add(j4[k / 2]);
+            chain.walked[2] = fault.itinerarySeconds.get(k) * FaultNetwork.WALK;
         }
     }
 
@@ -221,7 +246,7 @@ final class RoutePlanner {
         return switch (layer(d)) {
             case 0 -> List.of(Type.LEDGE, Type.WALKWAY, Type.STAIRS, Type.CAVE, Type.LADDER);
             case 1 -> throw new IllegalArgumentException("layer 2 has its own routes (FunnelRoutes): d " + d);
-            case 2 -> List.of(Type.MAZE, Type.LEDGE, Type.TUNNEL, Type.LADDER);
+            case 2 -> throw new IllegalArgumentException("layer 3 is the cave network (FaultNetwork): d " + d);
             case 3 -> List.of(Type.CAPS, Type.HOLLOW_STEM, Type.LEDGE, Type.STAIRS);
             case 4 -> List.of(Type.LEDGE, Type.TUNNEL, Type.STAIRS, Type.LADDER, Type.WALKWAY);
             case 5 -> List.of(Type.LEDGE, Type.TUNNEL, Type.CAVE, Type.STAIRS, Type.LADDER, Type.WALKWAY);
@@ -238,7 +263,6 @@ final class RoutePlanner {
         WEIGHTS.put(Type.CAVE, 1.0);
         WEIGHTS.put(Type.LADDER, 1.2);
         WEIGHTS.put(Type.TUNNEL, 2.0);
-        WEIGHTS.put(Type.MAZE, 3.0);
         WEIGHTS.put(Type.CAPS, 4.0);
         WEIGHTS.put(Type.HOLLOW_STEM, 1.5);
     }
@@ -785,7 +809,6 @@ final class RoutePlanner {
             case CAVE -> cave(w);
             case LADDER -> ladder(w, layer(w.at.d()) == 0 ? w.between(10, 30) : w.between(8, 30));
             case TUNNEL -> tunnel(w, w.uniform(30, 60), w.slope(0.3));
-            case MAZE -> maze(w);
             case CAPS -> caps(w);
             case HOLLOW_STEM -> hollowStem(w, w.between(10, 30));
             case CAMP -> null;
@@ -927,26 +950,6 @@ final class RoutePlanner {
         passage.nodes.add(new Node(a2, r2, d2, Type.TUNNEL));
         passage.nodes.add(new Node(a3, r3, d3, Type.TUNNEL));
         passage.length = len + 10 + 2 * rho;
-        return passage;
-    }
-
-    /** Labyrinth in the rock of the Great Fault (layer 3). */
-    private Passage maze(Walker w) {
-        Passage passage = new Passage(Type.MAZE);
-        Node from = w.at;
-        int ns = w.between(5, 8);
-        int nq = w.between(3, 4);
-        int nl = w.between(3, 5);
-        double qBase = w.r(from.d(), 2.0);
-        double aA = from.a() + w.sigma * 4.0 / qBase;
-        MazePiece maze = new MazePiece(frame, aA, w.sigma, qBase, from.d(), ns, nq, nl, w.random);
-        double entryA = maze.angleAt(MazePiece.entryS());
-        double doorR = qBase + MazePiece.doorQ();
-        passage.pieces.add(new WalkPiece(from.a(), from.r(), from.d(), entryA, doorR, from.d(), 2, 3, 2, RoutePart.FLOOR, 0, false));
-        passage.pieces.add(maze);
-        passage.nodes.add(new Node(entryA, doorR, from.d(), Type.MAZE));
-        passage.nodes.add(new Node(maze.angleAt(maze.exitS()), doorR, maze.bottom(), Type.MAZE));
-        passage.length = maze.walkLength();
         return passage;
     }
 

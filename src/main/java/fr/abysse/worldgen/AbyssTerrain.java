@@ -49,6 +49,8 @@ public final class AbyssTerrain {
 
     private static final Strategy<BlockState> STATES = Strategy.createForBlockStates(Block.BLOCK_STATE_REGISTRY);
     private static final BlockState AIR = Blocks.AIR.defaultBlockState();
+    private static final BlockState NEST = Blocks.SMOOTH_SANDSTONE.defaultBlockState();
+    private static final BlockState NEST_MOSS = Blocks.MOSS_BLOCK.defaultBlockState();
     private static final BlockState STONE = Blocks.STONE.defaultBlockState();
     private static final BlockState DEEP_ROCK = Blocks.DEEPSLATE.defaultBlockState();
     private static final BlockState SHELL = Blocks.BEDROCK.defaultBlockState();
@@ -88,6 +90,8 @@ public final class AbyssTerrain {
             case WORN_ROPE -> fr.abysse.block.AbysseBlocks.CLIMBING_ROPE.get().defaultBlockState()
                     .setValue(fr.abysse.block.ClimbingRopeBlock.WORN, true);
             case WATER -> WATER_SOURCE;
+            case NEST -> NEST;
+            case NEST_MOSS -> NEST_MOSS;
             case FRONT, CITY -> FRONT;
             case VOID, OUTSIDE, PATH -> AIR;
         };
@@ -172,6 +176,7 @@ public final class AbyssTerrain {
         changedSurface |= EdgeWriter.decorate(chunk, world, segment);
         changedSurface |= FunnelWriter.dress(chunk, world, segment, distance);
         changedSurface |= CampWriter.write(chunk, world, segment);
+        changedSurface |= FaultWriter.write(chunk, world, segment, distance);
         FrontWriter.blockEntities(chunk, world, segment);
         CityWriter.blockEntities(chunk, world, segment);
         LayerDressing.dress(chunk, world, segment, mask, distance);

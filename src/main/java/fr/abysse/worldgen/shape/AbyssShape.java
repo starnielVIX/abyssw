@@ -51,6 +51,10 @@ public final class AbyssShape {
         /** Fixed rope of layer 1, new and worn. */
         ROPE,
         WORN_ROPE,
+        /** Stone cup of a madokajack nest on the wall of the Great Fault (see {@link FaultNetwork}). */
+        NEST,
+        /** Moss filling a madokajack nest. */
+        NEST_MOSS,
         /** Anything of the Ido Front other than open air (see {@link IdoFront#at}). */
         FRONT,
         /** Anything of the ruined city of layer 6 other than its open air and its rock (see {@link AbyssCity#at}). */
@@ -103,6 +107,8 @@ public final class AbyssShape {
      * of the routes, no more (beyond it nobody goes, and every block of it costs generation time).
      */
     public static final int ROCK_THICKNESS = 64;
+    /** Rock behind the mean wall of the Great Fault (layer 3), where the cave network is dug. */
+    public static final int FAULT_ROCK = (int) FaultNetwork.DEEP + 10 + Warp.SIDE + 8;
     /** Rock behind the furthest wall of the terraces of layer 1 (their caves and tunnels stay within it). */
     public static final int EDGE_ROCK = 28;
     /**
@@ -288,6 +294,12 @@ public final class AbyssShape {
      */
     public float shellRadius(int d) {
         float shell = voidRadius(d) + WALL_AMPLITUDE + ROCK_THICKNESS;
+        if (d >= FunnelTerrain.END - 60 && d < FaultNetwork.BOTTOM + 60) {
+            // The Great Fault: a thicker band of rock holds the cave network (FaultNetwork.DEEP behind the mean wall),
+            // stepping back over 60 rows above and below it.
+            int out = Math.min(d - (FunnelTerrain.END - 60), FaultNetwork.BOTTOM + 60 - d);
+            shell = Math.max(shell, voidRadius(d) + Math.min(FAULT_ROCK, ROCK_THICKNESS + WALL_AMPLITUDE + out));
+        }
         if (d >= 0 && d < EdgeTerrain.END) {
             shell = (float) Math.max(shell, edge.maxWall(d) + EDGE_ROCK);
             // The last rows of layer 1 close over the wider bowl of layer 2: the shell steps out to meet it.
@@ -299,7 +311,7 @@ public final class AbyssShape {
             shell = (float) Math.max(shell, edge.maxWall(top - 1) + EDGE_ROCK - 2.0 * (d - top + 1));
             // ... and steps back out to the shell of layer 3 over its last rows.
             int end = FunnelTerrain.END;
-            shell = (float) Math.max(shell, voidRadius(end) + WALL_AMPLITUDE + ROCK_THICKNESS - 2.0 * (end - d));
+            shell = (float) Math.max(shell, voidRadius(end) + FAULT_ROCK - 2.0 * (end - d));
         }
         return shell;
     }
@@ -363,6 +375,49 @@ public final class AbyssShape {
         RoutePart part = routes.at(x, d, z, r);
         if (part != RoutePart.NONE) {
             return Material.of(part);
+        }
+        if (d >= FaultNetwork.TOP - 8 && d <= FaultNetwork.BOTTOM + 8) {
+            FaultNetwork.Part cave = routes.fault().at(x, d, z);
+            switch (cave) {
+                case NONE -> {
+                    if (routes.fault().caveAir(x, d, z)) {
+                        return Material.PATH;
+                    }
+                }
+                case AIR, VAULT -> {
+                    return Material.PATH;
+                }
+                case FLOOR -> {
+                    return Material.PATH_FLOOR;
+                }
+                case WATER -> {
+                    return Material.WATER;
+                }
+                case SOLID -> {
+                    return Material.PATH_FLOOR;
+                }
+                case NEST_WALL -> {
+                    return Material.NEST;
+                }
+                case NEST_FILL -> {
+                    return Material.NEST_MOSS;
+                }
+                case ROPE -> {
+                    return Material.WORN_ROPE;
+                }
+                case LADDER_NORTH -> {
+                    return Material.LADDER_NORTH;
+                }
+                case LADDER_SOUTH -> {
+                    return Material.LADDER_SOUTH;
+                }
+                case LADDER_WEST -> {
+                    return Material.LADDER_WEST;
+                }
+                case LADDER_EAST -> {
+                    return Material.LADDER_EAST;
+                }
+            }
         }
         if (d >= IdoFront.DECK - IdoFront.ROOF_TOP && d <= SEA_FLOOR_BOTTOM + 30) {
             IdoFront.Part front = routes.front().at(x, d, z);
@@ -456,7 +511,8 @@ public final class AbyssShape {
         if (d1 >= FLOOR_TOP) {
             return Region.MIXED;
         }
-        if (routes.mayTouch(x0, z0, x1, z1, d0, d1) || routes.front().mayTouch(x0, z0, x1, z1, d0, d1)) {
+        if (routes.mayTouch(x0, z0, x1, z1, d0, d1) || routes.front().mayTouch(x0, z0, x1, z1, d0, d1)
+                || routes.fault().mayTouch(x0, z0, x1, z1, d0, d1)) {
             return Region.MIXED;
         }
         if (d1 >= 0 && d0 < EdgeTerrain.END) {

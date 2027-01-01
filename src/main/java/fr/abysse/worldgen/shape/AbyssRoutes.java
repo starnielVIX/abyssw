@@ -46,6 +46,8 @@ public final class AbyssRoutes {
     private final EdgeRoutes wallRoutes;
     private final EdgeDecor edgeDecor;
     private final FunnelDecor funnelDecor;
+    /** Layer 3: the network of caves in the wall of the Great Fault. */
+    private final FaultNetwork fault;
 
     public AbyssRoutes(long abyssSeed, AbyssLocation location, IntToDoubleFunction voidRadius, double scale, EdgeTerrain.Rim rim) {
         long seed = AbyssNoise.mix(abyssSeed ^ 0x726F75746573L);
@@ -58,6 +60,8 @@ public final class AbyssRoutes {
         this.funnel = new FunnelTerrain(abyssSeed, frame, scale, rim);
         this.planner = new RoutePlanner(seed, frame, voidRadius);
         planner.plan();
+        this.fault = new FaultNetwork(abyssSeed, frame, voidRadius, rim, planner.j3, planner.j4);
+        planner.layOut(fault);
         this.edgeRoutes = new EdgeRoutes(seed, edge, frame, planner.trailheads, planner.j2);
         SeekersCamp camp = new SeekersCamp(abyssSeed, funnel);
         InvertedForest inverted = new InvertedForest(abyssSeed, funnel, camp);
@@ -118,8 +122,7 @@ public final class AbyssRoutes {
             int next = chain.nodes.get(0).d() + 300 + (int) Math.floorMod(hash, 500L);
             for (RoutePlanner.Node node : chain.nodes) {
                 RoutePlanner.Type type = node.type();
-                if (node.d() < next || type == RoutePlanner.Type.LADDER || type == RoutePlanner.Type.HOLLOW_STEM
-                        || type == RoutePlanner.Type.MAZE || type == RoutePlanner.Type.CAMP) {
+                if (node.d() < next || type == RoutePlanner.Type.LADDER || type == RoutePlanner.Type.HOLLOW_STEM || type == RoutePlanner.Type.CAMP) {
                     continue;
                 }
                 spots.add(new int[] {frame.blockX(node.a(), node.r()), node.d(), frame.blockZ(node.a(), node.r())});
@@ -326,6 +329,7 @@ public final class AbyssRoutes {
     /** Whether the block lies in the room of a camp, or in a bivouac of the layer 1 decor. */
     public boolean inCamp(int x, int d, int z) {
         return campId(x, d, z) >= 0 || (edgeDecor != null && edgeDecor.inBivouac(x, d, z))
+                || (d >= FaultNetwork.TOP && d <= FaultNetwork.BOTTOM && fault.inRefuge(x, d, z))
                 || (funnelDecor != null && funnelDecor.camp().contains(x, d, z));
     }
 
@@ -465,6 +469,11 @@ public final class AbyssRoutes {
     }
 
     /** The decor of layer 2: giant leaves, jungle, brooks, the rim of the hole. */
+    /** The cave network of layer 3. */
+    public FaultNetwork fault() {
+        return fault;
+    }
+
     public FunnelDecor funnelDecor() {
         return funnelDecor;
     }
