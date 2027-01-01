@@ -204,8 +204,8 @@ class FaultNetworkTest {
                 int[] deck = walkToDeck(shape(i), fault.ship, gate);
                 assertTrue(deck != null, "seed " + SEEDS[i] + ": no walk from ship gate " + gate.id + " to the deck");
             }
-            // The wreck: a hull 70–90 long, sunk in the rock up to its deck (about half of the ship below the rock
-            // line), a cabin with its door and chest.
+            // The wreck: a hull 70–90 long, half in the rock (its side against the wall buried, the side towards the
+            // void standing free down to the keel), a cabin with its door and chest.
             FaultShip ship = fault.ship;
             double uMin = Double.MAX_VALUE;
             double uMax = -Double.MAX_VALUE;
@@ -222,9 +222,11 @@ class FaultNetworkTest {
                             uMin = Math.min(uMin, ship.u(x, z));
                             uMax = Math.max(uMax, ship.u(x, z));
                         }
-                        hull++;
-                        if (shape(i).sample(x, d, z) == Material.ROCK) {
-                            buried++;
+                        if (code == FaultShip.HULL || code == FaultShip.KEEL) {
+                            hull++;
+                            if (shape(i).sample(x, d, z) == Material.ROCK) {
+                                buried++;
+                            }
                         }
                     }
                 }
@@ -232,7 +234,7 @@ class FaultNetworkTest {
             double length = uMax - uMin;
             assertTrue(length >= 70 && length <= 90, "seed " + SEEDS[i] + ": ship length " + length);
             double share = buried / (double) hull;
-            assertTrue( share >= 0.3 && share <= 0.75, "seed " + SEEDS[i] + ": ship in the rock " + share);
+            assertTrue( share >= 0.3 && share <= 0.75, "seed " + SEEDS[i] + ": hull in the rock " + share);
             assertTrue(ship.chest() != null && ship.door() != null, "seed " + SEEDS[i] + ": cabin");
         }
     }

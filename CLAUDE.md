@@ -1355,7 +1355,10 @@ also shows the current ascent and turns red.
     with torn black sails, broken rails with gangways on the rock side, lanterns, the captain's cabin at the stern.
     Two ways come in, one at each end of the vault, from the two storey junctions nearest the ends (`shipGates`): a
     winding tunnel 3 rows high, with a worn rope down a shaft when the junction is more than 4 rows above or below.
-    Test: from both gates a walker reaches the deck (3 seeds); hull 70–90 long; 30–75 % of the ship in the rock.
+    Seen in game (seed 42) the hull was buried to the deck on both sides: the vault now has a trench along the void side
+    of the hull down to the keel (that side stands free, the wall side stays buried, stove-in planks face the void) and
+    a rough roof (lattice noise). Test: from both gates a walker reaches the deck (3 seeds); hull 70–90 long; 30–75 % of
+    the hull and keel in the rock. In-game pictures: `docs/couche3/jeu/`.
     - Crimson Splitjaw: its lair is the wreck (band d 2,960–3,030, it comes out above the deck when a player comes within
       40 blocks, `BossEncounters.nest`). Phases: above 60 % of its health as before (dives every third attack); under
       60 % bar purple, dives every second attack, faster strafes; under 25 % bar white, dives after every attack, bites

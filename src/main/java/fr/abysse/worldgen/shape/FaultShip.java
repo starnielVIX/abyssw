@@ -76,7 +76,7 @@ public final class FaultShip {
         this.x1 = (int) Math.ceil(cx + reach);
         this.z0 = (int) Math.floor(cz - reach);
         this.z1 = (int) Math.ceil(cz + reach);
-        this.dLo = deckRow - 34;
+        this.dLo = deckRow - 36;
         this.dHi = deckRow + 12;
     }
 
@@ -136,8 +136,15 @@ public final class FaultShip {
         // On the void side the vault runs straight out through the wall (the mouth), whatever the wall does there.
         double ev = (Math.max(v, -10.0) - 4.0) / Math.max(rv, 6.0);
         double eh = (h - 13.0) / rh;
-        boolean inside = ev * ev + eh * eh <= 1.0 && h >= 1 && v > -60 && (rv >= 6.0 || au <= END);
+        // A rough vault: the rock bulges in and hollows out by a few blocks, like the caves round it.
+        double rough = FaultCaves.lattice(seed + 11, x, d, z, 6, 5) * 0.32 + FaultCaves.lattice(seed + 12, x, d, z, 3, 3) * 0.12;
+        boolean inside = ev * ev + eh * eh <= 1.0 + rough && h >= 1 && v > -60 && (rv >= 6.0 || au <= END);
         if (inside) {
+            return 1;
+        }
+        // The void side of the hull stands free down to its keel (the rock side stays buried): a trench along the
+        // ship, a little wider than its beam, with the rock floor under the keel.
+        if (au <= HALF_LENGTH + 3 && v < 0.5 && v > -(beam(u * bow) + 4.0) && h <= 0 && h >= -(int) Math.ceil(draught(u * bow) + 1.0)) {
             return 1;
         }
         // The ledges at the ends, one row of rock floor under the air, and the rock floor beside the deck.
@@ -204,7 +211,7 @@ public final class FaultShip {
             }
             if (Math.abs(v) > width - 1.2 || h < -k + 1.2) {
                 // A keel of dark wood, and gaps stove in on the rock side where she struck.
-                boolean stove = v > 2 && FaultCaves.lattice(seed + 7, x, d, z, 5, 4) > 0.45;
+                boolean stove = v < -2 && FaultCaves.lattice(seed + 7, x, d, z, 5, 4) > 0.45;
                 return stove ? COBWEB : h < -k + 1.2 ? KEEL : HULL;
             }
             if (Math.abs(u + 4) < 0.6 && Math.abs(v) < 0.6 && h > -4.5) {
