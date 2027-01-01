@@ -209,6 +209,42 @@ public final class InvertedForest {
         return FunnelDecor.hash(salt, x, d, z);
     }
 
+    // ---------------------------------------------------------------- giant chains
+
+    /** Rows from the top of one link to the top of the next (links are {@value #LINK_ROWS} rows tall, so they overlap). */
+    static final int LINK_PITCH = 5;
+    static final int LINK_ROWS = 7;
+
+    /**
+     * Whether a block lies on a giant chain hanging down a vertical axis: oval rings of blocks 5 wide and 7 tall, one
+     * block thick, each turned a quarter from the one above. (dx, dz) from the axis to the block centre, {@code row}
+     * counted down from the top of the chain, {@code turn} 0 or 1 for the plane of the first link.
+     */
+    static boolean link(double dx, double dz, int row, int turn) {
+        if (row < 0) {
+            return false;
+        }
+        int last = row / LINK_PITCH;
+        for (int i = Math.max(0, last - 1); i <= last; i++) {
+            double v = row - (i * LINK_PITCH + (LINK_ROWS - 1) / 2.0);
+            if (Math.abs(v) > LINK_ROWS / 2.0) {
+                continue;
+            }
+            boolean alongX = (i + turn) % 2 == 0;
+            double across = alongX ? dz : dx;
+            double u = alongX ? dx : dz;
+            if (Math.abs(across) >= 0.5) {
+                continue;
+            }
+            double outer = (u / 2.5) * (u / 2.5) + (v / 3.5) * (v / 3.5);
+            double inner = (u / 1.5) * (u / 1.5) + (v / 2.5) * (v / 2.5);
+            if (outer <= 1.0 && inner > 1.0) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     // ---------------------------------------------------------------- hanging trees
 
     /**
@@ -380,9 +416,18 @@ public final class InvertedForest {
                 double roll = hash(salt + 4, x, d, z);
                 return roll < 0.25 ? Part.MOSS_CARPET : roll < 0.33 ? Part.FERN : roll < 0.345 ? Part.FIREFLY_BUSH : Part.NONE;
             }
+            if (d >= woodEnd && d < top) {
+                // Deep clumps hang on one giant chain of block links down the axis.
+                double[] a = axis(d);
+                // The last link rests on the top of the clump; the first ones start inside the wood.
+                int start = top - LINK_ROWS - LINK_PITCH * (int) Math.ceil((top - LINK_ROWS - woodEnd) / (double) LINK_PITCH);
+                if (link(x + 0.5 - a[0], z + 0.5 - a[1], d - start, 0)) {
+                    return Part.LINK;
+                }
+            }
             if (trunkAt(x, d, z)) {
                 if (d >= woodEnd) {
-                    return d < top ? Part.CHAIN : Part.NONE;
+                    return Part.NONE;
                 }
                 double roll = hash(salt + 5, x, d / 2, z);
                 return roll < 0.15 ? Part.MOSS_BLOCK : roll < 0.6 ? Part.WOOD_DARK_OAK : Part.WOOD_SPRUCE;
@@ -607,8 +652,21 @@ public final class InvertedForest {
                     return Part.FENCE;
                 }
                 int[] chain = chainsAt.get(k);
-                if (chain != null && d < rail - 1 && d >= chain[0]) {
-                    return Part.CHAIN;
+                if (chain != null && d < rail - 1 && d >= rail - 4) {
+                    return Part.FENCE;
+                }
+            }
+            // Giant chains from the ceiling down to a post over a rail (ending 4 rows above it, clear of the path).
+            for (int[] ch : chainsAt.values()) {
+                int dx = x - ch[1];
+                int dz = z - ch[2];
+                int bottom = ch[3] - 5;
+                if (Math.abs(dx) > 2 || Math.abs(dz) > 2 || d < ch[0] || d > bottom) {
+                    continue;
+                }
+                int start = bottom + 1 - LINK_ROWS - LINK_PITCH * (int) Math.ceil((bottom + 1 - LINK_ROWS - ch[0]) / (double) LINK_PITCH);
+                if (link(dx, dz, d - start, ch[4]) && !byCell.containsKey(key(x, z))) {
+                    return Part.LINK;
                 }
             }
             return Part.NONE;
@@ -1355,11 +1413,20 @@ public final class InvertedForest {
                     continue;
                 }
                 w.rails.put(k, c[2]);
-                if (c[3] % 6 == 0) {
+                // Two giant chains on the long walkways only, a third and two thirds of the way along (user,
+                // 2027-01-01: vanilla chains are too thin and there were too many of them).
+                boolean third = w.length >= 12 && (c[3] == w.length / 3 / 2 * 2 || c[3] == 2 * w.length / 3 / 2 * 2);
+                boolean taken = false;
+                for (int[] ch : w.chainsAt.values()) {
+                    taken |= ch[5] == c[3];
+                }
+                if (third && !taken) {
                     FunnelTerrain.Column col = funnel.column(c[0] + o[0], c[1] + o[1]);
                     int ceiling = col.cavernTop();
-                    if (ceiling >= 0 && ceiling < c[2] - 2) {
-                        w.chainsAt.put(k, new int[] {ceiling});
+                    if (ceiling >= 0 && ceiling < c[2] - 14) {
+                        // Links turned so the first hangs along the walkway.
+                        int turn = Math.abs(ux) > Math.abs(uz) ? 0 : 1;
+                        w.chainsAt.put(k, new int[] {ceiling, c[0] + o[0], c[1] + o[1], c[2], turn, c[3]});
                     }
                 }
             }
@@ -1369,6 +1436,12 @@ public final class InvertedForest {
             maxX = Math.max(maxX, c[0] + 1);
             minZ = Math.min(minZ, c[1] - 1);
             maxZ = Math.max(maxZ, c[1] + 1);
+        }
+        for (int[] ch : w.chainsAt.values()) {
+            minX = Math.min(minX, ch[1] - 2);
+            maxX = Math.max(maxX, ch[1] + 2);
+            minZ = Math.min(minZ, ch[2] - 2);
+            maxZ = Math.max(maxZ, ch[2] + 2);
         }
         int top = a.top - 3;
         for (int[] ch : w.chainsAt.values()) {

@@ -46,7 +46,9 @@ public final class EdgeDecor {
         LADDER, FENCE, STONE_BRICKS,
         // Layer 2.
         LEAF_GREEN, LEAF_DARK, STRIPPED_WOOD, VINE_N, VINE_E, VINE_S, VINE_W, LOG_X, LOG_Z, HANGING_ROOTS,
-        SHROOMLIGHT, ROOTED_DIRT, FERN, FIREFLY_BUSH, CHAIN, ROTTEN_PLANKS, ROPE;
+        SHROOMLIGHT, ROOTED_DIRT, FERN, FIREFLY_BUSH, CHAIN, ROTTEN_PLANKS, ROPE,
+        /** A link of the giant chains of the inverted forest (built of blocks: a vanilla chain is far too thin). */
+        LINK;
 
         /** Parts whose block faces a direction: turned with their feature ({@link Feature#turns}). */
         public boolean oriented() {
@@ -157,7 +159,7 @@ public final class EdgeDecor {
         planWaterfalls(base);
         planCaches(base + 7, ways);
         plan(base + 1, Kind.TRUNK, (int) Math.round(150 * scale), 12000);
-        plan(base + 2, Kind.STUMP, (int) Math.round(110 * scale), 12000);
+        plan(base + 2, Kind.STUMP, (int) Math.round(110 * scale), 30000);
         plan(base + 3, Kind.PILLAR, (int) Math.round(70 * scale), 4000);
         plan(base + 4, Kind.RUIN, (int) Math.round(50 * scale), 6000);
         plan(base + 5, Kind.CAMP, (int) Math.round(30 * scale), 6000);
@@ -170,7 +172,33 @@ public final class EdgeDecor {
         plan(base + 11, Kind.HUT, (int) Math.round(HUTS * scale), 6000);
         plan(base + 12, Kind.ARCH, (int) Math.round(ARCHES * scale), 8000);
         plan(base + 13, Kind.TREE, (int) Math.round(TREES * scale), 24000);
+        planJungle(base + 16);
     }
+
+    /**
+     * Jungle trees of the forest of giant trunks (user, 2027-01-01: « de plus en plus d'arbres dans la couche 1 jusqu'à
+     * la couche 2 »): from d {@value #JUNGLE_FROM} the floors take more and more of them, so the plateaus of layer 2
+     * below come as no surprise. A site is kept with a chance rising from 0 to 1 with the depth of its floor.
+     */
+    private void planJungle(long seed) {
+        int placed = 0;
+        int target = (int) Math.round(JUNGLE_TREES * scale);
+        for (int first = 0; first < 60000 && placed < target; first += BATCH) {
+            for (Feature f : batch(seed, first, Kind.TREE, (random, site) -> {
+                double ramp = (site.floor - JUNGLE_FROM) / (double) (EdgeTerrain.LAST_FLOOR - JUNGLE_FROM);
+                return ramp <= 0 || random.nextDouble() > ramp * ramp ? null : jungleTree(random, site);
+            })) {
+                if (placed < target && f != null && add(f)) {
+                    placed++;
+                }
+            }
+        }
+    }
+
+    /** Depth where the jungle trees of layer 1 begin. */
+    public static final int JUNGLE_FROM = 950;
+    /** Jungle trees of layer 1 per world (scaled with the hole). */
+    public static final int JUNGLE_TREES = 700;
 
     /** More detail (user, 2026-12-17, « beaucoup »): per world, scaled with the hole. */
     public static final int TREES = 550;
@@ -1419,6 +1447,9 @@ public final class EdgeDecor {
             int h = floor - d;
             int dx = x - cx;
             int dz = z - cz;
+            if (species == 3) {
+                return jungle(x, h, z, dx, dz);
+            }
             if (dx == 0 && dz == 0 && h >= 1 && h <= trunk) {
                 return species == 1 ? Part.LOG_BIRCH : species == 2 ? Part.LOG_SPRUCE : Part.LOG_OAK;
             }
@@ -1445,6 +1476,69 @@ public final class EdgeDecor {
             }
             return e > 0.7 && ragged < 0.35 ? Part.NONE : leaves;
         }
+
+        /** A jungle tree: mossy trunk on buttress roots, a broad flat crown, a second clump lower down, vines on the trunk. */
+        private Part jungle(int x, int h, int z, int dx, int dz) {
+            int adx = Math.abs(dx);
+            int adz = Math.abs(dz);
+            if (dx == 0 && dz == 0 && h >= 1 && h <= trunk) {
+                return hash(salt + 1, x, h, z) < 0.1 ? Part.MOSS_BLOCK : Part.LOG_JUNGLE;
+            }
+            // Buttress roots: the four sides at the foot, higher on the tall trees.
+            if (adx + adz == 1 && h >= 1 && h <= (trunk >= 13 ? 3 : 2) && hash(salt + 2, x, 0, z) < 0.8) {
+                return Part.WOOD_JUNGLE;
+            }
+            if (leafy(dx, h, dz)) {
+                double ragged = hash(salt, x, h, z);
+                return ragged < 0.12 ? Part.NONE : Part.LEAVES_JUNGLE;
+            }
+            // Vines on the trunk under the crown, facing it.
+            if (adx + adz == 1 && h >= 3 && h < trunk - 2 && hash(salt + 3, x, h / 3, z) < 0.45) {
+                return dx == -1 ? Part.VINE_E : dx == 1 ? Part.VINE_W : dz == -1 ? Part.VINE_S : Part.VINE_N;
+            }
+            return Part.NONE;
+        }
+
+        private boolean leafy(int dx, int h, int dz) {
+            double dist2 = dx * dx + dz * dz;
+            // Crown: a flattened dome around the top of the trunk.
+            double dh = (h - trunk) / 2.0;
+            if (dist2 / (crown * crown) + dh * dh <= 1.0 && h >= trunk - 1) {
+                return true;
+            }
+            // A side clump halfway up, on the side given by the salt.
+            int side = (int) Math.floorMod(salt, 4);
+            int ox = side == 0 ? 2 : side == 1 ? -2 : 0;
+            int oz = side == 2 ? 2 : side == 3 ? -2 : 0;
+            int ch = trunk * 2 / 3;
+            double sx = dx - ox;
+            double sz = dz - oz;
+            double sh = (h - ch) / 1.2;
+            return trunk >= 10 && (sx * sx + sz * sz) / 3.2 + sh * sh <= 1.0 && h >= ch;
+        }
+    }
+
+    private Feature jungleTree(SplittableRandom random, Site site) {
+        Tree t = new Tree();
+        t.species = 3;
+        t.trunk = 8 + random.nextInt(9);
+        t.crown = 3.0 + random.nextDouble() * 1.8;
+        if (!flat(site.x + 0.5, site.z + 0.5, 1.5, site.floor, 0)
+                || headroom(site.x + 0.5, site.z + 0.5, t.crown + 0.5, site.floor, t.trunk + 3) < t.trunk + 3) {
+            return null;
+        }
+        t.cx = site.x;
+        t.cz = site.z;
+        t.floor = site.floor;
+        t.salt = random.nextLong();
+        int reach = (int) Math.ceil(t.crown + 0.5);
+        t.x0 = site.x - reach;
+        t.x1 = site.x + reach;
+        t.z0 = site.z - reach;
+        t.z1 = site.z + reach;
+        t.d0 = site.floor - t.trunk - 3;
+        t.d1 = site.floor - 1;
+        return t;
     }
 
     private Feature tree(SplittableRandom random, Site site) {

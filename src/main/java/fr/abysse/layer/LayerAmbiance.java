@@ -106,7 +106,8 @@ public final class LayerAmbiance {
      */
     private static final Key[] KEYS = {
             new Key(0, new Look(0xc0d8ff, 0x78a7ff, 1.00F, 0x484a42, 1024.0F)),
-            new Key(1000, new Look(0xc4e0d0, 0x82b8d8, 1.00F, 0x484a42, 1024.0F)),
+            // From the forest of giant trunks the air already turns to the green of layer 2 (no step at d 1,350).
+            new Key(950, new Look(0xc4e0d0, 0x82b8d8, 1.00F, 0x484a42, 1024.0F)),
             new Key(1350, new Look(0xa8cfa0, 0x7fb890, 0.92F, 0x2a2e26, 512.0F)),
             new Key(2100, new Look(0x7d9c84, 0x5c7a68, 0.72F, 0x141a14, 320.0F)),
             new Key(2600, new Look(0x667080, 0x4a5468, 0.55F, 0x181a20, 288.0F)),
@@ -177,6 +178,32 @@ public final class LayerAmbiance {
         return (r << 16) | (g << 8) | bl;
     }
 
+    /** Depths over which the plant colours of the cliffs turn into those of the jungle (no step at d 1,350). */
+    static final int PLANTS_FROM = 950;
+    static final int PLANTS_TO = 1500;
+
+    private static double plantBlend(double d) {
+        return Math.max(0.0, Math.min(1.0, (d - PLANTS_FROM) / (double) (PLANTS_TO - PLANTS_FROM)));
+    }
+
+    /** Grass colour at depth d: the zone's, blended from the cliffs to the jungle between 950 and 1,500. */
+    public static int grass(double d) {
+        Zone zone = Zone.at(d);
+        if (zone != Zone.CLIFFS && zone != Zone.JUNGLE) {
+            return zone.grass;
+        }
+        return lerpColour(plantBlend(d), Zone.CLIFFS.grass, Zone.JUNGLE.grass);
+    }
+
+    /** Foliage colour at depth d, blended like {@link #grass}. */
+    public static int foliage(double d) {
+        Zone zone = Zone.at(d);
+        if (zone != Zone.CLIFFS && zone != Zone.JUNGLE) {
+            return zone.foliage;
+        }
+        return lerpColour(plantBlend(d), Zone.CLIFFS.foliage, Zone.JUNGLE.foliage);
+    }
+
     static boolean close(Look a, Look b) {
         return colourClose(a.fog(), b.fog()) && colourClose(a.sky(), b.sky()) && colourClose(a.ambient(), b.ambient())
                 && Math.abs(a.light() - b.light()) <= LIGHT_TOLERANCE
@@ -200,7 +227,7 @@ public final class LayerAmbiance {
             List<int[]> spans = new ArrayList<>();
             int start = from;
             for (int d = from + STEP; d < to; d += STEP) {
-                if (!close(look(start), look(d))) {
+                if (!close(look(start), look(d)) || !colourClose(grass(start), grass(d)) || !colourClose(foliage(start), foliage(d))) {
                     spans.add(new int[]{start, d});
                     start = d;
                 }
@@ -233,6 +260,7 @@ public final class LayerAmbiance {
     public static String json(Band band) {
         Zone zone = band.zone();
         Look look = band.look();
+        double mid = (Math.max(band.minDepth(), Math.max(zone.minDepth, 0)) + Math.min(band.maxDepth(), Math.min(zone.maxDepth, 20_000))) / 2.0;
         StringBuilder a = new StringBuilder();
         a.append("    \"minecraft:audio/ambient_sounds\": {\n");
         List<String> sounds = new ArrayList<>();
@@ -268,7 +296,7 @@ public final class LayerAmbiance {
         if (zone.particle != null) {
             a.append("    \"minecraft:visual/ambient_particles\": {\n      \"argument\": [\n        {\n")
                     .append("          \"particle\": {\n            \"type\": \"").append(zone.particle).append("\"\n          },\n")
-                    .append("          \"probability\": ").append(num(zone.particleChance)).append("\n        }\n      ],\n")
+                    .append("          \"probability\": ").append(num(zone == Zone.JUNGLE ? zone.particleChance * (0.25 + 0.75 * plantBlend(mid)) : zone.particleChance)).append("\n        }\n      ],\n")
                     .append("      \"modifier\": \"append\"\n    },\n");
         }
         a.append("    \"minecraft:visual/fog_color\": ").append(hex(look.fog())).append(",\n");
@@ -279,8 +307,8 @@ public final class LayerAmbiance {
                 + "  \"carvers\": [],\n"
                 + "  \"downfall\": 0.5,\n"
                 + "  \"effects\": {\n"
-                + "    \"foliage_color\": " + hex(zone.foliage) + ",\n"
-                + "    \"grass_color\": " + hex(zone.grass) + ",\n"
+                + "    \"foliage_color\": " + hex(foliage(mid)) + ",\n"
+                + "    \"grass_color\": " + hex(grass(mid)) + ",\n"
                 + "    \"water_color\": " + hex(zone.water) + "\n"
                 + "  },\n"
                 + "  \"features\": [\n" + "    [],\n".repeat(10) + "    []\n  ],\n"

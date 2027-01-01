@@ -213,6 +213,10 @@ final class EdgeRoutes {
             neckRoom = attempt < 42 ? 6.25 : attempt < 84 ? 25.0 : -1.0;
             // Out from the rim straight, else leaning 6, 15 or 30 blocks one way or the other (away from the path it came by).
             double lean = (attempt >= 84 ? 0.0 : leans[(attempt % 42) / 6]) / w.r;
+            if (w.a + lean < w.lo || w.a + lean > w.hi) {
+                // Pieces never cross the edge of the way's quarter (nor wrap round at ±π).
+                continue;
+            }
             double rz = Math.max(212.0, rr - 22.0 - k * 5.0);
             int side = (k % 2 == 0) == (RoutePiece.wrap(w.a - ar) > 0) ? 1 : -1;
             double swing = 20.0 / rz;
@@ -803,23 +807,44 @@ final class EdgeRoutes {
     /** Layer 2: walks on along the floor both ways, trying every means of going down every 12 blocks. */
     private boolean search(Walker w) {
         // Out of a slot or a pocket: straight in towards the shaft along the same floor first.
-        for (double in = 6; in <= 40; in += 2) {
-            double[] s = stand(w.a, w.r - in, w.feet, 2);
-            if (s == null || Math.abs((int) s[1] - w.feet) > 2 || s[0] >= w.r - 3) {
+        // First a few blocks aside, so the new path does not run back under the way down that led into the pocket
+        // (its floor would be cut where it is only a few rows higher); only then straight in, passing under it.
+        double[] asides = {4.0, -4.0, 6.0, -6.0, 0.0, 0.0};
+        for (int pass = 0; pass < asides.length; pass++) {
+            double aside = asides[pass];
+            double ai = w.a + aside / w.r;
+            if (ai < w.lo || ai > w.hi) {
                 continue;
             }
-            List<RoutePiece> list = new ArrayList<>();
-            walks(list, w.a, w.r, w.feet, w.a, s[0], (int) s[1], 2, RoutePlanner.Type.LEDGE);
-            // The way down that led into the pocket may be passed under (it ends here anyway).
-            spared = new HashSet<>(pieces.subList(Math.min(w.descentMark, pieces.size()), pieces.size()));
-            boolean cuts = cutsFloor(list, w);
-            spared = Set.of();
-            if (cuts) {
+            boolean spare = pass == asides.length - 1;
+            boolean done = false;
+            for (double in = 6; in <= 40 && !done; in += 2) {
+                double[] s = stand(ai, w.r - in, w.feet, 2);
+                if (s == null || Math.abs((int) s[1] - w.feet) > 2 || s[0] >= w.r - 3) {
+                    continue;
+                }
+                List<RoutePiece> list = new ArrayList<>();
+                if (aside != 0.0) {
+                    walks(list, w.a, w.r, w.feet, ai, w.r, w.feet, 2, RoutePlanner.Type.LEDGE);
+                }
+                walks(list, ai, w.r, w.feet, ai, s[0], (int) s[1], 2, RoutePlanner.Type.LEDGE);
+                if (spare) {
+                    // Last resort: the way down that led into the pocket may be passed under (it ends here anyway).
+                    spared = new HashSet<>(pieces.subList(Math.min(w.descentMark, pieces.size()), pieces.size()));
+                }
+                boolean cuts = cutsFloor(list, w) || tooDeep(list);
+                spared = Set.of();
+                if (cuts) {
+                    continue;
+                }
+                commit(list);
+                w.time += (Math.abs(aside) + w.r - s[0]) / WALK_SPEED;
+                w.moveTo(ai, s[0], (int) s[1], Means.PATH);
+                done = true;
+            }
+            if (!done) {
                 continue;
             }
-            commit(list);
-            w.time += (w.r - s[0]) / WALK_SPEED;
-            w.moveTo(w.a, s[0], (int) s[1], Means.PATH);
             if (stepOut(w) || descend(w)) {
                 return true;
             }

@@ -328,7 +328,7 @@ public final class EdgeTerrain implements Terraces {
     /** Narrow ledges along the visible face of a tier's cliff, one every 50–100 blocks of arc. */
     private void addLedges(SplittableRandom random, Tier tier, double start, double width) {
         int face = tier.face();
-        if (face < 15) {
+        if (face < 19) {
             return;
         }
         double arc = width * tier.front;
@@ -336,7 +336,8 @@ public final class EdgeTerrain implements Terraces {
         for (int i = 0; i < count; i++) {
             double centre = RoutePiece.wrap(start + random.nextDouble() * width);
             double half = 3 + random.nextDouble() * 9;
-            int row = tier.lipRows + 4 + random.nextInt(Math.max(1, face - tier.lipRows - 8));
+            // At least 7 rows of air left under a ledge: never a slit above the floor below.
+            int row = tier.lipRows + 4 + random.nextInt(Math.max(1, face - tier.lipRows - 12));
             double ledge = 2 + random.nextInt(3);
             tier.ledges.add(new double[] {centre, half, row, ledge});
         }

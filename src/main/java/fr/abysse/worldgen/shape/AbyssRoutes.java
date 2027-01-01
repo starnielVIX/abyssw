@@ -407,7 +407,7 @@ public final class AbyssRoutes {
     }
 
     /** Walking time steered for down the plateaus of layer 2, from J2 to the rim of the neck. */
-    static final double PLATEAU_SECONDS = 1800.0;
+    static final double PLATEAU_SECONDS = 2100.0;
 
     /** Walking time steered for down the rings of ledges, from the lower chains to J3. */
     static final double WALL_SECONDS = 600.0;

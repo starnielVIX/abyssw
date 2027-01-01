@@ -1275,6 +1275,25 @@ also shows the current ascent and turns red.
     Pictures: `docs/couche2_coupe.png`, `docs/couche2_dessus.png`, `docs/couche2_camp.png`, `docs/couche2_routes.png`
     (ways from the sky: pieces, clump chains in yellow, camp, pots in red, dens in brown, the great nest in pink).
     Version 1.7.2 (new worlds only).
+  - Passage from layer 1 to layer 2 (user, 2027-01-01, seen in an older version: « la transition se faisait mal »;
+    answers: terrain and path; jungle trees from ~950 m, more and more of them; fog and light blended). The new layer 2
+    already joins the last floor of layer 1 by a cliff of about 24 rows (checked all round the hole on 3 seeds,
+    `JunctionTest`, picture `docs/transition_1_2.png`, d 1,000–1,700). Fixes: ledges of layer 1 keep at least 7 rows of
+    air under them (they left slits of 1–2 rows just above the last floors); 700 jungle trees (`EdgeDecor.planJungle`,
+    species 3 of `Tree`: mossy jungle trunk 8–16 on buttress roots, broad crown, a side clump, vines) on the floors from
+    d 950, a site kept with a chance (depth ramp)² so they thicken towards layer 2; grass and foliage colours blended from
+    the cliffs to the jungle between d 950 and 1,500 and the green air starting at 950 (`LayerAmbiance.grass/foliage`),
+    spore particles of the jungle growing in from 25 % at d 1,350.
+    Giant chains (user, same day: « les chaînes de Minecraft sont trop petites et y'en a beaucoup trop, ça peut faire
+    lag »): the inverted forest has no vanilla chain left. A chain is a structure of links of iron blocks
+    (`EdgeDecor.Part.LINK`, `InvertedForest.link`): ellipses 5 wide and 7 tall, one block thick, a new link every
+    5 rows, each turned a quarter from the last. Walkways ≥ 12 long hang from two of them (at a third and two thirds
+    of their length, one per place, fence posts on the rail under them); hanging trees keep one giant chain from the
+    end of their wood to the ceiling. Seed 42: 253 chains of 127,567 blocks in all, in place of tens of thousands of
+    small chains. Fixes of the ways found by the tests: the way out of a pocket of the lowest plateaus steps aside 4–6
+    blocks before it walks inwards (the straight line cut the floor of the ramp it came by); a lean round the neck
+    never leaves the quarter of its way; the plateau pace is steered to 2,100 s (a way came out at 24.2 min).
+    Version 1.7.3 (new worlds only).
 
 ## Progress
 | Phase | Status |
@@ -1290,7 +1309,7 @@ also shows the current ascent and turns red.
 | 8 Relics, whistles, gear, Orth | ✅ 8a gear (depth meter with ascent, headlamp, ice pick, grappling hook, notebook); 8b 15 relics + caches + boss loot; 8c guild ranks and whistles; 8d Orth (town, 8 citizens, trades, dialogue, rumours, 4 errands, museum, spawnAtOrth). Checked in game (seed 42): town, platform, pier over the sea, footbridges, citizens at work and home at night, registration, blue whistle for 5 relics, directions, trade, rumours, the smith's errand, museum frames, spawn and respawn at Orth. Tests: 90. Missing: in-game check by the user |
 | S2 Series 2 (2026-12-10) | ✅ ElevenLabs creature sounds (1.1.2); PixelLab textures for items, blocks, eggs (1.1.1); step 0 world icon, step 1 hole 1 km (config key), step 2 ring mountain + open sea, step 3 ring city (6 tests; checked in game seed 42: square, buildings, map, signs, tunnel, mill sails, 8 citizens, 16 relic frames, inhabitants, no monster at night; city chunk 1.35 ms avg / 19 ms max on the server, plan 0.35 ms avg in the test). Tests: 99 |
 | S3 Orth rebuilt (2026-12-16) | ✅ island, dense town (≈ 7,800 houses, 4 quarters), landmarks, South walls, port, map `docs/carte_orth.png`; tests: 106; 1.3.2 (checked in game). Missing: in-game check by the user |
-| L2 Layer 2 rebuilt (2026-12-30) | ✅ steps 1–8: plateaus, neck, inverted forest, Seekers' Camp, ways by the camp, creatures, 6 relics, sounds; pictures in docs/; 1.7.2. Missing: in-game check by the user |
+| L2 Layer 2 rebuilt (2026-12-30) | ✅ steps 1–8: plateaus, neck, inverted forest, Seekers' Camp, ways by the camp, creatures, 6 relics, sounds; pictures in docs/; 1.7.2; passage from layer 1 smoothed (jungle trees from 950 m, blended colours), 1.7.3. Missing: in-game check by the user |
 | 9 Balancing, release | 🚧 release prep done: version 1.0.0, description 1 km, README (install, memory). Balancing waits for the user's playtest feedback |
 
 ## Phase 1 measurements (2026-12-08, cloud container, dedicated server, 8 GB heap)

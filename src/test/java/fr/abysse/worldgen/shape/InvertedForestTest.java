@@ -81,4 +81,36 @@ class InvertedForestTest {
         }
         assertTrue(walkways >= 12, walkways + " walkways");
     }
+
+    /** Giant chains of block links instead of vanilla chains (user, 2027-01-01): few, whole, no thin chain anywhere. */
+    @Test
+    void giantChainsOnly() {
+        AbyssShape shape = new AbyssShape(42L, new AbyssLocation(0, 0), 1.0);
+        InvertedForest forest = shape.routes().funnelDecor().inverted();
+        int links = 0;
+        int chains = 0;
+        for (EdgeDecor.Feature f : forest.features()) {
+            if (f instanceof InvertedForest.Walkway w) {
+                assertTrue(w.chainsAt.size() <= 2, "walkway with " + w.chainsAt.size() + " chains");
+                chains += w.chainsAt.size();
+            }
+            if (f instanceof InvertedForest.HangingTree t && t.woodEnd < t.top) {
+                chains++;
+            }
+            if (!(f instanceof InvertedForest.Walkway) && !(f instanceof InvertedForest.HangingTree)) {
+                continue;
+            }
+            for (int x = f.x0; x <= f.x1; x++) {
+                for (int z = f.z0; z <= f.z1; z++) {
+                    for (int d = f.d0; d <= f.d1; d++) {
+                        EdgeDecor.Part part = f.at(x, d, z);
+                        assertTrue(part != EdgeDecor.Part.CHAIN, "thin chain at " + x + " " + d + " " + z);
+                        links += part == EdgeDecor.Part.LINK ? 1 : 0;
+                    }
+                }
+            }
+        }
+        System.out.println("giant chains " + chains + ", link blocks " + links);
+        assertTrue(chains > 10 && links > chains * 20, chains + " chains, " + links + " link blocks");
+    }
 }

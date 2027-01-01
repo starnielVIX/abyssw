@@ -27,9 +27,17 @@ class FunnelViewTest {
         Frame frame = funnel.frame();
         File docs = new File(System.getProperty("abysse.docs"));
         docs.mkdirs();
+        cut(shape, frame, D_TOP, D_BOTTOM, new File(docs, "couche2_coupe.png"));
+        cut(shape, frame, 1000, 1700, new File(docs, "transition_1_2.png"));
+        top(shape, funnel, docs);
+        routes(shape, funnel, docs);
+    }
+
+    /** Three vertical slices from the centre of the hole to the rock, d {@code dTop} to {@code dBottom}, one pixel per block. */
+    private static void cut(AbyssShape shape, Frame frame, int dTop, int dBottom, File file) throws IOException {
         double[] angles = {0.3, 2.4, -1.9};
         int gap = 12;
-        int height = D_BOTTOM - D_TOP;
+        int height = dBottom - dTop;
         BufferedImage cut = new BufferedImage(angles.length * (R_MAX + gap), height, BufferedImage.TYPE_INT_RGB);
         for (int k = 0; k < angles.length; k++) {
             int left = k * (R_MAX + gap);
@@ -38,7 +46,7 @@ class FunnelViewTest {
                 int z = frame.blockZ(angles[k], px + 0.5);
                 boolean covered = false;
                 for (int py = 0; py < height; py++) {
-                    int d = D_TOP + py;
+                    int d = dTop + py;
                     AbyssShape.Material material = shape.sample(x, d, z);
                     boolean open = material == AbyssShape.Material.VOID || material == AbyssShape.Material.PATH;
                     int rgb;
@@ -49,7 +57,7 @@ class FunnelViewTest {
                     } else if (material == AbyssShape.Material.OUTSIDE) {
                         rgb = 0x101418;
                     } else {
-                        boolean surface = d > D_TOP && isOpen(shape.sample(x, d - 1, z));
+                        boolean surface = d > dTop && isOpen(shape.sample(x, d - 1, z));
                         rgb = surface && d < FunnelTerrain.CEILING ? 0x4f8f34 : 0x6c675e;
                     }
                     if (!open) {
@@ -67,9 +75,7 @@ class FunnelViewTest {
                 }
             }
         }
-        ImageIO.write(cut, "png", new File(docs, "couche2_coupe.png"));
-        top(shape, funnel, docs);
-        routes(shape, funnel, docs);
+        ImageIO.write(cut, "png", file);
     }
 
     /**

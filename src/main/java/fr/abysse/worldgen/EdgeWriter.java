@@ -169,6 +169,7 @@ final class EdgeWriter {
         DECOR.put(EdgeDecor.Part.FERN, Blocks.FERN.defaultBlockState());
         DECOR.put(EdgeDecor.Part.FIREFLY_BUSH, Blocks.FIREFLY_BUSH.defaultBlockState());
         DECOR.put(EdgeDecor.Part.CHAIN, Blocks.IRON_CHAIN.defaultBlockState());
+        DECOR.put(EdgeDecor.Part.LINK, Blocks.IRON_BLOCK.defaultBlockState());
         DECOR.put(EdgeDecor.Part.ROTTEN_PLANKS, AbysseBlocks.ROTTEN_PLANKS.get().defaultBlockState());
         DECOR.put(EdgeDecor.Part.ROPE, AbysseBlocks.CLIMBING_ROPE.get().defaultBlockState());
         DECOR.put(EdgeDecor.Part.LOG_Z, Blocks.JUNGLE_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.Z));

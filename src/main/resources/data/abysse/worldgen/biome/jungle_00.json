@@ -36,7 +36,7 @@
           "particle": {
             "type": "minecraft:spore_blossom_air"
           },
-          "probability": 0.004
+          "probability": 0.003
         }
       ],
       "modifier": "append"
@@ -49,8 +49,8 @@
   "carvers": [],
   "downfall": 0.5,
   "effects": {
-    "foliage_color": "#30bb0b",
-    "grass_color": "#59c93c",
+    "foliage_color": "#36b814",
+    "grass_color": "#5dc73f",
     "water_color": "#3a7ad0"
   },
   "features": [

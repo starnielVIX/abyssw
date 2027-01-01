@@ -29,17 +29,17 @@
       },
       "modifier": "overlay"
     },
-    "minecraft:visual/ambient_light_color": "#30342c",
-    "minecraft:visual/fog_color": "#aed3aa",
-    "minecraft:visual/fog_end_distance": 621.714,
-    "minecraft:visual/sky_color": "#80b89f",
-    "minecraft:visual/sky_light_factor": 0.937
+    "minecraft:visual/ambient_light_color": "#30332b",
+    "minecraft:visual/fog_color": "#add2a9",
+    "minecraft:visual/fog_end_distance": 608.0,
+    "minecraft:visual/sky_color": "#80b89e",
+    "minecraft:visual/sky_light_factor": 0.935
   },
   "carvers": [],
   "downfall": 0.5,
   "effects": {
-    "foliage_color": "#4fa83a",
-    "grass_color": "#6fbf4f",
+    "foliage_color": "#3db31e",
+    "grass_color": "#62c544",
     "water_color": "#3f76e4"
   },
   "features": [
