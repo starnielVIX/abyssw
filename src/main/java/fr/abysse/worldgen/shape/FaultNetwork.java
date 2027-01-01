@@ -284,15 +284,15 @@ public final class FaultNetwork {
             this.length = Math.hypot(bx - ax, bz - az);
             // The widest the shape noises make it (1.1 + 0.35 + the rim 0.35), the highest roof (3 more rows, the floor
             // heaved one row up), the lowest floor (one row down).
-            boolean natural = roof && rows >= 2 && !floor;
+            boolean natural = rows >= 2 && !floor;
             double m = half + (natural ? 2.0 : 1.0);
             box(Math.min(ax, bx) - m, Math.max(ax, bx) + m, Math.min(az, bz) - m, Math.max(az, bz) + m,
                     Math.min(f0, f1) - rows - (natural ? 4 : 1), Math.max(f0, f1) + (natural ? 2 : 1));
         }
 
-        /** Whether this tunnel is shaped like a cave (not a window, a gate mouth or a crawl). */
+        /** Whether this tunnel is shaped like a cave (every one but the gate mouths and the crawls). */
         private boolean natural() {
-            return roof && rows >= 2 && !floor;
+            return rows >= 2 && !floor;
         }
 
         @Override
@@ -718,7 +718,7 @@ public final class FaultNetwork {
         for (int k = 0; k < j4.length; k++) {
             anchors[j3.length + k] = new double[] {frame.x(j4[k].a(), j4[k].r()), frame.z(j4[k].a(), j4[k].r())};
         }
-        this.warp = new Warp(this.seed, anchors, frame, voidRadius);
+        this.warp = new Warp(this.seed, anchors);
         this.shapeSalt = AbyssNoise.mix(this.seed + 0x54554245L);
         this.levels = (BOTTOM - 14 - (TOP + 14)) / LEVEL + 1;
         double mid = voidRadius.applyAsDouble(4800) + (LAYERS[0] + LAYERS[1]) / 2.0;
@@ -741,6 +741,15 @@ public final class FaultNetwork {
                     double a = wrapA(-Math.PI + (i + 0.5 + (random.nextDouble() - 0.5) * 0.8) * 2 * Math.PI / columns);
                     double rho = LAYERS[k] + (random.nextDouble() - 0.5) * 22.0;
                     int d = levelDepth(j) + random.nextInt(2 * JITTER + 1) - JITTER;
+                    // The bend: the storeys undulate, rows of junctions break up (a smooth field, so neighbours move
+                    // together and the ways between them curve instead of zigzagging).
+                    double r0 = voidRadius.applyAsDouble(d) + rho;
+                    double[] bend = warp.offsets(frame.blockX(a, r0), frame.blockZ(a, r0));
+                    double bx = frame.x(a, r0) + bend[0];
+                    double bz = frame.z(a, r0) + bend[2];
+                    d += (int) Math.round(bend[1]);
+                    a = frame.angle((int) Math.floor(bx), (int) Math.floor(bz));
+                    rho = Math.max(IN + 8, Math.min(DEEP - 12, frame.radius((int) Math.floor(bx), (int) Math.floor(bz)) - voidRadius.applyAsDouble(d)));
                     if (blocked(ship, a, d, 16)) {
                         continue;
                     }
@@ -1191,7 +1200,7 @@ public final class FaultNetwork {
             double a = frame.angle((int) Math.floor(slot.cx), (int) Math.floor(slot.cz));
             int d = slot.top - 2;
             double[] out = point(a, -30, d);
-            elements.add(new Tube(slot.cx, slot.cz, d, out[0], out[1], d, 1.5, 3, false, false));
+            elements.addAll(crooked(random, slot.cx, slot.cz, out[0], out[1], d, 1.5));
             windows.add(new int[] {(int) Math.floor(out[0]), d, (int) Math.floor(out[1])});
         }
     }
@@ -1299,6 +1308,9 @@ public final class FaultNetwork {
     private final List<Node[]> descentCandidates = new ArrayList<>();
 
     private void descents(SplittableRandom random, Node[][][] grid, List<Crevasse> slots, List<double[]> reserved) {
+        // The side (−1, +1) of the candidate arriving at each node: the next one leaves the other way, so that no run of
+        // ways down lines up into one long slope.
+        java.util.Map<Node, Integer> arriving = new java.util.HashMap<>();
         for (int j = 0; j + 1 < levels; j++) {
             for (int i = 0; i < columns; i++) {
                 for (int k = 0; k < 2; k++) {
@@ -1315,10 +1327,15 @@ public final class FaultNetwork {
                         order[c] = order[o];
                         order[o] = tmp;
                     }
+                    Integer came = arriving.get(a);
                     for (int di : order) {
+                        if (came != null && Integer.signum(di) == came) {
+                            continue;
+                        }
                         Node b = grid[j + 1][Math.floorMod(i + di, columns)][random.nextInt(2)];
                         if (b != null) {
                             descentCandidates.add(new Node[] {a, b});
+                            arriving.put(b, Integer.signum(di));
                             break;
                         }
                     }
@@ -1593,8 +1610,7 @@ public final class FaultNetwork {
                     continue;
                 }
                 n.kind = Kind.REFUGE;
-                int[] w = warp.toWorld(n.x, n.d, n.z);
-                caves.keep(w[0] - 16, w[0] + 16, w[2] - 16, w[2] + 16, w[1] - 16, w[1] + 12);
+                caves.keep(n.x - 14, n.x + 14, n.z - 14, n.z + 14, n.d - 16, n.d + 12);
                 n.rx = 5.5;
                 n.rz = 4.5;
                 n.height = 4;
@@ -1638,6 +1654,23 @@ public final class FaultNetwork {
         }
     }
 
+    /** A window to the void: three crooked pieces, a little higher in the middle, the sides shifted this way and that. */
+    private List<Element> crooked(SplittableRandom random, double ax, double az, double bx, double bz, int d, double half) {
+        double len = Math.hypot(bx - ax, bz - az);
+        double nx = -(bz - az) / len;
+        double nz = (bx - ax) / len;
+        double s1 = (random.nextBoolean() ? 1 : -1) * (1.5 + random.nextDouble() * 2.5);
+        double s2 = -Math.signum(s1) * (1.0 + random.nextDouble() * 2.5);
+        double[] xs = {ax, ax + (bx - ax) / 3 + nx * s1, ax + 2 * (bx - ax) / 3 + nx * s2, bx};
+        double[] zs = {az, az + (bz - az) / 3 + nz * s1, az + 2 * (bz - az) / 3 + nz * s2, bz};
+        int[] ds = {d, d - random.nextInt(2), d - random.nextInt(2), d};
+        List<Element> list = new ArrayList<>();
+        for (int k = 0; k < 3; k++) {
+            list.add(new Tube(xs[k], zs[k], ds[k], xs[k + 1], zs[k + 1], ds[k + 1], half, 3, false, false, shapeSalt));
+        }
+        return list;
+    }
+
     private void windowsAndNests(SplittableRandom random, List<Crevasse> slots) {
         List<int[]> mouths = new ArrayList<>();
         for (Node n : new ArrayList<>(nodes)) {
@@ -1652,7 +1685,7 @@ public final class FaultNetwork {
                 continue;
             }
             double half = random.nextBoolean() ? 1.1 : 1.6;
-            elements.add(new Tube(n.x + 0.5, n.z + 0.5, n.d, out[0], out[1], n.d, half, 3, false, false));
+            elements.addAll(crooked(random, n.x + 0.5, n.z + 0.5, out[0], out[1], n.d, half));
             int[] mouth = {(int) Math.floor(out[0]), n.d, (int) Math.floor(out[1])};
             windows.add(mouth);
             mouths.add(new int[] {mouth[0], mouth[1], mouth[2]});
@@ -2000,25 +2033,9 @@ public final class FaultNetwork {
         }
     }
 
-    /**
-     * What the network puts at block (x, d, z) of the world. The network is planned on storeys and then bent by a
-     * smooth field ({@link Warp}), so its ways meander and its storeys undulate like natural caves; the field depends on
-     * x and z only, so shafts, ladders and crevasses stay vertical.
-     */
+    /** What the network puts at block (x, d, z). */
     public Part at(int x, int d, int z) {
-        long w = warp.at(x, d, z);
-        return net(x + Warp.dx(w), d + Warp.dd(w), z + Warp.dz(w));
-    }
-
-    /** The world block of a block of the plan (the inverse of the bend; the nearest block where it folds). */
-    public int[] toWorld(int x, int d, int z) {
-        return warp.toWorld(x, d, z);
-    }
-
-    /** The block of the plan of a block of the world. */
-    public int[] toNet(int x, int d, int z) {
-        long w = warp.at(x, d, z);
-        return new int[] {x + Warp.dx(w), d + Warp.dd(w), z + Warp.dz(w)};
+        return net(x, d, z);
     }
 
     /** What the plan puts at block (x, d, z) of the plan. */
@@ -2048,13 +2065,6 @@ public final class FaultNetwork {
         if (caves.mayCarve(x0, z0, x1, z1, d0, d1)) {
             return true;
         }
-        // The box of the plan the world box may show, whatever the bend.
-        x0 -= Warp.SIDE + 1;
-        x1 += Warp.SIDE + 1;
-        z0 -= Warp.SIDE + 1;
-        z1 += Warp.SIDE + 1;
-        d0 -= Warp.UP + 1;
-        d1 += Warp.UP + 1;
         for (int cx = x0 >> CELL; cx <= x1 >> CELL; cx++) {
             for (int cz = z0 >> CELL; cz <= z1 >> CELL; cz++) {
                 for (int cy = d0 >> CELL; cy <= d1 >> CELL; cy++) {
@@ -2082,8 +2092,7 @@ public final class FaultNetwork {
 
     /** The room holding the block (carved air of a cavity, hall or refuge), or null. */
     public Room roomAt(int x, int d, int z) {
-        long w = warp.at(x, d, z);
-        return roomNet(x + Warp.dx(w), d + Warp.dd(w), z + Warp.dz(w));
+        return roomNet(x, d, z);
     }
 
     private Room roomNet(int x, int d, int z) {
@@ -2101,17 +2110,12 @@ public final class FaultNetwork {
 
     /** Whether the block lies in a refuge (a camp: the bed holds the spawn point). */
     public boolean inRefuge(int x, int d, int z) {
-        long w = warp.at(x, d, z);
-        Room room = roomNet(x + Warp.dx(w), d + Warp.dd(w), z + Warp.dz(w));
-        return room != null && room.node.kind == Kind.REFUGE && d + Warp.dd(w) >= room.f - room.height - 1;
+        Room room = roomNet(x, d, z);
+        return room != null && room.node.kind == Kind.REFUGE && d >= room.f - room.height - 1;
     }
 
     /** Whether the block is in a crevasse (its open shaft, not a shelf). */
     public boolean inCrevasse(int x, int d, int z) {
-        long w = warp.at(x, d, z);
-        x += Warp.dx(w);
-        d += Warp.dd(w);
-        z += Warp.dz(w);
         int[] ids = cell(key(x >> CELL, d >> CELL, z >> CELL));
         if (ids == null) {
             return false;
@@ -2214,9 +2218,8 @@ public final class FaultNetwork {
 
     /** Whether (x, d, z) lies within 2.5 blocks of the rim of a cavity (where the neritantans leave their droppings). */
     public boolean nearCavityRim(int x, int d, int z) {
-        long w = warp.at(x, d, z);
-        Room room = roomNet(x + Warp.dx(w), d + Warp.dd(w), z + Warp.dz(w));
-        return room != null && room.node.kind == Kind.CAVITY && room.q(x + Warp.dx(w), z + Warp.dz(w)) > 0.55;
+        Room room = roomNet(x, d, z);
+        return room != null && room.node.kind == Kind.CAVITY && room.q(x, z) > 0.55;
     }
 
     public List<Node> nodes() {
@@ -2270,12 +2273,8 @@ public final class FaultNetwork {
     private List<int[]> world(List<int[]> list, boolean standing) {
         List<int[]> out = new ArrayList<>(list.size());
         for (int[] e : list) {
-            int[] w = warp.toWorld(e[0], e[1], e[2]);
             int[] copy = e.clone();
-            copy[0] = w[0];
-            copy[1] = w[1];
-            copy[2] = w[2];
-            if (!standing || at(w[0], w[1], w[2]) == Part.AIR && at(w[0], w[1] + 1, w[2]).solid()) {
+            if (!standing || at(e[0], e[1], e[2]) == Part.AIR && at(e[0], e[1] + 1, e[2]).solid()) {
                 out.add(copy);
             }
         }
@@ -2356,10 +2355,6 @@ public final class FaultNetwork {
      * 12 rows), then the neighbour on the quickest way to the bottom; null if lost.
      */
     public int[] nextDown(int x, int d, int z) {
-        long w = warp.at(x, d, z);
-        x += Warp.dx(w);
-        d += Warp.dd(w);
-        z += Warp.dz(w);
         Node here = null;
         double best = 24.0 * 24.0;
         for (Node n : nodesNear(x, d, z)) {
@@ -2383,7 +2378,7 @@ public final class FaultNetwork {
         }
         // Close to the node: head for the next one; else for this one first.
         Node target = next != null && best < 9.0 ? next : here;
-        return warp.toWorld(target.x, target.d, target.z);
+        return new int[] {target.x, target.d, target.z};
     }
 
     private Map<Long, List<Node>> nodeCells;

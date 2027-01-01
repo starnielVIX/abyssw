@@ -78,8 +78,7 @@ class FaultNetworkTest {
                             if (nearVertical(fault, bx, f, bz)) {
                                 continue;
                             }
-                            // The point of the plan, brought into the world.
-                            int[] w = fault.toWorld(bx, f, bz);
+                            int[] w = new int[] {bx, f, bz};
                             int px = w[0];
                             int pz = w[2];
                             int pf = w[1];
@@ -143,7 +142,7 @@ class FaultNetworkTest {
             FaultNetwork fault = shape.routes().fault();
             for (FaultNetwork.Shaft shaft : fault.shafts) {
                 for (int d = shaft.top; d <= shaft.bottom; d++) {
-                    int[] w = fault.toWorld(shaft.cx + shaft.lx, d, shaft.cz + shaft.lz);
+                    int[] w = new int[] {shaft.cx + shaft.lx, d, shaft.cz + shaft.lz};
                     Material m = shape.sample(w[0], w[1], w[2]);
                     assertTrue(ladder(m) || m == Material.WORN_ROPE, "seed " + SEEDS[i] + ": shaft at " + shaft.cx + ", " + d + ", " + shaft.cz + ": " + m);
                 }
@@ -157,7 +156,7 @@ class FaultNetworkTest {
                             continue;
                         }
                         double[] c = crevasse.cell(p);
-                        int[] w = fault.toWorld((int) Math.floor(c[0]), f, (int) Math.floor(c[1]));
+                        int[] w = new int[] {(int) Math.floor(c[0]), f, (int) Math.floor(c[1])};
                         int x = w[0];
                         int z = w[2];
                         f = w[1];
@@ -178,16 +177,15 @@ class FaultNetworkTest {
             AbyssShape shape = shape(i);
             FaultNetwork fault = shape.routes().fault();
             assertTrue(fault.holes().size() > 1000, fault.holes().size() + " holes");
-            // The holes of the plan, each block of them brought into the world.
             for (int[] hole : fault.holes) {
                 for (int s = 0; s < 2; s++) {
-                    int[] w = fault.toWorld(hole[0] + s * hole[3], hole[1], hole[2] + s * hole[4]);
+                    int[] w = new int[] {hole[0] + s * hole[3], hole[1], hole[2] + s * hole[4]};
                     assertEquals(Material.PATH, shape.sample(w[0], w[1], w[2]));
                     Material above = shape.sample(w[0], w[1] - 1, w[2]);
                     assertTrue(!passable(above), "seed " + SEEDS[i] + ": hole at " + w[0] + ", " + w[1] + ", " + w[2] + " is 2 high");
                 }
                 // A dead end: rock beyond it.
-                int[] b = fault.toWorld(hole[0] + 2 * hole[3], hole[1], hole[2] + 2 * hole[4]);
+                int[] b = new int[] {hole[0] + 2 * hole[3], hole[1], hole[2] + 2 * hole[4]};
                 Material beyond = shape.sample(b[0], b[1], b[2]);
                 assertTrue(!passable(beyond), "seed " + SEEDS[i] + ": hole at " + b[0] + ", " + b[1] + ", " + b[2] + " goes through");
             }
@@ -234,8 +232,7 @@ class FaultNetworkTest {
                     for (int x : new int[] {element.x0, element.x1}) {
                         for (int z : new int[] {element.z0, element.z1}) {
                             double r = shape.location().distance(x + 0.5, z + 0.5);
-                            // The plan, bent by up to 1.4 × Warp.SIDE sideways.
-                            if (r > shape.shellRadius(d) - AbyssShape.SHELL_FRINGE - 1.4 * Warp.SIDE - 1
+                            if (r > shape.shellRadius(d) - AbyssShape.SHELL_FRINGE
                                     && element.part(x, d, z) != FaultNetwork.Part.NONE) {
                                 throw new AssertionError("seed " + SEEDS[i] + ": " + element.getClass().getSimpleName() + " reaches the shell at "
                                         + x + ", " + d + ", " + z);

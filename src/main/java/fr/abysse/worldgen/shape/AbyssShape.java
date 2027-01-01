@@ -108,7 +108,7 @@ public final class AbyssShape {
      */
     public static final int ROCK_THICKNESS = 64;
     /** Rock behind the mean wall of the Great Fault (layer 3), where the cave network is dug. */
-    public static final int FAULT_ROCK = (int) FaultNetwork.DEEP + 10 + Warp.SIDE + 8;
+    public static final int FAULT_ROCK = (int) FaultNetwork.DEEP + 10;
     /** Rock behind the furthest wall of the terraces of layer 1 (their caves and tunnels stay within it). */
     public static final int EDGE_ROCK = 28;
     /**
