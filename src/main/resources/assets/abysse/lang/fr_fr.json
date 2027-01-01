@@ -999,5 +999,11 @@
   "subtitles.abysse.ambient.canopy.night": "Lucioles et craquements",
   "subtitles.abysse.ambient.camp": "Vie du camp",
   "commands.abysse.info.rules": "Règles de l'Abysse : %s",
-  "abysse.fault.crawl": "Accroupis-toi face au passage pour ramper"
+  "abysse.fault.crawl": "Accroupis-toi face au passage pour ramper",
+  "abysse.seekers.faultmap.title": "Carte de la Faille (incomplète)",
+  "abysse.seekers.faultmap.intro": "Les 800 premiers mètres de la Grande Faille, relevés à tâtons dans les galeries.\n\nQuatre voies descendent. Je n'ai pas tout vu, et certaines marques sur les parois mentent.\n\nNe sors jamais dans le vide.\n\n— Ilvane",
+  "abysse.seekers.faultmap.way": "Voie %s",
+  "abysse.seekers.faultmap.more": "Voie %s (suite)",
+  "abysse.seekers.faultmap.blank": "%s m : ???",
+  "abysse.seekers.faultmap.end": "… je ne suis pas allée plus bas."
 }

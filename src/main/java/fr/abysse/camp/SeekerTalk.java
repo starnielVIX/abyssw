@@ -186,4 +186,52 @@ public final class SeekerTalk {
         book.set(DataComponents.CUSTOM_NAME, Component.translatable("abysse.seekers.book.title"));
         return book;
     }
+
+    /**
+     * The cartographer's map of the Great Fault, sold for 12 emeralds: the first 800 m of layer 3 (d 2,600–3,400) along
+     * the four itineraries of the cave network, one junction about every 60 m with coordinates. It is incomplete, as
+     * Ilvane warns: about one line in four was never surveyed, and each way stops at the last point she reached.
+     */
+    static ItemStack faultMap(ServerPlayer player) {
+        List<Filterable<Component>> pages = new ArrayList<>();
+        pages.add(Filterable.passThrough(Component.translatable("abysse.seekers.faultmap.intro")));
+        AbyssWorld world = AbyssZone.world(player.level().getServer());
+        if (world != null) {
+            fr.abysse.worldgen.shape.FaultNetwork fault = world.shape().routes().fault();
+            for (int k = 0; k < fault.itineraryCount(); k++) {
+                MutableComponent page = Component.translatable("abysse.seekers.faultmap.way", k + 1);
+                int next = Integer.MIN_VALUE;
+                int lines = 0;
+                // The last depth she reached on this way, between 3,100 and 3,400.
+                long salt = fr.abysse.worldgen.shape.AbyssNoise.mix(world.shape().location().centerX() * 31L + k);
+                int reach = 3100 + (int) Math.floorMod(salt, 301L);
+                for (int[] p : fault.itineraryPoints(k)) {
+                    if (p[1] > reach) {
+                        break;
+                    }
+                    if (p[1] < next) {
+                        continue;
+                    }
+                    next = p[1] + 60;
+                    long h = fr.abysse.worldgen.shape.AbyssNoise.mix(salt + p[0] * 73L + p[1] * 19L + p[2]);
+                    if (lines > 0 && Math.floorMod(h, 4L) == 0) {
+                        page.append("\n").append(Component.translatable("abysse.seekers.faultmap.blank", p[1]));
+                    } else {
+                        page.append("\n").append(Component.translatable("abysse.seekers.book.point", p[1], p[0], p[2]));
+                    }
+                    if (++lines == 11) {
+                        pages.add(Filterable.passThrough(page));
+                        page = Component.translatable("abysse.seekers.faultmap.more", k + 1);
+                        lines = 1;
+                    }
+                }
+                page.append("\n").append(Component.translatable("abysse.seekers.faultmap.end"));
+                pages.add(Filterable.passThrough(page));
+            }
+        }
+        ItemStack book = new ItemStack(Items.WRITTEN_BOOK);
+        book.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(Filterable.passThrough("Carte de la Faille"), "Ilvane", 0, pages, true));
+        book.set(DataComponents.CUSTOM_NAME, Component.translatable("abysse.seekers.faultmap.title"));
+        return book;
+    }
 }

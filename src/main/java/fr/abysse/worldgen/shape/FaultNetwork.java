@@ -1523,6 +1523,20 @@ public final class FaultNetwork {
         }
     }
 
+    /** Number of itineraries (always four). */
+    public int itineraryCount() {
+        return itineraries.size();
+    }
+
+    /** The junctions of itinerary k from top to bottom, as {x, d, z}. */
+    public List<int[]> itineraryPoints(int k) {
+        List<int[]> points = new ArrayList<>();
+        for (Node n : itineraries.get(k)) {
+            points.add(new int[] {n.x, n.d, n.z});
+        }
+        return points;
+    }
+
     Edge edgeBetween(Node a, Node b) {
         Edge best = null;
         for (Edge e : a.edges) {

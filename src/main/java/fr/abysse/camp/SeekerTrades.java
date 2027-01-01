@@ -28,10 +28,11 @@ final class SeekerTrades {
 
     /** True when the role trades at all. */
     static boolean trades(SeekerRole role) {
-        return !offers(role).isEmpty();
+        return !offers(role, null).isEmpty();
     }
 
-    static MerchantOffers offers(SeekerRole role) {
+    /** The offers of a role; {@code faultMap} (the cartographer's map of the fault) is left out when null. */
+    static MerchantOffers offers(SeekerRole role, @org.jspecify.annotations.Nullable ItemStack faultMap) {
         MerchantOffers offers = new MerchantOffers();
         switch (role) {
             case DOCTOR -> {
@@ -60,6 +61,9 @@ final class SeekerTrades {
                 offers.add(sell(5, Items.COMPASS, 1));
                 offers.add(sell(10, Items.SPYGLASS, 1));
                 offers.add(sell(5, AbysseItems.DEPTH_METER.get(), 1));
+                if (faultMap != null) {
+                    offers.add(new MerchantOffer(new ItemCost(Items.EMERALD, 12), faultMap, USES, 0, 0.0F));
+                }
                 offers.add(buy(Items.PAPER, 16, 1));
             }
             case COOK -> {

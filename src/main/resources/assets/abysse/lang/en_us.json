@@ -999,5 +999,11 @@
   "subtitles.abysse.ambient.canopy.night": "Fireflies and creaks",
   "subtitles.abysse.ambient.camp": "Camp life",
   "commands.abysse.info.rules": "Rules of the Abyss: %s",
-  "abysse.fault.crawl": "Crouch facing the gap to crawl through"
+  "abysse.fault.crawl": "Crouch facing the gap to crawl through",
+  "abysse.seekers.faultmap.title": "Map of the Fault (incomplete)",
+  "abysse.seekers.faultmap.intro": "The first 800 metres of the Great Fault, surveyed by feel through the galleries.\n\nFour ways go down. I did not see everything, and some marks on the walls lie.\n\nNever step out into the void.\n\n— Ilvane",
+  "abysse.seekers.faultmap.way": "Way %s",
+  "abysse.seekers.faultmap.more": "Way %s (continued)",
+  "abysse.seekers.faultmap.blank": "%s m: ???",
+  "abysse.seekers.faultmap.end": "… I went no lower."
 }

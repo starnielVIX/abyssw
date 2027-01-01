@@ -267,7 +267,7 @@ public class Seeker extends PathfinderMob implements GeoEntity, Merchant {
 
     /** Opens the trade with a player, with the offers of their whistle. */
     void trade(ServerPlayer player) {
-        this.offers = SeekerTrades.offers(role());
+        this.offers = SeekerTrades.offers(role(), role() == SeekerRole.CARTOGRAPHER ? SeekerTalk.faultMap(player) : null);
         setTradingPlayer(player);
         gesture(player);
         openTradingScreen(player, this.getDisplayName(), 0);
