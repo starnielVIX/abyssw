@@ -466,7 +466,7 @@
   "abysse.journal.creature.inbyo": "Couche 2. Tambourine sur sa poitrine pour prévenir. Qui reste est chargé et projeté, souvent dans le vide.",
   "abysse.journal.creature.weeper_alpha": "Couche 2, la Mère des pleureurs. Son chœur noie la vue ; elle doit se poser pour pleurer, c'est là qu'elle est vulnérable.",
   "abysse.journal.creature.madokajack": "Couche 3. Rapace sans yeux qui ne prend que ce qui est à découvert. Les tunnels sont sûrs. Lui faire mal force à lâcher.",
-  "abysse.journal.creature.neritantan": "Petit rongeur aux grandes oreilles, inoffensif. Son cri d'alarme annonce un prédateur proche : l'écouter.",
+  "abysse.journal.creature.neritantan": "Petit rongeur aux grandes oreilles, inoffensif, qui vit en groupes dans les galeries de la Grande Faille. Il fuit qui court ; en fuite il descend les galeries, et le suivre, c'est trouver un chemin vers le bas. Son cri d'alarme annonce un prédateur. Nourri de baies par quelqu'un d'accroupi, il peut s'attacher à lui et le guider.",
   "abysse.journal.creature.amakagame": "Couche 3. Un buisson fleuri qui n'en est pas un. Il happe qui le frôle ; le frapper fort le fait recracher.",
   "abysse.journal.creature.crimson_splitjaw": "Couche 3, 4000–6800 m. Serpent qui nage dans la roche. Quand la paroi craque et gronde, s'en écarter.",
   "abysse.journal.creature.shroombear": "Couche 4. Paisible si on le laisse. Frappé, il souffle des spores ; affaibli, il se roule sous ses chapeaux.",
@@ -1005,5 +1005,8 @@
   "abysse.seekers.faultmap.way": "Voie %s",
   "abysse.seekers.faultmap.more": "Voie %s (suite)",
   "abysse.seekers.faultmap.blank": "%s m : ???",
-  "abysse.seekers.faultmap.end": "… je ne suis pas allée plus bas."
+  "abysse.seekers.faultmap.end": "… je ne suis pas allée plus bas.",
+  "abysse.neritantan.tamed": "Le neritantan te fait confiance : il te montrera le chemin vers le bas.",
+  "abysse.neritantan.wait": "Le neritantan t'attend ici.",
+  "abysse.neritantan.guide": "Le neritantan reprend la descente."
 }

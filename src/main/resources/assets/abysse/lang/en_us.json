@@ -466,7 +466,7 @@
   "abysse.journal.creature.inbyo": "Layer 2. Drums its chest as a warning. Whoever stays is charged and thrown, often into the void.",
   "abysse.journal.creature.weeper_alpha": "Layer 2, the Weeper Mother. Her chorus drowns sight; she must land to weep, and that is when she can be hurt.",
   "abysse.journal.creature.madokajack": "Layer 3. An eyeless raptor that only takes what is in the open. The tunnels are safe. Hurting it makes it let go.",
-  "abysse.journal.creature.neritantan": "Small big-eared rodent, harmless. Its alarm cry means a predator is near: listen to it.",
+  "abysse.journal.creature.neritantan": "Small big-eared rodent, harmless, living in groups in the galleries of the Great Fault. It flees anyone running; fleeing, it goes down the galleries, and following it finds a way down. Its alarm cry warns of a predator. Fed berries by someone crouching, it may bond with them and guide them.",
   "abysse.journal.creature.amakagame": "Layer 3. A flowering bush that is not one. It snaps whoever brushes it; strike it hard and it spits you out.",
   "abysse.journal.creature.crimson_splitjaw": "Layer 3, 4000–6800 m. A serpent that swims through rock. When the wall cracks and rumbles, step away from it.",
   "abysse.journal.creature.shroombear": "Layer 4. Peaceful if left alone. Struck, it shakes out spores; weakened, it curls up under its caps.",
@@ -1005,5 +1005,8 @@
   "abysse.seekers.faultmap.way": "Way %s",
   "abysse.seekers.faultmap.more": "Way %s (continued)",
   "abysse.seekers.faultmap.blank": "%s m: ???",
-  "abysse.seekers.faultmap.end": "… I went no lower."
+  "abysse.seekers.faultmap.end": "… I went no lower.",
+  "abysse.neritantan.tamed": "The neritantan trusts you: it will show you the way down.",
+  "abysse.neritantan.wait": "The neritantan waits here for you.",
+  "abysse.neritantan.guide": "The neritantan goes on down."
 }
