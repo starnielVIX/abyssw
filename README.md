@@ -1,9 +1,10 @@
 # Abysse: test builds
 
-Download `abysse-1.7.2.jar` (button "Download raw file"), put it with GeckoLib (NeoForge, Minecraft 26.3) in the mods folder of NeoForge 26.3.0.119.
+Download `abysse-1.7.3.jar` (button "Download raw file"), put it with GeckoLib (NeoForge, Minecraft 26.3) in the mods folder of NeoForge 26.3.0.119.
 Create a NEW world (old worlds do not get the new terrain, routes and city). If you kept an old
 `config/abysse-startup.toml`, delete it: the old keys `holeRadius` and `distance` are now ignored.
 
+Version 1.7.3: smoother passage from layer 1 to layer 2 (no slits under the last ledges, jungle trees from 950 m getting denser, blended colours and mist), giant chains in the inverted forest instead of vanilla chains.
 Version 1.7.2: layer 2 finished: no more tunnel cutting under another path in the neck, lying trunks along the paths of the plateaus, more giant leaves.
 
 Version 1.7.1: the path along the rim of the neck no longer hangs over the hole in places.
