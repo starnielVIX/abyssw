@@ -8,7 +8,6 @@ import fr.abysse.creature.AbyssCreatures;
 import fr.abysse.curse.AbyssCurse;
 import fr.abysse.descent.AbyssCamps;
 import fr.abysse.descent.AbyssFlight;
-import fr.abysse.descent.AbyssPressure;
 import fr.abysse.descent.AbyssShaft;
 import fr.abysse.descent.SeaRules;
 import fr.abysse.elevator.AbyssElevator;
@@ -54,7 +53,6 @@ public final class Abysse {
         SeaRules.register();
         fr.abysse.transition.SegmentViewDistance.register();
         AbyssCamps.register();
-        AbyssPressure.register(modEventBus);
         AbysseBlocks.register(modEventBus);
         AbysseItems.register(modEventBus);
         ExplorerGear.register(modEventBus);

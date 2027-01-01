@@ -13,7 +13,7 @@ import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Where the rules of the Abyss apply (no flight, deadly shaft, pressure): every segment
+ * Where the rules of the Abyss apply (no flight, deadly shaft): every segment
  * dimension, and the part of the overworld below sea level (depth &gt; 0) that lies inside the
  * outer shell. Above the hole (depth &le; 0) the sky is free.
  */

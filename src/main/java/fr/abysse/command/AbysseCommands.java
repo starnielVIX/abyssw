@@ -15,7 +15,6 @@ import fr.abysse.transition.AbyssForceField;
 import fr.abysse.worldgen.AbyssChunkGenerator;
 import fr.abysse.worldgen.AbyssGenStats;
 import fr.abysse.worldgen.AbyssWorld;
-import fr.abysse.descent.AbyssPressure;
 import fr.abysse.descent.AbyssZone;
 import fr.abysse.guild.Guild;
 import fr.abysse.town.Orth;
@@ -499,11 +498,8 @@ public final class AbysseCommands {
             source.sendSuccess(() -> Component.translatable("commands.abysse.info.radius", radius, width), false);
         }
         if (source.getEntity() instanceof ServerPlayer player) {
-            String reserve = String.format(Locale.ROOT, "%.0f", AbyssPressure.of(player).reserve());
-            String capacity = String.format(Locale.ROOT, "%.0f", AbyssPressure.capacity());
-            String recharge = String.format(Locale.ROOT, "%.0f", AbysseConfig.pressureRecharge(layer.number()));
             Component rules = Component.translatable(AbyssZone.appliesTo(player) ? "commands.abysse.info.rules.on" : "commands.abysse.info.rules.off");
-            source.sendSuccess(() -> Component.translatable("commands.abysse.info.pressure", reserve, capacity, recharge, rules), false);
+            source.sendSuccess(() -> Component.translatable("commands.abysse.info.rules", rules), false);
             if (!AbyssCurse.enabled(source.getServer())) {
                 source.sendSuccess(() -> Component.translatable("commands.abysse.info.curse.off"), false);
             } else {

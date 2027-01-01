@@ -67,7 +67,7 @@ import org.jspecify.annotations.Nullable;
  * <p>Riders stand in the glass cabin at the top of the shaft and one of them pulls the lever.
  * Each needs a white whistle and must have read the warning book on the lectern to its last
  * page (« Lis d'abord le livre. »). The cabin then goes down for three minutes through the sea
- * to the foot (no pressure, fall, curse or damage on the way), lets them out and goes back up
+ * to the foot (no fall, curse or damage on the way), lets them out and goes back up
  * empty. Riders are marked for good: above d 13,000, by any means, they die; they come back at
  * their last camp of layers 6–7, else at the foot of the elevator (config
  * {@code derniere_plongee_definitive}). A rider who leaves during the ride finds themselves at

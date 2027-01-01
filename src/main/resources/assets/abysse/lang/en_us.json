@@ -43,10 +43,6 @@
   "death.attack.abysse.gust.player": "%1$s was dashed against the wall of the Abyss by a gust while fleeing %2$s",
   "death.attack.abysse.snatched": "%1$s was carried away by a predator of the Abyss",
   "death.attack.abysse.snatched.player": "%1$s was carried away by a predator of the Abyss while fleeing %2$s",
-  "death.attack.abysse.pressure": "%1$s was crushed by the pressure of the Abyss",
-  "death.attack.abysse.pressure.player": "%1$s was crushed by the pressure of the Abyss while fleeing %2$s",
-  "abysse.pressure.empty": "The pressure of the Abyss catches up with you: slow down.",
-  "commands.abysse.info.pressure": "Pressure: %s / %s m of descent left, refilling %s m/min; rules of the Abyss: %s",
   "commands.abysse.info.rules.on": "in force",
   "commands.abysse.info.rules.off": "not here (or creative/spectator)",
   "abysse.camp.only": "The Abyss will not let you settle here: only a camp holds a resting place.",
@@ -518,9 +514,6 @@
   "item.abysse.thousand_men_pins": "Thousand-Men Pins",
   "abysse.relic.tip.thousand_men_pins": "Use: one pin driven in = +1 strength for good (10 at most).",
   "abysse.journal.relic.thousand_men_pins": "Long pins driven into one's own flesh. Each gives the strength of one more man, for good. The body can bear only ten.",
-  "item.abysse.pressure_pearl": "Pressure Pearl",
-  "abysse.relic.tip.pressure_pearl": "Use: fills the pressure reserve. Rests 10 min.",
-  "abysse.journal.relic.pressure_pearl": "Clenched in the hand, it gives the body back the air of the heights, for a few hundred metres of descent.",
   "item.abysse.ward_lantern": "Ward Lantern",
   "abysse.relic.tip.ward_lantern": "Held: pushes hostile creatures within 5 blocks back (not the great ones).",
   "abysse.journal.relic.ward_lantern": "Its violet light burns the eyes of the beasts of the Abyss, and they back away. The greatest do not even notice it.",
@@ -541,7 +534,6 @@
   "abysse.relic.no_wound": "No wound to close.",
   "abysse.relic.no_effect": "Nothing to wash away.",
   "abysse.relic.not_hungry": "You are not hungry.",
-  "abysse.relic.pressure_full": "Your pressure reserve is already full.",
   "abysse.relic.echo_stone.found": "The stone sings: %1$s creature(s) around.",
   "abysse.relic.thousand_men_pins.driven": "One more pin: strength %1$s / %2$s.",
   "abysse.relic.thousand_men_pins.full": "Your body could not bear another pin.",
@@ -1005,5 +997,6 @@
   "subtitles.abysse.ambient.neck": "Drips in the rock",
   "subtitles.abysse.ambient.canopy.day": "Creaking trunks",
   "subtitles.abysse.ambient.canopy.night": "Fireflies and creaks",
-  "subtitles.abysse.ambient.camp": "Camp life"
+  "subtitles.abysse.ambient.camp": "Camp life",
+  "commands.abysse.info.rules": "Rules of the Abyss: %s"
 }

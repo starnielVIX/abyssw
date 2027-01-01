@@ -160,11 +160,6 @@
         },
         {
           "type": "minecraft:item",
-          "name": "abysse:pressure_pearl",
-          "weight": 2
-        },
-        {
-          "type": "minecraft:item",
           "name": "abysse:ward_lantern",
           "weight": 2
         },

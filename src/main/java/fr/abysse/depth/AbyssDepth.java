@@ -3,7 +3,7 @@ package fr.abysse.depth;
 /**
  * Single source of truth for the global depth {@code d} (1 block = 1 metre).
  *
- * <p>Every gameplay system (terrain, layers, curse, pressure, ambience) reasons in {@code d},
+ * <p>Every gameplay system (terrain, layers, curse, ambience) reasons in {@code d},
  * never in raw Y. {@code d = 0} is sea level-ish in the overworld (Y = 64) and {@code d = 20000}
  * is the bottom of the Abyss in {@link AbyssSegment#SEGMENT_5}.
  */

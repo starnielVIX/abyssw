@@ -500,19 +500,6 @@ def thousand_men_pins():
     save(img, 'item/thousand_men_pins.png')
 
 
-def pressure_pearl():
-    """A pale pearl girdled with a dark blue band, a bright glint."""
-    img, px = _canvas()
-    _disc(px, 8, 8, 6.2, (226, 228, 236), rim=(170, 176, 196))
-    for x in range(2, 15):
-        for y in (8, 9):
-            if px[x, y][3]:
-                px[x, y] = (40, 60, 120, 255)
-    px[6, 5] = (255, 255, 255, 255)
-    px[5, 6] = (246, 248, 255, 255)
-    save(img, 'item/pressure_pearl.png')
-
-
 def ward_lantern():
     """A small dark iron lantern whose glass glows violet-white."""
     img, px = _canvas()
@@ -639,7 +626,6 @@ if __name__ == '__main__':
     star_compass()
     sun_sphere()
     thousand_men_pins()
-    pressure_pearl()
     ward_lantern()
     blaze_reap()
     aubade_mirror()

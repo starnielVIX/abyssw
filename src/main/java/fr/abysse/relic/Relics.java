@@ -3,8 +3,6 @@ package fr.abysse.relic;
 import com.mojang.serialization.Codec;
 import fr.abysse.Abysse;
 import fr.abysse.creature.AbyssBoss;
-import fr.abysse.descent.AbyssPressure;
-import fr.abysse.descent.PressureReserve;
 import fr.abysse.gear.ExplorerGear;
 import fr.abysse.gear.RelicGrade;
 import java.util.ArrayList;
@@ -173,9 +171,6 @@ public final class Relics {
     /** Thousand-Men Pins: each pin driven in gives one more point of strength for good (ten at most). */
     public static final DeferredItem<RelicItem> THOUSAND_MEN_PINS = relic("thousand_men_pins", RelicGrade.SECOND,
             properties -> properties.stacksTo(16).rarity(Rarity.RARE), 0, Relics::pin);
-    /** Pressure Pearl: fills the pressure reserve at once; rests ten minutes. */
-    public static final DeferredItem<RelicItem> PRESSURE_PEARL = relic("pressure_pearl", RelicGrade.SECOND,
-            properties -> properties.stacksTo(1).rarity(Rarity.RARE), 10 * 60 * 20, Relics::breathe);
     /** Ward Lantern: held, it pushes hostile creatures back (not the great ones). */
     public static final DeferredItem<Item> WARD_LANTERN = plain("ward_lantern", RelicGrade.SECOND,
             properties -> properties.stacksTo(1).rarity(Rarity.RARE));
@@ -341,20 +336,6 @@ public final class Relics {
         player.hurtServer(level, level.damageSources().generic(), 1.0F);
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6F, 1.8F);
         player.sendOverlayMessage(Component.translatable("abysse.relic.thousand_men_pins.driven", pins + 1, MAX_PINS));
-        return true;
-    }
-
-    private static boolean breathe(ServerLevel level, ServerPlayer player, ItemStack stack) {
-        PressureReserve reserve = AbyssPressure.of(player);
-        double capacity = AbyssPressure.capacity();
-        if (reserve.reserve() >= capacity) {
-            player.sendOverlayMessage(Component.translatable("abysse.relic.pressure_full"));
-            return false;
-        }
-        reserve.refill(capacity);
-        player.removeEffect(MobEffects.SLOWNESS);
-        player.removeEffect(MobEffects.DARKNESS);
-        level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BUBBLE_COLUMN_UPWARDS_INSIDE, SoundSource.PLAYERS, 1.0F, 0.8F);
         return true;
     }
 

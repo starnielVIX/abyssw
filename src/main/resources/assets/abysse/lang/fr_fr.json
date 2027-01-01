@@ -43,10 +43,6 @@
   "death.attack.abysse.gust.player": "%1$s a été projeté contre la paroi de l'Abysse par une rafale en fuyant %2$s",
   "death.attack.abysse.snatched": "%1$s a été emporté par un prédateur de l'Abysse",
   "death.attack.abysse.snatched.player": "%1$s a été emporté par un prédateur de l'Abysse en fuyant %2$s",
-  "death.attack.abysse.pressure": "%1$s a été écrasé par la pression de l'Abysse",
-  "death.attack.abysse.pressure.player": "%1$s a été écrasé par la pression de l'Abysse en fuyant %2$s",
-  "abysse.pressure.empty": "La pression de l'Abysse te rattrape : ralentis.",
-  "commands.abysse.info.pressure": "Pression : %s / %s m de descente en réserve, recharge de %s m/min ; règles de l'Abysse : %s",
   "commands.abysse.info.rules.on": "actives",
   "commands.abysse.info.rules.off": "pas ici (ou créatif/spectateur)",
   "abysse.camp.only": "L'Abysse ne te laisse pas t'installer ici : seul un camp peut servir de point de repos.",
@@ -518,9 +514,6 @@
   "item.abysse.thousand_men_pins": "Aiguilles des mille hommes",
   "abysse.relic.tip.thousand_men_pins": "Utiliser : une aiguille plantée = +1 de force pour toujours (10 au plus).",
   "abysse.journal.relic.thousand_men_pins": "De longues aiguilles qu'on enfonce dans sa propre chair. Chacune donne la force d'un homme de plus, pour toujours. Le corps n'en supporte que dix.",
-  "item.abysse.pressure_pearl": "Perle de pression",
-  "abysse.relic.tip.pressure_pearl": "Utiliser : remplit la réserve de pression. Repos 10 min.",
-  "abysse.journal.relic.pressure_pearl": "Serrée dans la main, elle rend au corps l'air des hauteurs, le temps de quelques centaines de mètres de descente.",
   "item.abysse.ward_lantern": "Lanterne de garde",
   "abysse.relic.tip.ward_lantern": "Tenue en main : repousse les créatures hostiles à 5 blocs (pas les grandes).",
   "abysse.journal.relic.ward_lantern": "Sa lumière violette brûle les yeux des bêtes de l'Abysse, qui reculent. Les plus grandes ne la remarquent même pas.",
@@ -541,7 +534,6 @@
   "abysse.relic.no_wound": "Aucune blessure à refermer.",
   "abysse.relic.no_effect": "Rien à chasser.",
   "abysse.relic.not_hungry": "Tu n'as pas faim.",
-  "abysse.relic.pressure_full": "Ta réserve de pression est déjà pleine.",
   "abysse.relic.echo_stone.found": "La pierre chante : %1$s créature(s) autour.",
   "abysse.relic.thousand_men_pins.driven": "Une aiguille de plus : force %1$s / %2$s.",
   "abysse.relic.thousand_men_pins.full": "Ton corps ne supporterait pas une aiguille de plus.",
@@ -1005,5 +997,6 @@
   "subtitles.abysse.ambient.neck": "Gouttes dans la roche",
   "subtitles.abysse.ambient.canopy.day": "Troncs qui grincent",
   "subtitles.abysse.ambient.canopy.night": "Lucioles et craquements",
-  "subtitles.abysse.ambient.camp": "Vie du camp"
+  "subtitles.abysse.ambient.camp": "Vie du camp",
+  "commands.abysse.info.rules": "Règles de l'Abysse : %s"
 }
