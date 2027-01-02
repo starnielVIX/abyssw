@@ -1,9 +1,10 @@
 # Abysse: test builds
 
-Download `abysse-1.7.3.jar` (button "Download raw file"), put it with GeckoLib (NeoForge, Minecraft 26.3) in the mods folder of NeoForge 26.3.0.119.
+Download `abysse-1.8.0.jar` (button "Download raw file"), put it with GeckoLib (NeoForge, Minecraft 26.3) in the mods folder of NeoForge 26.3.0.119.
 Create a NEW world (old worlds do not get the new terrain, routes and city). If you kept an old
 `config/abysse-startup.toml`, delete it: the old keys `holeRadius` and `distance` are now ignored.
 
+Version 1.8.0: layer 3 rebuilt: the Great Fault is a network of narrow natural caves in the wall (no marked path, four ways of about an hour, refuges with a bed, Neritantan cavities, halls, crevasses, windows on the void), hard rock, crawls, Neritantans that lead the way and can be tamed, deadly Madokajacks outside the wall, a pirate wreck jutting out of the wall at 3,000 m with the Crimson Splitjaw and its treasure, 70 hidden niches with six third-grade relics, sounds of the caves. New world required.
 Version 1.7.3: smoother passage from layer 1 to layer 2 (no slits under the last ledges, jungle trees from 950 m getting denser, blended colours and mist), giant chains in the inverted forest instead of vanilla chains.
 Version 1.7.2: layer 2 finished: no more tunnel cutting under another path in the neck, lying trunks along the paths of the plateaus, more giant leaves.
 
