@@ -208,16 +208,6 @@ final class WalkPiece extends RoutePiece {
             }
             return RouteDress.NONE;
         }
-        if (zone == RouteDress.GREAT_FAULT && rel == 0
-                && (passage == RoutePlanner.Type.LEDGE || passage == RoutePlanner.Type.TUNNEL)) {
-            // Explorers' traces on one edge of the path: burnt torches, now and then a skull.
-            double side = (sEnd * lq - qEnd * ls) / length;
-            if (side < half - 1.0) {
-                return RouteDress.NONE;
-            }
-            int k = (int) Math.floorMod(hash, 36L);
-            return k == 0 ? RouteDress.BURNT_TORCH : k == 1 ? RouteDress.SKULL : RouteDress.NONE;
-        }
         return RouteDress.NONE;
     }
 

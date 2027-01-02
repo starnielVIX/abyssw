@@ -18,7 +18,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.CrossCollisionBlock;
-import net.minecraft.world.level.block.SkullBlock;
 import net.minecraft.world.level.block.StandingSignBlock;
 import net.minecraft.world.level.block.WallSignBlock;
 import net.minecraft.world.level.block.entity.SignText;
@@ -355,7 +354,6 @@ final class LayerDressing {
                 }
                 yield fence;
             }
-            case SKULL -> blocks.route.get(RouteDress.SKULL).setValue(SkullBlock.ROTATION, Math.floorMod(x * 7 + z * 13 + d, 16));
             case CACHE -> {
                 double dx = world.location().centerX() - (x + 0.5);
                 double dz = world.location().centerZ() - (z + 0.5);

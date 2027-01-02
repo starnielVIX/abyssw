@@ -1392,6 +1392,16 @@ also shows the current ascent and turns red.
     gravel trickling, basalt clicks as the rock creaking; below d 5,000 deeper drips, cave sounds and rumbles). One sound
     every 5–8 s on average, 4–16 blocks away. Vanilla events re-pitched in sounds.json (`ambient.fault.tunnel|
     tunnel_deep|hall|edge|cavity`), subtitles fr/en; on top of the loop and additions of the great_fault bands.
+    Checked in game: the client runs it in the fault without error (the container has no sound device, so the sounds
+    themselves were not heard).
+  - Step 8, checks (seeds 42 / 123456789 / -987654321): the eight `FaultNetworkTest` tests (itineraries 55.8–56.0 min
+    at the shortest, standable everywhere, climbs ≤ 15, holes too small for a player, the ship reached from both gates,
+    70 walled niches, refuges and nests), chunk of layer 3 123 ms on average (limit 150). The full suite needed more
+    test heap (3 → 6 GB: the cave network ran out of memory). Older tests brought up to date: route nodes of layer 3
+    are junctions of the network (floor allowance of the network test), camp rooms ≥ 45 (layer 3 has refuges instead);
+    the route dressings of the removed labyrinths (MARK, BURNT_TORCH, SKULL) are gone; giant trunks of layer 1 get
+    24,000 tries (seed 42 had 59 of the 60 asked). Pictures: `docs/couche3/` and `docs/couche3/jeu/`. Version 1.8.0
+    (new worlds only).
 
 ## Progress
 | Phase | Status |
@@ -1408,7 +1418,7 @@ also shows the current ascent and turns red.
 | S2 Series 2 (2026-12-10) | ✅ ElevenLabs creature sounds (1.1.2); PixelLab textures for items, blocks, eggs (1.1.1); step 0 world icon, step 1 hole 1 km (config key), step 2 ring mountain + open sea, step 3 ring city (6 tests; checked in game seed 42: square, buildings, map, signs, tunnel, mill sails, 8 citizens, 16 relic frames, inhabitants, no monster at night; city chunk 1.35 ms avg / 19 ms max on the server, plan 0.35 ms avg in the test). Tests: 99 |
 | S3 Orth rebuilt (2026-12-16) | ✅ island, dense town (≈ 7,800 houses, 4 quarters), landmarks, South walls, port, map `docs/carte_orth.png`; tests: 106; 1.3.2 (checked in game). Missing: in-game check by the user |
 | L2 Layer 2 rebuilt (2026-12-30) | ✅ steps 1–8: plateaus, neck, inverted forest, Seekers' Camp, ways by the camp, creatures, 6 relics, sounds; pictures in docs/; 1.7.2; passage from layer 1 smoothed (jungle trees from 950 m, blended colours), 1.7.3. Missing: in-game check by the user |
-| L3 Layer 3 rebuilt (2027-01-01) | 🚧 steps 1–7 done (cave network, natural caves, bend, refuges, hard rock, crawls, map, neritantan guides, deadly outside, pirate wreck and its boss, 70 relic niches with six relics of the third grade, sounds by place); step 8 to do |
+| L3 Layer 3 rebuilt (2027-01-01) | ✅ steps 1–8 done (cave network, natural caves, bend, refuges, hard rock, crawls, map, neritantan guides, deadly outside, pirate wreck and its boss, 70 relic niches with six relics of the third grade, sounds by place); 1.8.0. Missing: in-game check by the user |
 | 9 Balancing, release | 🚧 release prep done: version 1.0.0, description 1 km, README (install, memory). Balancing waits for the user's playtest feedback |
 
 ## Phase 1 measurements (2026-12-08, cloud container, dedicated server, 8 GB heap)

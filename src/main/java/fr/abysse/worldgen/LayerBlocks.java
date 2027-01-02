@@ -102,7 +102,6 @@ final class LayerBlocks {
         route.put(RouteDress.DIRT_PATH, Blocks.DIRT_PATH.defaultBlockState());
         route.put(RouteDress.COARSE_DIRT, Blocks.COARSE_DIRT.defaultBlockState());
         route.put(RouteDress.ROOTED_DIRT, Blocks.ROOTED_DIRT.defaultBlockState());
-        route.put(RouteDress.MARK, Blocks.CHISELED_DEEPSLATE.defaultBlockState());
         route.put(RouteDress.BOUNCY_CAP, AbysseBlocks.BOUNCY_CAP.get().defaultBlockState());
         route.put(RouteDress.FRAGILE_CAP, AbysseBlocks.FRAGILE_CAP.get().defaultBlockState());
         route.put(RouteDress.HOT_WATER, Blocks.WATER.defaultBlockState());
@@ -112,8 +111,6 @@ final class LayerBlocks {
         route.put(RouteDress.LANTERN, Blocks.LANTERN.defaultBlockState());
         route.put(RouteDress.LOG_X, log(Blocks.JUNGLE_LOG, Direction.Axis.X));
         route.put(RouteDress.LOG_Z, log(Blocks.JUNGLE_LOG, Direction.Axis.Z));
-        route.put(RouteDress.BURNT_TORCH, AbysseBlocks.BURNT_TORCH.get().defaultBlockState());
-        route.put(RouteDress.SKULL, Blocks.SKELETON_SKULL.defaultBlockState());
         route.put(RouteDress.CACHE, Blocks.CHEST.defaultBlockState());
         route.put(RouteDress.SIGN, Blocks.SPRUCE_WALL_SIGN.defaultBlockState());
         route.put(RouteDress.HANGING_ROOTS, Blocks.HANGING_ROOTS.defaultBlockState());

@@ -15,8 +15,6 @@ public enum RouteDress {
     DIRT_PATH(Target.FLOOR),
     COARSE_DIRT(Target.FLOOR),
     ROOTED_DIRT(Target.FLOOR),
-    /** Mark chiselled in a wall by the explorers. */
-    MARK(Target.FLOOR),
     BOUNCY_CAP(Target.CAP),
     FRAGILE_CAP(Target.CAP),
     /** Hot water sunk into the top of a cap. */
@@ -34,8 +32,6 @@ public enum RouteDress {
     /** Lying trunk along the wall side of a jungle ledge (east-west or north-south). */
     LOG_X(Target.AIR),
     LOG_Z(Target.AIR),
-    BURNT_TORCH(Target.AIR),
-    SKULL(Target.AIR),
     /** Wall sign at a camp, facing the void. */
     SIGN(Target.AIR),
     /** Chest an explorer left against the back wall of a small cave (one cave in three). */
