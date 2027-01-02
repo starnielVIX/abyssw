@@ -1036,5 +1036,10 @@
   "abysse.journal.relic.pale_plume": "It comes from no known bird, not even the Madokajacks.",
   "item.abysse.fault_lens": "Fault Lens",
   "abysse.relic.tip.fault_lens": "A disc of clear stone. No known power.",
-  "abysse.journal.relic.fault_lens": "Through it, the rock looks thinner. It is only an impression."
+  "abysse.journal.relic.fault_lens": "Through it, the rock looks thinner. It is only an impression.",
+  "subtitles.abysse.ambient.fault.tunnel": "Drips and gravel in the fault",
+  "subtitles.abysse.ambient.fault.tunnel_deep": "Rock rumbles far off",
+  "subtitles.abysse.ambient.fault.hall": "Echoes in the hall",
+  "subtitles.abysse.ambient.fault.edge": "Wind of the void",
+  "subtitles.abysse.ambient.fault.cavity": "Neritantans squeak"
 }

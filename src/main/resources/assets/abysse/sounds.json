@@ -1948,5 +1948,447 @@
       }
     ],
     "subtitle": "subtitles.abysse.music.splitjaw"
+  },
+  "ambient.fault.tunnel": {
+    "sounds": [
+      {
+        "name": "minecraft:block/pointed_dripstone/drip_water1",
+        "pitch": 0.8,
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:block/pointed_dripstone/drip_water2",
+        "pitch": 0.8,
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:block/pointed_dripstone/drip_water3",
+        "pitch": 0.8,
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:block/pointed_dripstone/drip_water4",
+        "pitch": 0.8,
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:block/pointed_dripstone/drip_water5",
+        "pitch": 0.8,
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:block/pointed_dripstone/drip_water6",
+        "pitch": 0.8,
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:block/pointed_dripstone/drip_water7",
+        "pitch": 0.8,
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:block/pointed_dripstone/drip_water8",
+        "pitch": 0.8,
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:dig/gravel1",
+        "pitch": 0.6,
+        "volume": 0.35
+      },
+      {
+        "name": "minecraft:dig/gravel2",
+        "pitch": 0.6,
+        "volume": 0.35
+      },
+      {
+        "name": "minecraft:dig/gravel3",
+        "pitch": 0.6,
+        "volume": 0.35
+      },
+      {
+        "name": "minecraft:dig/gravel4",
+        "pitch": 0.6,
+        "volume": 0.35
+      },
+      {
+        "name": "minecraft:ambient/nether/basalt_deltas/click1",
+        "pitch": 0.55,
+        "volume": 0.35
+      },
+      {
+        "name": "minecraft:ambient/nether/basalt_deltas/click2",
+        "pitch": 0.55,
+        "volume": 0.35
+      },
+      {
+        "name": "minecraft:ambient/nether/basalt_deltas/click3",
+        "pitch": 0.55,
+        "volume": 0.35
+      },
+      {
+        "name": "minecraft:ambient/nether/basalt_deltas/click4",
+        "pitch": 0.55,
+        "volume": 0.35
+      }
+    ],
+    "subtitle": "subtitles.abysse.ambient.fault.tunnel"
+  },
+  "ambient.fault.tunnel_deep": {
+    "sounds": [
+      {
+        "name": "minecraft:block/pointed_dripstone/drip_water1",
+        "pitch": 0.65,
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:block/pointed_dripstone/drip_water2",
+        "pitch": 0.65,
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:block/pointed_dripstone/drip_water3",
+        "pitch": 0.65,
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:block/pointed_dripstone/drip_water4",
+        "pitch": 0.65,
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:block/pointed_dripstone/drip_water5",
+        "pitch": 0.65,
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:block/pointed_dripstone/drip_water6",
+        "pitch": 0.65,
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:block/pointed_dripstone/drip_water7",
+        "pitch": 0.65,
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:block/pointed_dripstone/drip_water8",
+        "pitch": 0.65,
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:dig/gravel1",
+        "pitch": 0.6,
+        "volume": 0.35
+      },
+      {
+        "name": "minecraft:dig/gravel2",
+        "pitch": 0.6,
+        "volume": 0.35
+      },
+      {
+        "name": "minecraft:dig/gravel3",
+        "pitch": 0.6,
+        "volume": 0.35
+      },
+      {
+        "name": "minecraft:dig/gravel4",
+        "pitch": 0.6,
+        "volume": 0.35
+      },
+      {
+        "name": "minecraft:ambient/cave/cave1",
+        "pitch": 0.6,
+        "volume": 0.35
+      },
+      {
+        "name": "minecraft:ambient/cave/cave3",
+        "pitch": 0.6,
+        "volume": 0.35
+      },
+      {
+        "name": "minecraft:ambient/cave/cave5",
+        "pitch": 0.6,
+        "volume": 0.35
+      },
+      {
+        "name": "minecraft:ambient/cave/cave8",
+        "pitch": 0.6,
+        "volume": 0.35
+      },
+      {
+        "name": "minecraft:ambient/cave/cave12",
+        "pitch": 0.6,
+        "volume": 0.35
+      },
+      {
+        "name": "minecraft:ambient/cave/cave14",
+        "pitch": 0.6,
+        "volume": 0.35
+      },
+      {
+        "name": "minecraft:ambient/cave/cave17",
+        "pitch": 0.6,
+        "volume": 0.35
+      },
+      {
+        "name": "minecraft:ambient/cave/cave20",
+        "pitch": 0.6,
+        "volume": 0.35
+      },
+      {
+        "name": "minecraft:ambient/nether/basalt_deltas/debris1",
+        "pitch": 0.7,
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:ambient/nether/basalt_deltas/debris2",
+        "pitch": 0.7,
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:ambient/nether/basalt_deltas/debris3",
+        "pitch": 0.7,
+        "volume": 0.5
+      }
+    ],
+    "subtitle": "subtitles.abysse.ambient.fault.tunnel_deep"
+  },
+  "ambient.fault.hall": {
+    "sounds": [
+      {
+        "name": "minecraft:block/pointed_dripstone/drip_water1",
+        "pitch": 0.7,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:block/pointed_dripstone/drip_water2",
+        "pitch": 0.7,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:block/pointed_dripstone/drip_water3",
+        "pitch": 0.7,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:block/pointed_dripstone/drip_water4",
+        "pitch": 0.7,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:block/pointed_dripstone/drip_water5",
+        "pitch": 0.7,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:block/pointed_dripstone/drip_water6",
+        "pitch": 0.7,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:block/pointed_dripstone/drip_water7",
+        "pitch": 0.7,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:block/pointed_dripstone/drip_water8",
+        "pitch": 0.7,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:ambient/nether/basalt_deltas/debris1",
+        "pitch": 0.7,
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:ambient/nether/basalt_deltas/debris2",
+        "pitch": 0.7,
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:ambient/nether/basalt_deltas/debris3",
+        "pitch": 0.7,
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:ambient/nether/soulsand_valley/wind1",
+        "pitch": 0.7,
+        "volume": 0.35,
+        "weight": 1
+      },
+      {
+        "name": "minecraft:ambient/nether/soulsand_valley/wind2",
+        "pitch": 0.7,
+        "volume": 0.35,
+        "weight": 1
+      },
+      {
+        "name": "minecraft:ambient/nether/soulsand_valley/wind3",
+        "pitch": 0.7,
+        "volume": 0.35,
+        "weight": 1
+      },
+      {
+        "name": "minecraft:ambient/nether/soulsand_valley/wind4",
+        "pitch": 0.7,
+        "volume": 0.35,
+        "weight": 1
+      }
+    ],
+    "subtitle": "subtitles.abysse.ambient.fault.hall"
+  },
+  "ambient.fault.edge": {
+    "sounds": [
+      {
+        "name": "minecraft:ambient/nether/soulsand_valley/wind1",
+        "pitch": 0.7,
+        "volume": 0.6,
+        "weight": 2
+      },
+      {
+        "name": "minecraft:ambient/nether/soulsand_valley/wind2",
+        "pitch": 0.7,
+        "volume": 0.6,
+        "weight": 2
+      },
+      {
+        "name": "minecraft:ambient/nether/soulsand_valley/wind3",
+        "pitch": 0.7,
+        "volume": 0.6,
+        "weight": 2
+      },
+      {
+        "name": "minecraft:ambient/nether/soulsand_valley/wind4",
+        "pitch": 0.7,
+        "volume": 0.6,
+        "weight": 2
+      },
+      {
+        "name": "minecraft:mob/phantom/flap1",
+        "pitch": 0.5,
+        "volume": 0.4
+      },
+      {
+        "name": "minecraft:mob/phantom/flap2",
+        "pitch": 0.5,
+        "volume": 0.4
+      },
+      {
+        "name": "minecraft:mob/phantom/flap3",
+        "pitch": 0.5,
+        "volume": 0.4
+      },
+      {
+        "name": "minecraft:mob/phantom/flap4",
+        "pitch": 0.5,
+        "volume": 0.4
+      },
+      {
+        "name": "minecraft:mob/phantom/flap5",
+        "pitch": 0.5,
+        "volume": 0.4
+      },
+      {
+        "name": "minecraft:mob/phantom/flap6",
+        "pitch": 0.5,
+        "volume": 0.4
+      },
+      {
+        "name": "minecraft:ambient/nether/basalt_deltas/debris1",
+        "pitch": 0.7,
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:ambient/nether/basalt_deltas/debris2",
+        "pitch": 0.7,
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:ambient/nether/basalt_deltas/debris3",
+        "pitch": 0.7,
+        "volume": 0.5
+      }
+    ],
+    "subtitle": "subtitles.abysse.ambient.fault.edge"
+  },
+  "ambient.fault.cavity": {
+    "sounds": [
+      {
+        "name": "minecraft:mob/rabbit/idle1",
+        "pitch": 1.5,
+        "volume": 0.45,
+        "weight": 2
+      },
+      {
+        "name": "minecraft:mob/rabbit/idle2",
+        "pitch": 1.5,
+        "volume": 0.45,
+        "weight": 2
+      },
+      {
+        "name": "minecraft:mob/rabbit/idle3",
+        "pitch": 1.5,
+        "volume": 0.45,
+        "weight": 2
+      },
+      {
+        "name": "minecraft:mob/rabbit/idle4",
+        "pitch": 1.5,
+        "volume": 0.45,
+        "weight": 2
+      },
+      {
+        "name": "minecraft:step/grass1",
+        "pitch": 1.6,
+        "volume": 0.3
+      },
+      {
+        "name": "minecraft:step/grass2",
+        "pitch": 1.6,
+        "volume": 0.3
+      },
+      {
+        "name": "minecraft:step/grass3",
+        "pitch": 1.6,
+        "volume": 0.3
+      },
+      {
+        "name": "minecraft:step/grass4",
+        "pitch": 1.6,
+        "volume": 0.3
+      },
+      {
+        "name": "minecraft:step/grass5",
+        "pitch": 1.6,
+        "volume": 0.3
+      },
+      {
+        "name": "minecraft:step/grass6",
+        "pitch": 1.6,
+        "volume": 0.3
+      },
+      {
+        "name": "minecraft:mob/rabbit/hop1",
+        "pitch": 1.3,
+        "volume": 0.3
+      },
+      {
+        "name": "minecraft:mob/rabbit/hop2",
+        "pitch": 1.3,
+        "volume": 0.3
+      },
+      {
+        "name": "minecraft:mob/rabbit/hop3",
+        "pitch": 1.3,
+        "volume": 0.3
+      },
+      {
+        "name": "minecraft:mob/rabbit/hop4",
+        "pitch": 1.3,
+        "volume": 0.3
+      }
+    ],
+    "subtitle": "subtitles.abysse.ambient.fault.cavity"
   }
 }

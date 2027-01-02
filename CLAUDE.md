@@ -1384,6 +1384,15 @@ also shows the current ascent and turns red.
     in the hard rock of the fault), every other face of the pot rock, the way in front standable. The relic probe finds
     them; `/abysse see faultrelic|ship`.
 
+  - Step 7, sounds (`layer/FaultSounds`, pure; `client/FaultSoundsClient`). The client does not know the network (it is
+    planned on the server), so the place is told once a second from eight horizontal rays cast from the eyes (reach 48):
+    a ray of 40 or more = the void is open that way (EDGE: wind of the soul sand valley, phantom wings far out, falling
+    debris, played in that direction 10–24 blocks away); a mean reach of 9 or more = a hall (echoing drips, debris, a
+    draught); hay under the feet = a Neritantan cavity (rabbit squeaks pitched up, scurrying); else a tunnel (drips,
+    gravel trickling, basalt clicks as the rock creaking; below d 5,000 deeper drips, cave sounds and rumbles). One sound
+    every 5–8 s on average, 4–16 blocks away. Vanilla events re-pitched in sounds.json (`ambient.fault.tunnel|
+    tunnel_deep|hall|edge|cavity`), subtitles fr/en; on top of the loop and additions of the great_fault bands.
+
 ## Progress
 | Phase | Status |
 |---|---|
@@ -1399,7 +1408,7 @@ also shows the current ascent and turns red.
 | S2 Series 2 (2026-12-10) | ✅ ElevenLabs creature sounds (1.1.2); PixelLab textures for items, blocks, eggs (1.1.1); step 0 world icon, step 1 hole 1 km (config key), step 2 ring mountain + open sea, step 3 ring city (6 tests; checked in game seed 42: square, buildings, map, signs, tunnel, mill sails, 8 citizens, 16 relic frames, inhabitants, no monster at night; city chunk 1.35 ms avg / 19 ms max on the server, plan 0.35 ms avg in the test). Tests: 99 |
 | S3 Orth rebuilt (2026-12-16) | ✅ island, dense town (≈ 7,800 houses, 4 quarters), landmarks, South walls, port, map `docs/carte_orth.png`; tests: 106; 1.3.2 (checked in game). Missing: in-game check by the user |
 | L2 Layer 2 rebuilt (2026-12-30) | ✅ steps 1–8: plateaus, neck, inverted forest, Seekers' Camp, ways by the camp, creatures, 6 relics, sounds; pictures in docs/; 1.7.2; passage from layer 1 smoothed (jungle trees from 950 m, blended colours), 1.7.3. Missing: in-game check by the user |
-| L3 Layer 3 rebuilt (2027-01-01) | 🚧 steps 1–6 done (cave network, natural caves, bend, refuges, hard rock, crawls, map, neritantan guides, deadly outside, pirate wreck and its boss, 70 relic niches with six relics of the third grade); steps 7–8 to do |
+| L3 Layer 3 rebuilt (2027-01-01) | 🚧 steps 1–7 done (cave network, natural caves, bend, refuges, hard rock, crawls, map, neritantan guides, deadly outside, pirate wreck and its boss, 70 relic niches with six relics of the third grade, sounds by place); step 8 to do |
 | 9 Balancing, release | 🚧 release prep done: version 1.0.0, description 1 km, README (install, memory). Balancing waits for the user's playtest feedback |
 
 ## Phase 1 measurements (2026-12-08, cloud container, dedicated server, 8 GB heap)

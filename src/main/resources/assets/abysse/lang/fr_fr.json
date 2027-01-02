@@ -1036,5 +1036,10 @@
   "abysse.journal.relic.pale_plume": "Elle ne vient d'aucun oiseau connu, pas même des Madokajacks.",
   "item.abysse.fault_lens": "Lentille de faille",
   "abysse.relic.tip.fault_lens": "Un disque de pierre claire. Aucun pouvoir connu.",
-  "abysse.journal.relic.fault_lens": "À travers elle, la roche semble moins épaisse. Ce n'est qu'une impression."
+  "abysse.journal.relic.fault_lens": "À travers elle, la roche semble moins épaisse. Ce n'est qu'une impression.",
+  "subtitles.abysse.ambient.fault.tunnel": "Gouttes et graviers dans la faille",
+  "subtitles.abysse.ambient.fault.tunnel_deep": "La roche gronde au loin",
+  "subtitles.abysse.ambient.fault.hall": "Échos dans la salle",
+  "subtitles.abysse.ambient.fault.edge": "Vent du vide",
+  "subtitles.abysse.ambient.fault.cavity": "Couinements de Neritantans"
 }
