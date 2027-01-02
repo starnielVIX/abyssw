@@ -158,7 +158,7 @@ public final class EdgeDecor {
         long base = AbyssNoise.mix(abyssSeed ^ 0x4544474544454352L);
         planWaterfalls(base);
         planCaches(base + 7, ways);
-        plan(base + 1, Kind.TRUNK, (int) Math.round(150 * scale), 12000);
+        plan(base + 1, Kind.TRUNK, (int) Math.round(150 * scale), 24000);
         plan(base + 2, Kind.STUMP, (int) Math.round(110 * scale), 30000);
         plan(base + 3, Kind.PILLAR, (int) Math.round(70 * scale), 4000);
         plan(base + 4, Kind.RUIN, (int) Math.round(50 * scale), 6000);

@@ -88,6 +88,16 @@ class AbyssRoutesTest {
                     int x = routes.frame().blockX(node.a(), node.r());
                     int z = routes.frame().blockZ(node.a(), node.r());
                     int d = node.d();
+                    if (node.type() == Type.TUNNEL && d > RoutePlanner.J3_DEPTH && d < 7000) {
+                        // A junction of the cave network of layer 3: its floor heaves a row or two up or down and the
+                        // ways meeting there may differ by a step (FaultNetworkTest walks them with the same allowance).
+                        for (int dd = d - 2; dd <= d + 7; dd++) {
+                            if (passable(at(shape, x, dd, z)) && passable(at(shape, x, dd - 1, z)) && standable(at(shape, x, dd + 1, z))) {
+                                d = dd;
+                                break;
+                            }
+                        }
+                    }
                     Material feet = at(shape, x, d, z);
                     Material head = at(shape, x, d - 1, z);
                     Material below = at(shape, x, d + 1, z);
@@ -257,7 +267,8 @@ class AbyssRoutesTest {
                 inside++;
             }
         }
-        assertTrue(inside > 60);
+        // Layer 3 has no camp rooms since its rebuild: its refuges belong to the cave network (FaultNetworkTest).
+        assertTrue(inside > 45, inside + " camp rooms");
     }
 
     @Test
